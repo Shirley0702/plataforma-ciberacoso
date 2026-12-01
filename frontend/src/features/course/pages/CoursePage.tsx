@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCourseThemeClass } from '../config/courseThemes'
 import { CourseProgressPanel } from '../components/CourseProgressPanel'
@@ -9,14 +9,6 @@ import { ModuleAssessment } from '../components/ModuleAssessment'
 import { useCourse } from '../hooks/useCourse'
 import type { InteractionResponse, LearningItem } from '../types'
 
-function orderExperiences(lessons: LearningItem[]) {
-  return [...lessons].sort((left, right) => {
-    if (left.interaction_type === 'video') return -1
-    if (right.interaction_type === 'video') return 1
-    return 0
-  })
-}
-
 export function CoursePage() {
   const course = useCourse()
   const [activeUnitIndex, setActiveUnitIndex] = useState(0)
@@ -24,10 +16,7 @@ export function CoursePage() {
   const [showWelcome, setShowWelcome] = useState(true)
   const initialized = useRef(false)
   const activeUnit = course.units[activeUnitIndex]
-  const lessons = useMemo(
-    () => orderExperiences(activeUnit?.lessons ?? []),
-    [activeUnit],
-  )
+  const lessons = activeUnit?.lessons ?? []
   const activeLesson = activeStep < lessons.length ? lessons[activeStep] : null
 
   useEffect(() => {

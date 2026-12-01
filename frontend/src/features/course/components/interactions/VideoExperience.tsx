@@ -32,9 +32,12 @@ export function VideoExperience({
   const completionRequested = useRef(false)
   const completionHandler = useRef(onCompletion)
   const [trackingError, setTrackingError] = useState('')
+  const isYouTubeVideo = (config.video_url ?? '').includes('youtube')
   const trackedVideoUrl = useMemo(
-    () => buildTrackedVideoUrl(config.video_url ?? ''),
-    [config.video_url],
+    () => isYouTubeVideo
+      ? buildTrackedVideoUrl(config.video_url ?? '')
+      : (config.video_url ?? ''),
+    [config.video_url, isYouTubeVideo],
   )
 
   useEffect(() => {
@@ -42,7 +45,7 @@ export function VideoExperience({
   }, [onCompletion])
 
   useEffect(() => {
-    if (completed || !iframeRef.current) return
+    if (!isYouTubeVideo || completed || !iframeRef.current) return
     let disposed = false
     let player: YouTubePlayerInstance | null = null
 
@@ -72,7 +75,16 @@ export function VideoExperience({
       disposed = true
       player?.destroy()
     }
-  }, [completed, trackedVideoUrl])
+  }, [completed, isYouTubeVideo, trackedVideoUrl])
+
+  const completeNativeVideo = () => {
+    if (completed || completionRequested.current) return
+    completionRequested.current = true
+    void completionHandler.current(true, { watched: true })
+      .finally(() => {
+        completionRequested.current = false
+      })
+  }
 
   return (
     <div className="video-experience">
@@ -81,19 +93,33 @@ export function VideoExperience({
         <p>{viewingPrompt}</p>
       </div>
       <div className="video-frame">
-        <iframe
-          ref={iframeRef}
-          src={trackedVideoUrl}
-          title={config.video_title ?? 'Video educativo'}
-          loading="lazy"
-          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allowFullScreen
-        />
+        {isYouTubeVideo ? (
+          <iframe
+            ref={iframeRef}
+            src={trackedVideoUrl}
+            title={config.video_title ?? 'Video educativo'}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <video
+            src={trackedVideoUrl}
+            title={config.video_title ?? 'Video educativo'}
+            controls
+            playsInline
+            preload="metadata"
+            onEnded={completeNativeVideo}
+            onError={() => setTrackingError('No se pudo cargar el video. Comprueba tu conexión e inténtalo nuevamente.')}
+          />
+        )}
       </div>
       <div className="video-meta">
         <p>
-          El video no se reproduce automáticamente y utiliza el modo de privacidad mejorada de YouTube.
+          {config.source_country
+            ? `Contenido educativo de ${config.source_country}. El video se marcará como visto al llegar al final.`
+            : 'El video no se reproduce automáticamente y utiliza el modo de privacidad mejorada de YouTube.'}
         </p>
         {config.video_watch_url && (
           <a href={config.video_watch_url} target="_blank" rel="noreferrer">

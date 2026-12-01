@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -225,5 +225,31 @@ describe('experiencias interactivas del curso', () => {
     act(() => stateChangeHandler?.({ data: 0 }))
     await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, { watched: true }))
     delete window.YT
+  })
+
+  it('marca un video oficial de Ecuador al finalizar la reproducción nativa', async () => {
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+
+    render(
+      <VideoExperience
+        viewingPrompt="Mira el video completo antes de continuar."
+        config={{
+          video_url: 'https://recursos.educacion.gob.ec/video-ecuador.mp4',
+          video_watch_url: 'https://recursos.educacion.gob.ec/red/recurso-ecuador/',
+          video_title: 'Recurso educativo ecuatoriano',
+          source_label: 'Ministerio de Educación del Ecuador',
+          source_country: 'Ecuador',
+        }}
+        completed={false}
+        saving={false}
+        onCompletion={onCompletion}
+      />,
+    )
+
+    const video = screen.getByTitle('Recurso educativo ecuatoriano')
+    expect(video.tagName).toBe('VIDEO')
+    expect(screen.getByText(/Contenido educativo de Ecuador/)).toBeInTheDocument()
+    fireEvent.ended(video)
+    await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, { watched: true }))
   })
 })

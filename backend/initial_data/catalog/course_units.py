@@ -20,8 +20,8 @@ def _video(
     title,
     summary,
     content,
-    video_id,
-    source_label,
+    video_url,
+    source_url,
     duration=5,
 ):
     return {
@@ -32,10 +32,11 @@ def _video(
         "interaction_type": "video",
         "interaction_prompt": "Mira el video completo antes de continuar con los puzzles de la unidad.",
         "interaction_config": {
-            "video_url": f"https://www.youtube-nocookie.com/embed/{video_id}?rel=0&modestbranding=1",
-            "video_watch_url": f"https://www.youtube.com/watch?v={video_id}",
+            "video_url": video_url,
+            "video_watch_url": source_url,
             "video_title": title,
-            "source_label": source_label,
+            "source_label": "Ministerio de Educación del Ecuador",
+            "source_country": "Ecuador",
         },
     }
 
@@ -127,8 +128,15 @@ COURSE_UNITS = (
         "slug": "acoso-vertical",
         "title": "Límites en Relaciones de Autoridad",
         "description": "Practica cómo reconocer límites, conservar hechos y pedir acompañamiento ante una relación de autoridad.",
-        "duration": 41,
+        "duration": 46,
         "learning_items": (
+            _video(
+                "Video Ecuador: el conflicto puede convertirse en aprendizaje",
+                "Reconoce cómo el diálogo y la cultura de paz ayudan a resolver diferencias sin normalizar un trato dañino.",
+                "Este recurso ecuatoriano abre la unidad diferenciando un conflicto que puede dialogarse de una conducta que cruza límites. Después practicarás cómo observar el uso de la autoridad y decidir sin exponerte.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/2023/Sala%20de%20profes/bgu/El%20conflicto%20una%20oportunidad%20-%20Sala%20de%20Profes%20-%20Bachillerato.mp4",
+                "https://recursos.educacion.gob.ec/red/el-conflicto-una-oportunidad/",
+            ),
             _guided(
                 "Exigencia académica o trato que cruza un límite",
                 "Compara una corrección válida con una conducta que causa daño.",
@@ -150,6 +158,13 @@ COURSE_UNITS = (
                     _option("registrar-apoyo", "Anotar lo ocurrido, conservar mensajes y hablar con una persona de confianza.", "Esta opción conserva hechos y evita que tengas que afrontar la situación sin apoyo.", recommended=True),
                     _option("borrar-ignorar", "Borrar los mensajes y tratar de olvidar lo ocurrido.", "Alejarte puede darte calma momentánea, pero borrar la información limita tus opciones. Puedes conservarla sin revisarla constantemente."),
                 ),
+            ),
+            _video(
+                "Video Ecuador: reconocer una situación que necesita protección",
+                "Observa cómo una estudiante identifica una conducta inapropiada de una persona con autoridad y busca apoyo.",
+                "El segundo video amplía lo aprendido: algunas situaciones no se resuelven con una conversación directa. A continuación usarás hechos observables, practicarás un límite seguro y ordenarás una ruta acompañada.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/2023/sexualipedia/EPISODIO19-converted.mp4",
+                "https://recursos.educacion.gob.ec/red/la-violencia-escolar/",
             ),
             _item_activity(
                 "matching",
@@ -192,13 +207,6 @@ COURSE_UNITS = (
                 "Construiste una secuencia que prioriza tu seguridad y evita que afrontes la situación a solas.",
                 privacy_note="No guardes aquí nombres, capturas ni información personal.",
             ),
-            _video(
-                "Video: la convivencia también se aprende",
-                "Observa cómo los acuerdos y el diálogo construyen relaciones educativas respetuosas.",
-                "El video introduce una idea clave: la autoridad también participa en la creación de un entorno donde sea posible preguntar, disentir y aprender sin humillaciones.",
-                "cfEJ1XRWMvk",
-                "Ministerio de Educación de Chile",
-            ),
         ),
         "quiz": (
             _quiz("¿Qué caracteriza una retroalimentación académica saludable?", ("Se enfoca en criterios y permite aclaraciones", "Expone errores para avergonzar", "Exige disponibilidad sin límites"), 0),
@@ -211,8 +219,15 @@ COURSE_UNITS = (
         "slug": "acoso-horizontal",
         "title": "Convivencia y Presión entre Pares",
         "description": "Practica límites, apoyo entre compañeros y respuestas seguras ante exclusión o presión grupal.",
-        "duration": 40,
+        "duration": 45,
         "learning_items": (
+            _video(
+                "Video Ecuador: qué es el bullying y cómo pedir ayuda",
+                "Aprende a distinguir una diferencia puntual de un patrón repetido que afecta a una persona.",
+                "El video ecuatoriano presenta formas en las que puede manifestarse la presión entre pares y recuerda que pedir ayuda es una opción válida. Después compararás señales y practicarás una respuesta como compañero seguro.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/2023/sexualipedia/amaze/4/QueEsBullying_esp.mp4",
+                "https://recursos.educacion.gob.ec/red/que-es-el-bullying/",
+            ),
             _guided(
                 "Del desacuerdo a un patrón de presión",
                 "Distingue un conflicto puntual de acciones repetidas contra una persona.",
@@ -234,6 +249,13 @@ COURSE_UNITS = (
                     _option("apoyo-privado", "No difundirla, hablar en privado con el compañero y acordar juntos a quién pedir apoyo.", "Esta opción reduce la exposición y devuelve a la persona parte del control sobre los siguientes pasos.", recommended=True),
                     _option("enfrentar-grupo", "Insultar públicamente a todo el grupo.", "Puede aumentar el conflicto y el riesgo. Es posible marcar un límite sin responder con otra agresión."),
                 ),
+            ),
+            _video(
+                "Video Ecuador: acciones para detener una cadena de daño",
+                "Identifica acciones concretas para no sostener una burla, exclusión o difusión entre compañeros.",
+                "Este segundo recurso traslada la explicación a la acción. Las siguientes experiencias te ayudarán a revisar consentimiento y repetición, ensayar un límite y construir una secuencia de apoyo sin exponer a la persona.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/2023/Sala%20de%20profes/inicial/Acciones%20que%20pueden%20realizar%20tus%20estudiantes%20para%20evitar%20el%20acoso%20escolar%20-%20Sala%20de%20Profes%20-%20Inicial.mp4",
+                "https://recursos.educacion.gob.ec/red/acciones-que-pueden-realizar-tus-estudiantes-para-evitar-el-acoso-escolar/",
             ),
             _item_activity(
                 "matching",
@@ -276,13 +298,6 @@ COURSE_UNITS = (
                 "Ordenaste una respuesta que detiene la presión y devuelve control a la persona afectada.",
                 privacy_note="Los nombres de tus contactos deben permanecer fuera de esta plataforma.",
             ),
-            _video(
-                "Video: comprender la presión y el daño entre pares",
-                "Reconoce por qué participar, reenviar o guardar silencio puede sostener un patrón grupal.",
-                "Este video ofrece una explicación visual de las dinámicas entre pares y sirve como punto de partida para practicar apoyo sin confrontaciones que aumenten el riesgo.",
-                "SEC_dOWFN5M",
-                "PantallasAmigas",
-            ),
         ),
         "quiz": (
             _quiz("¿Qué diferencia un conflicto puntual de un patrón grupal?", ("Que ocurra entre estudiantes", "La repetición, coordinación e impacto", "Que suceda fuera del aula"), 1),
@@ -295,8 +310,15 @@ COURSE_UNITS = (
         "slug": "acoso-tecnologico",
         "title": "Bienestar y Seguridad Digital",
         "description": "Recupera control sobre contenido, cuentas y evidencia sin aumentar la difusión.",
-        "duration": 43,
+        "duration": 48,
         "learning_items": (
+            _video(
+                "Video Ecuador: reflexiona antes de compartir",
+                "Reconoce cómo una acción digital puede ampliar una situación entre estudiantes.",
+                "El video ecuatoriano introduce ejemplos de interacción digital que permiten revisar consentimiento, alcance y participación. Después decidirás cómo detener una cadena sin multiplicar el contenido.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/2023/Sala%20de%20profes/bgu/Reflexionando%20sobre%20el%20acoso%20escolar%20cibern%C3%A9tico%20entre%20estudiantes%20-%20Sala%20de%20Profes%20-%20Bachillerato.mp4",
+                "https://recursos.educacion.gob.ec/red/reflexionando-sobre-el-acoso-escolar-cibernetico-entre-estudiantes/",
+            ),
             _guided(
                 "Control, consentimiento y alcance digital",
                 "Comprende por qué una acción pequeña puede amplificar el impacto.",
@@ -318,6 +340,13 @@ COURSE_UNITS = (
                     _option("guardar-reportar", "Conservar el contexto necesario, no reenviar y consultar con la persona afectada o un canal seguro.", "Reduce la difusión, conserva evidencia y respeta el control de la persona afectada.", recommended=True),
                     _option("responder-insulto", "Insultar en el grupo a quien la publicó.", "Puede escalar la conversación y no elimina el contenido."),
                 ),
+            ),
+            _video(
+                "Video Ecuador: prevén el seguimiento digital insistente",
+                "Aprende medidas concretas para reducir contacto no deseado y proteger tus espacios digitales.",
+                "El segundo video muestra acciones preventivas frente al seguimiento insistente en medios digitales. A continuación revisarás accesos y privacidad, practicarás una respuesta breve y ordenarás una ruta para recuperar el control.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/Eugenia/Prevenir/STALKING_PREVENIR.mp4",
+                "https://recursos.educacion.gob.ec/red/stalking-prevenir/",
             ),
             _item_activity(
                 "matching",
@@ -360,13 +389,6 @@ COURSE_UNITS = (
                 "Ordenaste una recuperación digital que evita nuevas copias y conserva opciones de apoyo.",
                 privacy_note="Nunca escribas aquí contraseñas, usuarios, enlaces privados ni el contenido recibido.",
             ),
-            _video(
-                "Video: privacidad y consentimiento al compartir",
-                "Observa cómo una publicación aparentemente pequeña puede afectar a otra persona.",
-                "El video permite analizar el consentimiento antes de publicar imágenes o información y prepara la práctica de decisiones digitales seguras.",
-                "ELDlQj1aLmo",
-                "PantallasAmigas",
-            ),
         ),
         "quiz": (
             _quiz("¿Qué acción aumenta la difusión de contenido privado?", ("Conservar una copia privada", "Reenviarlo para conseguir testigos", "Usar el reporte de la plataforma"), 1),
@@ -379,8 +401,15 @@ COURSE_UNITS = (
         "slug": "acoso-vulnerabilidad",
         "title": "Respeto a la Diversidad e Identidad",
         "description": "Practica cómo responder a prejuicios, proteger la privacidad y buscar un trato digno.",
-        "duration": 41,
+        "duration": 46,
         "learning_items": (
+            _video(
+                "Video Ecuador: somos personas únicas y diversas",
+                "Explora por qué las diferencias forman parte de la convivencia y todas las personas conservan los mismos derechos.",
+                "El primer video ecuatoriano establece una base de respeto. Después observarás cómo un comentario, una decisión o una barrera pueden producir un trato distinto en la vida universitaria.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/2023/sexualipedia/Oportunidades_curriculares/ARMADOC1.mp4",
+                "https://recursos.educacion.gob.ec/red/video-somos-personas-unicas-y-diversas/",
+            ),
             _guided(
                 "Trato digno en situaciones cotidianas",
                 "Reconoce comentarios y decisiones que se apoyan en prejuicios.",
@@ -402,6 +431,13 @@ COURSE_UNITS = (
                     _option("devolver-idea", "Volver a la idea, pedir que se evalúe por su contenido y hablar con ella en privado después.", "Interrumpe el prejuicio sin exponer información adicional y permite acordar el siguiente paso.", recommended=True),
                     _option("broma", "Hacer otra broma sobre el grupo para equilibrar la situación.", "Responder con otro prejuicio mantiene una dinámica que puede dañar a más personas."),
                 ),
+            ),
+            _video(
+                "Video Ecuador: desafía los estereotipos",
+                "Reconoce cómo una expectativa social puede limitar decisiones, oportunidades o bienestar.",
+                "El segundo video conecta diversidad con relaciones de poder y estereotipos. Las siguientes experiencias te ayudarán a describir el trato con hechos, devolver la palabra y acompañar sin revelar información privada.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/2023/sexualipedia/amaze/12.mp4",
+                "https://recursos.educacion.gob.ec/red/desafiando-estereotipos/",
             ),
             _item_activity(
                 "matching",
@@ -444,13 +480,6 @@ COURSE_UNITS = (
                 "Construiste una respuesta que reconoce el trato desigual y mantiene el control en la persona.",
                 privacy_note="No registres aquí diagnósticos, identidad, orientación, origen ni otros datos sensibles.",
             ),
-            _video(
-                "Video: convivir respetando las diferencias",
-                "Reflexiona sobre el valor de las diferencias y el trato digno en un grupo.",
-                "El video presenta la diversidad como parte normal de la convivencia. Después podrás practicar cómo intervenir sin revelar información privada ni hablar por otra persona.",
-                "xXL2LSyAqDY",
-                "Recurso educativo de convivencia escolar",
-            ),
         ),
         "quiz": (
             _quiz("¿Qué permite observar una diferencia de trato?", ("Comparar situaciones semejantes y sus consecuencias", "Adivinar la intención", "Contar cuántas personas estaban presentes"), 0),
@@ -461,31 +490,45 @@ COURSE_UNITS = (
     },
     {
         "slug": "fundamentos-preventivos",
-        "title": "Convivencia y Autocuidado Preventivo",
-        "description": "Fortalece acuerdos, privacidad, límites y redes de apoyo antes de una situación difícil.",
-        "duration": 39,
+        "title": "Autocuidado y Prevención Digital",
+        "description": "Reconoce intentos de engaño y fortalece privacidad, accesos y redes de apoyo antes de una situación difícil.",
+        "duration": 44,
         "learning_items": (
+            _video(
+                "Video Ecuador: reconoce un intento de phishing",
+                "Identifica cómo un mensaje intenta obtener contraseñas, datos personales o información confidencial.",
+                "El video del Ministerio de Educación del Ecuador abre la unidad con señales concretas de phishing. Después analizarás remitente, urgencia, enlaces y solicitudes de datos antes de tomar una decisión.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/Eugenia/Conocer/PHISHING-CONOCER.mp4",
+                "https://recursos.educacion.gob.ec/red/phishing/",
+            ),
             _guided(
-                "Acuerdos que crean un espacio seguro",
-                "Identifica prácticas sencillas para estudiar y colaborar con respeto.",
-                "Los acuerdos reducen confusiones y permiten establecer límites antes de un problema. Deben poder revisarse y aplicarse a todas las personas del grupo.",
+                "Señales de un mensaje que necesita revisión",
+                "Observa tres elementos antes de abrir un enlace o entregar información.",
+                "Un mensaje puede usar el nombre de una institución conocida y aun así ser falso. Detenerte unos segundos permite revisar la dirección real, la urgencia y lo que solicita.",
                 (
-                    {"title": "Horarios", "body": "Definir cuándo se espera una respuesta evita convertir la disponibilidad permanente en una obligación."},
-                    {"title": "Permiso", "body": "Preguntar antes de compartir fotos, mensajes o datos mantiene el control en cada persona."},
-                    {"title": "Salida", "body": "Toda actividad debe permitir decir que no o retirarse sin castigo ni humillación."},
+                    {"title": "Remitente real", "body": "Revisa la dirección completa y no solo el nombre que aparece en pantalla."},
+                    {"title": "Urgencia o amenaza", "body": "Los mensajes falsos suelen presionar para actuar antes de comprobar la información."},
+                    {"title": "Solicitud de datos", "body": "Una contraseña o código de verificación no debe entregarse mediante enlaces recibidos por mensaje."},
                 ),
             ),
             _choice(
                 "decision",
-                "Construye un acuerdo de equipo",
-                "Elige reglas que previenen presión y exposición.",
-                "Un acuerdo funciona cuando es claro, realista y puede revisarse entre todos.",
-                "Un equipo nuevo organizará su comunicación. ¿Qué propuesta protege mejor a sus integrantes?",
+                "Comprueba antes de ingresar",
+                "Elige una respuesta que evita actuar bajo presión.",
+                "No necesitas abrir el enlace para saber si un aviso es verdadero. Puedes entrar por la aplicación oficial o escribir manualmente la dirección que ya conoces.",
+                "Recibes un mensaje que anuncia el bloqueo inmediato de tu cuenta universitaria y pide iniciar sesión desde un enlace. ¿Qué haces?",
                 (
-                    _option("siempre-disponibles", "Todos deben responder a cualquier hora para demostrar compromiso.", "La disponibilidad permanente puede generar presión y no considera las circunstancias de cada persona."),
-                    _option("acuerdo-claro", "Definir horarios, un canal principal y pedir permiso antes de compartir contenido personal.", "Establece expectativas concretas y protege la privacidad desde el inicio.", recommended=True),
-                    _option("sin-reglas", "No acordar nada; cada persona sabrá qué hacer.", "Sin acuerdos es más difícil marcar un límite o resolver un malentendido."),
+                    _option("abrir-enlace", "Abrir el enlace y revisar si la página parece conocida.", "Una copia puede parecer auténtica. Abrirla y escribir datos aumenta el riesgo."),
+                    _option("canal-oficial", "No usar el enlace; entrar por el portal oficial conocido y consultar soporte si continúa la duda.", "Esta opción separa la comprobación del mensaje recibido y evita entregar credenciales.", recommended=True),
+                    _option("reenviar", "Reenviar el mensaje al grupo para que otras personas prueben primero.", "Reenviarlo amplía un posible engaño y expone a más personas."),
                 ),
+            ),
+            _video(
+                "Video Ecuador: prevén el phishing",
+                "Convierte las señales anteriores en una rutina de protección para tus cuentas.",
+                "El segundo video presenta medidas preventivas. A continuación revisarás privacidad y accesos, practicarás una negativa segura y ordenarás una red de respuesta para actuar sin compartir credenciales.",
+                "https://recursos.educacion.gob.ec/wp-content/uploads/Eugenia/Prevenir/PHISHING_PREVENIR.mp4",
+                "https://recursos.educacion.gob.ec/red/phishing-prevenir/",
             ),
             _item_activity(
                 "matching",
@@ -528,18 +571,11 @@ COURSE_UNITS = (
                 "Ordenaste una red gradual: prevención, confianza, orientación y respuesta urgente.",
                 privacy_note="Mantén nombres, teléfonos personales y detalles sensibles fuera de la plataforma.",
             ),
-            _video(
-                "Video: protege tu cuenta con un segundo paso",
-                "Comprende de forma visual por qué una contraseña no siempre es suficiente.",
-                "El video introduce una medida concreta de autocuidado digital que puedes activar antes de una situación de riesgo.",
-                "6nWOijDWOag",
-                "Computer Hoy",
-            ),
         ),
         "quiz": (
-            _quiz("¿Qué hace útil un acuerdo de equipo?", ("Que exija disponibilidad total", "Que sea claro, realista y revisable", "Que no se escriba"), 1),
-            _quiz("¿Qué protege el consentimiento digital?", ("Pedir permiso antes de compartir contenido", "Borrar después de reenviar", "Compartir solo en grupos cerrados"), 0),
-            _quiz("¿Qué configuración protege una cuenta aunque se conozca la contraseña?", ("Las etiquetas automáticas", "Una cuenta pública", "El segundo factor de autenticación"), 2),
+            _quiz("¿Qué conviene hacer con un enlace que exige iniciar sesión con urgencia?", ("Abrirlo para comprobar su diseño", "Entrar por el portal oficial conocido sin usar el enlace", "Reenviarlo para conseguir opiniones"), 1),
+            _quiz("¿Qué dato nunca se debe entregar por un enlace recibido en un mensaje?", ("La hora de una clase", "El nombre de una materia", "Una contraseña o código de verificación"), 2),
+            _quiz("¿Qué configuración protege una cuenta aunque se conozca la contraseña?", ("El segundo factor de autenticación", "Las etiquetas automáticas", "Una cuenta pública"), 0),
             *COMMON_QUIZ,
         ),
     },

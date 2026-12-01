@@ -17,7 +17,7 @@ from .models import (
 
 
 class CourseCatalogTests(SimpleTestCase):
-    def test_every_unit_contains_the_six_learning_experiences(self):
+    def test_every_unit_contains_two_separated_ecuadorian_videos(self):
         expected_types = {
             "video",
             "guided",
@@ -28,12 +28,24 @@ class CourseCatalogTests(SimpleTestCase):
         }
         self.assertEqual(len(COURSE_UNITS), 5)
         for unit in COURSE_UNITS:
-            self.assertEqual(len(unit["learning_items"]), 6)
+            learning_items = unit["learning_items"]
+            self.assertEqual(len(learning_items), 7)
             self.assertEqual(
-                {item["interaction_type"] for item in unit["learning_items"]},
+                {item["interaction_type"] for item in learning_items},
                 expected_types,
                 msg=unit["slug"],
             )
+            video_indexes = [
+                index
+                for index, item in enumerate(learning_items)
+                if item["interaction_type"] == "video"
+            ]
+            self.assertEqual(video_indexes, [0, 3], msg=unit["slug"])
+            for video_index in video_indexes:
+                config = learning_items[video_index]["interaction_config"]
+                self.assertEqual(config["source_country"], "Ecuador")
+                self.assertIn("recursos.educacion.gob.ec", config["video_url"])
+                self.assertIn("recursos.educacion.gob.ec", config["video_watch_url"])
 
     def test_units_have_specific_quizzes_and_no_free_text_interactions(self):
         question_sets = []
@@ -62,6 +74,7 @@ class CourseCatalogTests(SimpleTestCase):
             "video_watch_url",
             "video_title",
             "source_label",
+            "source_country",
         }
         for unit in COURSE_UNITS:
             self.assertEqual(len(unit["quiz"]), 5)

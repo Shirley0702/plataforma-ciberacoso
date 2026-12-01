@@ -17,19 +17,19 @@ Consultadas el 16 de julio de 2026.
 
 Los recursos deben revisarse antes de cada publicación institucional para confirmar que sus enlaces, alcance y canales de contacto continúan vigentes.
 
-## Microvideos del curso
+## Videos ecuatorianos del curso
 
-Revisados el 9 de noviembre de 2026. Se reproducen mediante el dominio de
-privacidad mejorada de YouTube, sin inicio automático. Cada experiencia incluye
-un resumen textual y puntos clave para no depender del contenido audiovisual.
+Revisados el 1 de diciembre de 2026. Los diez videos pertenecen al portal oficial
+de Recursos Educativos del Ministerio de Educación del Ecuador. Se reproducen
+sin inicio automático; cada unidad alterna dos videos con actividades relacionadas.
 
-- [La convivencia escolar también se enseña — Ministerio de Educación de Chile](https://www.youtube.com/watch?v=cfEJ1XRWMvk)
-- [Ciberbullying: prevención en redes, videojuegos y teléfonos — PantallasAmigas](https://www.youtube.com/watch?v=SEC_dOWFN5M)
-- [Privacidad, celulares y cuidado de la imagen — PantallasAmigas](https://www.youtube.com/watch?v=ELDlQj1aLmo)
-- [Convivir respetando las diferencias — recurso educativo de convivencia escolar](https://www.youtube.com/watch?v=xXL2LSyAqDY)
-- [Verificación en dos pasos — Computer Hoy](https://www.youtube.com/watch?v=6nWOijDWOag)
+- Autoridad: [El conflicto, una oportunidad](https://recursos.educacion.gob.ec/red/el-conflicto-una-oportunidad/) y [La violencia escolar](https://recursos.educacion.gob.ec/red/la-violencia-escolar/).
+- Pares: [¿Qué es el bullying?](https://recursos.educacion.gob.ec/red/que-es-el-bullying/) y [Acciones para evitar el acoso escolar](https://recursos.educacion.gob.ec/red/acciones-que-pueden-realizar-tus-estudiantes-para-evitar-el-acoso-escolar/).
+- Seguridad digital: [Reflexionando sobre el acoso escolar cibernético entre estudiantes](https://recursos.educacion.gob.ec/red/reflexionando-sobre-el-acoso-escolar-cibernetico-entre-estudiantes/) y [Stalking: prevenir](https://recursos.educacion.gob.ec/red/stalking-prevenir/).
+- Diversidad: [Somos personas únicas y diversas](https://recursos.educacion.gob.ec/red/video-somos-personas-unicas-y-diversas/) y [Desafiando estereotipos](https://recursos.educacion.gob.ec/red/desafiando-estereotipos/).
+- Prevención: [Phishing: conocer](https://recursos.educacion.gob.ec/red/phishing/) y [Phishing: prevenir](https://recursos.educacion.gob.ec/red/phishing-prevenir/).
 
 La disponibilidad, autoría visible y pertinencia de estos materiales externos
 deben comprobarse antes de cada publicación. Si un proveedor retira un video,
 el resumen accesible conserva el contenido esencial mientras se reemplaza la
-fuente desde el catálogo administrativo.
+fuente desde el catálogo del sistema.

@@ -36,6 +36,7 @@ export interface InteractionConfig {
   video_watch_url?: string
   video_title?: string
   source_label?: string
+  source_country?: string
 }
 
 export interface InteractionResponse {

@@ -50,7 +50,8 @@ const firstLesson: LearningItem = {
 const secondLesson: LearningItem = {
   ...firstLesson,
   id: 2,
-  title: 'Segunda experiencia',
+  title: 'Segundo video intermedio',
+  interaction_type: 'video',
   completed: true,
 }
 
@@ -96,6 +97,6 @@ describe('CoursePage', () => {
     await user.click(await screen.findByRole('button', { name: 'Completar experiencia actual' }))
     await waitFor(() => expect(mocks.updateCompletion).toHaveBeenCalledWith(firstLesson, true, {}))
     expect(screen.getByTestId('current-experience')).toHaveTextContent('Primera experiencia')
-    expect(screen.getByTestId('current-experience')).not.toHaveTextContent('Segunda experiencia')
+    expect(screen.getByTestId('current-experience')).not.toHaveTextContent('Segundo video intermedio')
   })
 })

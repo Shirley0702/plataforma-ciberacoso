@@ -7,7 +7,7 @@ const demoPassword = process.env.E2E_DEMO_PASSWORD
 async function expectAccessible(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .exclude('.video-frame iframe')
+    .exclude('.video-frame iframe, .video-frame video')
     .analyze()
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([])
 }
@@ -89,11 +89,11 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(page.getByText(/Las actividades no solicitan nombres ni relatos personales/)).toBeVisible()
   await page.getByRole('button', { name: 'Comenzar primera experiencia' }).click()
   await expect(page.locator('.learning-experience')).toHaveCount(1)
-  await page.getByRole('button', { name: /Experiencia 1 Video:/ }).click()
   await expect(page.getByText('Video para aprender')).toBeVisible()
   await expect(page.locator('.course-page')).toHaveClass(/course-theme-/)
-  await expect(page.locator('.video-frame iframe')).toHaveCount(1)
-  await expect(page.getByText(/no se reproduce automáticamente/)).toBeVisible()
+  await expect(page.locator('.video-frame video')).toHaveCount(1)
+  await expect(page.getByText('Contenido educativo de Ecuador.', { exact: false })).toBeVisible()
+  await expect(page.getByText(/se marcará como visto al llegar al final/)).toBeVisible()
   await expect(page.getByRole('checkbox')).toHaveCount(0)
   await expect(page.getByText(/Visto hasta el final|Ver hasta el final/)).toBeVisible()
   await expect(page.getByText(/resumen accesible/i)).toHaveCount(0)
