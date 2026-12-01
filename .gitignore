@@ -25,6 +25,8 @@ tmp/
 backups/
 frontend/playwright-report/
 frontend/test-results/
+frontend/public/assets/course-videos/audio/*.wav
+tools/course_videos/.render/
 
 # Editores y sistema
 .idea/
