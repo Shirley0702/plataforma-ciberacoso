@@ -1,78 +1,64 @@
-# Videos animados originales de CiberSegura
+# Videos narrativos originales de CiberSegura
 
 Este directorio contiene la fuente reproducible de diez videos educativos propios:
-dos para cada uno de los cinco módulos. La propuesta audiovisual utiliza personajes
-originales, escenarios universitarios ilustrados, narración continua y cambios de
-plano para explicar cada tema mediante una historia, no mediante diapositivas.
+dos para cada uno de los cinco módulos. Todos siguen el formato narrativo aprobado:
+historias ilustradas, personajes consistentes, escenarios universitarios ecuatorianos
+y voz neural de Ecuador.
 
-Los archivos todavía no están conectados al curso. Esta etapa permite revisar y
-aprobar primero el contenido audiovisual antes de modificar las experiencias.
-
-## Piloto narrativo en revisión
-
-El rediseño narrativo elimina completamente los textos incrustados, tarjetas,
-contadores, barras de progreso y movimientos continuos de cámara. El primer piloto
-utiliza 16 escenas ilustradas, una voz neural ecuatoriana y cortes que avanzan con
-la historia. Los subtítulos permanecen en un archivo WebVTT separado y no aparecen
-impresos sobre la imagen.
-
-Para regenerar este piloto:
-
-```powershell
-py -3.11 -m pip install -r tools/course_videos/requirements.txt
-py -3.11 tools/course_videos/prepare_narrative_pilot_assets.py
-py -3.11 tools/course_videos/narrate_narrative_pilot.py
-py -3.11 tools/course_videos/render_narrative_pilot.py
-```
-
-El piloto se conserva separado de los diez videos anteriores hasta recibir la
-aprobación visual y de voz. Después de esa aprobación, el mismo formato se aplicará
-a los cinco módulos.
+Los videos no contienen textos incrustados, tarjetas, contadores, barras de progreso
+ni movimientos continuos de cámara. Los subtítulos WebVTT son archivos separados y
+el reproductor puede mostrarlos únicamente cuando el usuario los activa.
 
 ## Catálogo
 
 | Módulo | Videos | Duración total aproximada |
 | --- | ---: | ---: |
-| Autoridad | 2 | 18 minutos |
-| Pares | 2 | 18 minutos |
-| Seguridad digital | 2 | 18 minutos |
-| Diversidad | 2 | 18 minutos |
-| Prevención | 2 | 18 minutos |
+| Relaciones de autoridad | 2 | 14,5 minutos |
+| Convivencia entre pares | 2 | 14,5 minutos |
+| Seguridad digital | 2 | 15 minutos |
+| Diversidad y respeto | 2 | 15 minutos |
+| Prevención digital | 2 | 15,5 minutos |
 
-Cada video contiene 14 capítulos narrativos y 42 escenas visuales. La duración
-individual se valida automáticamente y debe permanecer entre 7 y 10 minutos.
+Cada video contiene 16 escenas y dura entre 7 y 10 minutos. El catálogo completo
+suma aproximadamente 75 minutos.
 
 ## Estructura
 
-- `scripts/`: guiones narrativos y planificación visual por capítulo.
-- `prepare_animation_assets.py`: separa los atlas originales en poses y fondos.
-- `narrate_animated_videos.ps1`: genera la narración temporal en español.
-- `render_animated_videos.py`: compone video, audio, movimiento, póster y subtítulos.
-- `frontend/public/assets/course-videos/animated/`: resultados y recursos visuales.
+- `scripts/`: contenido pedagógico base de los cinco módulos.
+- `narrative_scripts/`: guiones finales sincronizados con las 16 escenas.
+- `build_narrative_scripts.py`: construye los nueve guiones derivados.
+- `prepare_narrative_assets.py`: separa cada atlas 2×2 en cuatro escenas 16:9.
+- `narrate_narrative_videos.py`: genera la voz `es-EC-AndreaNeural`.
+- `render_narrative_videos.py`: compone video, audio, póster y subtítulos.
+- `frontend/public/assets/course-videos/narrative/`: recursos y resultados finales.
 
 ## Regenerar
 
-Desde la raíz del repositorio, en Windows:
+Desde la raíz del repositorio:
 
 ```powershell
-py -3.11 tools/course_videos/prepare_animation_assets.py
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/course_videos/narrate_animated_videos.ps1
-py -3.11 tools/course_videos/render_animated_videos.py
-py -3.11 tools/course_videos/render_animated_videos.py --clean-audio
+py -3.11 -m pip install -r tools/course_videos/requirements.txt
+py -3.11 tools/course_videos/build_narrative_scripts.py
+py -3.11 tools/course_videos/prepare_narrative_assets.py
+py -3.11 tools/course_videos/narrate_narrative_videos.py
+py -3.11 tools/course_videos/render_narrative_videos.py
+py -3.11 tools/course_videos/render_narrative_videos.py --clean-audio
 ```
 
-También se puede renderizar únicamente un video:
+Para procesar únicamente un video:
 
 ```powershell
-py -3.11 tools/course_videos/render_animated_videos.py --only autoridad-limites-animado
+py -3.11 tools/course_videos/prepare_narrative_assets.py --only autoridad-limites-narrativo
+py -3.11 tools/course_videos/narrate_narrative_videos.py --only autoridad-limites-narrativo
+py -3.11 tools/course_videos/render_narrative_videos.py --only autoridad-limites-narrativo
 ```
 
 ## Especificación
 
 - Duración: entre 7 y 10 minutos por video.
 - Resolución: 1280 × 720, relación 16:9.
-- Video: H.264, MP4, 15 FPS y reproducción progresiva.
-- Audio: AAC y narración en español latinoamericano.
-- Accesibilidad: archivo WebVTT con 14 bloques de subtítulos por video.
-- Identidad: paleta diferenciada para cada módulo.
+- Video: H.264, MP4, 30 FPS y reproducción progresiva.
+- Audio: AAC, voz neural ecuatoriana y ritmo conversacional.
+- Accesibilidad: 16 bloques de subtítulos WebVTT por video.
+- Visual: 16 escenas completas sin texto o interfaz incrustada.
 - Contenido: guiones, personajes e ilustraciones originales para CiberSegura.

@@ -1,0 +1,73 @@
+{
+  "slug": "digital-control-narrativo",
+  "title": "Recuperar el control después de un incidente digital",
+  "module": "Seguridad digital",
+  "voice": "es-EC-AndreaNeural",
+  "rate": "+0%",
+  "scenes": [
+    {
+      "image": "scene-01.jpg",
+      "narration": "El teléfono de Killa comienza a llenarse de preguntas: dónde está, con quién habla y por qué tardó en responder. Al principio parecen mensajes de preocupación. Después aparecen exigencias, comprobaciones y enojo. Esta historia ayuda a reconocer cuándo una herramienta de comunicación se transforma en una forma de control y cómo recuperar seguridad sin borrar información importante ni aumentar el riesgo."
+    },
+    {
+      "image": "scene-02.jpg",
+      "narration": "Killa descubre una pista importante: respira y actúa en un orden seguro. Killa recibe una alerta de inicio de sesión que no reconoce. Casi al mismo tiempo, una amistad le pregunta por un mensaje extraño enviado desde su cuenta. La urgencia puede provocar respuestas desordenadas. En lugar de discutir con quien pudo entrar, decide seguir un orden: proteger acceso, conservar evidencia, reportar y buscar apoyo."
+    },
+    {
+      "image": "scene-03.jpg",
+      "narration": "En la siguiente escena, Killa observa algo concreto: no recuperes una cuenta desde un equipo sospechoso. Si existe la posibilidad de que un dispositivo esté comprometido, utiliza otro equipo conocido para cambiar credenciales. Evita redes públicas durante la recuperación. Actualiza el sistema y revisa aplicaciones instaladas. Esta precaución impide que una nueva contraseña sea capturada inmediatamente. Si no tienes otro equipo, solicita apoyo técnico antes de continuar."
+    },
+    {
+      "image": "scene-04.jpg",
+      "narration": "La historia cambia cuando Killa reconoce esto: el correo suele abrir la puerta a otras cuentas. Muchas plataformas permiten recuperar contraseñas mediante el correo. Por eso Killa protege primero su cuenta principal con una clave nueva, extensa y única. Después revisa reglas de reenvío y datos de recuperación. Si una persona controla el correo, puede solicitar cambios en otras cuentas incluso cuando las contraseñas de esas plataformas todavía parecen seguras."
+    },
+    {
+      "image": "scene-05.jpg",
+      "narration": "Aquí aparece una idea que Killa puede usar: cambiar la clave no siempre desconecta todos los equipos. En la sección de seguridad, Killa revisa dispositivos y sesiones activas. Cierra las que no reconoce y, si existe la opción, selecciona cerrar todas. También elimina aplicaciones conectadas que ya no utiliza. Guarda una captura de los accesos sospechosos antes de cerrarlos, porque la ubicación aproximada y la hora pueden ayudar a entender lo ocurrido."
+    },
+    {
+      "image": "scene-06.jpg",
+      "narration": "Killa descubre una pista importante: una clave robada no debería ser suficiente. Después de recuperar el acceso, activa un segundo factor mediante una aplicación autenticadora cuando esté disponible. Guarda los códigos de respaldo fuera del teléfono. Si recibes solicitudes de aprobación que no iniciaste, recházalas y vuelve a revisar la cuenta. Nunca compartas un código aunque alguien diga pertenecer al soporte técnico de la plataforma."
+    },
+    {
+      "image": "scene-07.jpg",
+      "narration": "En la siguiente escena, Killa observa algo concreto: captura completa, fecha, usuario y enlace. Killa guarda alertas, correos de cambio, mensajes enviados y perfiles relacionados. Las capturas incluyen la pantalla completa y la fecha. También copia enlaces cuando existen. No edita el contenido original. Una carpeta privada y ordenada evita buscar información en medio de la tensión y permite explicar la secuencia a soporte o a una persona orientadora."
+    },
+    {
+      "image": "scene-08.jpg",
+      "narration": "La historia cambia cuando Killa reconoce esto: mi cuenta fue utilizada; no abras mensajes recientes. Si desde la cuenta se enviaron enlaces o solicitudes, publica o envía un aviso breve desde un canal recuperado: mi cuenta fue utilizada sin permiso; no abras los mensajes recientes. No necesitas describir información privada. El objetivo es detener nuevas consecuencias, no convertir el incidente en una explicación pública que pueda ser copiada o malinterpretada."
+    },
+    {
+      "image": "scene-09.jpg",
+      "narration": "Aquí aparece una idea que Killa puede usar: usa ayuda y soporte, no enlaces enviados por desconocidos. Killa entra directamente al centro de ayuda escribiendo la dirección conocida, no mediante un enlace recibido. Describe el acceso no autorizado y adjunta únicamente la evidencia solicitada. Anota el número del caso. Si la cuenta pertenece a la universidad, también informa al área tecnológica mediante el canal institucional verificado."
+    },
+    {
+      "image": "scene-10.jpg",
+      "narration": "Killa descubre una pista importante: pagar no garantiza que una copia desaparezca. Si alguien amenaza con publicar contenido a cambio de dinero, más imágenes o una conversación privada, evita negociar bajo presión. Pagar no elimina copias ni impide nuevas exigencias. Conserva el mensaje, bloquea cuando sea seguro y busca orientación especializada. Una persona de confianza puede acompañarte mientras proteges cuentas y evalúas canales de reporte."
+    },
+    {
+      "image": "scene-11.jpg",
+      "narration": "En la siguiente escena, Killa observa algo concreto: una credencial reutilizada crea una cadena de riesgo. Killa recuerda que utilizó una contraseña parecida en dos servicios. Las cambia de inmediato y revisa sus sesiones. Los atacantes suelen probar credenciales filtradas en distintas plataformas. Un gestor de contraseñas permite utilizar claves únicas sin memorizarlas todas. Prioriza correo, almacenamiento, redes, banca y servicios académicos."
+    },
+    {
+      "image": "scene-12.jpg",
+      "narration": "La historia cambia cuando Killa reconoce esto: correo alternativo, teléfono y preguntas de seguridad. Recuperar el acceso no basta si alguien agregó su propio correo o teléfono. Killa revisa todos los datos de recuperación, elimina los desconocidos y actualiza preguntas de seguridad. También comprueba filtros que puedan ocultar mensajes de soporte. Estas modificaciones silenciosas permiten que otra persona vuelva a entrar después de que todo parece resuelto."
+    },
+    {
+      "image": "scene-13.jpg",
+      "narration": "Aquí aparece una idea que Killa puede usar: una persona puede leer instrucciones mientras tú actúas. Durante un incidente es difícil concentrarse. Killa llama a una amistad para que lea los pasos, anote números de caso y confirme que no olvida ninguna cuenta. La persona no necesita ver el contenido privado. Distribuir tareas prácticas reduce errores y ayuda a mantener la calma sin quitarle a Killa el control de sus decisiones."
+    },
+    {
+      "image": "scene-14.jpg",
+      "narration": "Killa descubre una pista importante: seguridad también significa recuperación. Cuando la situación se estabiliza, Killa registra qué permitió el acceso, qué medidas funcionaron y qué debe mejorar. Actualiza copias de respaldo y contactos de recuperación. No se culpa por haber confiado o cometido un error. La seguridad absoluta no existe; una buena preparación reduce el impacto y permite recuperar control con mayor rapidez."
+    },
+    {
+      "image": "scene-15.jpg",
+      "narration": "En la siguiente escena, Killa observa algo concreto: acceso, evidencia, reporte y apoyo. Ante un incidente, utiliza un dispositivo confiable, protege primero el correo, cambia claves, cierra sesiones y activa un segundo factor. Conserva evidencia privada, avisa a contactos, reporta por canales oficiales y no negocies con amenazas. Revisa otras cuentas y datos de recuperación. Actuar en orden transforma la urgencia en pasos concretos y recuperables."
+    },
+    {
+      "image": "scene-16.jpg",
+      "narration": "Killa aprende que la disponibilidad permanente no es una obligación. Puede revisar permisos, cerrar sesiones, cambiar accesos y pedir apoyo antes de realizar cambios que puedan provocar una reacción. También puede guardar evidencia completa en un lugar seguro. Recuperar privacidad se hace con un plan, no con culpa. La tecnología debe ampliar posibilidades, no reducir la libertad de una persona."
+    }
+  ]
+}
