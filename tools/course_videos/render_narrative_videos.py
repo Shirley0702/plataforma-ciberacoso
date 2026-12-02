@@ -17,7 +17,6 @@ PUBLIC_DIRECTORY = ROOT / "frontend" / "public" / "assets" / "course-videos" / "
 SCENE_DIRECTORY = PUBLIC_DIRECTORY / "scenes"
 AUDIO_DIRECTORY = PUBLIC_DIRECTORY / "audio"
 VIDEO_DIRECTORY = PUBLIC_DIRECTORY / "videos"
-CAPTION_DIRECTORY = PUBLIC_DIRECTORY / "captions"
 POSTER_DIRECTORY = PUBLIC_DIRECTORY / "posters"
 RENDER_DIRECTORY = TOOLS_DIRECTORY / ".narrative-render"
 MANIFEST_PATH = PUBLIC_DIRECTORY / "narrative-video-manifest.json"
@@ -36,14 +35,6 @@ def wav_duration(path: Path) -> float:
         return audio.getnframes() / audio.getframerate()
 
 
-def timestamp(seconds: float) -> str:
-    milliseconds = round(seconds * 1000)
-    hours, remainder = divmod(milliseconds, 3_600_000)
-    minutes, remainder = divmod(remainder, 60_000)
-    secs, millis = divmod(remainder, 1000)
-    return f"{hours:02d}:{minutes:02d}:{secs:02d}.{millis:03d}"
-
-
 def load_videos(selected_slug: str | None) -> list[dict]:
     videos = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(SCRIPT_DIRECTORY.glob("*.json"))]
     if selected_slug:
@@ -51,23 +42,6 @@ def load_videos(selected_slug: str | None) -> list[dict]:
         if not videos:
             raise ValueError(f"No existe el video {selected_slug}.")
     return videos
-
-
-def create_captions(data: dict, durations: list[float]) -> Path:
-    cues = ["WEBVTT", ""]
-    elapsed = 0.0
-    for index, (scene, duration) in enumerate(zip(data["scenes"], durations), start=1):
-        spoken_duration = max(duration - PAUSE_SECONDS, 0.1)
-        cues.extend((
-            str(index),
-            f"{timestamp(elapsed)} --> {timestamp(elapsed + spoken_duration)}",
-            scene["narration"],
-            "",
-        ))
-        elapsed += duration
-    output_path = CAPTION_DIRECTORY / f"{data['slug']}.vtt"
-    output_path.write_text("\n".join(cues), encoding="utf-8")
-    return output_path
 
 
 def render_video(data: dict) -> dict:
@@ -128,7 +102,6 @@ def render_video(data: dict) -> dict:
 
     poster_path = POSTER_DIRECTORY / f"{slug}.jpg"
     shutil.copy2(source_scene_directory / data["scenes"][0]["image"], poster_path)
-    caption_path = create_captions(data, durations)
     shutil.rmtree(render_directory, ignore_errors=True)
     print(
         f"Video renderizado: {slug} · {total_duration / 60:.2f} min · "
@@ -142,7 +115,6 @@ def render_video(data: dict) -> dict:
         "duration_seconds": round(total_duration, 2),
         "scene_count": EXPECTED_SCENES,
         "video": output_path.relative_to(ROOT).as_posix(),
-        "captions": caption_path.relative_to(ROOT).as_posix(),
         "poster": poster_path.relative_to(ROOT).as_posix(),
     }
 
@@ -156,7 +128,7 @@ def main() -> None:
         shutil.rmtree(AUDIO_DIRECTORY, ignore_errors=True)
         print("Audios intermedios eliminados.", flush=True)
         return
-    for directory in (VIDEO_DIRECTORY, CAPTION_DIRECTORY, POSTER_DIRECTORY):
+    for directory in (VIDEO_DIRECTORY, POSTER_DIRECTORY):
         directory.mkdir(parents=True, exist_ok=True)
     results = [render_video(video) for video in load_videos(arguments.only)]
     existing: dict[str, dict] = {}

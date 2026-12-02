@@ -5,9 +5,8 @@ dos para cada uno de los cinco módulos. Todos siguen el formato narrativo aprob
 historias ilustradas, personajes consistentes, escenarios universitarios ecuatorianos
 y voz neural de Ecuador.
 
-Los videos no contienen textos incrustados, tarjetas, contadores, barras de progreso
-ni movimientos continuos de cámara. Los subtítulos WebVTT son archivos separados y
-el reproductor puede mostrarlos únicamente cuando el usuario los activa.
+Los videos no contienen textos incrustados, tarjetas, contadores, barras de progreso,
+subtítulos ni movimientos continuos de cámara.
 
 ## Catálogo
 
@@ -29,7 +28,7 @@ suma aproximadamente 75 minutos.
 - `build_narrative_scripts.py`: construye los nueve guiones derivados.
 - `prepare_narrative_assets.py`: separa cada atlas 2×2 en cuatro escenas 16:9.
 - `narrate_narrative_videos.py`: genera la voz `es-EC-AndreaNeural`.
-- `render_narrative_videos.py`: compone video, audio, póster y subtítulos.
+- `render_narrative_videos.py`: compone video, audio y póster.
 - `frontend/public/assets/course-videos/narrative/`: recursos y resultados finales.
 
 ## Regenerar
@@ -59,6 +58,5 @@ py -3.11 tools/course_videos/render_narrative_videos.py --only autoridad-limites
 - Resolución: 1280 × 720, relación 16:9.
 - Video: H.264, MP4, 30 FPS y reproducción progresiva.
 - Audio: AAC, voz neural ecuatoriana y ritmo conversacional.
-- Accesibilidad: 16 bloques de subtítulos WebVTT por video.
 - Visual: 16 escenas completas sin texto o interfaz incrustada.
 - Contenido: guiones, personajes e ilustraciones originales para CiberSegura.

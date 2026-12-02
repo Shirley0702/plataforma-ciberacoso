@@ -10,7 +10,6 @@
       "duration_seconds": 443.16,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/autoridad-apoyo-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/autoridad-apoyo-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/autoridad-apoyo-narrativo.jpg"
     },
     {
@@ -20,7 +19,6 @@
       "duration_seconds": 426.14,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/autoridad-limites-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/autoridad-limites-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/autoridad-limites-narrativo.jpg"
     },
     {
@@ -30,7 +28,6 @@
       "duration_seconds": 452.28,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/digital-consentimiento-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/digital-consentimiento-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/digital-consentimiento-narrativo.jpg"
     },
     {
@@ -40,7 +37,6 @@
       "duration_seconds": 454.99,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/digital-control-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/digital-control-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/digital-control-narrativo.jpg"
     },
     {
@@ -50,7 +46,6 @@
       "duration_seconds": 448.44,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/diversidad-apoyo-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/diversidad-apoyo-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/diversidad-apoyo-narrativo.jpg"
     },
     {
@@ -60,7 +55,6 @@
       "duration_seconds": 458.5,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/diversidad-derechos-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/diversidad-derechos-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/diversidad-derechos-narrativo.jpg"
     },
     {
@@ -70,7 +64,6 @@
       "duration_seconds": 444.91,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/pares-apoyo-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/pares-apoyo-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/pares-apoyo-narrativo.jpg"
     },
     {
@@ -80,7 +73,6 @@
       "duration_seconds": 433.78,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/pares-presion-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/pares-presion-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/pares-presion-narrativo.jpg"
     },
     {
@@ -90,7 +82,6 @@
       "duration_seconds": 459.48,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/prevencion-cuentas-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/prevencion-cuentas-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/prevencion-cuentas-narrativo.jpg"
     },
     {
@@ -100,7 +91,6 @@
       "duration_seconds": 465.62,
       "scene_count": 16,
       "video": "frontend/public/assets/course-videos/narrative/videos/prevencion-phishing-narrativo.mp4",
-      "captions": "frontend/public/assets/course-videos/narrative/captions/prevencion-phishing-narrativo.vtt",
       "poster": "frontend/public/assets/course-videos/narrative/posters/prevencion-phishing-narrativo.jpg"
     }
   ]

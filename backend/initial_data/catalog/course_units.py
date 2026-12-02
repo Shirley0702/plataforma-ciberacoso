@@ -34,7 +34,6 @@ def _video(
         "interaction_config": {
             "video_url": f"{asset_root}/videos/{asset_slug}.mp4",
             "poster_url": f"{asset_root}/posters/{asset_slug}.jpg",
-            "captions_url": f"{asset_root}/captions/{asset_slug}.vtt",
             "video_title": title,
             "source_label": "Producción original CiberSegura",
             "source_country": "Ecuador",

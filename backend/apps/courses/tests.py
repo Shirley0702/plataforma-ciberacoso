@@ -54,8 +54,7 @@ class CourseCatalogTests(SimpleTestCase):
                 self.assertEqual(config["source_label"], "Producción original CiberSegura")
                 self.assertTrue(config["video_url"].startswith("/assets/course-videos/narrative/videos/"))
                 self.assertTrue(config["poster_url"].startswith("/assets/course-videos/narrative/posters/"))
-                self.assertTrue(config["captions_url"].startswith("/assets/course-videos/narrative/captions/"))
-                for asset_key in ("video_url", "poster_url", "captions_url"):
+                for asset_key in ("video_url", "poster_url"):
                     asset_path = (
                         Path(__file__).resolve().parents[3]
                         / "frontend"
@@ -90,7 +89,6 @@ class CourseCatalogTests(SimpleTestCase):
             "video_url",
             "video_watch_url",
             "poster_url",
-            "captions_url",
             "video_title",
             "source_label",
             "source_country",

@@ -95,10 +95,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(courseVideo).toHaveCount(1)
   await expect(courseVideo).toHaveAttribute('src', /\/assets\/course-videos\/narrative\/videos\/.+\.mp4$/)
   await expect(courseVideo).toHaveAttribute('poster', /\/assets\/course-videos\/narrative\/posters\/.+\.jpg$/)
-  await expect(courseVideo.locator('track[kind="captions"]')).toHaveAttribute(
-    'src',
-    /\/assets\/course-videos\/narrative\/captions\/.+\.vtt$/,
-  )
+  await expect(courseVideo.locator('track')).toHaveCount(0)
   await expect(page.getByText('Producción original CiberSegura · Ecuador.', { exact: false })).toBeVisible()
   await expect(page.getByText(/se marcará como visto al llegar al final/i)).toBeVisible()
   await expect(page.getByRole('checkbox')).toHaveCount(0)
