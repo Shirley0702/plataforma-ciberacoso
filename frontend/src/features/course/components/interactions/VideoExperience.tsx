@@ -107,18 +107,29 @@ export function VideoExperience({
           <video
             src={trackedVideoUrl}
             title={config.video_title ?? 'Video educativo'}
+            poster={config.poster_url}
             controls
             playsInline
             preload="metadata"
             onEnded={completeNativeVideo}
             onError={() => setTrackingError('No se pudo cargar el video. Comprueba tu conexión e inténtalo nuevamente.')}
-          />
+          >
+            {config.captions_url && (
+              <track
+                default
+                kind="captions"
+                src={config.captions_url}
+                srcLang="es"
+                label="Español"
+              />
+            )}
+          </video>
         )}
       </div>
       <div className="video-meta">
         <p>
           {config.source_country
-            ? `Contenido educativo de ${config.source_country}. El video se marcará como visto al llegar al final.`
+            ? `${config.source_label ?? 'Contenido educativo'} · ${config.source_country}. Se marcará como visto al llegar al final.`
             : 'El video no se reproduce automáticamente y utiliza el modo de privacidad mejorada de YouTube.'}
         </p>
         {config.video_watch_url && (

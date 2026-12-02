@@ -91,9 +91,16 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(page.locator('.learning-experience')).toHaveCount(1)
   await expect(page.getByText('Video para aprender')).toBeVisible()
   await expect(page.locator('.course-page')).toHaveClass(/course-theme-/)
-  await expect(page.locator('.video-frame video')).toHaveCount(1)
-  await expect(page.getByText('Contenido educativo de Ecuador.', { exact: false })).toBeVisible()
-  await expect(page.getByText(/se marcará como visto al llegar al final/)).toBeVisible()
+  const courseVideo = page.locator('.video-frame video')
+  await expect(courseVideo).toHaveCount(1)
+  await expect(courseVideo).toHaveAttribute('src', /\/assets\/course-videos\/narrative\/videos\/.+\.mp4$/)
+  await expect(courseVideo).toHaveAttribute('poster', /\/assets\/course-videos\/narrative\/posters\/.+\.jpg$/)
+  await expect(courseVideo.locator('track[kind="captions"]')).toHaveAttribute(
+    'src',
+    /\/assets\/course-videos\/narrative\/captions\/.+\.vtt$/,
+  )
+  await expect(page.getByText('Producción original CiberSegura · Ecuador.', { exact: false })).toBeVisible()
+  await expect(page.getByText(/se marcará como visto al llegar al final/i)).toBeVisible()
   await expect(page.getByRole('checkbox')).toHaveCount(0)
   await expect(page.getByText(/Visto hasta el final|Ver hasta el final/)).toBeVisible()
   await expect(page.getByText(/resumen accesible/i)).toHaveCount(0)

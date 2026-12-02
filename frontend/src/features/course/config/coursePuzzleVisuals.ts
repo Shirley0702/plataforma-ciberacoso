@@ -12,7 +12,8 @@ interface CourseVisualIdentity {
   folder: string
   guidedImage: string
   subject: string
-  videoCue: string
+  conceptVideoCue: string
+  responseVideoCue: string
 }
 
 const COURSE_VISUAL_IDENTITIES: Record<string, CourseVisualIdentity> = {
@@ -20,31 +21,36 @@ const COURSE_VISUAL_IDENTITIES: Record<string, CourseVisualIdentity> = {
     folder: 'authority',
     guidedImage: 'authority-v3.jpg',
     subject: 'límites, apoyo y decisiones ante relaciones de autoridad',
-    videoCue: 'Compara una corrección centrada en el trabajo, un ataque personal y una presión mediante notas u oportunidades.',
+    conceptVideoCue: 'Ana compara una tutoría con criterios y preguntas frente a otra que usa exposición pública y presión.',
+    responseVideoCue: 'Ana recupera calma, ordena hechos, pregunta por la confidencialidad y elige acompañamiento.',
   },
   'acoso-horizontal': {
     folder: 'peers',
     guidedImage: 'peers-v2.jpg',
     subject: 'presión de grupo, apoyo privado y participación entre pares',
-    videoCue: 'Observa cómo reenviar, participar o guardar silencio cambia el efecto de una acción grupal.',
+    conceptVideoCue: 'Mateo reconoce un patrón al observar repetición, poder grupal, consentimiento e impacto.',
+    responseVideoCue: 'Mateo no reenvía, se acerca en privado, pregunta qué apoyo se desea y acompaña sin decidir.',
   },
   'acoso-tecnologico': {
     folder: 'digital-safety',
     guidedImage: 'digital-safety-v2.jpg',
     subject: 'privacidad, consentimiento y recuperación del control digital',
-    videoCue: 'Antes de publicar o reenviar, comprueba el consentimiento, el alcance y las opciones de apoyo.',
+    conceptVideoCue: 'Killa pregunta si existe permiso claro, si incluye esa audiencia y si puede retirarse.',
+    responseVideoCue: 'Killa usa un dispositivo confiable, protege el correo, cierra sesiones y conserva evidencia.',
   },
   'acoso-vulnerabilidad': {
     folder: 'diversity',
     guidedImage: 'diversity-v2.jpg',
     subject: 'trato digno, diversidad y participación inclusiva',
-    videoCue: 'Mira la conducta y su efecto: apoyar también significa no decidir ni hablar por otra persona.',
+    conceptVideoCue: 'Sam observa acceso, privacidad y participación sin hacer suposiciones sobre una identidad.',
+    responseVideoCue: 'Sam recibe apoyo cuando devuelven su turno, consultan en privado y reparan la oportunidad perdida.',
   },
   'fundamentos-preventivos': {
     folder: 'prevention',
     guidedImage: 'prevention-v2.jpg',
     subject: 'acuerdos, límites y autocuidado preventivo',
-    videoCue: 'Relaciona los acuerdos cotidianos con una convivencia más clara, segura y respetuosa.',
+    conceptVideoCue: 'Diego revisa remitente, urgencia, enlace y solicitud antes de abrir o responder un mensaje.',
+    responseVideoCue: 'Diego combina claves únicas, segundo factor, recuperación actualizada y revisión mensual.',
   },
 }
 
@@ -75,9 +81,11 @@ export function getCoursePuzzleVisual(
     ? `/assets/course-puzzles/${identity.guidedImage}`
     : `/assets/course-puzzles/${identity.folder}/${FILE_NAME_BY_KIND[kind]}-v2.jpg`
 
+  const usesConceptVideo = kind === 'guided' || kind === 'decision'
+
   return {
     src: fileName,
     alt: `${VISUAL_DESCRIPTION[kind]} sobre ${identity.subject}.`,
-    videoCue: identity.videoCue,
+    videoCue: usesConceptVideo ? identity.conceptVideoCue : identity.responseVideoCue,
   }
 }

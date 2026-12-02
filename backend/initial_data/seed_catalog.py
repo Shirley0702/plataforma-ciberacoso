@@ -3,7 +3,14 @@ import os
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
-from apps.courses.models import CourseUnit, Lesson, ModuleQuizOption, ModuleQuizQuestion
+from apps.courses.models import (
+    Certificate,
+    CourseUnit,
+    Lesson,
+    ModuleQuizAttempt,
+    ModuleQuizOption,
+    ModuleQuizQuestion,
+)
 from apps.diagnostics.models import DiagnosticOption, DiagnosticQuestion
 from apps.resources.models import OrientationResource
 from apps.users.models import UserProfile
@@ -78,22 +85,38 @@ class SeedInitialDataCommand(BaseCommand):
                 },
             )
             kept_lesson_ids = []
+            unit_content_changed = False
             for lesson_order, item in enumerate(unit_data["learning_items"], start=1):
+                lesson_defaults = {
+                    "title": item["title"],
+                    "summary": item["summary"],
+                    "content": item["content"],
+                    "interaction_type": item["interaction_type"],
+                    "duration_minutes": item["duration"],
+                    "interaction_prompt": item["interaction_prompt"],
+                    "interaction_config": item["interaction_config"],
+                }
+                previous_lesson = Lesson.objects.filter(
+                    unit=unit,
+                    order=lesson_order,
+                ).first()
+                lesson_changed = previous_lesson is not None and any(
+                    getattr(previous_lesson, field) != value
+                    for field, value in lesson_defaults.items()
+                )
                 lesson, _ = Lesson.objects.update_or_create(
                     unit=unit,
                     order=lesson_order,
-                    defaults={
-                        "title": item["title"],
-                        "summary": item["summary"],
-                        "content": item["content"],
-                        "interaction_type": item["interaction_type"],
-                        "duration_minutes": item["duration"],
-                        "interaction_prompt": item["interaction_prompt"],
-                        "interaction_config": item["interaction_config"],
-                    },
+                    defaults=lesson_defaults,
                 )
+                if lesson_changed:
+                    lesson.progress.all().delete()
+                    unit_content_changed = True
                 kept_lesson_ids.append(lesson.id)
             unit.lessons.exclude(id__in=kept_lesson_ids).delete()
+            if unit_content_changed:
+                ModuleQuizAttempt.objects.filter(unit=unit).delete()
+                Certificate.objects.filter(unit=unit).delete()
 
         CourseUnit.objects.exclude(order__in=active_unit_orders).update(active=False)
         self._seed_quizzes()

@@ -18,4 +18,13 @@ describe('recursos visuales de los puzzles', () => {
     ]))
     expect(sources.every((source) => /-v\d+\.jpg$/.test(source))).toBe(true)
   })
+
+  it('muestra la pista del video que corresponde a cada bloque de actividades', () => {
+    const conceptCue = getCoursePuzzleVisual('acoso-tecnologico', 'decision').videoCue
+    const responseCue = getCoursePuzzleVisual('acoso-tecnologico', 'matching').videoCue
+
+    expect(conceptCue).toContain('permiso claro')
+    expect(responseCue).toContain('protege el correo')
+    expect(conceptCue).not.toBe(responseCue)
+  })
 })

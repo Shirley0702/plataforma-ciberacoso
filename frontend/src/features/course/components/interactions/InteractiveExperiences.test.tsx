@@ -227,17 +227,18 @@ describe('experiencias interactivas del curso', () => {
     delete window.YT
   })
 
-  it('marca un video oficial de Ecuador al finalizar la reproducción nativa', async () => {
+  it('carga un video narrativo local con portada y subtítulos y lo marca al finalizar', async () => {
     const onCompletion = vi.fn().mockResolvedValue(undefined)
 
-    render(
+    const { container } = render(
       <VideoExperience
         viewingPrompt="Mira el video completo antes de continuar."
         config={{
-          video_url: 'https://recursos.educacion.gob.ec/video-ecuador.mp4',
-          video_watch_url: 'https://recursos.educacion.gob.ec/red/recurso-ecuador/',
-          video_title: 'Recurso educativo ecuatoriano',
-          source_label: 'Ministerio de Educación del Ecuador',
+          video_url: '/assets/course-videos/narrative/videos/autoridad-limites-narrativo.mp4',
+          poster_url: '/assets/course-videos/narrative/posters/autoridad-limites-narrativo.jpg',
+          captions_url: '/assets/course-videos/narrative/captions/autoridad-limites-narrativo.vtt',
+          video_title: 'Cuando una corrección deja de enseñar',
+          source_label: 'Producción original CiberSegura',
           source_country: 'Ecuador',
         }}
         completed={false}
@@ -246,9 +247,14 @@ describe('experiencias interactivas del curso', () => {
       />,
     )
 
-    const video = screen.getByTitle('Recurso educativo ecuatoriano')
+    const video = screen.getByTitle('Cuando una corrección deja de enseñar')
     expect(video.tagName).toBe('VIDEO')
-    expect(screen.getByText(/Contenido educativo de Ecuador/)).toBeInTheDocument()
+    expect(video).toHaveAttribute('poster', '/assets/course-videos/narrative/posters/autoridad-limites-narrativo.jpg')
+    expect(container.querySelector('track')).toHaveAttribute(
+      'src',
+      '/assets/course-videos/narrative/captions/autoridad-limites-narrativo.vtt',
+    )
+    expect(screen.getByText(/Producción original CiberSegura · Ecuador/)).toBeInTheDocument()
     fireEvent.ended(video)
     await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, { watched: true }))
   })

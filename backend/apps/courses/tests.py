@@ -1,5 +1,11 @@
+import os
+from io import StringIO
+from pathlib import Path
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -11,13 +17,14 @@ from .models import (
     CourseProgress,
     CourseUnit,
     Lesson,
+    ModuleQuizAttempt,
     ModuleQuizOption,
     ModuleQuizQuestion,
 )
 
 
 class CourseCatalogTests(SimpleTestCase):
-    def test_every_unit_contains_two_separated_ecuadorian_videos(self):
+    def test_every_unit_contains_two_separated_original_narrative_videos(self):
         expected_types = {
             "video",
             "guided",
@@ -44,8 +51,18 @@ class CourseCatalogTests(SimpleTestCase):
             for video_index in video_indexes:
                 config = learning_items[video_index]["interaction_config"]
                 self.assertEqual(config["source_country"], "Ecuador")
-                self.assertIn("recursos.educacion.gob.ec", config["video_url"])
-                self.assertIn("recursos.educacion.gob.ec", config["video_watch_url"])
+                self.assertEqual(config["source_label"], "Producción original CiberSegura")
+                self.assertTrue(config["video_url"].startswith("/assets/course-videos/narrative/videos/"))
+                self.assertTrue(config["poster_url"].startswith("/assets/course-videos/narrative/posters/"))
+                self.assertTrue(config["captions_url"].startswith("/assets/course-videos/narrative/captions/"))
+                for asset_key in ("video_url", "poster_url", "captions_url"):
+                    asset_path = (
+                        Path(__file__).resolve().parents[3]
+                        / "frontend"
+                        / "public"
+                        / config[asset_key].removeprefix("/")
+                    )
+                    self.assertTrue(asset_path.is_file(), msg=str(asset_path))
 
     def test_units_have_specific_quizzes_and_no_free_text_interactions(self):
         question_sets = []
@@ -72,6 +89,8 @@ class CourseCatalogTests(SimpleTestCase):
             "privacy_note",
             "video_url",
             "video_watch_url",
+            "poster_url",
+            "captions_url",
             "video_title",
             "source_label",
             "source_country",
@@ -93,6 +112,52 @@ class CourseCatalogTests(SimpleTestCase):
                         )
                     )
         self.assertEqual(len(set(question_sets)), len(COURSE_UNITS))
+
+
+class CourseContentSynchronizationTests(TestCase):
+    def test_seed_invalidates_progress_when_a_learning_experience_changes(self):
+        user = get_user_model().objects.create_user(
+            "participante-con-avance",
+            password="TestSegura2026!",
+        )
+        unit = CourseUnit.objects.create(
+            title="Contenido anterior",
+            slug="contenido-anterior",
+            description="Contenido anterior",
+            order=1,
+        )
+        lesson = Lesson.objects.create(
+            unit=unit,
+            order=1,
+            title="Video anterior",
+            summary="Resumen anterior",
+            content="Contenido anterior",
+        )
+        CourseProgress.objects.create(user=user, lesson=lesson, completed=True)
+        ModuleQuizAttempt.objects.create(
+            user=user,
+            unit=unit,
+            score_percentage=100,
+            passed=True,
+        )
+        Certificate.objects.create(
+            user=user,
+            unit=unit,
+            verification_code="CURSO-ANTERIOR",
+        )
+
+        with patch.dict(
+            os.environ,
+            {
+                "DEMO_USER_PASSWORD": "DemoSinPredecir2026!",
+                "DEMO_ADMIN_PASSWORD": "AdminSinPredecir2026!",
+            },
+        ):
+            call_command("seed_initial_data", stdout=StringIO())
+
+        self.assertFalse(CourseProgress.objects.filter(user=user).exists())
+        self.assertFalse(ModuleQuizAttempt.objects.filter(user=user).exists())
+        self.assertFalse(Certificate.objects.filter(user=user).exists())
 
 
 class CourseProgressTests(APITestCase):
