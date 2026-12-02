@@ -1,0 +1,218 @@
+[
+  {
+    "slug": "autoridad-limites-animado",
+    "module_key": "autoridad",
+    "module": "Relaciones de autoridad",
+    "title": "Cuando una corrección enseña y cuando cruza un límite",
+    "accent": "#A78BFA",
+    "secondary": "#22D3EE",
+    "chapters": [
+      {
+        "heading": "Una situación que puede confundirte",
+        "on_screen": "Exigencia académica no significa perder el respeto",
+        "narration": "Ana llega a una tutoría porque quiere mejorar su proyecto. Espera preguntas difíciles y observaciones claras. Sin embargo, también teme que cualquier error termine convertido en una burla. En la universidad, una persona con autoridad puede exigir calidad. La clave está en distinguir una exigencia académica legítima de una conducta que usa el poder para intimidar.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "Así se ve una corrección saludable",
+        "on_screen": "Criterios claros, trabajo concreto y oportunidad de preguntar",
+        "narration": "Una corrección saludable se concentra en el trabajo. Explica qué criterio no se cumplió, muestra un ejemplo y permite hacer preguntas. Puede ser firme y aun así respetuosa. Ana quizá no esté de acuerdo con la nota, pero entiende cómo fue evaluada y sabe qué debe cambiar. La claridad reduce la incertidumbre y favorece el aprendizaje.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Los criterios protegen a todas las partes",
+        "on_screen": "La evaluación debe poder explicarse",
+        "narration": "Un criterio es una regla conocida para valorar el producto académico: precisión, argumentación, presentación o cumplimiento de una consigna. Cuando el docente puede explicar la decisión con esos elementos, la conversación vuelve al aprendizaje. Si la respuesta depende de simpatías, favores o comentarios personales, deja de ser una discusión académica transparente.",
+        "pose": 4,
+        "background": 0
+      },
+      {
+        "heading": "Cuando la atención se dirige contra la persona",
+        "on_screen": "Humillar no enseña",
+        "narration": "Imagina que, frente al curso, alguien dice que Ana es incapaz, se ríe de su forma de hablar y utiliza su error para avergonzarla. El problema ya no es una observación sobre el proyecto. La atención se desplazó hacia su valor como persona. La humillación pública no es una estrategia necesaria para aprender ni demuestra rigor académico.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "Intención e impacto no son lo mismo",
+        "on_screen": "Aunque se llame broma, el efecto importa",
+        "narration": "A veces la conducta se justifica diciendo que era una broma, una forma de motivar o el estilo habitual de la clase. La intención puede discutirse, pero no borra el impacto. Si una estudiante deja de preguntar, evita asistir o siente miedo de participar, existe un efecto concreto que merece ser atendido con seriedad y calma.",
+        "pose": 1,
+        "background": 2
+      },
+      {
+        "heading": "Tres preguntas para reconocer un patrón",
+        "on_screen": "¿Se repite? ¿Hay poder? ¿Cambia tu participación?",
+        "narration": "Para comprender una situación, observa tres elementos. Primero, si la conducta se repite o fue especialmente grave. Segundo, si existe un poder sobre notas, asistencia u oportunidades. Tercero, si estás cambiando tu manera de estudiar por temor. No necesitas adivinar intenciones: puedes analizar hechos, frecuencia y consecuencias observables.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "Las notas no deben usarse para obtener obediencia personal",
+        "on_screen": "Evaluar el trabajo no autoriza a presionar",
+        "narration": "Una señal importante aparece cuando alguien relaciona una nota, una beca o una oportunidad con aceptar una petición personal. El poder académico debe utilizarse para organizar el aprendizaje, no para conseguir silencio, cercanía o favores. Una frase ambigua también puede registrarse y consultarse; no necesitas esperar a que la situación empeore para pedir orientación.",
+        "pose": 2,
+        "background": 1
+      },
+      {
+        "heading": "También puedes poner límites en espacios privados",
+        "on_screen": "Una tutoría conserva las mismas reglas de respeto",
+        "narration": "Las reuniones privadas pueden ser útiles, pero no eliminan tus límites. Puedes pedir que la conversación se mantenga en el tema académico, solicitar una puerta abierta o asistir con acompañamiento cuando la normativa lo permita. Si una invitación te incomoda, no estás obligada a aceptarla para demostrar compromiso con la asignatura.",
+        "pose": 2,
+        "background": 1
+      },
+      {
+        "heading": "Una respuesta breve puede recuperar el foco",
+        "on_screen": "Quisiera volver al criterio del trabajo",
+        "narration": "Cuando sea seguro, una frase breve puede devolver la conversación al terreno académico: quisiera entender qué criterio debo mejorar; prefiero que hablemos del proyecto; necesito tiempo para revisar esta información. No es necesario justificar extensamente un límite. Si decirlo directamente aumenta el riesgo, puedes retirarte y buscar otro canal de comunicación.",
+        "pose": 2,
+        "background": 3
+      },
+      {
+        "heading": "Registrar hechos ayuda a ordenar la experiencia",
+        "on_screen": "Fecha, lugar, palabras y personas presentes",
+        "narration": "Después de una situación confusa, anota lo que recuerdas: fecha, lugar, palabras utilizadas, personas presentes y efecto en tu actividad académica. Conserva mensajes completos y evita editarlos. Este registro no tiene que circular públicamente. Su función es ayudarte a recordar con precisión y recibir una orientación basada en hechos, no exponer a nadie en redes.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "Pedir una explicación también es aprendizaje",
+        "on_screen": "Puedes solicitar criterios por escrito",
+        "narration": "Si el desacuerdo se refiere a una evaluación, puedes solicitar la rúbrica, pedir una explicación por escrito o utilizar el procedimiento de revisión disponible. Mantén la pregunta concreta y conserva la respuesta. Una revisión académica no acusa automáticamente a una persona; permite comprobar si el proceso fue claro, consistente y relacionado con los resultados de aprendizaje.",
+        "pose": 4,
+        "background": 3
+      },
+      {
+        "heading": "El acompañamiento reduce el aislamiento",
+        "on_screen": "Hablar con alguien no te quita el control",
+        "narration": "Ana decide contar lo ocurrido a una compañera de confianza antes de su siguiente tutoría. No busca que decidan por ella, sino ordenar preguntas y conocer opciones. El acompañamiento puede venir de una amistad, bienestar estudiantil o una persona orientadora. Pedir información no te obliga a presentar una queja ni define de antemano lo que sucedió.",
+        "pose": 4,
+        "background": 5
+      },
+      {
+        "heading": "No eres responsable de la reacción de quien tiene poder",
+        "on_screen": "Poner un límite no causa la conducta de otra persona",
+        "narration": "Es común pensar: quizá exageré, debí responder mejor o no quiero causar problemas. Recuerda que expresar una duda o un límite no obliga a otra persona a humillar, amenazar o tomar represalias. Tú puedes revisar tus decisiones sin asumir responsabilidad por una conducta ajena. La culpa no debe reemplazar el análisis de los hechos.",
+        "pose": 1,
+        "background": 2
+      },
+      {
+        "heading": "La idea central",
+        "on_screen": "Rigor y respeto pueden existir al mismo tiempo",
+        "narration": "Una autoridad académica puede corregir, exigir y evaluar. Lo que no necesita es atacar a la persona, utilizar notas para presionar o crear miedo para obtener obediencia. Observa criterios, repetición, poder e impacto. Si algo no está claro, registra los hechos y busca orientación. Tu bienestar también forma parte de una experiencia educativa de calidad.",
+        "pose": 5,
+        "background": 5
+      }
+    ]
+  },
+  {
+    "slug": "autoridad-apoyo-animado",
+    "module_key": "autoridad",
+    "module": "Relaciones de autoridad",
+    "title": "Buscar apoyo sin perder el control de la decisión",
+    "accent": "#A78BFA",
+    "secondary": "#22D3EE",
+    "chapters": [
+      {
+        "heading": "Cuando todavía no sabes cómo nombrarlo",
+        "on_screen": "No necesitas tener todas las respuestas",
+        "narration": "Después de una conversación incómoda con una persona que controla una nota u oportunidad, Ana no sabe si entendió bien. Siente tensión, pero también teme equivocarse. Para buscar apoyo no necesita llegar con una conclusión definitiva. Puede describir lo que ocurrió, explicar cómo le afectó y pedir información antes de decidir cualquier acción.",
+        "pose": 1,
+        "background": 2
+      },
+      {
+        "heading": "Primero comprueba tu seguridad inmediata",
+        "on_screen": "Aléjate de la presión cuando sea posible",
+        "narration": "Si la situación está ocurriendo en ese momento, la prioridad es salir de la presión. Puedes terminar la conversación, ir a un espacio con otras personas o llamar a alguien de confianza. No es necesario resolver el conflicto mientras te sientes bloqueada. En una emergencia real, utiliza los servicios de respuesta disponibles en tu localidad o institución.",
+        "pose": 2,
+        "background": 2
+      },
+      {
+        "heading": "Recuperar calma mejora las decisiones",
+        "on_screen": "Respira, ubícate y evita responder bajo presión",
+        "narration": "El cuerpo puede reaccionar con miedo, confusión o enojo. Antes de enviar mensajes o confrontar, busca un lugar tranquilo, respira lentamente y reconoce cinco elementos que puedas ver a tu alrededor. Esta pausa no minimiza lo ocurrido. Te ayuda a recuperar capacidad de elección y a reducir respuestas impulsivas que después podrían exponerte más.",
+        "pose": 0,
+        "background": 5
+      },
+      {
+        "heading": "Separa hechos, interpretaciones y preguntas",
+        "on_screen": "Qué ocurrió, qué pensaste y qué necesitas aclarar",
+        "narration": "Puedes dividir una hoja en tres partes. En la primera escribe hechos observables: palabras, fecha y lugar. En la segunda, cómo interpretaste la situación y qué sentiste. En la tercera, las preguntas que aún tienes. Esta separación evita que la incertidumbre borre detalles y facilita explicar el caso sin sentir que debes demostrarlo todo de inmediato.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "Conserva evidencia de manera privada",
+        "on_screen": "Guardar no significa publicar",
+        "narration": "Mantén mensajes completos, correos, documentos y capturas con fecha. Guarda una copia en un lugar seguro al que solo tú puedas acceder. Evita reenviar el material a muchos grupos o publicarlo para pedir opiniones. La difusión puede aumentar tu exposición, alterar el contexto y dificultar que conserves el control sobre la información.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "Elige una primera persona de confianza",
+        "on_screen": "Busca escucha, no una decisión impuesta",
+        "narration": "Piensa en alguien que suela escuchar sin presionar: una amistad, familiar, tutora o profesional de bienestar. Puedes comenzar diciendo: necesito ordenar una situación y todavía no sé qué quiero hacer. También puedes aclarar qué apoyo buscas, por ejemplo compañía, información o simplemente ser escuchada. La ayuda útil respeta tu ritmo.",
+        "pose": 4,
+        "background": 5
+      },
+      {
+        "heading": "Pregunta cómo funciona cada canal",
+        "on_screen": "Confidencialidad, registro y posibles pasos",
+        "narration": "Antes de contar detalles, pregunta qué nivel de confidencialidad ofrece el servicio, si la conversación queda registrada y en qué circunstancias debe compartir información. También consulta qué opciones existen y quién tomaría decisiones. Conocer el proceso evita sorpresas y permite elegir el canal que mejor se ajusta a tus necesidades y nivel de seguridad.",
+        "pose": 4,
+        "background": 3
+      },
+      {
+        "heading": "Orientación no significa denuncia automática",
+        "on_screen": "Informarte es un paso válido por sí mismo",
+        "narration": "Recibir orientación puede servir únicamente para conocer derechos, procedimientos o medidas de apoyo. Preguntar no debería obligarte a presentar una denuncia, salvo situaciones excepcionales establecidas por la normativa. Puedes solicitar que te expliquen esas excepciones. Una decisión informada se construye entendiendo beneficios, límites y posibles consecuencias de cada alternativa.",
+        "pose": 0,
+        "background": 3
+      },
+      {
+        "heading": "Planifica la siguiente interacción",
+        "on_screen": "Acompañamiento, canal escrito y lugar seguro",
+        "narration": "Si necesitas volver a hablar con la persona, prepara condiciones que aumenten tu seguridad. Puedes preferir un correo, solicitar que otra persona esté presente o elegir un horario y lugar institucional. Lleva tus preguntas por escrito. Si durante la conversación aparece presión personal o una amenaza, puedes terminarla y retomar el tema mediante otro canal.",
+        "pose": 2,
+        "background": 1
+      },
+      {
+        "heading": "Observa posibles represalias",
+        "on_screen": "Cambios injustificados también pueden registrarse",
+        "narration": "Después de poner un límite o pedir ayuda, presta atención a cambios inesperados: exclusión de actividades, comentarios intimidantes o decisiones sin explicación. No supongas automáticamente que todo es una represalia, pero registra fechas y solicita criterios. Comparar la información con reglas académicas conocidas ayuda a evaluar la situación con mayor precisión y menos miedo.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "Cuida tu privacidad digital",
+        "on_screen": "Revisa cuentas, sesiones y copias compartidas",
+        "narration": "Si la situación incluye mensajes o archivos, revisa la seguridad de tus cuentas. Cambia contraseñas si existe riesgo de acceso, cierra sesiones desconocidas y limita quién puede ver tus publicaciones. No borres evidencia importante, pero evita mantenerla abierta en dispositivos compartidos. La protección digital también forma parte del plan de apoyo.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "Qué hacer si acompañas a otra persona",
+        "on_screen": "Escucha, pregunta y no tomes el control",
+        "narration": "Si Ana te cuenta su experiencia, evita interrogarla o prometer resultados. Puedes decir que le crees, preguntar qué necesita y ofrecer compañía. No contactes a la persona señalada ni compartas la historia sin permiso. En una emergencia se busca ayuda inmediata; fuera de ella, el acompañamiento debe devolver control, no sustituir una decisión.",
+        "pose": 4,
+        "background": 5
+      },
+      {
+        "heading": "Construye un plan pequeño y concreto",
+        "on_screen": "Hoy, esta semana y si vuelve a ocurrir",
+        "narration": "Un plan puede tener tres niveles. Hoy: guardar información y hablar con alguien. Esta semana: conocer un canal y revisar opciones. Si vuelve a ocurrir: salir del lugar, contactar a la persona acordada y registrar el hecho. Los pasos pequeños son más fáciles de aplicar cuando existe tensión y pueden modificarse según cambie la situación.",
+        "pose": 0,
+        "background": 3
+      },
+      {
+        "heading": "Buscar apoyo es recuperar posibilidades",
+        "on_screen": "Información, compañía y decisión propia",
+        "narration": "Ana no necesita enfrentar la situación sola ni resolverla de una vez. Puede recuperar calma, ordenar hechos, proteger información, conocer canales y elegir compañía. Pedir apoyo no la convierte en responsable de lo ocurrido ni le quita autonomía. El objetivo es ampliar opciones para que pueda decidir con mayor seguridad, claridad y respeto por su propio ritmo.",
+        "pose": 5,
+        "background": 5
+      }
+    ]
+  }
+]

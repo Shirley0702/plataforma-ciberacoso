@@ -1,0 +1,218 @@
+[
+  {
+    "slug": "prevencion-phishing-animado",
+    "module_key": "prevencion",
+    "module": "Prevención digital",
+    "title": "Cómo detectar un mensaje de phishing antes de abrirlo",
+    "accent": "#34D399",
+    "secondary": "#22D3EE",
+    "chapters": [
+      {
+        "heading": "El mensaje llega cuando tienes prisa",
+        "on_screen": "La urgencia es parte del engaño",
+        "narration": "Diego recibe un correo que anuncia el bloqueo inmediato de su cuenta universitaria. Está por entrar a clases y piensa resolverlo rápido. Precisamente eso busca un mensaje de phishing: reducir el tiempo para pensar. No necesitas ser especialista para detectarlo. Una pausa breve permite revisar remitente, urgencia, enlace y solicitud antes de entregar información.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "Mira la dirección completa del remitente",
+        "on_screen": "El nombre visible puede ser falso",
+        "narration": "El correo muestra un nombre conocido, pero Diego abre los detalles y observa una dirección con letras cambiadas. Los atacantes pueden copiar nombres, fotografías y logotipos. Compara el dominio después del símbolo arroba con el canal oficial. Una diferencia pequeña, un subdominio extraño o una cuenta gratuita son señales para detenerse y verificar por otra vía.",
+        "pose": 0,
+        "background": 0
+      },
+      {
+        "heading": "La urgencia intenta activar miedo",
+        "on_screen": "Último aviso, responde ahora, perderás el acceso",
+        "narration": "Frases como último aviso, responde en diez minutos o tu cuenta será eliminada buscan que Diego obedezca antes de comprobar. Una institución puede comunicar plazos reales, pero ofrece contexto y canales verificables. Cuando un mensaje utiliza miedo y castigo inmediato, no sigas su enlace. Entra directamente al portal conocido y revisa si existe la misma notificación.",
+        "pose": 2,
+        "background": 0
+      },
+      {
+        "heading": "Observa el enlace sin abrirlo",
+        "on_screen": "El texto puede ocultar otro destino",
+        "narration": "En una computadora, coloca el cursor sobre el botón sin hacer clic; en un teléfono, mantén pulsado para previsualizar cuando sea seguro. La dirección real puede ser distinta al texto visible. Evita acortadores o dominios desconocidos. Si la solicitud parece legítima, escribe tú mismo la dirección oficial o utiliza una aplicación ya instalada.",
+        "pose": 1,
+        "background": 1
+      },
+      {
+        "heading": "Nadie necesita tu contraseña por mensaje",
+        "on_screen": "Tampoco compartas códigos de verificación",
+        "narration": "Una institución legítima no necesita que envíes tu contraseña por correo o chat. El soporte tampoco debe pedir el código que llega a tu teléfono. Ese código confirma que tú controlas la cuenta; entregarlo permite completar un acceso ajeno. Si alguien insiste mientras habla contigo, corta la comunicación y contacta al servicio mediante el número oficial.",
+        "pose": 2,
+        "background": 2
+      },
+      {
+        "heading": "Los archivos inesperados también son una señal",
+        "on_screen": "Factura, tarea o formulario pueden ocultar software dañino",
+        "narration": "Diego recibe un archivo con un nombre relacionado con su asignatura, pero no esperaba ningún documento. Antes de abrirlo, confirma con la persona por otro canal. Desconfía de archivos ejecutables, comprimidos o documentos que piden habilitar funciones especiales. Un nombre convincente no demuestra origen. Mantén el sistema actualizado y utiliza las protecciones del dispositivo.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Una conversación conocida también puede estar comprometida",
+        "on_screen": "Verifica solicitudes inusuales aunque vengan de una amistad",
+        "narration": "Un mensaje desde la cuenta de una amistad solicita dinero o un código urgente. La cuenta puede haber sido utilizada sin permiso. Diego llama por otro medio y confirma la situación. La confianza en una persona no debe trasladarse automáticamente a cada mensaje digital. Cuando la petición es inusual, verifica mediante un canal distinto antes de actuar.",
+        "pose": 1,
+        "background": 5
+      },
+      {
+        "heading": "La ortografía no es una prueba suficiente",
+        "on_screen": "Un mensaje perfecto también puede ser falso",
+        "narration": "Antes, muchos correos falsos contenían errores evidentes. Hoy pueden estar bien escritos y personalizados. No confíes únicamente en el estilo. Revisa datos que el remitente debería conocer, la dirección real, el destino del enlace y el tipo de información solicitada. Las señales se analizan juntas; ninguna frase aislada garantiza autenticidad.",
+        "pose": 0,
+        "background": 4
+      },
+      {
+        "heading": "Utiliza una ruta segura de verificación",
+        "on_screen": "Cierra el mensaje y entra por el canal que ya conoces",
+        "narration": "Diego no responde al correo. Abre una nueva pestaña, escribe la dirección institucional guardada y revisa sus notificaciones. También puede llamar al número publicado en el sitio oficial. No utiliza teléfonos incluidos en el mensaje sospechoso. Separar la verificación del contenido recibido evita que el mismo atacante controle la pregunta y la respuesta.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Reportar ayuda a proteger a otras personas",
+        "on_screen": "Utiliza el botón de reporte o el canal institucional",
+        "narration": "Cuando confirma el engaño, Diego utiliza la opción de reportar phishing y notifica al área tecnológica. No reenvía el mensaje como si fuera normal, porque podría mantener enlaces activos. Si necesita compartirlo con soporte, sigue las instrucciones del canal. Un reporte temprano permite bloquear dominios y advertir a quienes recibieron la misma campaña.",
+        "pose": 2,
+        "background": 3
+      },
+      {
+        "heading": "Si ya hiciste clic, todavía puedes actuar",
+        "on_screen": "Cierra, protege la cuenta y solicita apoyo",
+        "narration": "Hacer clic no significa que todo esté perdido. Cierra la página, desconecta el dispositivo de la red si descargaste algo y utiliza otro equipo confiable para cambiar contraseñas. Cierra sesiones y activa un segundo factor. Informa al soporte con honestidad; ocultar el error retrasa medidas de protección. Evita seguir instrucciones de la página sospechosa.",
+        "pose": 2,
+        "background": 3
+      },
+      {
+        "heading": "Si entregaste credenciales, cambia el orden de prioridad",
+        "on_screen": "Correo primero, luego cuentas relacionadas",
+        "narration": "Protege primero el correo principal, porque suele recuperar otras cuentas. Después cambia servicios donde reutilizaste la contraseña y revisa datos de recuperación. Guarda la evidencia del mensaje y las alertas de acceso. No pagues a supuestos técnicos que prometen limpiar la cuenta. Utiliza únicamente soporte oficial y personas de confianza para acompañarte.",
+        "pose": 3,
+        "background": 3
+      },
+      {
+        "heading": "Practica la pausa antes de necesitarla",
+        "on_screen": "Remitente, urgencia, enlace y solicitud",
+        "narration": "Puedes convertir la revisión en un hábito de diez segundos. Pregunta quién envía, por qué existe tanta urgencia, a dónde lleva el enlace y qué información solicita. Cuando el cerebro reconoce esta secuencia, resulta más fácil aplicarla incluso bajo presión. La prevención no depende de memorizar cada engaño, sino de verificar antes de obedecer.",
+        "pose": 0,
+        "background": 4
+      },
+      {
+        "heading": "La idea central",
+        "on_screen": "Pausa, comprueba por otra vía y reporta",
+        "narration": "Un phishing utiliza confianza y urgencia para provocar una acción. Revisa la dirección completa, previsualiza enlaces, desconfía de archivos inesperados y nunca entregues contraseñas o códigos. Verifica entrando directamente al canal oficial. Si caes, actúa rápido sin culparte: protege accesos, conserva evidencia y pide ayuda. La mejor defensa es una pausa verificable.",
+        "pose": 5,
+        "background": 5
+      }
+    ]
+  },
+  {
+    "slug": "prevencion-cuentas-animado",
+    "module_key": "prevencion",
+    "module": "Prevención digital",
+    "title": "Siete decisiones para proteger tus cuentas",
+    "accent": "#34D399",
+    "secondary": "#22D3EE",
+    "chapters": [
+      {
+        "heading": "La seguridad se prepara antes de una emergencia",
+        "on_screen": "Pequeños ajustes reducen grandes consecuencias",
+        "narration": "Diego utiliza el mismo teléfono para estudiar, conversar y acceder a documentos importantes. No espera perderlo ni recibir un intento de acceso, pero prepara sus cuentas antes. La prevención no busca vivir con miedo. Consiste en tomar decisiones simples que reducen oportunidades de abuso y facilitan recuperar información cuando algo inesperado ocurre.",
+        "pose": 0,
+        "background": 5
+      },
+      {
+        "heading": "Primera decisión: una contraseña única y extensa",
+        "on_screen": "No repitas la misma llave en distintas puertas",
+        "narration": "Diego crea una contraseña diferente para cada servicio importante. Prefiere una frase extensa y aleatoria en lugar de datos personales fáciles de adivinar. Si una plataforma sufre una filtración, la clave robada no abre automáticamente su correo y redes. La longitud y la exclusividad ofrecen más protección que cambiar una palabra predecible cada mes.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "Segunda decisión: utilizar un gestor de contraseñas",
+        "on_screen": "Memoriza una clave maestra, no veinte variaciones",
+        "narration": "Un gestor reconocido puede crear y guardar claves únicas. Diego protege el gestor con una frase maestra fuerte que no utiliza en otro lugar. También conserva un método de recuperación seguro. No guarda contraseñas en una nota visible ni las envía por chat. Antes de elegir una herramienta, revisa su reputación y opciones de seguridad.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Tercera decisión: activar un segundo factor",
+        "on_screen": "Una contraseña no debería bastar",
+        "narration": "Diego activa autenticación en dos pasos, especialmente en correo, redes y servicios académicos. Prefiere una aplicación autenticadora o llave de seguridad cuando están disponibles. Guarda códigos de respaldo fuera del teléfono. Si recibe una solicitud que no inició, la rechaza. Nunca comparte códigos con alguien que afirma ser soporte técnico.",
+        "pose": 3,
+        "background": 2
+      },
+      {
+        "heading": "Cuarta decisión: actualizar datos de recuperación",
+        "on_screen": "Comprueba correo alternativo y teléfono",
+        "narration": "Una cuenta puede ser segura y aun así resultar imposible de recuperar si el teléfono registrado ya no existe. Diego revisa correos alternativos, números y preguntas de seguridad. Evita respuestas que puedan encontrarse en redes. También elimina direcciones desconocidas. Estos datos merecen el mismo cuidado que la contraseña porque permiten recuperar o cambiar el acceso.",
+        "pose": 0,
+        "background": 4
+      },
+      {
+        "heading": "Quinta decisión: revisar sesiones activas",
+        "on_screen": "Cierra dispositivos que no reconoces",
+        "narration": "Cada mes, Diego abre el historial de seguridad y revisa dispositivos, ubicaciones aproximadas y aplicaciones conectadas. Cierra equipos antiguos y elimina permisos que ya no necesita. Una sesión abierta puede mantener acceso aunque la contraseña haya cambiado. Si detecta algo extraño, guarda una captura, cierra todas las sesiones y protege primero su correo.",
+        "pose": 4,
+        "background": 4
+      },
+      {
+        "heading": "Sexta decisión: limitar la información pública",
+        "on_screen": "Privacidad reduce datos disponibles para engaños",
+        "narration": "Fechas, horarios, ubicación, familiares y respuestas a preguntas comunes pueden ayudar a personalizar un engaño. Diego revisa quién ve sus publicaciones, quién puede etiquetarlo y qué aplicaciones acceden a contactos o cámara. No necesita desaparecer de internet. Comparte con intención y evita publicar en tiempo real información que aumente su exposición.",
+        "pose": 0,
+        "background": 5
+      },
+      {
+        "heading": "Séptima decisión: mantener copias de respaldo",
+        "on_screen": "Una copia separada permite recuperarte",
+        "narration": "Diego conserva documentos importantes en una copia protegida y separada del dispositivo principal. Comprueba periódicamente que puede abrirla. Una copia sincronizada no siempre basta, porque un borrado o software dañino puede replicarse. Combinar almacenamiento seguro con una copia adicional reduce la presión de pagar o negociar para recuperar archivos.",
+        "pose": 4,
+        "background": 1
+      },
+      {
+        "heading": "Protege también el dispositivo",
+        "on_screen": "Bloqueo, actualizaciones y cifrado",
+        "narration": "Una cuenta fuerte puede quedar expuesta si el teléfono no tiene bloqueo. Diego utiliza un código robusto, activa actualizaciones y configura la localización y borrado remoto. Evita dejar notificaciones sensibles visibles en la pantalla bloqueada. Cuando presta el dispositivo, utiliza perfiles o modos que no permiten acceder a aplicaciones personales y sesiones abiertas.",
+        "pose": 3,
+        "background": 2
+      },
+      {
+        "heading": "No apruebes notificaciones por cansancio",
+        "on_screen": "Muchas solicitudes pueden ser un intento de acceso",
+        "narration": "A veces una persona recibe repetidas solicitudes de segundo factor hasta que acepta por error. Diego rechaza cualquier aprobación que no inició, cambia su contraseña y revisa actividad. La cantidad de avisos no demuestra que deba aceptar. Si las notificaciones continúan, contacta al soporte oficial y evita responder a llamadas que aparezcan inmediatamente después.",
+        "pose": 2,
+        "background": 2
+      },
+      {
+        "heading": "Separa estudio, recuperación y comunicación",
+        "on_screen": "No concentres todas las llaves en un solo lugar",
+        "narration": "Cuando es posible, Diego utiliza un correo de recuperación protegido que no publica ni usa para registrarse en cualquier sitio. También evita que la única copia de sus códigos esté en el teléfono que protege. Separar funciones reduce el riesgo de perder todo al mismo tiempo. La solución debe seguir siendo práctica para que pueda mantenerse.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Prepara un contacto y una ruta de ayuda",
+        "on_screen": "Saber a quién llamar reduce decisiones impulsivas",
+        "narration": "Diego guarda el canal oficial de soporte universitario y acuerda con una amistad cómo pedir ayuda si pierde acceso. No comparten contraseñas. La persona puede confirmar su identidad, prestar un dispositivo o ayudar a leer instrucciones. Preparar apoyo antes de una crisis reduce la posibilidad de confiar en supuestos técnicos que aparecen mediante mensajes desconocidos.",
+        "pose": 4,
+        "background": 3
+      },
+      {
+        "heading": "Haz una revisión breve cada mes",
+        "on_screen": "Sesiones, permisos, copias y actualizaciones",
+        "narration": "La seguridad no necesita ocupar todo el día. Diego reserva unos minutos al mes para revisar sesiones, permisos, datos de recuperación, copias y actualizaciones. También elimina cuentas que ya no utiliza. Una rutina pequeña evita acumular accesos olvidados. Si algo cambia, actualiza el plan en lugar de buscar una configuración perfecta que nunca vuelva a revisar.",
+        "pose": 0,
+        "background": 4
+      },
+      {
+        "heading": "La idea central",
+        "on_screen": "Claves únicas, segundo factor, revisión y recuperación",
+        "narration": "Protege tus cuentas con claves únicas, un gestor confiable y un segundo factor. Mantén actualizados los datos de recuperación, revisa sesiones, limita información pública y conserva copias separadas. Bloquea y actualiza tus dispositivos, prepara un contacto y revisa el plan cada mes. La prevención no elimina todo riesgo, pero convierte un incidente en una recuperación posible.",
+        "pose": 5,
+        "background": 5
+      }
+    ]
+  }
+]

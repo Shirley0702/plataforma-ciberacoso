@@ -1,0 +1,218 @@
+[
+  {
+    "slug": "pares-presion-animado",
+    "module_key": "pares",
+    "module": "Convivencia entre pares",
+    "title": "Del desacuerdo puntual a la presión repetida",
+    "accent": "#F59E0B",
+    "secondary": "#A78BFA",
+    "chapters": [
+      {
+        "heading": "No todos los conflictos significan lo mismo",
+        "on_screen": "Observa la relación, no una escena aislada",
+        "narration": "Mateo trabaja con un grupo que suele bromear y discutir ideas. Un día rechazan su propuesta y él se siente molesto. Un desacuerdo puede ser incómodo sin convertirse en un patrón de presión. Para comprender la diferencia conviene observar qué ocurre después, si todos pueden participar y cómo responde el grupo cuando alguien dice que no.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Así funciona un desacuerdo manejable",
+        "on_screen": "Hay diferencias, pero también espacio para responder",
+        "narration": "En un conflicto puntual las personas pueden expresar posiciones distintas, pedir tiempo y negociar. Quizá la conversación suba de tono, pero existe la posibilidad de reconocer errores y reparar. Nadie necesita quedar aislado para que el grupo avance. El objetivo vuelve al problema concreto, no a controlar quién puede pertenecer o participar.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "La repetición cambia el significado",
+        "on_screen": "Una misma persona queda siempre fuera",
+        "narration": "Durante las siguientes semanas, el grupo deja de avisar a Mateo sobre reuniones, elimina sus aportes y comparte bromas sobre él en el chat. Cada acción podría parecer pequeña por separado. Juntas muestran una repetición dirigida hacia la misma persona. El patrón importa porque puede reducir progresivamente su capacidad para estudiar y relacionarse con libertad.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "El desequilibrio no siempre es físico",
+        "on_screen": "Popularidad, información y acceso también generan poder",
+        "narration": "Entre estudiantes también puede existir poder. Una persona administra el chat, otra decide quién entra al equipo y alguien más controla información necesaria para entregar una tarea. La popularidad, el acceso y el número de participantes pueden dificultar que una persona responda. Reconocer ese desequilibrio ayuda a entender por qué decir simplemente defiéndete no siempre funciona.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "La presión puede esconderse en una broma",
+        "on_screen": "Si solo una persona paga el costo, no es compartida",
+        "narration": "Una broma entre amistades funciona cuando todas las personas pueden disfrutarla y pedir que termine. Si Mateo expresa incomodidad y el grupo responde que debe aguantar para pertenecer, la broma se convierte en una herramienta de presión. El humor no elimina el impacto ni reemplaza la obligación de respetar un límite claro.",
+        "pose": 1,
+        "background": 3
+      },
+      {
+        "heading": "Consentimiento bajo amenaza de exclusión",
+        "on_screen": "Aceptar por miedo no es elegir con libertad",
+        "narration": "El grupo propone publicar una fotografía de Mateo y dice que, si se niega, quedará fuera de la salida. Aunque responda que sí, existe una amenaza de exclusión. El consentimiento debe ser libre, específico y reversible. Una amistad sana puede recibir un no sin castigar, ridiculizar ni exigir explicaciones interminables.",
+        "pose": 2,
+        "background": 0
+      },
+      {
+        "heading": "Mira el efecto en la vida cotidiana",
+        "on_screen": "Evitar clases también es una señal",
+        "narration": "Mateo comienza a sentarse lejos, silencia todos los grupos y falta a clases para no encontrarse con ciertas personas. Estos cambios no prueban por sí solos una intención, pero muestran un impacto real. Preguntarte qué actividades has dejado, qué temes que ocurra y desde cuándo cambió tu rutina puede ayudarte a reconocer la magnitud del problema.",
+        "pose": 1,
+        "background": 2
+      },
+      {
+        "heading": "Las redes amplifican el alcance",
+        "on_screen": "Un reenvío crea nuevas audiencias",
+        "narration": "Cuando una burla pasa al chat, cada reenvío crea otra copia y otra audiencia. El daño ya no termina al salir del campus. Guardar evidencia es distinto de seguir difundiendo. Si recibes contenido que expone a alguien, no lo reenvíes para preguntar qué pasó. Conserva solo lo necesario y utiliza canales privados de apoyo.",
+        "pose": 4,
+        "background": 5
+      },
+      {
+        "heading": "Tres preguntas antes de responder",
+        "on_screen": "¿Es seguro? ¿Qué quiero lograr? ¿Quién puede apoyar?",
+        "narration": "Antes de confrontar al grupo, Mateo puede preguntarse si responder ahora es seguro, qué resultado necesita y quién podría acompañarlo. Quizá quiera detener una publicación, recuperar información de una tarea o simplemente salir del chat. Definir el objetivo evita entrar en discusiones interminables y permite elegir una acción proporcionada al riesgo.",
+        "pose": 1,
+        "background": 2
+      },
+      {
+        "heading": "Un límite breve no necesita debate",
+        "on_screen": "No autorizo que compartan esa imagen",
+        "narration": "Si se siente seguro, Mateo puede escribir: no autorizo que compartan esa imagen; necesito que me incluyan en la información del proyecto; no continuaré esta conversación con insultos. Un límite describe la conducta y la acción necesaria. No garantiza que los demás reaccionen bien, pero deja clara su posición y evita justificar su dignidad ante el grupo.",
+        "pose": 2,
+        "background": 1
+      },
+      {
+        "heading": "Conserva contexto y evita responder con exposición",
+        "on_screen": "Documentar no es contraatacar",
+        "narration": "Guarda capturas completas, participantes, fechas y enlaces. No edites la conversación para que parezca distinta ni publiques datos personales como respuesta. Un contraataque puede aumentar el conflicto y también afectar a terceros. La documentación privada permite explicar la secuencia mientras mantienes abiertas opciones de mediación, orientación o reporte.",
+        "pose": 4,
+        "background": 5
+      },
+      {
+        "heading": "Busca una perspectiva fuera del grupo",
+        "on_screen": "Otra mirada ayuda a reconocer el patrón",
+        "narration": "Cuando una dinámica se normaliza, puede ser difícil evaluarla desde dentro. Mateo habla con una compañera que no participa en el chat y describe hechos concretos. Ella no decide por él, pero ayuda a identificar repeticiones y alternativas. Una persona orientadora también puede explicar normas de convivencia y canales sin exigir una denuncia inmediata.",
+        "pose": 3,
+        "background": 2
+      },
+      {
+        "heading": "El grupo también puede reparar",
+        "on_screen": "Detener, reconocer, corregir y no repetir",
+        "narration": "Si el grupo comprende el impacto, puede detener la difusión, incluir nuevamente a Mateo, devolverle información y establecer acuerdos. Una disculpa es útil cuando reconoce la conducta sin culpar a quien puso el límite y se acompaña de cambios. Reparar no obliga a Mateo a recuperar la amistad; él puede decidir qué distancia necesita.",
+        "pose": 3,
+        "background": 1
+      },
+      {
+        "heading": "La idea central",
+        "on_screen": "Repetición, poder, consentimiento e impacto",
+        "narration": "Un desacuerdo puntual permite responder y buscar soluciones. Un patrón de presión se repite, utiliza algún desequilibrio y castiga los límites. Observa si existe libertad para decir no, si una persona queda siempre expuesta y si su participación cambia por temor. Comprender estas señales permite actuar antes de que la situación ocupe toda la experiencia universitaria.",
+        "pose": 5,
+        "background": 5
+      }
+    ]
+  },
+  {
+    "slug": "pares-apoyo-animado",
+    "module_key": "pares",
+    "module": "Convivencia entre pares",
+    "title": "Acompañar a una persona sin exponerla",
+    "accent": "#F59E0B",
+    "secondary": "#A78BFA",
+    "chapters": [
+      {
+        "heading": "Tu respuesta puede reducir o aumentar el daño",
+        "on_screen": "Ayudar comienza por no multiplicar la exposición",
+        "narration": "Mateo ve en un grupo una imagen utilizada para ridiculizar a una compañera. Quiere defenderla de inmediato, pero reenviar la captura o responder públicamente podría mostrarla a más personas. El primer aprendizaje es sencillo: una buena intención no basta. El apoyo debe considerar privacidad, seguridad y el control que conserva la persona afectada.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "Detén tu propio reenvío",
+        "on_screen": "No compartas para preguntar ni para denunciar en público",
+        "narration": "Antes de hacer cualquier cosa, Mateo evita descargar y reenviar el contenido a otros chats. Tampoco publica una captura con nombres visibles para condenar al grupo. Cada copia amplía el alcance y puede permanecer en otros dispositivos. Si necesita conservar evidencia, guarda una sola copia privada con contexto y acceso protegido.",
+        "pose": 4,
+        "background": 5
+      },
+      {
+        "heading": "No conviertas a la persona en un tema de conversación",
+        "on_screen": "Su historia no pertenece al grupo",
+        "narration": "Preguntar a varias personas si saben qué ocurrió puede generar rumores, incluso cuando buscas ayudar. La compañera puede no querer que otros conozcan la situación. Mateo limita la información a quienes realmente pueden ofrecer apoyo. Proteger la privacidad significa resistir la curiosidad y no exigir detalles para considerar válida la incomodidad de alguien.",
+        "pose": 2,
+        "background": 0
+      },
+      {
+        "heading": "Acércate en privado y sin presión",
+        "on_screen": "Noté algo que me preocupó; estoy disponible",
+        "narration": "Mateo elige un momento tranquilo y dice: vi algo en el grupo que me preocupó; no tienes que contarme nada, pero puedo acompañarte si lo deseas. La frase describe lo observado sin dramatizar. También deja una salida. La persona puede aceptar, posponer la conversación o decir que no quiere hablar, y todas son respuestas válidas.",
+        "pose": 3,
+        "background": 2
+      },
+      {
+        "heading": "Escuchar no es investigar",
+        "on_screen": "Evita preguntas que suenen a interrogatorio",
+        "narration": "Si decide hablar, Mateo escucha sin preguntar por qué no reaccionó antes o qué hizo para provocar al grupo. Esas preguntas pueden trasladar responsabilidad. En su lugar puede preguntar qué necesita ahora, qué le preocupa y quién conoce la situación. El objetivo no es obtener una historia perfecta, sino comprender cómo apoyar sin aumentar la presión.",
+        "pose": 3,
+        "background": 2
+      },
+      {
+        "heading": "Valida sin prometer lo que no controlas",
+        "on_screen": "Lo ocurrido merece atención",
+        "narration": "Puedes decir: entiendo que esto te incomode; no tienes que resolverlo sola; gracias por contármelo. Evita prometer que todo se solucionará o que nadie conocerá la información si no sabes cómo funciona un canal institucional. Una respuesta honesta puede ofrecer seguridad emocional sin crear expectativas imposibles ni tomar decisiones en nombre de otra persona.",
+        "pose": 3,
+        "background": 2
+      },
+      {
+        "heading": "Pregunta qué tipo de ayuda prefiere",
+        "on_screen": "Escucha, compañía, información o espacio",
+        "narration": "No todas las personas necesitan lo mismo. Algunas quieren hablar; otras prefieren compañía para salir de un grupo, revisar opciones o acudir a bienestar estudiantil. También pueden pedir espacio. Mateo ofrece alternativas y acepta la respuesta. Preguntar devuelve capacidad de elección en un momento donde la presión del grupo pudo haber reducido precisamente esa sensación de control.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Si intervienes en el grupo, cuida el enfoque",
+        "on_screen": "Habla de la conducta, no reveles la conversación privada",
+        "narration": "Con permiso y cuando sea seguro, Mateo puede escribir: no compartamos imágenes sin autorización; eliminemos este contenido. No necesita revelar que habló con la compañera ni explicar sus emociones. Centrar el mensaje en una regla de convivencia reduce la exposición. Si el grupo responde con amenazas, es mejor salir y utilizar un canal de apoyo.",
+        "pose": 2,
+        "background": 1
+      },
+      {
+        "heading": "No contactes a quien causó el problema a escondidas",
+        "on_screen": "Una confrontación sorpresa puede aumentar el riesgo",
+        "narration": "A veces un amigo quiere resolver todo enfrentando a la persona señalada. Hacerlo sin consultar puede provocar represalias, destruir evidencia o quitar control a quien pidió ayuda. Antes de cualquier contacto, conversa sobre riesgos y objetivos. En situaciones complejas, un servicio de orientación puede ayudar a planificar una intervención más segura y proporcionada.",
+        "pose": 1,
+        "background": 3
+      },
+      {
+        "heading": "Acompañar un reporte también requiere consentimiento",
+        "on_screen": "Puedes estar presente sin hablar por la persona",
+        "narration": "Si la compañera decide pedir orientación, Mateo puede acompañarla, tomar notas si ella lo solicita o ayudarle a preparar preguntas. Durante la reunión, deja que sea ella quien describa la situación. Solo agrega información con permiso. Acompañar significa reducir la soledad y la carga práctica, no reemplazar su voz ni dirigir el resultado.",
+        "pose": 3,
+        "background": 3
+      },
+      {
+        "heading": "Cuida también tus propios límites",
+        "on_screen": "Apoyar no exige estar disponible todo el tiempo",
+        "narration": "Mateo puede sentirse responsable de responder a cualquier hora o resolver cada consecuencia. Sin embargo, también necesita descansar y pedir orientación. Puede decir cuándo está disponible y ayudar a construir una red con más de una persona. El apoyo sostenible distribuye tareas y evita que una sola amistad cargue con una situación que requiere recursos adicionales.",
+        "pose": 0,
+        "background": 5
+      },
+      {
+        "heading": "En una emergencia, la prioridad cambia",
+        "on_screen": "Riesgo inmediato requiere ayuda inmediata",
+        "narration": "Si existe peligro físico inmediato, una amenaza creíble o la persona no puede mantenerse segura, busca servicios de emergencia y apoyo institucional sin demora. Explica lo que estás haciendo siempre que sea posible. Esta excepción no convierte todas las situaciones en emergencias. Distinguir el riesgo ayuda a responder con la intensidad adecuada y evita aumentar el miedo.",
+        "pose": 2,
+        "background": 5
+      },
+      {
+        "heading": "El apoyo continúa después del primer día",
+        "on_screen": "Pregunta de nuevo sin exigir novedades",
+        "narration": "Un mensaje sencillo unos días después puede ser útil: pensé en ti, ¿quieres compañía o prefieres espacio? No preguntes por resultados como si la persona debiera rendir cuentas. La recuperación no sigue una línea recta. Mantener una presencia respetuosa muestra que el apoyo no dependía de obtener detalles ni de ver una solución inmediata.",
+        "pose": 3,
+        "background": 2
+      },
+      {
+        "heading": "La idea central",
+        "on_screen": "Protege privacidad, devuelve control y acompaña",
+        "narration": "Para apoyar, detén la difusión, acércate en privado, escucha sin investigar y pregunta qué necesita la persona. No confrontes ni reportes a escondidas, salvo una emergencia real. Ofrece compañía sin ocupar su voz y cuida tus límites. Una ayuda segura no convierte a alguien en protagonista involuntario; le devuelve opciones y control sobre sus siguientes pasos.",
+        "pose": 5,
+        "background": 5
+      }
+    ]
+  }
+]

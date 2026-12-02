@@ -1,0 +1,218 @@
+[
+  {
+    "slug": "digital-consentimiento-animado",
+    "module_key": "digital",
+    "module": "Seguridad digital",
+    "title": "Antes de compartir: consentimiento y alcance digital",
+    "accent": "#22D3EE",
+    "secondary": "#8B5CF6",
+    "chapters": [
+      {
+        "heading": "Una acción de un segundo puede durar mucho tiempo",
+        "on_screen": "Reenviar también es una decisión",
+        "narration": "Killa recibe en su teléfono una fotografía tomada durante una reunión universitaria. Parece graciosa y piensa enviarla al grupo del curso. Antes de tocar el botón, recuerda que una acción de un segundo puede producir copias difíciles de controlar. La seguridad digital comienza con una pausa: recibir contenido no equivale a tener permiso para distribuirlo.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "El permiso tiene un propósito y un alcance",
+        "on_screen": "Aceptar una foto no significa aceptar cualquier publicación",
+        "narration": "Una persona puede aceptar que le tomen una fotografía para recordar un momento y no querer que aparezca en redes. También puede autorizar un grupo pequeño, pero no una cuenta pública. El consentimiento debe relacionarse con una acción concreta. Cuando cambia la audiencia, el propósito o el tiempo de publicación, conviene preguntar nuevamente.",
+        "pose": 0,
+        "background": 0
+      },
+      {
+        "heading": "El consentimiento debe poder retirarse",
+        "on_screen": "Cambiar de opinión es válido",
+        "narration": "Aunque alguien haya aceptado inicialmente, puede cambiar de opinión. Retirar el permiso no significa ser incoherente. Tal vez comprendió mejor el alcance o cambió su situación personal. Si es posible, elimina el contenido y pide a quienes lo recibieron que hagan lo mismo. No puedes garantizar que desaparezca, pero sí detener nuevas copias desde tu lado.",
+        "pose": 2,
+        "background": 2
+      },
+      {
+        "heading": "Cada reenvío crea una nueva pérdida de control",
+        "on_screen": "Una copia puede salir del grupo original",
+        "narration": "Killa imagina el recorrido: del chat del curso pasa a una amistad, luego a otro grupo y finalmente a una cuenta desconocida. Ninguna persona controla todas esas copias. Incluso un contenido temporal puede grabarse o capturarse. Pensar en la cadena de difusión permite decidir antes de que la responsabilidad quede repartida entre muchas personas.",
+        "pose": 1,
+        "background": 2
+      },
+      {
+        "heading": "El silencio no es una autorización",
+        "on_screen": "Si no existe un sí claro, pregunta",
+        "narration": "Que una persona no responda, no vea el mensaje o no se oponga en público no significa que autorice. A veces existe presión para no parecer exagerada o para mantener una amistad. Una pregunta directa y privada reduce la ambigüedad: ¿está bien si comparto esto únicamente en el grupo de la materia? La respuesta debe poder ser no.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "La presión social también afecta decisiones digitales",
+        "on_screen": "Aceptar por miedo no es elegir con libertad",
+        "narration": "Si el grupo dice que todos deben participar o que quien se niegue quedará fuera, el consentimiento está condicionado por una amenaza social. La pertenencia no debería depender de entregar contraseñas, fotografías o acceso a conversaciones. Una amistad respetuosa puede aceptar límites sin ridiculizar, insistir ni convertir la privacidad en una prueba de confianza.",
+        "pose": 2,
+        "background": 5
+      },
+      {
+        "heading": "Capturas de pantalla también contienen personas",
+        "on_screen": "Ocultar un nombre no siempre protege la identidad",
+        "narration": "Una captura puede mostrar nombres, fotografías, horarios, lugares y fragmentos que permiten reconocer a alguien. Antes de usarla en una consulta, elimina información innecesaria y elige un canal privado. Si la captura es evidencia, conserva además una versión completa y segura. Publicarla para demostrar lo ocurrido puede ampliar exactamente el daño que intentas explicar.",
+        "pose": 4,
+        "background": 4
+      },
+      {
+        "heading": "Guardar evidencia no es seguir difundiendo",
+        "on_screen": "Una copia privada con contexto puede ser suficiente",
+        "narration": "Si recibes una amenaza o contenido compartido sin permiso, guarda fecha, usuario, enlace y conversación completa. Evita enviarlo a muchas amistades para pedir opiniones. Puedes mostrarlo directamente a una persona orientadora desde tu dispositivo. La evidencia busca conservar contexto para una decisión futura; la difusión crea nuevas audiencias y reduce la privacidad.",
+        "pose": 4,
+        "background": 3
+      },
+      {
+        "heading": "Antes de publicar, utiliza la regla de tres preguntas",
+        "on_screen": "¿Tengo permiso? ¿Para esta audiencia? ¿Puede retirarse?",
+        "narration": "Killa adopta una regla sencilla. Primero: ¿tengo un permiso claro? Segundo: ¿ese permiso incluye esta audiencia y plataforma? Tercero: ¿la persona podría retirar o limitar la publicación después? Si alguna respuesta no está clara, detiene el envío y pregunta. La pausa dura poco; recuperar el control de una difusión puede ser mucho más difícil.",
+        "pose": 2,
+        "background": 0
+      },
+      {
+        "heading": "Configura la audiencia más pequeña necesaria",
+        "on_screen": "Privado primero, público solo con intención",
+        "narration": "Las plataformas ofrecen listas, cuentas privadas y permisos de etiquetado. Ninguna configuración elimina todos los riesgos, pero una audiencia limitada reduce exposición accidental. Revisa quién puede ver historias, descargar archivos o agregarte a grupos. Elige la audiencia más pequeña que cumple el propósito y evita publicar ubicaciones en tiempo real sin una razón clara.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Si cometiste un error, actúa sin justificarte",
+        "on_screen": "Detén, elimina, informa y aprende",
+        "narration": "Si Killa compartió algo sin permiso, puede detener nuevos reenvíos, eliminar lo que controla, informar honestamente a la persona y pedir a los receptores que borren sus copias. Una disculpa útil reconoce la acción y evita frases como todos lo hacen. Reparar no garantiza borrar el impacto, pero sí demuestra responsabilidad y reduce nuevas consecuencias.",
+        "pose": 1,
+        "background": 3
+      },
+      {
+        "heading": "Si tu contenido fue compartido, no es tu culpa",
+        "on_screen": "Haber confiado no autoriza la difusión",
+        "narration": "Enviar un contenido a una persona no otorga permiso universal. Si alguien rompe el acuerdo, la responsabilidad de difundir pertenece a quien decidió hacerlo. Puedes guardar evidencia, solicitar eliminación, reportar en la plataforma y buscar apoyo. No necesitas enfrentar sola todas las copias ni responder públicamente mientras te encuentras bajo presión.",
+        "pose": 1,
+        "background": 3
+      },
+      {
+        "heading": "La privacidad se construye en grupo",
+        "on_screen": "Los acuerdos digitales también son convivencia",
+        "narration": "Un grupo puede acordar no publicar capturas, pedir permiso antes de etiquetar y eliminar contenido cuando alguien retira su consentimiento. Estas reglas no eliminan la espontaneidad; crean confianza. Cuando todas las personas conocen los límites, resulta más fácil compartir ideas y pedir ayuda sin temer que cada mensaje termine fuera del espacio para el que fue creado.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "La idea central",
+        "on_screen": "Pausa, pregunta y protege",
+        "narration": "El consentimiento digital es específico, libre y reversible. Recibir un archivo no permite reenviarlo, y el silencio no sustituye un sí. Antes de compartir, piensa en propósito, audiencia y posibilidad de retirar. Si existe un incidente, conserva evidencia en privado y detén nuevas copias. Una pausa consciente protege la confianza y mantiene a las personas en control.",
+        "pose": 5,
+        "background": 5
+      }
+    ]
+  },
+  {
+    "slug": "digital-control-animado",
+    "module_key": "digital",
+    "module": "Seguridad digital",
+    "title": "Recuperar el control después de un incidente digital",
+    "accent": "#22D3EE",
+    "secondary": "#8B5CF6",
+    "chapters": [
+      {
+        "heading": "Cuando algo cambia sin tu permiso",
+        "on_screen": "Respira y actúa en un orden seguro",
+        "narration": "Killa recibe una alerta de inicio de sesión que no reconoce. Casi al mismo tiempo, una amistad le pregunta por un mensaje extraño enviado desde su cuenta. La urgencia puede provocar respuestas desordenadas. En lugar de discutir con quien pudo entrar, decide seguir un orden: proteger acceso, conservar evidencia, reportar y buscar apoyo.",
+        "pose": 1,
+        "background": 0
+      },
+      {
+        "heading": "Utiliza un dispositivo confiable",
+        "on_screen": "No recuperes una cuenta desde un equipo sospechoso",
+        "narration": "Si existe la posibilidad de que un dispositivo esté comprometido, utiliza otro equipo conocido para cambiar credenciales. Evita redes públicas durante la recuperación. Actualiza el sistema y revisa aplicaciones instaladas. Esta precaución impide que una nueva contraseña sea capturada inmediatamente. Si no tienes otro equipo, solicita apoyo técnico antes de continuar.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "Cambia primero la contraseña del correo principal",
+        "on_screen": "El correo suele abrir la puerta a otras cuentas",
+        "narration": "Muchas plataformas permiten recuperar contraseñas mediante el correo. Por eso Killa protege primero su cuenta principal con una clave nueva, extensa y única. Después revisa reglas de reenvío y datos de recuperación. Si una persona controla el correo, puede solicitar cambios en otras cuentas incluso cuando las contraseñas de esas plataformas todavía parecen seguras.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "Cierra sesiones que no reconoces",
+        "on_screen": "Cambiar la clave no siempre desconecta todos los equipos",
+        "narration": "En la sección de seguridad, Killa revisa dispositivos y sesiones activas. Cierra las que no reconoce y, si existe la opción, selecciona cerrar todas. También elimina aplicaciones conectadas que ya no utiliza. Guarda una captura de los accesos sospechosos antes de cerrarlos, porque la ubicación aproximada y la hora pueden ayudar a entender lo ocurrido.",
+        "pose": 0,
+        "background": 4
+      },
+      {
+        "heading": "Activa un segundo factor diferente",
+        "on_screen": "Una clave robada no debería ser suficiente",
+        "narration": "Después de recuperar el acceso, activa un segundo factor mediante una aplicación autenticadora cuando esté disponible. Guarda los códigos de respaldo fuera del teléfono. Si recibes solicitudes de aprobación que no iniciaste, recházalas y vuelve a revisar la cuenta. Nunca compartas un código aunque alguien diga pertenecer al soporte técnico de la plataforma.",
+        "pose": 3,
+        "background": 4
+      },
+      {
+        "heading": "Conserva evidencia antes de que desaparezca",
+        "on_screen": "Captura completa, fecha, usuario y enlace",
+        "narration": "Killa guarda alertas, correos de cambio, mensajes enviados y perfiles relacionados. Las capturas incluyen la pantalla completa y la fecha. También copia enlaces cuando existen. No edita el contenido original. Una carpeta privada y ordenada evita buscar información en medio de la tensión y permite explicar la secuencia a soporte o a una persona orientadora.",
+        "pose": 4,
+        "background": 3
+      },
+      {
+        "heading": "Avisa a tus contactos sin difundir detalles sensibles",
+        "on_screen": "Mi cuenta fue utilizada; no abras mensajes recientes",
+        "narration": "Si desde la cuenta se enviaron enlaces o solicitudes, publica o envía un aviso breve desde un canal recuperado: mi cuenta fue utilizada sin permiso; no abras los mensajes recientes. No necesitas describir información privada. El objetivo es detener nuevas consecuencias, no convertir el incidente en una explicación pública que pueda ser copiada o malinterpretada.",
+        "pose": 2,
+        "background": 5
+      },
+      {
+        "heading": "Reporta mediante la plataforma oficial",
+        "on_screen": "Usa ayuda y soporte, no enlaces enviados por desconocidos",
+        "narration": "Killa entra directamente al centro de ayuda escribiendo la dirección conocida, no mediante un enlace recibido. Describe el acceso no autorizado y adjunta únicamente la evidencia solicitada. Anota el número del caso. Si la cuenta pertenece a la universidad, también informa al área tecnológica mediante el canal institucional verificado.",
+        "pose": 4,
+        "background": 1
+      },
+      {
+        "heading": "No negocies con una amenaza",
+        "on_screen": "Pagar no garantiza que una copia desaparezca",
+        "narration": "Si alguien amenaza con publicar contenido a cambio de dinero, más imágenes o una conversación privada, evita negociar bajo presión. Pagar no elimina copias ni impide nuevas exigencias. Conserva el mensaje, bloquea cuando sea seguro y busca orientación especializada. Una persona de confianza puede acompañarte mientras proteges cuentas y evalúas canales de reporte.",
+        "pose": 2,
+        "background": 3
+      },
+      {
+        "heading": "Revisa otras cuentas donde repetiste la contraseña",
+        "on_screen": "Una credencial reutilizada crea una cadena de riesgo",
+        "narration": "Killa recuerda que utilizó una contraseña parecida en dos servicios. Las cambia de inmediato y revisa sus sesiones. Los atacantes suelen probar credenciales filtradas en distintas plataformas. Un gestor de contraseñas permite utilizar claves únicas sin memorizarlas todas. Prioriza correo, almacenamiento, redes, banca y servicios académicos.",
+        "pose": 0,
+        "background": 4
+      },
+      {
+        "heading": "Comprueba si cambió información de recuperación",
+        "on_screen": "Correo alternativo, teléfono y preguntas de seguridad",
+        "narration": "Recuperar el acceso no basta si alguien agregó su propio correo o teléfono. Killa revisa todos los datos de recuperación, elimina los desconocidos y actualiza preguntas de seguridad. También comprueba filtros que puedan ocultar mensajes de soporte. Estas modificaciones silenciosas permiten que otra persona vuelva a entrar después de que todo parece resuelto.",
+        "pose": 0,
+        "background": 4
+      },
+      {
+        "heading": "Busca apoyo para reducir la carga",
+        "on_screen": "Una persona puede leer instrucciones mientras tú actúas",
+        "narration": "Durante un incidente es difícil concentrarse. Killa llama a una amistad para que lea los pasos, anote números de caso y confirme que no olvida ninguna cuenta. La persona no necesita ver el contenido privado. Distribuir tareas prácticas reduce errores y ayuda a mantener la calma sin quitarle a Killa el control de sus decisiones.",
+        "pose": 4,
+        "background": 3
+      },
+      {
+        "heading": "Después del incidente, revisa y aprende",
+        "on_screen": "Seguridad también significa recuperación",
+        "narration": "Cuando la situación se estabiliza, Killa registra qué permitió el acceso, qué medidas funcionaron y qué debe mejorar. Actualiza copias de respaldo y contactos de recuperación. No se culpa por haber confiado o cometido un error. La seguridad absoluta no existe; una buena preparación reduce el impacto y permite recuperar control con mayor rapidez.",
+        "pose": 0,
+        "background": 1
+      },
+      {
+        "heading": "La idea central",
+        "on_screen": "Acceso, evidencia, reporte y apoyo",
+        "narration": "Ante un incidente, utiliza un dispositivo confiable, protege primero el correo, cambia claves, cierra sesiones y activa un segundo factor. Conserva evidencia privada, avisa a contactos, reporta por canales oficiales y no negocies con amenazas. Revisa otras cuentas y datos de recuperación. Actuar en orden transforma la urgencia en pasos concretos y recuperables.",
+        "pose": 5,
+        "background": 5
+      }
+    ]
+  }
+]
