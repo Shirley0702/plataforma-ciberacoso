@@ -30,7 +30,7 @@ def _video(
         "content": content,
         "duration": duration,
         "interaction_type": "video",
-        "interaction_prompt": "Mira el video completo antes de continuar con los puzzles de la unidad.",
+        "interaction_prompt": "Mira el video completo antes de continuar con las actividades del módulo.",
         "interaction_config": {
             "video_url": f"{asset_root}/videos/{asset_slug}.mp4",
             "poster_url": f"{asset_root}/posters/{asset_slug}.jpg",
@@ -128,7 +128,7 @@ COURSE_UNITS = (
         "slug": "acoso-vertical",
         "title": "Límites en Relaciones de Autoridad",
         "description": "Practica cómo reconocer límites, conservar hechos y pedir acompañamiento ante una relación de autoridad.",
-        "duration": 46,
+        "duration": 67,
         "learning_items": (
             _video(
                 "autoridad-limites-narrativo",
@@ -158,11 +158,47 @@ COURSE_UNITS = (
                     _option("publicar", "Publicar una captura para que el grupo decida quién tiene razón.", "La publicación expone información, puede perder contexto y no devuelve a Ana control sobre la decisión."),
                 ),
             ),
+            _item_activity(
+                "matching",
+                "Separa enseñanza de presión",
+                "Conecta cada detalle de las tutorías con lo que permite reconocer.",
+                "El video no propone decidir por el tono de voz ni por una sola palabra. Ana compara si existen criterios, preguntas, privacidad y libertad frente a una posible represalia.",
+                "Conecta cada señal con su significado:",
+                (
+                    _item("rubrica", "La corrección se apoya en una rúbrica y ejemplos.", "Se centra en el trabajo y permite comprobar qué debe mejorarse.", "document"),
+                    _item("preguntas", "Ana puede preguntar sin ser ridiculizada.", "Existe espacio para comprender, aclarar y aprender.", "chat"),
+                    _item("publico", "La crítica cambia al plano personal frente al grupo.", "La exposición pública deja de enseñar y aumenta la presión.", "observe"),
+                    _item("represalia", "Se insinúa que preguntar afectará oportunidades o notas.", "La diferencia de poder se utiliza para condicionar el silencio.", "flag"),
+                ),
+                "Relacionaste criterios observables sin adivinar intenciones ni etiquetar a una persona.",
+            ),
+            _choice(
+                "practice",
+                "Practica una respuesta que conserve opciones",
+                "Elige una frase breve para salir de una conversación que ya no se siente segura.",
+                "Ana no necesita resolver el problema en el mismo momento. Puede pedir tiempo, terminar la conversación y preparar una consulta acompañada.",
+                "La tutoría se vuelve personal y Ana siente que no puede pensar con claridad. ¿Qué frase protege mejor su siguiente decisión?",
+                (
+                    _option("discutir", "No me iré hasta demostrar que usted está equivocado.", "Permanecer bajo presión puede cerrar opciones y aumentar el conflicto."),
+                    _option("pausa", "Necesito revisar esta información con calma. Continuaré la conversación en otro momento y con acompañamiento.", "La frase establece una pausa, evita una confrontación inmediata y conserva el derecho a buscar apoyo.", recommended=True),
+                    _option("aceptar", "Tiene razón en todo; no volveré a preguntar.", "Aceptar por temor no convierte la situación en segura ni permite aclarar criterios académicos."),
+                ),
+            ),
             _video(
                 "autoridad-apoyo-narrativo",
                 "Buscar apoyo sin perder el control de la decisión",
                 "Aprende con Ana a alejarte de la presión, ordenar hechos y pedir orientación sin quedar obligado a denunciar ni entregar el control.",
                 "La historia propone una ruta gradual: recuperar calma, conservar información de forma privada, preguntar por la confidencialidad y elegir acompañamiento.",
+            ),
+            _guided(
+                "Tres preguntas antes de contar detalles",
+                "Explora qué conviene conocer sobre un canal de orientación antes de compartir información sensible.",
+                "En el segundo video, Ana comienza preguntando cómo funciona el servicio. Esta pausa informativa evita que una consulta inicial se convierta en una decisión que todavía no eligió.",
+                (
+                    {"title": "¿Qué es confidencial?", "body": "Ana pregunta quién puede acceder a la conversación y en qué situaciones el servicio debe comunicar información."},
+                    {"title": "¿Qué queda registrado?", "body": "Conocer si se guardan notas, nombres o documentos ayuda a decidir qué información compartir y cuándo hacerlo."},
+                    {"title": "¿Qué opciones existen?", "body": "Orientación, acompañamiento, mediación o un procedimiento formal son caminos distintos; informarse no obliga a elegir uno."},
+                ),
             ),
             _item_activity(
                 "matching",
@@ -217,7 +253,7 @@ COURSE_UNITS = (
         "slug": "acoso-horizontal",
         "title": "Convivencia y Presión entre Pares",
         "description": "Practica límites, apoyo entre compañeros y respuestas seguras ante exclusión o presión grupal.",
-        "duration": 45,
+        "duration": 67,
         "learning_items": (
             _video(
                 "pares-presion-narrativo",
@@ -247,11 +283,47 @@ COURSE_UNITS = (
                     _option("contraatacar", "Publicar información privada del grupo para equilibrar la situación.", "El contraataque crea otra exposición, aumenta el riesgo y no recupera la participación de Mateo."),
                 ),
             ),
+            _item_activity(
+                "matching",
+                "Las cuatro claves del patrón",
+                "Relaciona repetición, poder, consentimiento e impacto con las escenas del primer video.",
+                "Mateo evita clasificar cualquier conflicto como presión. Reúne cuatro piezas y observa cómo cambian su capacidad de decidir y participar.",
+                "Conecta cada escena con la clave que permite interpretarla:",
+                (
+                    _item("repeticion", "La misma broma y exclusión aparecen durante varias semanas.", "La repetición convierte un hecho aislado en un patrón que debe observarse completo.", "repeat"),
+                    _item("poder", "El grupo controla el chat, las tareas y la información del proyecto.", "Quien controla recursos o pertenencia puede reducir la capacidad de respuesta de otra persona.", "sessions"),
+                    _item("consentimiento", "Decir que sí evita quedar fuera, pero Mateo no puede negarse sin castigo.", "Una elección bajo amenaza de exclusión no es libre.", "lock"),
+                    _item("impacto", "Mateo deja de participar y pierde información necesaria.", "El efecto observable ayuda a decidir que la situación necesita apoyo, aunque otras personas la minimicen.", "observe"),
+                ),
+                "Completaste el mapa del video usando hechos observables y no suposiciones sobre el grupo.",
+            ),
+            _choice(
+                "practice",
+                "Ensaya un límite breve y seguro",
+                "Elige una respuesta que nombre la conducta sin iniciar una confrontación innecesaria.",
+                "El primer video propone revisar seguridad y apoyo antes de poner un límite. Cuando existe un espacio seguro, una frase concreta puede dejar clara la petición sin discutir intenciones.",
+                "En un chat académico vuelven a publicar una imagen de Mateo. ¿Qué mensaje establece un límite claro?",
+                (
+                    _option("ataque", "Ustedes son personas horribles y publicaré todo lo que sé del grupo.", "El ataque aumenta la exposición y desplaza la conversación hacia una amenaza mutua."),
+                    _option("limite", "No autorizo que compartan esa imagen. Detengan el reenvío y eliminen las copias que controlan.", "Describe la conducta, retira el permiso y pide una acción concreta sin revelar información adicional.", recommended=True),
+                    _option("broma", "Está bien, sigan; no quiero parecer exagerado.", "Aceptar para evitar el castigo social no protege el límite ni detiene el patrón."),
+                ),
+            ),
             _video(
                 "pares-apoyo-narrativo",
                 "Acompañar a una persona sin exponerla",
                 "Aprende con Mateo a acercarte en privado, escuchar sin investigar y ofrecer opciones sin hablar ni decidir por otra persona.",
                 "La historia muestra cómo detener la difusión, proteger la privacidad, preguntar qué apoyo desea la persona y reconocer cuándo hace falta ayuda inmediata.",
+            ),
+            _guided(
+                "El mapa de un apoyo elegido",
+                "Descubre cómo cambia la ayuda según lo que la persona necesita en ese momento.",
+                "El segundo video enseña que acompañar no significa dirigir. Mateo ofrece opciones concretas y escucha la respuesta antes de actuar.",
+                (
+                    {"title": "Escucha", "body": "Estar disponible sin exigir un relato permite que la persona decida si quiere hablar, guardar silencio o retomar la conversación después."},
+                    {"title": "Información o compañía", "body": "Explicar canales y acompañar físicamente son apoyos distintos; se ofrecen y no se imponen."},
+                    {"title": "Ayuda inmediata", "body": "Si existe peligro actual o una amenaza a la integridad, se busca ayuda urgente sin convertir el hecho en contenido público."},
+                ),
             ),
             _item_activity(
                 "matching",
@@ -306,7 +378,7 @@ COURSE_UNITS = (
         "slug": "acoso-tecnologico",
         "title": "Bienestar y Seguridad Digital",
         "description": "Recupera control sobre contenido, cuentas y evidencia sin aumentar la difusión.",
-        "duration": 48,
+        "duration": 67,
         "learning_items": (
             _video(
                 "digital-consentimiento-narrativo",
@@ -336,11 +408,47 @@ COURSE_UNITS = (
                     _option("ocultar-nombre", "Tapar un nombre y publicarla sin consultar.", "El lugar, el rostro, el horario u otros detalles todavía pueden identificar a una persona."),
                 ),
             ),
+            _item_activity(
+                "matching",
+                "El mapa del consentimiento digital",
+                "Conecta cada condición del permiso con una escena del primer video.",
+                "Killa aprende que un sí solo sirve para el contenido, la audiencia y el momento acordados. El permiso puede retirarse y no viaja automáticamente con cada copia.",
+                "Relaciona cada situación con la condición que debe comprobarse:",
+                (
+                    _item("claro", "La persona responde de forma expresa antes de publicar.", "El permiso no se deduce del silencio ni de haber enviado originalmente el archivo.", "check"),
+                    _item("especifico", "La autorización indica contenido, propósito y audiencia.", "Aceptar un chat privado no equivale a permitir una publicación abierta.", "target"),
+                    _item("libre", "Negarse no provoca castigo, presión ni pérdida de una oportunidad.", "Un sí obtenido por miedo o insistencia no refleja una decisión libre.", "boundary"),
+                    _item("reversible", "La persona puede cambiar de opinión y detener nuevas copias.", "Retirar el permiso obliga a eliminar lo que todavía controlas y dejar de compartir.", "repeat"),
+                ),
+                "Completaste las cuatro condiciones del consentimiento digital que aparecen en el video.",
+            ),
+            _choice(
+                "practice",
+                "Responde cuando se retira el permiso",
+                "Elige la acción que respeta un cambio de decisión sin discutirlo.",
+                "El video explica que una autorización anterior no es permanente. Killa detiene nuevas publicaciones y actúa sobre las copias que todavía controla.",
+                "Una persona que aceptó una publicación ayer pide retirarla hoy. ¿Qué haces?",
+                (
+                    _option("conservar", "Mantenerla porque ya había dado permiso y la publicación recibió reacciones.", "Las reacciones no vuelven permanente una autorización que fue retirada."),
+                    _option("retirar", "Retirar la publicación que controlas, detener nuevos envíos y confirmar que respetarás el cambio.", "Aplica el carácter reversible del consentimiento sin exigir una justificación.", recommended=True),
+                    _option("negociar", "Pedir que explique públicamente por qué cambió de opinión antes de retirarla.", "La privacidad no depende de convencer a una audiencia ni de exponer el motivo del cambio."),
+                ),
+            ),
             _video(
                 "digital-control-narrativo",
                 "Recuperar el control después de un incidente digital",
                 "Aprende con Killa a actuar en un orden seguro cuando aparece un acceso desconocido, una cuenta comprometida o una amenaza digital.",
                 "La historia explica cómo proteger primero el correo, cerrar sesiones, activar un segundo factor, conservar evidencia, reportar y pedir apoyo.",
+            ),
+            _guided(
+                "Comprueba que la recuperación quedó cerrada",
+                "Explora tres revisiones que el segundo video realiza después de cambiar la contraseña.",
+                "Recuperar el acceso no termina al crear una nueva clave. Killa comprueba sesiones, recuperación y aplicaciones conectadas para cerrar las puertas que todavía podrían permanecer abiertas.",
+                (
+                    {"title": "Sesiones y dispositivos", "body": "Cierra accesos que no reconoce y revisa la fecha, ubicación aproximada y dispositivo sin responder a enlaces de alertas sospechosas."},
+                    {"title": "Datos de recuperación", "body": "Elimina correos o teléfonos desconocidos y confirma que los propios todavía funcionan."},
+                    {"title": "Aplicaciones conectadas", "body": "Retira permisos innecesarios, activa el segundo factor y guarda los códigos de respaldo fuera del dispositivo principal."},
+                ),
             ),
             _item_activity(
                 "matching",
@@ -395,7 +503,7 @@ COURSE_UNITS = (
         "slug": "acoso-vulnerabilidad",
         "title": "Respeto a la Diversidad e Identidad",
         "description": "Practica cómo responder a prejuicios, proteger la privacidad y buscar un trato digno.",
-        "duration": 46,
+        "duration": 67,
         "learning_items": (
             _video(
                 "diversidad-derechos-narrativo",
@@ -425,11 +533,47 @@ COURSE_UNITS = (
                     _option("explicar-identidad", "Contar información privada de Sam para demostrar por qué fue injusto.", "La privacidad no se sacrifica para ganar una discusión; esa información sigue perteneciendo a Sam."),
                 ),
             ),
+            _item_activity(
+                "matching",
+                "De la barrera al ajuste concreto",
+                "Conecta cada barrera del primer video con una respuesta que devuelve participación.",
+                "Sam no necesita demostrar una identidad para pedir acceso. El video centra la respuesta en el formato, el turno, el crédito y la oportunidad que deben corregirse.",
+                "Relaciona cada barrera con el ajuste correspondiente:",
+                (
+                    _item("formato", "Un documento no funciona con tecnología de apoyo.", "Entregar un formato accesible permite usar el mismo contenido con autonomía.", "document"),
+                    _item("interrupcion", "Sam pierde el turno varias veces durante la reunión.", "Moderación de turnos y tiempo para terminar devuelven participación real.", "chat"),
+                    _item("credito", "Otra persona recibe reconocimiento por una idea de Sam.", "Nombrar la autoría devuelve crédito sin revelar información personal.", "opportunity"),
+                    _item("suposicion", "Asignan una tarea basándose en apariencia, origen o discapacidad.", "Preguntar preferencias evita convertir una identidad en una limitación asumida.", "person"),
+                ),
+                "Relacionaste barreras con ajustes concretos sin pedir datos privados ni etiquetar a nadie.",
+            ),
+            _choice(
+                "practice",
+                "Pregunta antes de asumir",
+                "Elige una forma de organizar tareas que respete preferencias y capacidades reales.",
+                "El primer video muestra que una intención amable también puede crear una barrera si decide por Sam. Preguntar abre opciones sin exigir explicaciones personales.",
+                "El equipo debe distribuir presentaciones, investigación y diseño. ¿Cómo comienza?",
+                (
+                    _option("asignar", "Asignar a Sam la tarea más sencilla para evitarle dificultades.", "Decidir sin preguntar convierte una suposición en una limitación impuesta."),
+                    _option("preguntar", "Presentar las tareas y preguntar qué rol prefiere cada persona y qué condiciones necesita para participar.", "Distribuye oportunidades mediante preferencias expresadas y necesidades concretas, no mediante estereotipos.", recommended=True),
+                    _option("exigir", "Pedir a Sam que explique su información personal antes de elegir un rol.", "La participación no requiere revelar diagnósticos, identidad u otros datos sensibles."),
+                ),
+            ),
             _video(
                 "diversidad-apoyo-narrativo",
                 "Responder a un estereotipo sin quitar protagonismo",
                 "Aprende con Sam a interrumpir una conducta excluyente, devolver la palabra y acompañar sin revelar información ni tomar decisiones ajenas.",
                 "La historia enseña a hablar de la conducta, preguntar en privado qué apoyo se desea y reparar devolviendo crédito, acceso y participación.",
+            ),
+            _guided(
+                "Tres partes de una reparación con protagonismo",
+                "Descubre cómo corregir una consecuencia sin hablar en nombre de Sam.",
+                "El segundo video diferencia una disculpa general de una reparación. La respuesta devuelve aquello que la conducta redujo y consulta a Sam antes de decidir otros pasos.",
+                (
+                    {"title": "Devolver la palabra", "body": "Detener la interrupción y permitir que Sam termine corrige la participación en el mismo momento."},
+                    {"title": "Reconocer el aporte", "body": "Nombrar quién propuso una idea devuelve autoría y evita que el crédito quede en otra persona."},
+                    {"title": "Asegurar el acceso", "body": "Corregir formatos, espacios o reglas elimina la barrera para futuras actividades sin exponer información personal."},
+                ),
             ),
             _item_activity(
                 "matching",
@@ -484,7 +628,7 @@ COURSE_UNITS = (
         "slug": "fundamentos-preventivos",
         "title": "Autocuidado y Prevención Digital",
         "description": "Reconoce intentos de engaño y fortalece privacidad, accesos y redes de apoyo antes de una situación difícil.",
-        "duration": 44,
+        "duration": 67,
         "learning_items": (
             _video(
                 "prevencion-phishing-narrativo",
@@ -514,11 +658,47 @@ COURSE_UNITS = (
                     _option("reenviar", "Reenviar el correo al grupo para preguntar si a alguien más le funciona.", "Reenviar amplía el engaño. El reporte debe hacerse con la función o el canal institucional correspondiente."),
                 ),
             ),
+            _item_activity(
+                "matching",
+                "Señal y comprobación segura",
+                "Conecta cada señal del mensaje con una forma de verificarla fuera del propio correo.",
+                "Diego no intenta descubrir si el mensaje es verdadero haciendo clic. Usa información conocida y canales separados para comprobar cada detalle.",
+                "Relaciona cada señal con la comprobación adecuada:",
+                (
+                    _item("remitente", "La dirección cambia una letra del dominio institucional.", "Compararla con una dirección oficial guardada revela la diferencia que el nombre visible intenta ocultar.", "review"),
+                    _item("urgencia", "El mensaje amenaza con cerrar la cuenta en pocos minutos.", "Entrar directamente al portal conocido permite comprobar si existe una alerta real sin actuar bajo presión.", "pause"),
+                    _item("enlace", "El botón muestra un texto oficial, pero apunta a otro sitio.", "Previsualizar el destino sin abrirlo ayuda a detectar un dominio distinto.", "connect"),
+                    _item("solicitud", "Pide contraseña, código o aprobación de segundo factor.", "Un canal oficial nunca necesita que compartas estos secretos por correo o chat.", "key"),
+                ),
+                "Relacionaste las señales del video con comprobaciones que no dependen del mensaje sospechoso.",
+            ),
+            _choice(
+                "practice",
+                "Reporta sin ampliar el engaño",
+                "Elige la acción que informa del mensaje sin crear nuevas copias entre estudiantes.",
+                "El primer video diferencia reportar de reenviar. Diego utiliza la función institucional o contacta soporte desde un canal conocido.",
+                "Varias personas reciben el mismo correo sospechoso. ¿Qué haces?",
+                (
+                    _option("grupo", "Reenviarlo al chat del curso para preguntar quién ya hizo clic.", "El reenvío multiplica enlaces y archivos que pueden seguir causando daño."),
+                    _option("oficial", "Usar la función de reportar o contactar soporte desde el portal oficial, sin abrir enlaces ni archivos.", "Informa a quien puede investigar y evita ampliar la distribución del mensaje.", recommended=True),
+                    _option("responder", "Responder al remitente y pedirle que demuestre que trabaja en la universidad.", "Responder confirma que la cuenta está activa y mantiene la conversación dentro del canal sospechoso."),
+                ),
+            ),
             _video(
                 "prevencion-cuentas-narrativo",
                 "Siete decisiones para proteger tus cuentas",
                 "Aprende con Diego a construir una protección cotidiana con claves únicas, gestor, segundo factor, recuperación, revisión de sesiones y copias.",
                 "La historia convierte la seguridad en una rutina breve y sostenible que también incluye dispositivos, permisos y una red de apoyo.",
+            ),
+            _guided(
+                "La revisión mensual de Diego",
+                "Explora tres comprobaciones breves que mantienen vigente el sistema del segundo video.",
+                "Las protecciones envejecen: quedan sesiones antiguas, cambian teléfonos y se acumulan permisos. Diego reserva una revisión corta para corregirlos antes de una emergencia.",
+                (
+                    {"title": "Sesiones y dispositivos", "body": "Cierra equipos que ya no utiliza y revisa accesos que no reconoce desde la configuración oficial de la cuenta."},
+                    {"title": "Recuperación y respaldo", "body": "Confirma que el correo, teléfono y códigos de recuperación siguen disponibles y separados del dispositivo principal."},
+                    {"title": "Permisos y actualizaciones", "body": "Retira aplicaciones que ya no necesita y mantiene sistema, navegador y gestor de contraseñas actualizados."},
+                ),
             ),
             _item_activity(
                 "matching",

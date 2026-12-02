@@ -1,12 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-
 import type { CourseUnit } from '../types'
-import { ModuleAssessment } from './ModuleAssessment'
+import { CourseAssessment } from './CourseAssessment'
 
-
-const completedUnit: CourseUnit = {
+const completedCourse: CourseUnit = {
   id: 1,
   title: 'Ruta personalizada',
   slug: 'ruta-personalizada',
@@ -27,7 +25,7 @@ const completedUnit: CourseUnit = {
 function renderAssessment(unit: CourseUnit) {
   render(
     <MemoryRouter>
-      <ModuleAssessment
+      <CourseAssessment
         unit={unit}
         answers={{}}
         setAnswers={vi.fn()}
@@ -40,17 +38,15 @@ function renderAssessment(unit: CourseUnit) {
   )
 }
 
-describe('ModuleAssessment', () => {
+describe('evaluación final del curso', () => {
   it('ofrece evaluar la plataforma después de certificar el curso', () => {
-    renderAssessment(completedUnit)
-
+    renderAssessment(completedCourse)
     expect(screen.getByRole('link', { name: 'Evaluar la plataforma' }))
       .toHaveAttribute('href', '/evaluar-plataforma')
   })
 
-  it('oculta la evaluación mientras el curso no está certificado', () => {
-    renderAssessment({ ...completedUnit, certificate: null })
-
+  it('oculta la evaluación de la plataforma mientras el curso no está certificado', () => {
+    renderAssessment({ ...completedCourse, certificate: null })
     expect(screen.queryByRole('link', { name: 'Evaluar la plataforma' }))
       .not.toBeInTheDocument()
   })

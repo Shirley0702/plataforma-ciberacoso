@@ -21,15 +21,15 @@ function unit(id: number, certificate: CourseUnit['certificate'] = null): Course
   }
 }
 
-describe('navegación secuencial de unidades', () => {
-  it('mantiene bloqueada la siguiente unidad hasta certificar la anterior', async () => {
+describe('navegación secuencial de cursos', () => {
+  it('mantiene bloqueado el siguiente curso hasta certificar el anterior', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
     const { rerender } = render(
       <CourseUnitNavigator units={[unit(1), unit(2)]} activeIndex={0} onSelect={onSelect} />,
     )
 
-    expect(screen.getByRole('button', { name: /Unidad 2.*Bloqueada/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Curso 2.*Bloqueada/ })).toBeDisabled()
     rerender(
       <CourseUnitNavigator
         units={[unit(1, { verification_code: 'ABC', download_url: '/certificado' }), unit(2)]}
@@ -37,23 +37,23 @@ describe('navegación secuencial de unidades', () => {
         onSelect={onSelect}
       />,
     )
-    await user.click(screen.getByRole('button', { name: /Unidad 2.*Disponible/ }))
+    await user.click(screen.getByRole('button', { name: /Curso 2.*Disponible/ }))
     expect(onSelect).toHaveBeenCalledWith(1)
   })
 
-  it('muestra el contenido de la unidad activa inmediatamente debajo de ella', () => {
+  it('muestra los módulos del curso activo inmediatamente debajo de él', () => {
     render(
       <CourseUnitNavigator
         units={[unit(1), unit(2)]}
         activeIndex={0}
-        activeUnitDetails={<span>Experiencias de la unidad activa</span>}
+        activeUnitDetails={<span>Módulos del curso activo</span>}
         onSelect={vi.fn()}
       />,
     )
 
-    const activeUnit = screen.getByRole('button', { name: /Unidad 1.*Disponible/ })
-    const activeDetails = screen.getByText('Experiencias de la unidad activa')
-    const nextUnit = screen.getByRole('button', { name: /Unidad 2.*Bloqueada/ })
+    const activeUnit = screen.getByRole('button', { name: /Curso 1.*Disponible/ })
+    const activeDetails = screen.getByText('Módulos del curso activo')
+    const nextUnit = screen.getByRole('button', { name: /Curso 2.*Bloqueada/ })
     expect(activeUnit.compareDocumentPosition(activeDetails) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(activeDetails.compareDocumentPosition(nextUnit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })

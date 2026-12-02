@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { CourseUnit, LearningItem } from '../types'
-import { CourseStepNavigator } from './CourseStepNavigator'
+import { CourseModuleNavigator } from './CourseModuleNavigator'
 import { CourseUnitNavigator } from './CourseUnitNavigator'
 
 interface CourseProgressPanelProps {
@@ -37,7 +37,7 @@ export function CourseProgressPanel({
           {progressPercentage}%
         </progress>
         <div className="course-progress-panel-summary">
-          <small>{completedLessons} de {lessons.length} experiencias en esta unidad</small>
+          <small>{completedLessons} de {lessons.length} contenidos en este curso</small>
           <button
             type="button"
             aria-expanded={mobileExpanded}
@@ -52,13 +52,13 @@ export function CourseProgressPanel({
       <div id="course-progress-detail" className={`course-progress-panel-body ${mobileExpanded ? 'expanded' : 'collapsed'}`}>
         <section className="course-progress-navigation" aria-labelledby="course-units-heading">
           <h2 id="course-units-heading">
-            Ruta personalizada · {units.length} {units.length === 1 ? 'módulo' : 'módulos'}
+            Ruta personalizada · {units.length} {units.length === 1 ? 'curso' : 'cursos'}
           </h2>
           <CourseUnitNavigator
             units={units}
             activeIndex={activeUnitIndex}
             activeUnitDetails={activeUnit && (
-              <CourseStepNavigator
+              <CourseModuleNavigator
                 lessons={lessons}
                 activeStep={activeStep}
                 quizUnlocked={activeUnit.quiz_unlocked}

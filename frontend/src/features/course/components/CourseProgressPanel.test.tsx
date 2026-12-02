@@ -3,13 +3,25 @@ import { describe, expect, it, vi } from 'vitest'
 import type { CourseUnit, LearningItem } from '../types'
 import { CourseProgressPanel } from './CourseProgressPanel'
 
-const lesson: LearningItem = {
+const video: LearningItem = {
   id: 1,
-  title: 'Reconocer una señal',
+  title: 'Video de apertura',
   summary: 'Resumen',
   content: 'Contenido',
+  interaction_type: 'video',
+  duration_minutes: 8,
+  interaction_prompt: 'Mira el video',
+  interaction_config: { video_url: '/video.mp4' },
+  interaction_response: {},
+  completed: true,
+}
+
+const activity: LearningItem = {
+  ...video,
+  id: 2,
+  title: 'Reconocer una señal',
   interaction_type: 'guided',
-  duration_minutes: 5,
+  duration_minutes: 6,
   interaction_prompt: 'Descubre las pistas',
   interaction_config: { cards: [] },
   interaction_response: {},
@@ -24,7 +36,7 @@ const unit: CourseUnit = {
   order: 1,
   priority: 1,
   duration_minutes: 30,
-  lessons: [lesson],
+  lessons: [video, activity],
   quiz_unlocked: true,
   quiz_questions: [],
   latest_quiz: null,
@@ -32,13 +44,13 @@ const unit: CourseUnit = {
 }
 
 describe('panel lateral de progreso', () => {
-  it('mantiene visibles el avance, las unidades y cada experiencia', () => {
+  it('mantiene visibles el avance, los cursos, módulos y actividades', () => {
     render(
       <CourseProgressPanel
         units={[unit]}
         activeUnitIndex={0}
-        lessons={[lesson]}
-        activeStep={0}
+        lessons={[video, activity]}
+        activeStep={1}
         progressPercentage={42}
         onSelectUnit={vi.fn()}
         onSelectStep={vi.fn()}
@@ -47,14 +59,14 @@ describe('panel lateral de progreso', () => {
 
     expect(screen.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()
     expect(screen.getByRole('progressbar')).toHaveValue(42)
-    const unitButton = screen.getByRole('button', { name: /Unidad 1.*Bienestar digital.*Disponible/ })
-    const welcomeButton = screen.getByRole('button', { name: /Bienvenida.*Conoce tu ruta/ })
-    const experienceButton = screen.getByRole('button', { name: /Experiencia 1 Reconocer una señal.*completada/ })
+    const unitButton = screen.getByRole('button', { name: /Curso 1.*Bienestar digital.*Disponible/ })
+    const aboutButton = screen.getByRole('button', { name: /Acerca del curso.*Objetivos/ })
+    const activityButton = screen.getByRole('button', { name: /Actividad 1 Reconocer una señal.*completada/ })
     expect(unitButton).toBeVisible()
-    expect(welcomeButton).toBeVisible()
-    expect(experienceButton).toBeVisible()
-    expect(unitButton.compareDocumentPosition(welcomeButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(unitButton.compareDocumentPosition(experienceButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.queryByText('Avance de la unidad')).not.toBeInTheDocument()
+    expect(aboutButton).toBeVisible()
+    expect(activityButton).toBeVisible()
+    expect(unitButton.compareDocumentPosition(aboutButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(unitButton.compareDocumentPosition(activityButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByText('Avance del curso')).not.toBeInTheDocument()
   })
 })

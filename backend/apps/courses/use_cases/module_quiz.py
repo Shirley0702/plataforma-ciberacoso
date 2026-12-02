@@ -39,7 +39,7 @@ def _validate_answer_map(raw_answers, questions):
 
     if set(answer_map) != {question.id for question in questions}:
         raise ValidationError(
-            {"answers": ["Debes responder todas las preguntas del módulo."]}
+            {"answers": ["Debes responder todas las preguntas del curso."]}
         )
     return answer_map
 

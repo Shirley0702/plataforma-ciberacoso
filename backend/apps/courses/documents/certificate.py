@@ -71,7 +71,7 @@ def build_certificate_pdf(certificate):
     pdf.drawCentredString(
         page_width / 2,
         page_height - 275,
-        "completó la ruta adaptativa y aprobó el cuestionario del módulo",
+        "completó la ruta adaptativa y aprobó la evaluación final del curso",
     )
     pdf.setFillColor(primary)
     pdf.setFont("Helvetica-Bold", 18)

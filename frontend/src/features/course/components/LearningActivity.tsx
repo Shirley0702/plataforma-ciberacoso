@@ -2,7 +2,7 @@ import type { InteractionResponse, InteractionType, LearningItem } from '../type
 import { InteractionPanel } from './interactions/InteractionPanel'
 
 const INTERACTION_LABELS: Record<InteractionType, string> = {
-  video: 'Video para aprender',
+  video: 'Video de aprendizaje',
   guided: 'Puzzle de pistas',
   decision: 'Puzzle de caminos',
   matching: 'Puzzle de conexiones',
@@ -10,11 +10,11 @@ const INTERACTION_LABELS: Record<InteractionType, string> = {
   safety_plan: 'Puzzle de secuencia segura',
 }
 
-interface LearningExperienceProps {
+interface LearningActivityProps {
   lesson: LearningItem
   unitSlug: string
-  position: number
-  total: number
+  moduleNumber: number
+  activityNumber: number | null
   saving: boolean
   response: InteractionResponse
   feedback?: string
@@ -26,37 +26,41 @@ interface LearningExperienceProps {
   ) => Promise<void>
 }
 
-export function LearningExperience({
+export function LearningActivity({
   lesson,
   unitSlug,
-  position,
-  total,
+  moduleNumber,
+  activityNumber,
   saving,
   response,
   feedback,
   onResponseChange,
   onCompletion,
-}: LearningExperienceProps) {
+}: LearningActivityProps) {
+  const positionLabel = lesson.interaction_type === 'video'
+    ? `Módulo ${moduleNumber} · Video`
+    : `Módulo ${moduleNumber} · Actividad ${activityNumber}`
+
   return (
-    <article className={`learning-experience interaction-${lesson.interaction_type}`}>
-      <header className="learning-experience-header">
+    <article className={`learning-activity interaction-${lesson.interaction_type}`}>
+      <header className="learning-activity-header">
         <div>
-          <span className="experience-kicker">Experiencia {position} de {total}</span>
-          <span className="experience-type">{INTERACTION_LABELS[lesson.interaction_type]}</span>
+          <span className="activity-kicker">{positionLabel}</span>
+          <span className="activity-type">{INTERACTION_LABELS[lesson.interaction_type]}</span>
         </div>
-        <span className="experience-duration">{lesson.duration_minutes} min</span>
+        <span className="activity-duration">{lesson.duration_minutes} min</span>
       </header>
       <h2>{lesson.title}</h2>
       {lesson.interaction_type !== 'video' && (
         <section className="learning-concept" aria-labelledby={`concept-${lesson.id}`}>
           <span className="learning-phase">Idea clave</span>
           <h3 id={`concept-${lesson.id}`}>{lesson.summary}</h3>
-          <p className="experience-content">{lesson.content}</p>
+          <p className="activity-content">{lesson.content}</p>
         </section>
       )}
       <section className="interactive-activity" aria-label={INTERACTION_LABELS[lesson.interaction_type]}>
         <span className="learning-phase">
-          {lesson.interaction_type === 'video' ? 'Observa' : 'Puzzle interactivo'}
+          {lesson.interaction_type === 'video' ? 'Observa' : 'Actividad interactiva'}
         </span>
         <InteractionPanel
           lesson={lesson}

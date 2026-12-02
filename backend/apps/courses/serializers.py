@@ -58,7 +58,7 @@ class ModuleQuizAttemptSerializer(serializers.ModelSerializer):
 
 
 class CertificateSerializer(serializers.ModelSerializer):
-    module_title = serializers.CharField(source="unit.title", read_only=True)
+    course_title = serializers.CharField(source="unit.title", read_only=True)
     download_url = serializers.SerializerMethodField()
     verification_url = serializers.SerializerMethodField()
 
@@ -66,7 +66,7 @@ class CertificateSerializer(serializers.ModelSerializer):
         model = Certificate
         fields = (
             "verification_code",
-            "module_title",
+            "course_title",
             "issued_at",
             "download_url",
             "verification_url",

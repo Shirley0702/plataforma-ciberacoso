@@ -24,7 +24,7 @@ from .models import (
 
 
 class CourseCatalogTests(SimpleTestCase):
-    def test_every_unit_contains_two_separated_original_narrative_videos(self):
+    def test_every_course_contains_two_modules_with_four_activities_each(self):
         expected_types = {
             "video",
             "guided",
@@ -36,7 +36,7 @@ class CourseCatalogTests(SimpleTestCase):
         self.assertEqual(len(COURSE_UNITS), 5)
         for unit in COURSE_UNITS:
             learning_items = unit["learning_items"]
-            self.assertEqual(len(learning_items), 7)
+            self.assertEqual(len(learning_items), 10)
             self.assertEqual(
                 {item["interaction_type"] for item in learning_items},
                 expected_types,
@@ -47,7 +47,7 @@ class CourseCatalogTests(SimpleTestCase):
                 for index, item in enumerate(learning_items)
                 if item["interaction_type"] == "video"
             ]
-            self.assertEqual(video_indexes, [0, 3], msg=unit["slug"])
+            self.assertEqual(video_indexes, [0, 5], msg=unit["slug"])
             for video_index in video_indexes:
                 config = learning_items[video_index]["interaction_config"]
                 self.assertEqual(config["source_country"], "Ecuador")
@@ -62,6 +62,20 @@ class CourseCatalogTests(SimpleTestCase):
                         / config[asset_key].removeprefix("/")
                     )
                     self.assertTrue(asset_path.is_file(), msg=str(asset_path))
+                module_end = next(
+                    (
+                        index
+                        for index in video_indexes
+                        if index > video_index
+                    ),
+                    len(learning_items),
+                )
+                module_activities = learning_items[video_index + 1 : module_end]
+                self.assertEqual(len(module_activities), 4, msg=unit["slug"])
+                self.assertTrue(
+                    all(item["interaction_type"] != "video" for item in module_activities),
+                    msg=unit["slug"],
+                )
 
     def test_units_have_specific_quizzes_and_no_free_text_interactions(self):
         question_sets = []
@@ -113,7 +127,7 @@ class CourseCatalogTests(SimpleTestCase):
 
 
 class CourseContentSynchronizationTests(TestCase):
-    def test_seed_invalidates_progress_when_a_learning_experience_changes(self):
+    def test_seed_invalidates_progress_when_a_learning_activity_changes(self):
         user = get_user_model().objects.create_user(
             "participante-con-avance",
             password="TestSegura2026!",

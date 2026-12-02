@@ -37,7 +37,7 @@ def require_assigned_unit(user, unit_id):
     for unit in units:
         if unit.id == unit_id:
             return unit
-    raise PermissionDenied("El módulo no forma parte de tu ruta actual.")
+    raise PermissionDenied("El curso no forma parte de tu ruta actual.")
 
 
 def has_completed_course(user):

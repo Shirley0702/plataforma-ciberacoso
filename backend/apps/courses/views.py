@@ -70,7 +70,7 @@ class SubmitModuleQuizView(APIView):
             unit_id = int(request.data.get("unit_id"))
         except (TypeError, ValueError):
             return Response(
-                {"unit_id": ["Selecciona un módulo válido."]},
+                {"unit_id": ["Selecciona un curso válido."]},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         unit = require_assigned_unit(request.user, unit_id)
@@ -131,7 +131,7 @@ class CertificateVerifyView(APIView):
                 "valid": True,
                 "verification_code": certificate.verification_code,
                 "student": student_name,
-                "module_title": certificate.unit.title,
+                "course_title": certificate.unit.title,
                 "issued_at": certificate.issued_at,
             }
         )

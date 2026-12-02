@@ -12,9 +12,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../hooks/useCourse', () => ({ useCourse: mocks.useCourse }))
 vi.mock('../components/CourseProgressPanel', () => ({ CourseProgressPanel: () => null }))
 vi.mock('../components/CourseSafetyBanner', () => ({ CourseSafetyBanner: () => null }))
-vi.mock('../components/ModuleAssessment', () => ({ ModuleAssessment: () => null }))
-vi.mock('../components/LearningExperience', () => ({
-  LearningExperience: ({
+vi.mock('../components/CourseAssessment', () => ({ CourseAssessment: () => null }))
+vi.mock('../components/LearningActivity', () => ({
+  LearningActivity: ({
     lesson,
     onCompletion,
   }: {
@@ -25,10 +25,10 @@ vi.mock('../components/LearningExperience', () => ({
       response?: InteractionResponse,
     ) => Promise<void>
   }) => (
-    <section data-testid="current-experience">
+    <section data-testid="current-activity">
       <span>{lesson.title}</span>
       <button type="button" onClick={() => void onCompletion(lesson, true, {})}>
-        Completar experiencia actual
+        Completar actividad actual
       </button>
     </section>
   ),
@@ -36,7 +36,7 @@ vi.mock('../components/LearningExperience', () => ({
 
 const firstLesson: LearningItem = {
   id: 1,
-  title: 'Primera experiencia',
+  title: 'Primera actividad',
   summary: 'Primera idea',
   content: 'Contenido',
   interaction_type: 'guided',
@@ -62,7 +62,7 @@ describe('CoursePage', () => {
     mocks.useCourse.mockReturnValue({
       units: [{
         id: 1,
-        title: 'Unidad de prueba',
+        title: 'Curso de prueba',
         slug: 'acoso-vertical',
         description: 'Descripción',
         order: 1,
@@ -90,13 +90,13 @@ describe('CoursePage', () => {
     })
   })
 
-  it('permanece en la experiencia completada hasta que el usuario pulse siguiente', async () => {
+  it('permanece en la actividad completada hasta que el usuario pulse siguiente', async () => {
     const user = userEvent.setup()
     render(<CoursePage />)
 
-    await user.click(await screen.findByRole('button', { name: 'Completar experiencia actual' }))
+    await user.click(await screen.findByRole('button', { name: 'Completar actividad actual' }))
     await waitFor(() => expect(mocks.updateCompletion).toHaveBeenCalledWith(firstLesson, true, {}))
-    expect(screen.getByTestId('current-experience')).toHaveTextContent('Primera experiencia')
-    expect(screen.getByTestId('current-experience')).not.toHaveTextContent('Segundo video intermedio')
+    expect(screen.getByTestId('current-activity')).toHaveTextContent('Primera actividad')
+    expect(screen.getByTestId('current-activity')).not.toHaveTextContent('Segundo video intermedio')
   })
 })

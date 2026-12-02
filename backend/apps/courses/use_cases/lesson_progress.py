@@ -1,4 +1,4 @@
-"""Reglas para completar experiencias interactivas de una ruta asignada."""
+"""Reglas para completar actividades interactivas de una ruta asignada."""
 
 from django.db import transaction
 from django.utils import timezone
@@ -133,7 +133,7 @@ def _validated_interaction(lesson, response):
     if lesson.interaction_type == Lesson.InteractionType.SAFETY_PLAN:
         return _validate_safety_plan(lesson, response)
     raise ValidationError(
-        {"interaction_response": ["El tipo de experiencia no es válido."]}
+        {"interaction_response": ["El tipo de actividad no es válido."]}
     )
 
 

@@ -17,7 +17,7 @@ const visual: CoursePuzzleVisual = {
   videoCue: 'Usa la idea central del video como pista.',
 }
 
-describe('experiencias interactivas del curso', () => {
+describe('actividades interactivas del curso', () => {
   it('descubre señales dentro de una escena y revela su significado', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
