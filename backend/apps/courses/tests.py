@@ -31,6 +31,9 @@ class CourseCatalogTests(SimpleTestCase):
             "decision",
             "matching",
             "practice",
+            "classification",
+            "toolkit",
+            "completion",
             "safety_plan",
         }
         self.assertEqual(len(COURSE_UNITS), 5)
@@ -76,6 +79,26 @@ class CourseCatalogTests(SimpleTestCase):
                     all(item["interaction_type"] != "video" for item in module_activities),
                     msg=unit["slug"],
                 )
+            first_module_types = {
+                item["interaction_type"] for item in learning_items[1:5]
+            }
+            second_module_types = {
+                item["interaction_type"] for item in learning_items[6:10]
+            }
+            self.assertEqual(
+                first_module_types,
+                {"guided", "decision", "matching", "practice"},
+                msg=unit["slug"],
+            )
+            self.assertEqual(
+                second_module_types,
+                {"classification", "toolkit", "completion", "safety_plan"},
+                msg=unit["slug"],
+            )
+            self.assertTrue(
+                first_module_types.isdisjoint(second_module_types),
+                msg=unit["slug"],
+            )
 
     def test_units_have_specific_quizzes_and_no_free_text_interactions(self):
         question_sets = []
@@ -97,6 +120,7 @@ class CourseCatalogTests(SimpleTestCase):
             "cards",
             "options",
             "items",
+            "categories",
             "completion_message",
             "completion_feedback",
             "privacy_note",
@@ -376,6 +400,98 @@ class CourseProgressTests(APITestCase):
             progress.interaction_response,
             {"matches": {"contexto": "contexto", "apoyo": "apoyo"}},
         )
+
+    def test_classification_puzzle_requires_every_card_in_its_group(self):
+        activity = Lesson.objects.create(
+            unit=self.assigned_unit,
+            title="Tablero de clasificación",
+            summary="Clasifica las acciones",
+            content="Distingue dos funciones",
+            interaction_type=Lesson.InteractionType.CLASSIFICATION,
+            order=2,
+            interaction_config={
+                "items": [
+                    {"id": "preguntar", "category": "informar"},
+                    {"id": "elegir", "category": "decidir"},
+                ],
+                "completion_feedback": "Tablero completado",
+            },
+        )
+        incorrect = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {"interaction_response": {"classifications": {"preguntar": "decidir", "elegir": "informar"}}},
+            format="json",
+        )
+        self.assertEqual(incorrect.status_code, 400)
+        valid = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {"interaction_response": {"classifications": {"preguntar": "informar", "elegir": "decidir"}}},
+            format="json",
+        )
+        self.assertEqual(valid.status_code, 200)
+        self.assertEqual(valid.data["feedback"], "Tablero completado")
+
+    def test_toolkit_puzzle_rejects_distractors(self):
+        activity = Lesson.objects.create(
+            unit=self.assigned_unit,
+            title="Constructor de herramientas",
+            summary="Construye el kit",
+            content="Elige herramientas protectoras",
+            interaction_type=Lesson.InteractionType.TOOLKIT,
+            order=2,
+            interaction_config={
+                "items": [
+                    {"id": "apoyo", "recommended": True},
+                    {"id": "registro", "recommended": True},
+                    {"id": "publicar", "recommended": False},
+                ],
+                "completion_feedback": "Kit completado",
+            },
+        )
+        incorrect = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {"interaction_response": {"selected_items": ["apoyo", "publicar"]}},
+            format="json",
+        )
+        self.assertEqual(incorrect.status_code, 400)
+        valid = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {"interaction_response": {"selected_items": ["registro", "apoyo"]}},
+            format="json",
+        )
+        self.assertEqual(valid.status_code, 200)
+        progress = CourseProgress.objects.get(user=self.user, lesson=activity)
+        self.assertEqual(progress.interaction_response, {"selected_items": ["apoyo", "registro"]})
+
+    def test_completion_puzzle_accepts_only_the_protective_piece(self):
+        activity = Lesson.objects.create(
+            unit=self.assigned_unit,
+            title="Completa la regla",
+            summary="Elige una pieza",
+            content="Completa una idea del video",
+            interaction_type=Lesson.InteractionType.COMPLETION,
+            order=2,
+            interaction_config={
+                "options": [
+                    {"id": "exponer", "recommended": False},
+                    {"id": "consultar", "recommended": True},
+                ]
+            },
+        )
+        incorrect = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {"interaction_response": {"chosen_option": "exponer"}},
+            format="json",
+        )
+        self.assertEqual(incorrect.status_code, 400)
+        valid = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {"interaction_response": {"chosen_option": "consultar"}},
+            format="json",
+        )
+        self.assertEqual(valid.status_code, 200)
+        progress = CourseProgress.objects.get(user=self.user, lesson=activity)
+        self.assertEqual(progress.interaction_response, {"chosen_option": "consultar"})
 
     def test_video_requires_watch_confirmation_without_storing_free_text(self):
         video = Lesson.objects.create(

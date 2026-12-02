@@ -26,9 +26,9 @@ describe('organización del curso por módulos', () => {
       lesson(4, 'matching'),
       lesson(5, 'practice'),
       lesson(6, 'video'),
-      lesson(7, 'guided'),
-      lesson(8, 'matching'),
-      lesson(9, 'practice'),
+      lesson(7, 'classification'),
+      lesson(8, 'toolkit'),
+      lesson(9, 'completion'),
       lesson(10, 'safety_plan'),
     ]
 

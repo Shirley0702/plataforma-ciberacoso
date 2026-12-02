@@ -2,9 +2,12 @@ import type { InteractionResponse, LearningItem } from '../../types'
 import { getCoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import { DecisionMapPuzzle } from './DecisionMapPuzzle'
 import { DialogueBuilderPuzzle } from './DialogueBuilderPuzzle'
+import { ClassificationPuzzle } from './ClassificationPuzzle'
+import { CompletionPuzzle } from './CompletionPuzzle'
 import { GuidedExploration } from './GuidedExploration'
 import { MatchingPuzzle } from './MatchingPuzzle'
 import { OrderingPuzzle } from './OrderingPuzzle'
+import { ToolkitPuzzle } from './ToolkitPuzzle'
 import { VideoExperience } from './VideoExperience'
 
 interface InteractionPanelProps {
@@ -113,6 +116,58 @@ export function InteractionPanel({
         feedback={feedback}
         saving={saving}
         onChange={(matches) => onResponseChange({ matches })}
+        onCompletion={onCompletion}
+      />
+    )
+  }
+
+  if (lesson.interaction_type === 'classification') {
+    const visual = getCoursePuzzleVisual(unitSlug, 'classification')
+    return (
+      <ClassificationPuzzle
+        categories={config.categories ?? []}
+        items={config.items ?? []}
+        classifications={response.classifications ?? {}}
+        prompt={lesson.interaction_prompt}
+        visual={visual}
+        completed={lesson.completed}
+        feedback={feedback}
+        saving={saving}
+        onChange={(classifications) => onResponseChange({ classifications })}
+        onCompletion={onCompletion}
+      />
+    )
+  }
+
+  if (lesson.interaction_type === 'toolkit') {
+    const visual = getCoursePuzzleVisual(unitSlug, 'toolkit')
+    return (
+      <ToolkitPuzzle
+        items={config.items ?? []}
+        selectedItemIds={response.selected_items ?? []}
+        prompt={lesson.interaction_prompt}
+        visual={visual}
+        completed={lesson.completed}
+        feedback={feedback}
+        saving={saving}
+        onChange={(selectedItems) => onResponseChange({ selected_items: selectedItems })}
+        onCompletion={onCompletion}
+      />
+    )
+  }
+
+  if (lesson.interaction_type === 'completion') {
+    const visual = getCoursePuzzleVisual(unitSlug, 'completion')
+    return (
+      <CompletionPuzzle
+        options={config.options ?? []}
+        chosenOptionId={response.chosen_option}
+        prompt={lesson.interaction_prompt}
+        visual={visual}
+        completed={lesson.completed}
+        feedback={feedback}
+        saving={saving}
+        onChange={(chosenOption) => onResponseChange({ chosen_option: chosenOption })}
         onCompletion={onCompletion}
       />
     )

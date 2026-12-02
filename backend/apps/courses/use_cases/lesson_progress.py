@@ -118,6 +118,66 @@ def _validate_safety_plan(lesson, response):
     )
 
 
+def _validate_classification(lesson, response):
+    response_data = response if isinstance(response, dict) else {}
+    classifications = response_data.get("classifications")
+    expected = {
+        str(item["id"]): str(item["category"])
+        for item in lesson.interaction_config.get("items", [])
+        if item.get("id") is not None and item.get("category") is not None
+    }
+    normalized = (
+        {str(key): str(value) for key, value in classifications.items()}
+        if isinstance(classifications, dict)
+        else {}
+    )
+    if not expected or normalized != expected:
+        raise ValidationError(
+            {"interaction_response": ["Revisa en qué grupo corresponde cada tarjeta."]}
+        )
+    return (
+        {"classifications": expected},
+        lesson.interaction_config.get("completion_feedback", "Clasificación completada."),
+    )
+
+
+def _validate_toolkit(lesson, response):
+    response_data = response if isinstance(response, dict) else {}
+    selected_items = response_data.get("selected_items")
+    expected = [
+        str(item["id"])
+        for item in lesson.interaction_config.get("items", [])
+        if item.get("id") is not None and item.get("recommended") is True
+    ]
+    submitted = [str(item_id) for item_id in selected_items] if isinstance(selected_items, list) else []
+    if not expected or set(submitted) != set(expected) or len(submitted) != len(expected):
+        raise ValidationError(
+            {"interaction_response": ["El kit aún contiene una herramienta innecesaria o le falta una importante."]}
+        )
+    return (
+        {"selected_items": expected},
+        lesson.interaction_config.get("completion_feedback", "Kit construido correctamente."),
+    )
+
+
+def _validate_completion(lesson, response):
+    response_data = response if isinstance(response, dict) else {}
+    chosen_option = str(response_data.get("chosen_option", ""))
+    recommended = {
+        str(option["id"])
+        for option in lesson.interaction_config.get("options", [])
+        if option.get("id") is not None and option.get("recommended") is True
+    }
+    if not recommended or chosen_option not in recommended:
+        raise ValidationError(
+            {"interaction_response": ["Esa pieza todavía no completa la regla aprendida en el video."]}
+        )
+    return (
+        {"chosen_option": chosen_option},
+        "Completaste la regla con la idea que conserva mayor seguridad y control.",
+    )
+
+
 def _validated_interaction(lesson, response):
     if lesson.interaction_type == Lesson.InteractionType.GUIDED:
         return {}, lesson.interaction_config.get("completion_message", "")
@@ -130,6 +190,12 @@ def _validated_interaction(lesson, response):
         return _validate_exploration(lesson, response)
     if lesson.interaction_type == Lesson.InteractionType.MATCHING:
         return _validate_matching(lesson, response)
+    if lesson.interaction_type == Lesson.InteractionType.CLASSIFICATION:
+        return _validate_classification(lesson, response)
+    if lesson.interaction_type == Lesson.InteractionType.TOOLKIT:
+        return _validate_toolkit(lesson, response)
+    if lesson.interaction_type == Lesson.InteractionType.COMPLETION:
+        return _validate_completion(lesson, response)
     if lesson.interaction_type == Lesson.InteractionType.SAFETY_PLAN:
         return _validate_safety_plan(lesson, response)
     raise ValidationError(

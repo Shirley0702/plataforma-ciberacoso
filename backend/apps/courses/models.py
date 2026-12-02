@@ -24,6 +24,9 @@ class Lesson(models.Model):
         DECISION = "decision", "Puzzle de caminos"
         MATCHING = "matching", "Puzzle de conexiones"
         PRACTICE = "practice", "Laboratorio de respuestas"
+        CLASSIFICATION = "classification", "Tablero de clasificación"
+        TOOLKIT = "toolkit", "Constructor de herramientas"
+        COMPLETION = "completion", "Puzzle para completar"
         SAFETY_PLAN = "safety_plan", "Puzzle de secuencia segura"
 
     unit = models.ForeignKey(CourseUnit, on_delete=models.CASCADE, related_name="lessons")

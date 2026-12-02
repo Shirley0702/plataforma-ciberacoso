@@ -4,6 +4,9 @@ export type InteractionType =
   | 'decision'
   | 'matching'
   | 'practice'
+  | 'classification'
+  | 'toolkit'
+  | 'completion'
   | 'safety_plan'
 
 export interface InteractionCard {
@@ -23,12 +26,21 @@ export interface InteractionItem {
   label: string
   detail: string
   visual?: string
+  category?: string
+  recommended?: boolean
+}
+
+export interface InteractionCategory {
+  id: string
+  label: string
+  description: string
 }
 
 export interface InteractionConfig {
   cards?: InteractionCard[]
   options?: InteractionOption[]
   items?: InteractionItem[]
+  categories?: InteractionCategory[]
   completion_message?: string
   completion_feedback?: string
   privacy_note?: string
@@ -44,6 +56,7 @@ export interface InteractionResponse {
   selected_items?: string[]
   chosen_option?: string
   matches?: Record<string, string>
+  classifications?: Record<string, string>
   watched?: boolean
 }
 

@@ -59,6 +59,9 @@ const VISUAL_DESCRIPTION: Record<PuzzleKind, string> = {
   decision: 'Mapa ilustrado con varios caminos posibles',
   matching: 'Mesa visual con señales que deben conectarse',
   practice: 'Escena ilustrada para construir una respuesta',
+  classification: 'Tablero ilustrado para clasificar situaciones',
+  toolkit: 'Mesa ilustrada para elegir herramientas de apoyo',
+  completion: 'Escena ilustrada para completar una regla',
   safety_plan: 'Ruta ilustrada que debe ordenarse paso a paso',
 }
 
@@ -67,6 +70,9 @@ const FILE_NAME_BY_KIND: Record<PuzzleKind, string> = {
   decision: 'decision',
   matching: 'matching',
   practice: 'dialogue',
+  classification: 'matching',
+  toolkit: 'decision',
+  completion: 'dialogue',
   safety_plan: 'sequence',
 }
 

@@ -7,6 +7,9 @@ const INTERACTION_LABELS: Record<InteractionType, string> = {
   decision: 'Puzzle de caminos',
   matching: 'Puzzle de conexiones',
   practice: 'Laboratorio de respuestas',
+  classification: 'Tablero de clasificación',
+  toolkit: 'Constructor de herramientas',
+  completion: 'Puzzle para completar',
   safety_plan: 'Puzzle de secuencia segura',
 }
 

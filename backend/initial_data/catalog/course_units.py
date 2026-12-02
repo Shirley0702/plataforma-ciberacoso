@@ -79,6 +79,31 @@ def _item_activity(
     }
 
 
+def _classification(
+    title,
+    summary,
+    content,
+    prompt,
+    categories,
+    items,
+    completion_feedback,
+    duration=6,
+):
+    return {
+        "title": title,
+        "summary": summary,
+        "content": content,
+        "duration": duration,
+        "interaction_type": "classification",
+        "interaction_prompt": prompt,
+        "interaction_config": {
+            "categories": categories,
+            "items": items,
+            "completion_feedback": completion_feedback,
+        },
+    }
+
+
 def _option(option_id, label, feedback, recommended=False):
     option = {
         "id": option_id,
@@ -90,10 +115,18 @@ def _option(option_id, label, feedback, recommended=False):
     return option
 
 
-def _item(item_id, label, detail, visual=""):
+def _category(category_id, label, description):
+    return {"id": category_id, "label": label, "description": description}
+
+
+def _item(item_id, label, detail, visual="", category="", recommended=None):
     item = {"id": item_id, "label": label, "detail": detail}
     if visual:
         item["visual"] = visual
+    if category:
+        item["category"] = category
+    if recommended is not None:
+        item["recommended"] = recommended
     return item
 
 
@@ -190,34 +223,42 @@ COURSE_UNITS = (
                 "Aprende con Ana a alejarte de la presión, ordenar hechos y pedir orientación sin quedar obligado a denunciar ni entregar el control.",
                 "La historia propone una ruta gradual: recuperar calma, conservar información de forma privada, preguntar por la confidencialidad y elegir acompañamiento.",
             ),
-            _guided(
-                "Tres preguntas antes de contar detalles",
-                "Explora qué conviene conocer sobre un canal de orientación antes de compartir información sensible.",
-                "En el segundo video, Ana comienza preguntando cómo funciona el servicio. Esta pausa informativa evita que una consulta inicial se convierta en una decisión que todavía no eligió.",
+            _classification(
+                "Clasifica antes de contar detalles",
+                "Distingue las preguntas dirigidas al servicio de las decisiones que siguen perteneciendo a Ana.",
+                "En el segundo video, Ana se informa antes de compartir datos. Preguntar por las reglas del canal no equivale a elegir inmediatamente un procedimiento.",
+                "Coloca cada tarjeta en «Preguntar al servicio» o «Decidir personalmente»:",
                 (
-                    {"title": "¿Qué es confidencial?", "body": "Ana pregunta quién puede acceder a la conversación y en qué situaciones el servicio debe comunicar información."},
-                    {"title": "¿Qué queda registrado?", "body": "Conocer si se guardan notas, nombres o documentos ayuda a decidir qué información compartir y cuándo hacerlo."},
-                    {"title": "¿Qué opciones existen?", "body": "Orientación, acompañamiento, mediación o un procedimiento formal son caminos distintos; informarse no obliga a elegir uno."},
+                    _category("servicio", "Preguntar al servicio", "Aclara reglas, registro y confidencialidad antes de compartir."),
+                    _category("personal", "Decidir personalmente", "Son elecciones que Ana conserva después de informarse."),
                 ),
+                (
+                    _item("confidencial", "Quién puede acceder a la conversación", "Aclara los límites de confidencialidad del canal.", "lock", "servicio"),
+                    _item("registro", "Qué información queda registrada", "Permite conocer cómo se tratarán nombres, notas o documentos.", "document", "servicio"),
+                    _item("camino", "Qué opción desea considerar", "Ana puede elegir orientación, acompañamiento u otro camino después de conocerlos.", "compass", "personal"),
+                    _item("compania", "Con quién desea acudir", "Ana decide si quiere compañía y quién puede acompañarla sin imponer decisiones.", "support", "personal"),
+                ),
+                "Diferenciaste la información que debe ofrecer el servicio de las decisiones que siguen en manos de Ana.",
             ),
             _item_activity(
-                "matching",
-                "Las cuatro herramientas de apoyo de Ana",
-                "Conecta cada acción del segundo video con la protección que ofrece.",
+                "toolkit",
+                "Construye el kit de apoyo de Ana",
+                "Elige las herramientas que permiten buscar orientación sin entregar el control.",
                 "Ana aprende que pedir orientación no equivale a denunciar. Primero recupera calma, ordena información y conoce las condiciones del canal antes de elegir.",
-                "Conecta cada herramienta con su propósito:",
+                "Selecciona únicamente las herramientas que pertenecen al kit de Ana:",
                 (
-                    _item("salir", "Alejarse de la presión", "Permite recuperar calma y evita tomar una decisión mientras la otra persona controla la situación.", "pause"),
-                    _item("tres-partes", "Separar hechos, interpretación y necesidad", "Ayuda a ordenar lo ocurrido sin convertir una primera impresión en una conclusión obligatoria.", "document"),
-                    _item("confidencialidad", "Preguntar qué es confidencial y qué se registra", "Permite conocer las reglas de un servicio antes de compartir detalles sensibles.", "lock"),
-                    _item("companero", "Elegir una persona que escuche sin imponer", "El acompañamiento puede ayudar a preparar preguntas y mantener la decisión en Ana.", "support"),
+                    _item("salir", "Alejarse de la presión", "Permite recuperar calma antes de tomar una decisión.", "pause", recommended=True),
+                    _item("tres-partes", "Ordenar hechos, interpretación y necesidad", "Ayuda a preparar una consulta clara sin publicar información.", "document", recommended=True),
+                    _item("confidencialidad", "Preguntar por confidencialidad y registro", "Permite conocer las reglas antes de compartir detalles sensibles.", "lock", recommended=True),
+                    _item("companero", "Elegir a quien escuche sin imponer", "Mantiene la decisión en Ana y facilita preparar preguntas.", "support", recommended=True),
+                    _item("publicar", "Publicar capturas para recibir opiniones", "Multiplica la exposición y deja la decisión en una audiencia desconocida.", "broadcast", recommended=False),
                 ),
-                "Relacionaste las herramientas que permiten buscar ayuda sin entregar el control de la decisión.",
+                "Construiste un kit que combina calma, hechos, información sobre el canal y acompañamiento elegido.",
             ),
             _choice(
-                "practice",
-                "Prepara la consulta de Ana",
-                "Elige una frase que pida información antes de tomar una decisión.",
+                "completion",
+                "Completa la regla de consulta de Ana",
+                "Elige la pieza que completa una consulta informada y privada.",
                 "En el video, Ana visita orientación para conocer el funcionamiento del servicio. Informarse es un paso válido y no debe obligarla a presentar inmediatamente una queja.",
                 "¿Qué frase mantiene la decisión en Ana y protege su privacidad?",
                 (
@@ -315,34 +356,42 @@ COURSE_UNITS = (
                 "Aprende con Mateo a acercarte en privado, escuchar sin investigar y ofrecer opciones sin hablar ni decidir por otra persona.",
                 "La historia muestra cómo detener la difusión, proteger la privacidad, preguntar qué apoyo desea la persona y reconocer cuándo hace falta ayuda inmediata.",
             ),
-            _guided(
-                "El mapa de un apoyo elegido",
-                "Descubre cómo cambia la ayuda según lo que la persona necesita en ese momento.",
-                "El segundo video enseña que acompañar no significa dirigir. Mateo ofrece opciones concretas y escucha la respuesta antes de actuar.",
+            _classification(
+                "Clasifica apoyo y control",
+                "Distingue las acciones que devuelven control de las que deciden por otra persona.",
+                "El segundo video enseña que acompañar significa ofrecer opciones y escuchar la respuesta, no investigar ni asumir el siguiente paso.",
+                "Coloca cada tarjeta en «Devuelve control» o «Quita control»:",
                 (
-                    {"title": "Escucha", "body": "Estar disponible sin exigir un relato permite que la persona decida si quiere hablar, guardar silencio o retomar la conversación después."},
-                    {"title": "Información o compañía", "body": "Explicar canales y acompañar físicamente son apoyos distintos; se ofrecen y no se imponen."},
-                    {"title": "Ayuda inmediata", "body": "Si existe peligro actual o una amenaza a la integridad, se busca ayuda urgente sin convertir el hecho en contenido público."},
+                    _category("devuelve", "Devuelve control", "Respeta privacidad, silencio y decisiones de la persona."),
+                    _category("quita", "Quita control", "Expone, interroga o actúa sin consultar."),
                 ),
+                (
+                    _item("escuchar", "Escuchar sin exigir un relato", "La persona decide si desea hablar ahora, después o no hacerlo.", "chat", "devuelve"),
+                    _item("opciones", "Ofrecer información, compañía o espacio", "Presenta alternativas concretas y espera la elección.", "support", "devuelve"),
+                    _item("reenviar", "Reenviar la imagen para pedir opiniones", "Crea nuevas copias y amplía la exposición.", "broadcast", "quita"),
+                    _item("reportar", "Reportar sin consultar cuando no existe peligro inmediato", "Obliga a afrontar consecuencias que la persona no eligió.", "report", "quita"),
+                ),
+                "Diferenciaste el acompañamiento que devuelve control de las acciones que invaden o exponen.",
             ),
             _item_activity(
-                "matching",
-                "Herramientas para acompañar sin exponer",
-                "Conecta cada acción de Mateo con el cuidado que ofrece.",
+                "toolkit",
+                "Construye el kit de acompañamiento de Mateo",
+                "Elige herramientas que protegen privacidad y respetan la decisión de la persona.",
                 "El segundo video cambia la pregunta de «¿cómo resuelvo esto?» por «¿cómo devuelvo control sin multiplicar la exposición?». Mateo se acerca sin investigar ni decidir por su compañera.",
-                "Conecta cada herramienta con su propósito:",
+                "Selecciona únicamente las herramientas que pertenecen al kit de Mateo:",
                 (
-                    _item("no-reenviar", "No reenviar ni publicar la imagen", "Evita crear nuevas copias aunque la intención sea pedir opiniones o denunciar públicamente.", "stop"),
-                    _item("acercarse", "Acercarse en privado sin exigir detalles", "La frase «estoy disponible si lo deseas» ofrece apoyo sin convertir la conversación en un interrogatorio.", "chat"),
-                    _item("preguntar", "Preguntar qué tipo de apoyo desea", "Escucha, información, compañía o espacio son necesidades distintas; la persona puede elegir.", "help"),
-                    _item("acompanar", "Estar presente sin hablar por la persona", "Mateo puede acompañar, tomar notas si se lo piden y dejar que la persona explique lo que quiera.", "support"),
+                    _item("no-reenviar", "Detener el reenvío", "Evita crear nuevas copias aunque la intención sea pedir opiniones.", "stop", recommended=True),
+                    _item("acercarse", "Acercarse en privado", "Ofrece apoyo sin convertir la conversación en un interrogatorio.", "chat", recommended=True),
+                    _item("preguntar", "Preguntar qué apoyo desea", "Permite elegir entre escucha, información, compañía o espacio.", "help", recommended=True),
+                    _item("acompanar", "Estar presente sin hablar por la persona", "Acompaña el paso elegido y conserva su protagonismo.", "support", recommended=True),
+                    _item("investigar", "Pedir al grupo todos los detalles", "Transforma el apoyo en una investigación y aumenta la circulación de información.", "observe", recommended=False),
                 ),
-                "Relacionaste las acciones que protegen privacidad y mantienen la decisión en la persona acompañada.",
+                "Construiste un kit para detener la difusión, acercarte en privado, preguntar y acompañar sin imponer.",
             ),
             _choice(
-                "practice",
-                "Construye el primer acercamiento de Mateo",
-                "Elige una frase que ofrezca apoyo sin invadir ni investigar.",
+                "completion",
+                "Completa la regla de acercamiento de Mateo",
+                "Elige la pieza que ofrece apoyo sin invadir ni investigar.",
                 "En el video, Mateo espera un momento tranquilo y evita preguntas que trasladen responsabilidad. La persona no tiene que contar nada para recibir respeto.",
                 "¿Qué frase aplica mejor esa enseñanza?",
                 (
@@ -440,34 +489,42 @@ COURSE_UNITS = (
                 "Aprende con Killa a actuar en un orden seguro cuando aparece un acceso desconocido, una cuenta comprometida o una amenaza digital.",
                 "La historia explica cómo proteger primero el correo, cerrar sesiones, activar un segundo factor, conservar evidencia, reportar y pedir apoyo.",
             ),
-            _guided(
-                "Comprueba que la recuperación quedó cerrada",
-                "Explora tres revisiones que el segundo video realiza después de cambiar la contraseña.",
-                "Recuperar el acceso no termina al crear una nueva clave. Killa comprueba sesiones, recuperación y aplicaciones conectadas para cerrar las puertas que todavía podrían permanecer abiertas.",
+            _classification(
+                "Clasifica las puertas de una cuenta",
+                "Distingue las acciones que cierran accesos de las que recuperan capacidad de respuesta.",
+                "Recuperar el acceso no termina al crear una nueva clave. Killa cierra puertas abiertas y prepara vías confiables para responder si vuelve a ocurrir.",
+                "Coloca cada tarjeta en «Cerrar accesos» o «Preparar recuperación»:",
                 (
-                    {"title": "Sesiones y dispositivos", "body": "Cierra accesos que no reconoce y revisa la fecha, ubicación aproximada y dispositivo sin responder a enlaces de alertas sospechosas."},
-                    {"title": "Datos de recuperación", "body": "Elimina correos o teléfonos desconocidos y confirma que los propios todavía funcionan."},
-                    {"title": "Aplicaciones conectadas", "body": "Retira permisos innecesarios, activa el segundo factor y guarda los códigos de respaldo fuera del dispositivo principal."},
+                    _category("cerrar", "Cerrar accesos", "Expulsa entradas desconocidas y retira permisos que no corresponden."),
+                    _category("recuperar", "Preparar recuperación", "Asegura que la persona pueda volver a entrar y pedir ayuda oficial."),
                 ),
+                (
+                    _item("sesiones", "Cerrar sesiones desconocidas", "Revisa dispositivos y termina accesos que no reconoce.", "sessions", "cerrar"),
+                    _item("aplicaciones", "Retirar aplicaciones conectadas", "Elimina permisos innecesarios que podrían mantener acceso.", "stop", "cerrar"),
+                    _item("datos", "Actualizar correo y teléfono de recuperación", "Conserva vías propias y elimina datos agregados por otra persona.", "key", "recuperar"),
+                    _item("respaldo", "Guardar códigos de respaldo por separado", "Permite recuperar la cuenta aunque el dispositivo principal no esté disponible.", "document", "recuperar"),
+                ),
+                "Clasificaste las acciones que cierran el incidente y las que preparan una recuperación futura.",
             ),
             _item_activity(
-                "matching",
-                "Kit de recuperación de Killa",
-                "Conecta cada medida del segundo video con el riesgo que reduce.",
+                "toolkit",
+                "Construye el kit de recuperación de Killa",
+                "Elige las herramientas necesarias para recuperar una cuenta sin entregar credenciales.",
                 "Cuando aparece un acceso desconocido, el orden importa. Killa utiliza un dispositivo confiable, protege la cuenta que recupera las demás y conserva evidencia sin seguir difundiendo el incidente.",
-                "Conecta cada acción con su propósito:",
+                "Selecciona únicamente las herramientas que pertenecen al kit de recuperación:",
                 (
-                    _item("correo", "Proteger primero el correo principal", "El correo suele permitir restablecer otras cuentas; necesita una clave nueva, única y un segundo factor.", "key"),
-                    _item("sesiones", "Cerrar sesiones y revisar datos de recuperación", "Cambiar una contraseña no siempre expulsa dispositivos ni elimina correos o teléfonos agregados por otra persona.", "sessions"),
-                    _item("evidencia", "Guardar alertas, fecha, usuario y enlace", "Una captura completa y los correos de cambio conservan contexto para soporte o una consulta posterior.", "document"),
-                    _item("apoyo", "Usar soporte oficial y una persona de confianza", "El canal oficial recupera la cuenta y una persona puede leer instrucciones mientras Killa actúa.", "support"),
+                    _item("correo", "Proteger primero el correo principal", "Permite restablecer otras cuentas desde una base segura.", "key", recommended=True),
+                    _item("sesiones", "Cerrar sesiones y revisar recuperación", "Elimina accesos y datos desconocidos que una clave nueva podría no cerrar.", "sessions", recommended=True),
+                    _item("evidencia", "Guardar alertas y fechas", "Conserva contexto completo para soporte sin difundirlo.", "document", recommended=True),
+                    _item("apoyo", "Usar soporte oficial", "Recupera la cuenta mediante un canal comprobable.", "support", recommended=True),
+                    _item("enlace", "Responder al enlace recibido en la alerta", "Una alerta falsa puede conducir a una página que robe la nueva contraseña.", "broadcast", recommended=False),
                 ),
-                "Relacionaste las medidas que recuperan acceso, contexto y apoyo sin entregar credenciales a terceros.",
+                "Construiste un kit con acceso confiable, cierre de sesiones, evidencia privada y soporte oficial.",
             ),
             _choice(
-                "practice",
-                "Redacta el aviso después de recuperar una cuenta",
-                "Elige un mensaje que proteja a tus contactos sin compartir datos sensibles.",
+                "completion",
+                "Completa la regla para avisar a los contactos",
+                "Elige la pieza que protege a tus contactos sin compartir datos sensibles.",
                 "En el video, Killa avisa desde un canal recuperado que su cuenta fue utilizada y pide no abrir mensajes recientes. No necesita explicar cada detalle del incidente.",
                 "¿Qué mensaje aplica mejor esa enseñanza?",
                 (
@@ -565,34 +622,42 @@ COURSE_UNITS = (
                 "Aprende con Sam a interrumpir una conducta excluyente, devolver la palabra y acompañar sin revelar información ni tomar decisiones ajenas.",
                 "La historia enseña a hablar de la conducta, preguntar en privado qué apoyo se desea y reparar devolviendo crédito, acceso y participación.",
             ),
-            _guided(
-                "Tres partes de una reparación con protagonismo",
-                "Descubre cómo corregir una consecuencia sin hablar en nombre de Sam.",
-                "El segundo video diferencia una disculpa general de una reparación. La respuesta devuelve aquello que la conducta redujo y consulta a Sam antes de decidir otros pasos.",
+            _classification(
+                "Clasifica reparación y exposición",
+                "Distingue las acciones que devuelven participación de las que convierten la ayuda en otra invasión.",
+                "El segundo video diferencia una reparación concreta de una intervención que habla por Sam o revela información personal.",
+                "Coloca cada tarjeta en «Repara participación» o «Aumenta exposición»:",
                 (
-                    {"title": "Devolver la palabra", "body": "Detener la interrupción y permitir que Sam termine corrige la participación en el mismo momento."},
-                    {"title": "Reconocer el aporte", "body": "Nombrar quién propuso una idea devuelve autoría y evita que el crédito quede en otra persona."},
-                    {"title": "Asegurar el acceso", "body": "Corregir formatos, espacios o reglas elimina la barrera para futuras actividades sin exponer información personal."},
+                    _category("repara", "Repara participación", "Devuelve palabra, crédito, acceso u oportunidad."),
+                    _category("expone", "Aumenta exposición", "Usa información personal o reemplaza la voz de Sam."),
                 ),
+                (
+                    _item("palabra", "Permitir que Sam termine su idea", "Corrige la interrupción en el mismo momento.", "opportunity", "repara"),
+                    _item("credito", "Nombrar quién propuso el aporte", "Devuelve autoría sin explicar información privada.", "balance", "repara"),
+                    _item("historia", "Contar la historia personal de Sam al grupo", "La intención de defender no autoriza revelar datos confiados.", "broadcast", "expone"),
+                    _item("decidir", "Elegir el siguiente paso sin preguntarle", "Sustituye su voz y puede imponer consecuencias no deseadas.", "report", "expone"),
+                ),
+                "Diferenciaste una reparación que devuelve participación de una intervención que vuelve a quitar protagonismo.",
             ),
             _item_activity(
-                "matching",
-                "Cuatro formas de apoyar a Sam",
-                "Conecta cada acción del segundo video con el protagonismo que protege.",
+                "toolkit",
+                "Construye el kit de apoyo de Sam",
+                "Elige herramientas que corrigen la conducta sin revelar información ni decidir por Sam.",
                 "El apoyo no consiste en hablar más fuerte que Sam. Primero interrumpe la conducta cuando sea seguro; después pregunta en privado y repara el acceso o reconocimiento perdido.",
-                "Conecta cada acción con su propósito:",
+                "Selecciona únicamente las herramientas que pertenecen al kit de apoyo:",
                 (
-                    _item("devolver-turno", "Devolver la palabra o nombrar el estereotipo", "Interrumpe la conducta en el momento sin exigir que Sam eduque al grupo.", "opportunity"),
-                    _item("privacidad", "No revelar información confiada", "Defender a Sam no autoriza contar su identidad, diagnóstico, origen u otros datos personales.", "lock"),
-                    _item("preguntar", "Preguntar en privado si quiere hablar o prefiere espacio", "La persona conserva voz sobre el apoyo y los siguientes pasos.", "chat"),
-                    _item("reparar", "Devolver crédito, acceso u oportunidad", "Una disculpa se vuelve concreta cuando corrige la consecuencia y evita que se repita.", "balance"),
+                    _item("devolver-turno", "Devolver la palabra", "Interrumpe la conducta sin exigir que Sam eduque al grupo.", "opportunity", recommended=True),
+                    _item("privacidad", "Proteger la información confiada", "Defender no autoriza revelar identidad, diagnóstico u origen.", "lock", recommended=True),
+                    _item("preguntar", "Preguntar en privado qué apoyo desea", "Sam conserva voz sobre los siguientes pasos.", "chat", recommended=True),
+                    _item("reparar", "Devolver crédito, acceso u oportunidad", "Corrige la consecuencia y reduce la repetición.", "balance", recommended=True),
+                    _item("explicar", "Explicar al grupo la identidad de Sam", "Convierte información privada en una exposición que Sam no eligió.", "broadcast", recommended=False),
                 ),
-                "Relacionaste intervenciones que corrigen la conducta sin usar la historia de Sam como una exposición pública.",
+                "Construiste un kit que devuelve participación, protege privacidad, consulta y repara.",
             ),
             _choice(
-                "practice",
-                "Practica la intervención breve del video",
-                "Elige una frase que devuelva la palabra sin hablar por Sam.",
+                "completion",
+                "Completa la regla de intervención breve",
+                "Elige la pieza que devuelve la palabra sin hablar por Sam.",
                 "El segundo video propone intervenciones sencillas centradas en la conducta. No hace falta explicar la identidad de Sam ni convertir la ayuda en una hazaña personal.",
                 "¿Qué frase devuelve participación y mantiene la privacidad?",
                 (
@@ -690,34 +755,42 @@ COURSE_UNITS = (
                 "Aprende con Diego a construir una protección cotidiana con claves únicas, gestor, segundo factor, recuperación, revisión de sesiones y copias.",
                 "La historia convierte la seguridad en una rutina breve y sostenible que también incluye dispositivos, permisos y una red de apoyo.",
             ),
-            _guided(
-                "La revisión mensual de Diego",
-                "Explora tres comprobaciones breves que mantienen vigente el sistema del segundo video.",
-                "Las protecciones envejecen: quedan sesiones antiguas, cambian teléfonos y se acumulan permisos. Diego reserva una revisión corta para corregirlos antes de una emergencia.",
+            _classification(
+                "Clasifica la revisión mensual de Diego",
+                "Distingue el mantenimiento de acceso de la preparación para recuperar una cuenta.",
+                "Las protecciones envejecen: quedan sesiones antiguas, cambian teléfonos y se acumulan permisos. Diego revisa tanto las puertas abiertas como las vías de recuperación.",
+                "Coloca cada tarjeta en «Mantener acceso» o «Preparar recuperación»:",
                 (
-                    {"title": "Sesiones y dispositivos", "body": "Cierra equipos que ya no utiliza y revisa accesos que no reconoce desde la configuración oficial de la cuenta."},
-                    {"title": "Recuperación y respaldo", "body": "Confirma que el correo, teléfono y códigos de recuperación siguen disponibles y separados del dispositivo principal."},
-                    {"title": "Permisos y actualizaciones", "body": "Retira aplicaciones que ya no necesita y mantiene sistema, navegador y gestor de contraseñas actualizados."},
+                    _category("acceso", "Mantener acceso", "Cierra sesiones, permisos y software desactualizado."),
+                    _category("recuperacion", "Preparar recuperación", "Comprueba datos y respaldos antes de necesitarlos."),
                 ),
+                (
+                    _item("sesiones", "Cerrar dispositivos que ya no se usan", "Reduce accesos antiguos desde la configuración oficial.", "sessions", "acceso"),
+                    _item("permisos", "Retirar aplicaciones innecesarias", "Evita que servicios antiguos conserven acceso.", "stop", "acceso"),
+                    _item("datos", "Confirmar correo y teléfono de recuperación", "Comprueba que las vías propias siguen funcionando.", "support", "recuperacion"),
+                    _item("codigos", "Guardar códigos de respaldo separados", "Permite volver a entrar si el teléfono principal no está disponible.", "document", "recuperacion"),
+                ),
+                "Clasificaste las tareas que mantienen el acceso y las que preparan una recuperación segura.",
             ),
             _item_activity(
-                "matching",
-                "Las siete decisiones de Diego",
-                "Conecta las protecciones principales del segundo video con el problema que evitan.",
+                "toolkit",
+                "Construye el kit preventivo de Diego",
+                "Elige las herramientas que forman una protección cotidiana sostenible.",
                 "Diego no memoriza veinte variaciones de una clave. Construye un sistema con credenciales únicas, recuperación actualizada y revisiones breves.",
-                "Conecta cada protección con su función:",
+                "Selecciona únicamente las herramientas que pertenecen al kit preventivo:",
                 (
-                    _item("unicas", "Claves únicas guardadas en un gestor confiable", "Evitan que una credencial filtrada abra varias cuentas y reducen la necesidad de memorizar variaciones débiles.", "key"),
-                    _item("segundo-factor", "Segundo factor y códigos de respaldo separados", "Añaden una barrera y permiten recuperar acceso sin depender del mismo teléfono.", "lock"),
-                    _item("recuperacion", "Correo y teléfono de recuperación actualizados", "Evitan quedar fuera de la cuenta y permiten eliminar datos desconocidos antes de una emergencia.", "support"),
-                    _item("sesiones", "Revisión mensual de sesiones y aplicaciones conectadas", "Permite cerrar equipos antiguos, rechazar accesos y retirar permisos que ya no se necesitan.", "sessions"),
+                    _item("unicas", "Claves únicas en un gestor confiable", "Evitan que una filtración abra varias cuentas.", "key", recommended=True),
+                    _item("segundo-factor", "Segundo factor y códigos separados", "Añaden una barrera y una vía de recuperación.", "lock", recommended=True),
+                    _item("recuperacion", "Recuperación actualizada", "Evita quedar fuera de la cuenta y permite retirar datos desconocidos.", "support", recommended=True),
+                    _item("sesiones", "Revisión mensual de sesiones", "Cierra equipos y permisos que ya no se necesitan.", "sessions", recommended=True),
+                    _item("repetida", "Usar una variación de la misma clave", "Una credencial filtrada puede facilitar el acceso a varias cuentas.", "repeat", recommended=False),
                 ),
-                "Relacionaste las decisiones que protegen acceso, recuperación y respuesta sin compartir ninguna credencial.",
+                "Construiste un kit con claves únicas, segunda barrera, recuperación vigente y revisión mensual.",
             ),
             _choice(
-                "practice",
-                "Responde a una solicitud inesperada de segundo factor",
-                "Elige la acción que aplica la rutina preventiva de Diego.",
+                "completion",
+                "Completa la regla del segundo factor",
+                "Elige la pieza que aplica la rutina preventiva de Diego.",
                 "El video explica que muchas solicitudes de aprobación pueden intentar cansarte hasta que aceptes por error. Una notificación no esperada se rechaza y se investiga desde la cuenta oficial.",
                 "Tu teléfono recibe varias solicitudes de inicio de sesión que no comenzaste. ¿Qué haces?",
                 (

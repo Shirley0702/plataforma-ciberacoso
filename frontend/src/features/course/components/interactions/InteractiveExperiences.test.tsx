@@ -4,11 +4,14 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
+import { ClassificationPuzzle } from './ClassificationPuzzle'
+import { CompletionPuzzle } from './CompletionPuzzle'
 import { DecisionMapPuzzle } from './DecisionMapPuzzle'
 import { DialogueBuilderPuzzle } from './DialogueBuilderPuzzle'
 import { GuidedExploration } from './GuidedExploration'
 import { MatchingPuzzle } from './MatchingPuzzle'
 import { OrderingPuzzle } from './OrderingPuzzle'
+import { ToolkitPuzzle } from './ToolkitPuzzle'
 import { VideoExperience } from './VideoExperience'
 
 const visual: CoursePuzzleVisual = {
@@ -154,6 +157,100 @@ describe('actividades interactivas del curso', () => {
     expect(screen.getAllByLabelText('Pareja 2')).toHaveLength(2)
     await user.click(screen.getByRole('button', { name: 'Comprobar 2 conexiones' }))
     expect(onCompletion).toHaveBeenCalledWith(true)
+  })
+
+  it('clasifica tarjetas en grupos sin repetir el puzzle de conexiones', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+
+    function StatefulClassification() {
+      const [classifications, setClassifications] = useState<Record<string, string>>({})
+      return (
+        <ClassificationPuzzle
+          categories={[
+            { id: 'informar', label: 'Preguntar', description: 'Aclara reglas' },
+            { id: 'decidir', label: 'Decidir', description: 'Conserva la elección' },
+          ]}
+          items={[
+            { id: 'registro', label: 'Qué se registra', detail: 'Pregunta al servicio', category: 'informar' },
+            { id: 'apoyo', label: 'Con quién acudir', detail: 'Decisión personal', category: 'decidir' },
+          ]}
+          classifications={classifications}
+          prompt="Clasifica las tarjetas."
+          visual={visual}
+          completed={false}
+          saving={false}
+          onChange={setClassifications}
+          onCompletion={onCompletion}
+        />
+      )
+    }
+
+    render(<StatefulClassification />)
+    await user.click(screen.getAllByRole('button', { name: 'Preguntar' })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Decidir' })[1])
+    await user.click(screen.getByRole('button', { name: 'Comprobar clasificación' }))
+    expect(onCompletion).toHaveBeenCalledWith(true)
+  })
+
+  it('construye un kit seleccionando herramientas y descartando distractores', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+
+    function StatefulToolkit() {
+      const [selected, setSelected] = useState<string[]>([])
+      return (
+        <ToolkitPuzzle
+          items={[
+            { id: 'apoyo', label: 'Buscar apoyo', detail: 'Acompañamiento', recommended: true },
+            { id: 'registro', label: 'Conservar hechos', detail: 'Contexto privado', recommended: true },
+            { id: 'publicar', label: 'Publicar capturas', detail: 'Aumenta la exposición', recommended: false },
+          ]}
+          selectedItemIds={selected}
+          prompt="Construye el kit."
+          visual={visual}
+          completed={false}
+          saving={false}
+          onChange={setSelected}
+          onCompletion={onCompletion}
+        />
+      )
+    }
+
+    render(<StatefulToolkit />)
+    await user.click(screen.getByRole('button', { name: /Buscar apoyo/ }))
+    await user.click(screen.getByRole('button', { name: /Conservar hechos/ }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar herramientas' }))
+    expect(onCompletion).toHaveBeenCalledWith(true)
+  })
+
+  it('completa una regla con una pieza aprendida en el video', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+
+    function StatefulCompletion() {
+      const [chosen, setChosen] = useState<string>()
+      return (
+        <CompletionPuzzle
+          options={[
+            { id: 'exponer', label: 'Publicar primero', feedback: 'Aumenta la exposición' },
+            { id: 'consultar', label: 'Preguntar antes de compartir', feedback: 'Conserva el control', recommended: true },
+          ]}
+          chosenOptionId={chosen}
+          prompt="Antes de contar detalles conviene..."
+          visual={visual}
+          completed={false}
+          saving={false}
+          onChange={setChosen}
+          onCompletion={onCompletion}
+        />
+      )
+    }
+
+    render(<StatefulCompletion />)
+    await user.click(screen.getByRole('button', { name: /Preguntar antes de compartir/ }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar la regla' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { chosen_option: 'consultar' })
   })
 
   it('ordena una ruta ilustrada mediante controles accesibles', async () => {
