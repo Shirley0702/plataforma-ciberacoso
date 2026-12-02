@@ -27,6 +27,8 @@ frontend/playwright-report/
 frontend/test-results/
 frontend/public/assets/course-videos/animated/audio/*.wav
 tools/course_videos/.animated-render/
+frontend/public/assets/course-videos/narrative-pilot/audio/
+tools/course_videos/.narrative-render/
 
 # Editores y sistema
 .idea/

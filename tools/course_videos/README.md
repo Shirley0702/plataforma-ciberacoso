@@ -8,6 +8,27 @@ plano para explicar cada tema mediante una historia, no mediante diapositivas.
 Los archivos todavía no están conectados al curso. Esta etapa permite revisar y
 aprobar primero el contenido audiovisual antes de modificar las experiencias.
 
+## Piloto narrativo en revisión
+
+El rediseño narrativo elimina completamente los textos incrustados, tarjetas,
+contadores, barras de progreso y movimientos continuos de cámara. El primer piloto
+utiliza 16 escenas ilustradas, una voz neural ecuatoriana y cortes que avanzan con
+la historia. Los subtítulos permanecen en un archivo WebVTT separado y no aparecen
+impresos sobre la imagen.
+
+Para regenerar este piloto:
+
+```powershell
+py -3.11 -m pip install -r tools/course_videos/requirements.txt
+py -3.11 tools/course_videos/prepare_narrative_pilot_assets.py
+py -3.11 tools/course_videos/narrate_narrative_pilot.py
+py -3.11 tools/course_videos/render_narrative_pilot.py
+```
+
+El piloto se conserva separado de los diez videos anteriores hasta recibir la
+aprobación visual y de voz. Después de esa aprobación, el mismo formato se aplicará
+a los cinco módulos.
+
 ## Catálogo
 
 | Módulo | Videos | Duración total aproximada |
