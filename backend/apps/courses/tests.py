@@ -12,6 +12,7 @@ from rest_framework.test import APITestCase
 from apps.diagnostics.models import DiagnosticAttempt, DiagnosticResult
 from initial_data.catalog.course_units import COURSE_UNITS
 
+from .documents.certificate import COURSE_CERTIFICATE_THEMES
 from .models import (
     Certificate,
     CourseProgress,
@@ -24,6 +25,14 @@ from .models import (
 
 
 class CourseCatalogTests(SimpleTestCase):
+    def test_every_course_has_a_distinct_certificate_color(self):
+        course_slugs = {unit["slug"] for unit in COURSE_UNITS}
+        self.assertEqual(set(COURSE_CERTIFICATE_THEMES), course_slugs)
+        primary_colors = {
+            theme[0] for theme in COURSE_CERTIFICATE_THEMES.values()
+        }
+        self.assertEqual(len(primary_colors), len(course_slugs))
+
     def test_every_course_contains_two_modules_with_four_activities_each(self):
         expected_types = {
             "video",
@@ -607,6 +616,7 @@ class CourseProgressTests(APITestCase):
         self.assertEqual(download.status_code, 200)
         self.assertEqual(download["Content-Type"], "application/pdf")
         self.assertTrue(download.content.startswith(b"%PDF"))
+        self.assertGreater(len(download.content), 5_000)
 
         self.client.force_authenticate(user=None)
         verification = self.client.get(f"/api/courses/certificates/verify/{code}/")
