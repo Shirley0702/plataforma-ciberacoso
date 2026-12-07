@@ -53,6 +53,29 @@ def _choice(interaction_type, title, summary, content, prompt, options, duration
     }
 
 
+def _application_puzzle(
+    title,
+    summary,
+    content,
+    prompt,
+    slots,
+    completion_feedback,
+    duration=7,
+):
+    return {
+        "title": title,
+        "summary": summary,
+        "content": content,
+        "duration": duration,
+        "interaction_type": "completion",
+        "interaction_prompt": prompt,
+        "interaction_config": {
+            "application_slots": slots,
+            "completion_feedback": completion_feedback,
+        },
+    }
+
+
 def _item_activity(
     interaction_type,
     title,
@@ -113,6 +136,15 @@ def _option(option_id, label, feedback, recommended=False):
     if recommended:
         option["recommended"] = True
     return option
+
+
+def _application_slot(slot_id, label, prompt, options):
+    return {
+        "id": slot_id,
+        "label": label,
+        "prompt": prompt,
+        "options": options,
+    }
 
 
 def _category(category_id, label, description):
@@ -255,31 +287,40 @@ COURSE_UNITS = (
                 ),
                 "Construiste un kit que combina calma, hechos, información sobre el canal y acompañamiento elegido.",
             ),
-            _choice(
-                "completion",
-                "Completa la regla de consulta de Ana",
-                "Elige la pieza que completa una consulta informada y privada.",
-                "En el video, Ana visita orientación para conocer el funcionamiento del servicio. Informarse es un paso válido y no debe obligarla a presentar inmediatamente una queja.",
-                "¿Qué frase mantiene la decisión en Ana y protege su privacidad?",
+            _application_puzzle(
+                "Laboratorio: consulta sin perder el control",
+                "Combina tres piezas para preparar una primera consulta.",
+                "Aplica lo aprendido en un caso distinto: conocer el servicio antes de compartir información permite elegir con más claridad.",
+                "Lucía quiere conocer orientación sin revelar todavía su situación. Construye su primera consulta.",
                 (
-                    _option("entregar-control", "Cuente todo por mí y decida qué debo hacer.", "Buscar ayuda no requiere ceder todas las decisiones ni compartir más información de la necesaria."),
-                    _option("consultar", "Antes de contar detalles, quisiera saber qué es confidencial, qué se registra y qué opciones tengo.", "La frase aplica exactamente la enseñanza del video: conocer el canal antes de elegir el siguiente paso.", recommended=True),
-                    _option("confrontar", "Llame ahora mismo a la otra persona para resolverlo frente a mí.", "Una confrontación inesperada puede aumentar la presión y quitarle a Ana control sobre el momento y las condiciones."),
+                    _application_slot("inicio", "Propósito", "Explica por qué se acerca.", (
+                        _option("conocer", "Quisiera conocer el servicio.", "Comienza con el propósito, sin exponer detalles.", recommended=True),
+                        _option("contar-todo", "Voy a contar todo de inmediato.", "Primero puede conocer las reglas del servicio."),
+                    )),
+                    _application_slot("pregunta", "Información", "Pregunta por una condición importante.", (
+                        _option("confidencial", "¿Qué información es confidencial?", "Conocer la confidencialidad ayuda a decidir qué compartir.", recommended=True),
+                        _option("decidir-por-mi", "¿Pueden decidir por mí?", "Recibir orientación no significa entregar la decisión."),
+                    )),
+                    _application_slot("control", "Siguiente paso", "Conserva la decisión personal.", (
+                        _option("elegir-despues", "Luego elegiré qué compartir.", "Mantiene el control sobre la información.", recommended=True),
+                        _option("autorizar-todo", "Autorizo cualquier acción.", "Una consulta inicial no necesita una autorización abierta."),
+                    )),
                 ),
+                "Construiste una consulta clara: conocer, preguntar y decidir después.",
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: busca apoyo sin perder el control",
-                "Reconstruye la ruta gradual que sigue Ana en el segundo video.",
-                "La secuencia no obliga a denunciar ni a confrontar. Cada paso prepara una decisión más informada y segura.",
-                "Ordena la ruta de Ana desde la presión inicial hasta una consulta acompañada:",
+                "Puzzle: planifica una consulta con control",
+                "Ordena una ruta aplicable a una situación nueva.",
+                "Carla quiere conocer sus opciones sin denunciar ni confrontar de inmediato. Cada paso prepara una decisión más informada.",
+                "Carla siente presión y desea informarse antes de decidir. Ordena una ruta segura:",
                 (
-                    _item("pausa", "Salir de la presión y recuperar calma.", "Ana puede terminar la conversación e ir a un lugar seguro antes de responder.", "pause"),
+                    _item("pausa", "Salir de la presión y recuperar calma.", "Carla puede terminar la conversación e ir a un lugar seguro antes de responder.", "pause"),
                     _item("evidencia", "Ordenar hechos y conservar información completa.", "Registra fecha, palabras y contexto en privado, sin publicar ni editar el material.", "document"),
                     _item("preguntas", "Preguntar por confidencialidad, registro y opciones.", "Conocer el funcionamiento del canal permite decidir cuánto compartir.", "compass"),
-                    _item("persona", "Elegir acompañamiento y el canal más seguro.", "Ana conserva la decisión y puede acudir con una persona de confianza.", "support"),
+                    _item("persona", "Elegir acompañamiento y el canal más seguro.", "Carla conserva la decisión y puede acudir con una persona de confianza.", "support"),
                 ),
-                "Reconstruiste la ruta del video: calma, hechos, información sobre el canal y acompañamiento elegido.",
+                "Aplicaste una ruta gradual: calma, hechos, información y acompañamiento elegido.",
                 privacy_note="No guardes aquí nombres, capturas ni información personal.",
             ),
         ),
@@ -388,31 +429,40 @@ COURSE_UNITS = (
                 ),
                 "Construiste un kit para detener la difusión, acercarte en privado, preguntar y acompañar sin imponer.",
             ),
-            _choice(
-                "completion",
-                "Completa la regla de acercamiento de Mateo",
-                "Elige la pieza que ofrece apoyo sin invadir ni investigar.",
-                "En el video, Mateo espera un momento tranquilo y evita preguntas que trasladen responsabilidad. La persona no tiene que contar nada para recibir respeto.",
-                "¿Qué frase aplica mejor esa enseñanza?",
+            _application_puzzle(
+                "Laboratorio: ofrece apoyo sin investigar",
+                "Construye un acercamiento breve y respetuoso.",
+                "Aplica el principio del video a un encuentro nuevo: observar, respetar el silencio y ofrecer una opción concreta.",
+                "Una compañera se aleja después de que el grupo compartió una publicación. Prepara un acercamiento privado.",
                 (
-                    _option("interrogar", "Cuéntame exactamente qué hiciste para que el grupo reaccionara así.", "La pregunta suena a interrogatorio y puede trasladar responsabilidad a la persona afectada."),
-                    _option("disponible", "Vi algo que me preocupó. No tienes que contarme nada, pero puedo acompañarte si lo deseas.", "Es la frase del video: describe la preocupación, respeta el silencio y ofrece compañía.", recommended=True),
-                    _option("decidir", "Ya decidí reportarlo y hablaré por ti para que no tengas que hacerlo.", "Actuar sin consultar puede quitar control y obligar a la persona a afrontar consecuencias que no eligió."),
+                    _application_slot("observacion", "Observación", "Menciona solo lo que viste.", (
+                        _option("note", "Noté que el grupo compartió algo.", "Describe un hecho sin afirmar lo que la otra persona siente.", recommended=True),
+                        _option("se-todo", "Sé exactamente lo que te pasó.", "No puedes conocer su experiencia sin escucharla."),
+                    )),
+                    _application_slot("respeto", "Espacio", "Evita convertir el apoyo en interrogatorio.", (
+                        _option("sin-explicar", "No tienes que explicarlo.", "Respeta el silencio y reduce presión.", recommended=True),
+                        _option("detalles", "Necesito todos los detalles.", "Pedir detalles no es una condición para apoyar."),
+                    )),
+                    _application_slot("oferta", "Apoyo", "Ofrece ayuda sin imponerla.", (
+                        _option("acompanar", "Puedo acompañarte si quieres.", "La persona conserva la decisión.", recommended=True),
+                        _option("ya-reporte", "Ya decidí reportarlo.", "Actuar sin consultar puede quitar control."),
+                    )),
                 ),
+                "Construiste un acercamiento que observa, respeta y ofrece apoyo.",
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: acompaña sin convertirte en investigador",
-                "Ordena la ruta que Mateo aprende en el segundo video.",
-                "La secuencia comienza cortando la difusión y termina con el apoyo que la persona decida. Solo una emergencia inmediata justifica buscar ayuda urgente sin esperar.",
-                "Ordena la ruta de acompañamiento:",
+                "Puzzle: acompaña sin investigar",
+                "Ordena una respuesta para una situación distinta.",
+                "En un grupo circula contenido sin permiso. La ayuda comienza cortando la difusión y termina con el apoyo que la persona elija.",
+                "Ordena una ruta de acompañamiento que no quite control:",
                 (
                     _item("cortar", "Detener el reenvío y no multiplicar la exposición.", "La ayuda comienza por no crear nuevas copias ni rumores.", "stop"),
-                    _item("privado", "Acercarse en privado y escuchar sin interrogar.", "Mateo ofrece presencia y deja que la persona decida cuánto contar.", "chat"),
+                    _item("privado", "Acercarse en privado y escuchar sin interrogar.", "La persona decide cuánto desea contar.", "chat"),
                     _item("preguntar", "Preguntar si necesita escucha, información, compañía o espacio.", "Nombrar opciones concretas evita imponer una única forma de ayuda.", "help"),
                     _item("acompanar", "Acompañar el siguiente paso que la persona elija.", "Puede estar presente sin hablar por ella ni prometer un resultado.", "compass"),
                 ),
-                "Reconstruiste la ruta del video: detener, acercarse, preguntar y acompañar sin quitar protagonismo.",
+                "Aplicaste una ruta de apoyo: detener, acercarse, preguntar y acompañar.",
                 privacy_note="Los nombres de tus contactos deben permanecer fuera de esta plataforma.",
             ),
         ),
@@ -521,31 +571,40 @@ COURSE_UNITS = (
                 ),
                 "Construiste un kit con acceso confiable, cierre de sesiones, evidencia privada y soporte oficial.",
             ),
-            _choice(
-                "completion",
-                "Completa la regla para avisar a los contactos",
-                "Elige la pieza que protege a tus contactos sin compartir datos sensibles.",
-                "En el video, Killa avisa desde un canal recuperado que su cuenta fue utilizada y pide no abrir mensajes recientes. No necesita explicar cada detalle del incidente.",
-                "¿Qué mensaje aplica mejor esa enseñanza?",
+            _application_puzzle(
+                "Laboratorio: redacta un aviso seguro",
+                "Combina tres piezas para reducir el riesgo de otras personas.",
+                "Aplica la protección digital a un caso nuevo: comunica el hecho, indica una precaución y usa un canal conocido.",
+                "En el chat del curso aparecen solicitudes extrañas enviadas desde tu perfil. Construye un aviso breve.",
                 (
-                    _option("credenciales", "Mi cuenta falló; les enviaré mi nueva contraseña para demostrar que ya funciona.", "Una contraseña nunca debe compartirse para demostrar que una cuenta fue recuperada."),
-                    _option("aviso", "Mi cuenta fue utilizada sin permiso. No abras enlaces ni respondas solicitudes recientes; ya estoy usando el soporte oficial.", "Advierte del riesgo, limita el mensaje a hechos y dirige la recuperación a un canal conocido.", recommended=True),
-                    _option("silencio", "No avisaré para evitar que alguien note el incidente.", "El silencio puede dejar a los contactos expuestos a enlaces o solicitudes enviados desde la cuenta."),
+                    _application_slot("hecho", "Hecho", "Di qué detectaste sin compartir datos sensibles.", (
+                        _option("actividad", "Detecté actividad que no reconozco.", "Informa el hecho sin inventar una causa.", recommended=True),
+                        _option("fallo-total", "Mi cuenta falló por completo.", "Es impreciso y no explica el riesgo para los contactos."),
+                    )),
+                    _application_slot("cuidado", "Cuidado", "Indica una acción concreta para reducir el riesgo.", (
+                        _option("no-abrir", "No abras solicitudes recientes.", "Da una precaución breve y útil.", recommended=True),
+                        _option("enviar-codigo", "Envíame el código que recibas.", "Los códigos de acceso nunca deben compartirse."),
+                    )),
+                    _application_slot("canal", "Canal", "Explica cómo confirmar el aviso.", (
+                        _option("canal-habitual", "Confirmaré por el canal habitual.", "Un canal conocido permite comprobar el mensaje.", recommended=True),
+                        _option("otra-cuenta", "Te escribiré desde otra cuenta.", "Una cuenta desconocida no permite verificar la identidad."),
+                    )),
                 ),
+                "Construiste un aviso que informa, protege y permite verificar.",
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: recupera una cuenta en el orden correcto",
-                "Reconstruye la secuencia de Killa después de una alerta desconocida.",
-                "El video advierte que no conviene recuperar una cuenta desde un equipo sospechoso ni mediante enlaces enviados por desconocidos.",
-                "Ordena la respuesta desde la primera acción:",
+                "Puzzle: responde ante un acceso desconocido",
+                "Ordena una recuperación aplicable a otra cuenta.",
+                "Una alerta muestra un acceso que no reconoces. Evita equipos sospechosos y enlaces recibidos por mensaje.",
+                "Ordena la respuesta desde la primera acción segura:",
                 (
                     _item("acceso", "Usar un dispositivo confiable y proteger el correo principal.", "Cambia la clave desde la dirección oficial, no desde el enlace de una alerta sospechosa.", "lock"),
                     _item("sesiones", "Cerrar sesiones, revisar recuperación y activar un segundo factor.", "Elimina accesos y datos desconocidos antes de considerar terminada la recuperación.", "report"),
                     _item("copia", "Conservar evidencia y avisar a los contactos.", "Guarda alertas completas y advierte que no abran solicitudes recientes.", "document"),
                     _item("apoyo", "Usar soporte oficial y pedir acompañamiento.", "Un canal legítimo atiende el incidente y una persona de confianza ayuda a seguir los pasos con calma.", "support"),
                 ),
-                "Reconstruiste la secuencia del video: acceso confiable, cierre de puertas, evidencia y apoyo oficial.",
+                "Aplicaste una recuperación completa: acceso confiable, sesiones, evidencia y apoyo oficial.",
                 privacy_note="Nunca escribas aquí contraseñas, usuarios, enlaces privados ni el contenido recibido.",
             ),
         ),
@@ -654,31 +713,40 @@ COURSE_UNITS = (
                 ),
                 "Construiste un kit que devuelve participación, protege privacidad, consulta y repara.",
             ),
-            _choice(
-                "completion",
-                "Completa la regla de intervención breve",
-                "Elige la pieza que devuelve la palabra sin hablar por Sam.",
-                "El segundo video propone intervenciones sencillas centradas en la conducta. No hace falta explicar la identidad de Sam ni convertir la ayuda en una hazaña personal.",
-                "¿Qué frase devuelve participación y mantiene la privacidad?",
+            _application_puzzle(
+                "Laboratorio: devuelve la participación",
+                "Combina una observación, una reparación y un criterio justo.",
+                "Aplica el aprendizaje en otra reunión: corrige la conducta sin etiquetar, exponer ni reemplazar a nadie.",
+                "Una propuesta queda interrumpida y el grupo cambia de tema. Construye una intervención breve.",
                 (
-                    _option("protagonista", "Yo sé todo lo que vive Sam; déjenme contarles su historia.", "El apoyo no autoriza revelar información ni reemplazar la voz de Sam."),
-                    _option("hecho", "Sam no había terminado. Escuchemos su propuesta y evaluémosla por su contenido.", "Es una intervención concreta del video: devuelve turno, reconoce el aporte y no expone datos personales.", recommended=True),
-                    _option("minimizar", "Seguramente fue una broma; mejor continuemos.", "El humor no elimina el impacto y continuar sin corregir puede normalizar la exclusión."),
+                    _application_slot("hecho", "Hecho", "Nombra lo observable, no a la persona.", (
+                        _option("interrumpida", "La propuesta quedó interrumpida.", "Señala la conducta concreta.", recommended=True),
+                        _option("siempre", "Siempre haces lo mismo.", "Una acusación general desvía la conversación."),
+                    )),
+                    _application_slot("reparacion", "Reparación", "Devuelve una oportunidad concreta.", (
+                        _option("escuchar", "Volvamos a escucharla completa.", "Restituye el turno sin hablar por nadie.", recommended=True),
+                        _option("explicar", "Yo la explicaré por ella.", "Reemplaza la voz que se busca recuperar."),
+                    )),
+                    _application_slot("criterio", "Criterio", "Centra la atención en el aporte.", (
+                        _option("idea", "Evaluemos la idea, no a la persona.", "Protege la participación y la privacidad.", recommended=True),
+                        _option("historia", "Contaré su historia para ayudar.", "Ayudar no autoriza revelar información personal."),
+                    )),
                 ),
+                "Construiste una intervención que observa, repara y protege la voz propia.",
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: corrige sin quitar protagonismo",
-                "Ordena la ruta de apoyo que enseña el segundo video.",
-                "La secuencia comienza con una conducta observable y termina reparando una oportunidad concreta. La información privada de Sam permanece fuera de la actividad.",
-                "Ordena la intervención:",
+                "Puzzle: repara una oportunidad de participación",
+                "Ordena una intervención para un caso nuevo.",
+                "En un proyecto, una estudiante queda fuera de una decisión. La respuesta comienza con un hecho observable y termina reparando la oportunidad.",
+                "Ordena una intervención que proteja la privacidad:",
                 (
                     _item("hechos", "Nombrar la conducta observable y devolver el turno.", "Habla de la interrupción o comentario, no de una etiqueta sobre quien lo realizó.", "observe"),
-                    _item("privado", "Preguntar en privado si Sam quiere hablar o prefiere espacio.", "Escucha sin interrogar ni pedir que justifique su identidad.", "chat"),
-                    _item("acompanamiento", "Preguntar qué apoyo desea y respetar la respuesta.", "Sam decide si necesita compañía, información, un canal o ninguna acción adicional.", "support"),
+                    _item("privado", "Preguntar en privado si quiere hablar o prefiere espacio.", "Escucha sin interrogar ni pedir datos personales.", "chat"),
+                    _item("acompanamiento", "Preguntar qué apoyo desea y respetar la respuesta.", "La estudiante decide si necesita compañía, información, un canal o ninguna acción adicional.", "support"),
                     _item("reparacion", "Devolver crédito, acceso y oportunidad de participar.", "La reparación corrige la consecuencia y establece un cambio para que no se repita.", "compass"),
                 ),
-                "Reconstruiste la ruta del video: interrumpir la conducta, consultar en privado, respetar la decisión y reparar.",
+                "Aplicaste una ruta que observa, consulta, respeta y repara.",
                 privacy_note="No registres aquí diagnósticos, identidad, orientación, origen ni otros datos sensibles.",
             ),
         ),
@@ -787,31 +855,40 @@ COURSE_UNITS = (
                 ),
                 "Construiste un kit con claves únicas, segunda barrera, recuperación vigente y revisión mensual.",
             ),
-            _choice(
-                "completion",
-                "Completa la regla del segundo factor",
-                "Elige la pieza que aplica la rutina preventiva de Diego.",
-                "El video explica que muchas solicitudes de aprobación pueden intentar cansarte hasta que aceptes por error. Una notificación no esperada se rechaza y se investiga desde la cuenta oficial.",
-                "Tu teléfono recibe varias solicitudes de inicio de sesión que no comenzaste. ¿Qué haces?",
+            _application_puzzle(
+                "Laboratorio: responde a una alerta inesperada",
+                "Construye una reacción segura en tres decisiones.",
+                "Aplica la rutina preventiva a una alerta nueva: detener, verificar por cuenta propia y revisar el acceso.",
+                "Recibes varias solicitudes de inicio de sesión que no comenzaste. Construye tu respuesta.",
                 (
-                    _option("aceptar", "Aceptar una solicitud para que las notificaciones se detengan.", "Aceptar puede autorizar el acceso que otra persona está intentando conseguir."),
-                    _option("proteger", "Rechazarla, entrar directamente a la cuenta, revisar sesiones y cambiar la clave si existe riesgo.", "Aplica el orden del video sin usar enlaces ni compartir códigos.", recommended=True),
-                    _option("compartir", "Enviar una captura con el código al grupo para pedir ayuda.", "El código de verificación y los datos de acceso no deben compartirse; utiliza soporte oficial."),
+                    _application_slot("detener", "Primera acción", "Decide qué hacer con la solicitud.", (
+                        _option("rechazar", "Rechazo la solicitud.", "Evita autorizar un acceso desconocido.", recommended=True),
+                        _option("aceptar", "Acepto para detenerla.", "Aceptar puede conceder el acceso."),
+                    )),
+                    _application_slot("verificar", "Comprobación", "Entra por una vía independiente.", (
+                        _option("direccion-oficial", "Entro desde la dirección oficial.", "Evita depender de enlaces inesperados.", recommended=True),
+                        _option("enlace-alerta", "Uso el enlace de la alerta.", "El enlace podría llevar a una página falsa."),
+                    )),
+                    _application_slot("revisar", "Protección", "Comprueba si existe otro acceso.", (
+                        _option("sesiones", "Reviso sesiones y protejo la clave.", "Cierra puertas abiertas y fortalece el acceso.", recommended=True),
+                        _option("compartir-codigo", "Comparto el código con el grupo.", "Los códigos de verificación son privados."),
+                    )),
                 ),
+                "Construiste una respuesta preventiva: rechazar, verificar y revisar.",
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: construye el sistema de protección de Diego",
-                "Ordena una configuración sostenible desde las credenciales hasta la revisión mensual.",
-                "El video enseña que la seguridad no necesita ocupar todo el día. Un sistema preparado reduce decisiones impulsivas cuando aparece una alerta.",
-                "Ordena la construcción del sistema:",
+                "Puzzle: configura una cuenta nueva con protección",
+                "Ordena una configuración sostenible y reutilizable.",
+                "Preparar una cuenta antes de una alerta reduce decisiones impulsivas y no necesita ocupar todo el día.",
+                "Ordena la construcción de un sistema preventivo:",
                 (
                     _item("claves", "Crear claves únicas y guardarlas en un gestor confiable.", "Una frase maestra fuerte reemplaza las variaciones repetidas entre servicios.", "lock"),
                     _item("factor", "Activar segundo factor y guardar códigos fuera del teléfono.", "Una contraseña robada deja de ser suficiente y existe una vía de recuperación separada.", "support"),
                     _item("recuperacion", "Actualizar recuperación y preparar una copia separada.", "Comprueba que el correo, teléfono y respaldo todavía funcionan antes de necesitarlos.", "university"),
                     _item("revision", "Revisar sesiones, permisos y actualizaciones cada mes.", "Una rutina breve permite cerrar accesos antiguos y mantener el sistema vigente.", "emergency"),
                 ),
-                "Reconstruiste el sistema del video: claves únicas, segunda barrera, recuperación y revisión periódica.",
+                "Aplicaste un sistema preventivo: claves únicas, segunda barrera, recuperación y revisión.",
                 privacy_note="No escribas aquí contraseñas, códigos, correos de recuperación ni datos de tus dispositivos.",
             ),
         ),

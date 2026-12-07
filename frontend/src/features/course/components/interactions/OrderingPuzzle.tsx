@@ -150,7 +150,7 @@ export function OrderingPuzzle({
         })}
       </ol>
 
-      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
 
       {checked && !solved && <p className="ordering-feedback" role="alert">Las posiciones correctas quedaron bloqueadas. En las tarjetas marcadas para revisar, elige el paso exacto; solo se intercambiarán esas dos tarjetas.</p>}
       {checked && solved && !completed && <p className="activity-feedback" role="status">La secuencia ya está correcta. Confirma la ruta para guardarla.</p>}

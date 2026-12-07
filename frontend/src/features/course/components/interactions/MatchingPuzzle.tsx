@@ -139,7 +139,7 @@ export function MatchingPuzzle({
         </section>
       </div>
 
-      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
 
       {checked && !solved && (
         <p className="matching-feedback" role="alert">Cada número muestra las dos tarjetas que uniste. Revisa las parejas destacadas, selecciona otra vez su señal y elige una explicación diferente.</p>

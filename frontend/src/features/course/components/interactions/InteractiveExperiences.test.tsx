@@ -6,7 +6,7 @@ import { axe } from 'vitest-axe'
 
 import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import { ClassificationPuzzle } from './ClassificationPuzzle'
-import { CompletionPuzzle } from './CompletionPuzzle'
+import { ApplicationBuilderPuzzle } from './ApplicationBuilderPuzzle'
 import { DecisionMapPuzzle } from './DecisionMapPuzzle'
 import { DialogueBuilderPuzzle } from './DialogueBuilderPuzzle'
 import { GuidedExploration } from './GuidedExploration'
@@ -234,34 +234,103 @@ describe('actividades interactivas del curso', () => {
     expect(onCompletion).toHaveBeenCalledWith(true)
   })
 
-  it('completa una regla con una pieza aprendida en el video', async () => {
+  it('aplica el aprendizaje construyendo una respuesta por partes', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
 
-    function StatefulCompletion() {
-      const [chosen, setChosen] = useState<string>()
+    function StatefulApplication() {
+      const [selected, setSelected] = useState<string[]>([])
       return (
-        <CompletionPuzzle
-          options={[
-            { id: 'exponer', label: 'Publicar primero', feedback: 'Aumenta la exposición' },
-            { id: 'consultar', label: 'Preguntar antes de compartir', feedback: 'Conserva el control', recommended: true },
+        <ApplicationBuilderPuzzle
+          slots={[
+            {
+              id: 'hecho',
+              label: 'Hecho',
+              prompt: 'Describe lo ocurrido.',
+              options: [
+                { id: 'preciso', label: 'Detecté actividad extraña.', feedback: 'Describe el hecho.', recommended: true },
+                { id: 'culpa', label: 'Alguien arruinó todo.', feedback: 'Evita culpar sin comprobar.' },
+              ],
+            },
+            {
+              id: 'accion',
+              label: 'Acción',
+              prompt: 'Reduce el riesgo.',
+              options: [
+                { id: 'canal', label: 'Confirmaré por el canal habitual.', feedback: 'Permite verificar.', recommended: true },
+                { id: 'codigo', label: 'Envíame el código.', feedback: 'No compartas códigos.' },
+              ],
+            },
           ]}
-          chosenOptionId={chosen}
-          prompt="Antes de contar detalles conviene..."
+          selectedItemIds={selected}
+          prompt="Construye un aviso para un caso nuevo."
           visual={visual}
           completed={false}
           saving={false}
-          onChange={setChosen}
+          onChange={setSelected}
           onCompletion={onCompletion}
         />
       )
     }
 
-    render(<StatefulCompletion />)
-    expectPuzzleImages(2)
-    await user.click(screen.getByRole('button', { name: /Preguntar antes de compartir/ }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar la regla' }))
-    expect(onCompletion).toHaveBeenCalledWith(true, { chosen_option: 'consultar' })
+    render(<StatefulApplication />)
+    expectPuzzleImages(4)
+    await user.click(screen.getByRole('button', { name: /Detecté actividad extraña/ }))
+    await user.click(screen.getByRole('button', { name: /Confirmaré por el canal habitual/ }))
+    expect(screen.getByText('Detecté actividad extraña. Confirmaré por el canal habitual.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['preciso', 'canal'] })
+  })
+
+  it('conserva las partes correctas y permite corregir solo la parte marcada', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+
+    function StatefulApplication() {
+      const [selected, setSelected] = useState<string[]>([])
+      return (
+        <ApplicationBuilderPuzzle
+          slots={[
+            {
+              id: 'hecho',
+              label: 'Hecho',
+              prompt: 'Describe lo ocurrido.',
+              options: [
+                { id: 'preciso', label: 'Detecté actividad extraña.', feedback: 'Describe el hecho.', recommended: true },
+                { id: 'culpa', label: 'Alguien arruinó todo.', feedback: 'Evita culpar sin comprobar.' },
+              ],
+            },
+            {
+              id: 'accion',
+              label: 'Acción',
+              prompt: 'Reduce el riesgo.',
+              options: [
+                { id: 'canal', label: 'Confirmaré por el canal habitual.', feedback: 'Permite verificar.', recommended: true },
+                { id: 'codigo', label: 'Envíame el código.', feedback: 'No compartas códigos.' },
+              ],
+            },
+          ]}
+          selectedItemIds={selected}
+          prompt="Construye un aviso para un caso nuevo."
+          visual={visual}
+          completed={false}
+          saving={false}
+          onChange={setSelected}
+          onCompletion={onCompletion}
+        />
+      )
+    }
+
+    render(<StatefulApplication />)
+    const correctFirstPiece = screen.getByRole('button', { name: /Detecté actividad extraña/ })
+    await user.click(correctFirstPiece)
+    await user.click(screen.getByRole('button', { name: /Envíame el código/ }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
+    expect(correctFirstPiece).toBeDisabled()
+    expect(screen.getByText('No compartas códigos.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Confirmaré por el canal habitual/ }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['preciso', 'canal'] })
   })
 
   it('ubica cada acción en un paso exacto mediante controles accesibles', async () => {

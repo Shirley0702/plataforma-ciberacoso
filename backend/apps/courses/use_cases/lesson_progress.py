@@ -162,6 +162,38 @@ def _validate_toolkit(lesson, response):
 
 def _validate_completion(lesson, response):
     response_data = response if isinstance(response, dict) else {}
+    application_slots = lesson.interaction_config.get("application_slots", [])
+    if application_slots:
+        selected_items = response_data.get("selected_items")
+        submitted = (
+            [str(item_id) for item_id in selected_items]
+            if isinstance(selected_items, list)
+            else []
+        )
+        expected = []
+        for slot in application_slots:
+            recommended = [
+                str(option["id"])
+                for option in slot.get("options", [])
+                if option.get("id") is not None and option.get("recommended") is True
+            ]
+            if len(recommended) != 1:
+                raise ValidationError(
+                    {"interaction_response": ["La actividad no tiene una solución válida."]}
+                )
+            expected.append(recommended[0])
+        if submitted != expected:
+            raise ValidationError(
+                {"interaction_response": ["Revisa las partes marcadas y construye una respuesta aplicable."]}
+            )
+        return (
+            {"selected_items": expected},
+            lesson.interaction_config.get(
+                "completion_feedback",
+                "Construiste una respuesta segura para el caso.",
+            ),
+        )
+
     chosen_option = str(response_data.get("chosen_option", ""))
     recommended = {
         str(option["id"])

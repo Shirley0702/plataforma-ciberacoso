@@ -55,7 +55,7 @@ export function ToolkitPuzzle({
         summary={prompt}
         steps={[
           'Revisa todas las herramientas disponibles.',
-          'Selecciona solo las que aplican la enseñanza del video.',
+          'Selecciona solo las que protegen en este caso.',
           'Comprueba el kit y cambia lo que no corresponda.',
         ]}
         completion="el kit incluya lo necesario sin acciones que aumenten la exposición."
@@ -87,7 +87,7 @@ export function ToolkitPuzzle({
           )
         })}
       </div>
-      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
       {checked && !solved && <p className="toolkit-feedback" role="alert">El kit necesita ajustes. Retira las acciones que exponen o quitan control y conserva las herramientas protectoras.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (

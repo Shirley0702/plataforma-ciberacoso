@@ -92,7 +92,7 @@ export function ClassificationPuzzle({
           </article>
         ))}
       </div>
-      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
       {checked && !solved && <p className="classification-feedback" role="alert">Algunas tarjetas están en un grupo que no corresponde. Revisa su función y vuelve a clasificarlas.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (

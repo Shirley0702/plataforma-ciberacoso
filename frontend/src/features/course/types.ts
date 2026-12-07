@@ -21,6 +21,13 @@ export interface InteractionOption {
   recommended?: boolean
 }
 
+export interface ApplicationPuzzleSlot {
+  id: string
+  label: string
+  prompt: string
+  options: InteractionOption[]
+}
+
 export interface InteractionItem {
   id: string
   label: string
@@ -39,6 +46,7 @@ export interface InteractionCategory {
 export interface InteractionConfig {
   cards?: InteractionCard[]
   options?: InteractionOption[]
+  application_slots?: ApplicationPuzzleSlot[]
   items?: InteractionItem[]
   categories?: InteractionCategory[]
   completion_message?: string

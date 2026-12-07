@@ -128,6 +128,7 @@ class CourseCatalogTests(SimpleTestCase):
         allowed_config_keys = {
             "cards",
             "options",
+            "application_slots",
             "items",
             "categories",
             "completion_message",
@@ -150,12 +151,33 @@ class CourseCatalogTests(SimpleTestCase):
                 if item["interaction_type"] == "safety_plan":
                     puzzle_items = item["interaction_config"]["items"]
                     self.assertEqual(len(puzzle_items), 4)
+                    self.assertNotIn("video", item["summary"].lower())
+                    self.assertNotIn("video", item["interaction_prompt"].lower())
                     self.assertTrue(
                         all(
                             puzzle_item.get("visual") in allowed_visuals
                             for puzzle_item in puzzle_items
                         )
                     )
+                if item["interaction_type"] == "completion":
+                    application_slots = item["interaction_config"]["application_slots"]
+                    self.assertEqual(len(application_slots), 3, msg=unit["slug"])
+                    self.assertNotIn("video", item["interaction_prompt"].lower())
+                    option_ids = []
+                    for slot in application_slots:
+                        self.assertEqual(len(slot["options"]), 2)
+                        self.assertEqual(
+                            sum(
+                                option.get("recommended") is True
+                                for option in slot["options"]
+                            ),
+                            1,
+                        )
+                        self.assertTrue(
+                            all(len(option["label"]) <= 50 for option in slot["options"])
+                        )
+                        option_ids.extend(option["id"] for option in slot["options"])
+                    self.assertEqual(len(option_ids), len(set(option_ids)))
         self.assertEqual(len(set(question_sets)), len(COURSE_UNITS))
 
 
@@ -501,6 +523,52 @@ class CourseProgressTests(APITestCase):
         self.assertEqual(valid.status_code, 200)
         progress = CourseProgress.objects.get(user=self.user, lesson=activity)
         self.assertEqual(progress.interaction_response, {"chosen_option": "consultar"})
+
+    def test_application_puzzle_requires_one_correct_piece_per_slot(self):
+        activity = Lesson.objects.create(
+            unit=self.assigned_unit,
+            title="Construye una respuesta",
+            summary="Combina tres partes",
+            content="Aplica el aprendizaje a un caso nuevo",
+            interaction_type=Lesson.InteractionType.COMPLETION,
+            order=3,
+            interaction_config={
+                "application_slots": [
+                    {
+                        "id": "hecho",
+                        "options": [
+                            {"id": "preciso", "recommended": True},
+                            {"id": "suposicion", "recommended": False},
+                        ],
+                    },
+                    {
+                        "id": "accion",
+                        "options": [
+                            {"id": "canal", "recommended": True},
+                            {"id": "codigo", "recommended": False},
+                        ],
+                    },
+                ],
+                "completion_feedback": "Respuesta construida",
+            },
+        )
+        incorrect = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {"interaction_response": {"selected_items": ["preciso", "codigo"]}},
+            format="json",
+        )
+        self.assertEqual(incorrect.status_code, 400)
+        valid = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {"interaction_response": {"selected_items": ["preciso", "canal"]}},
+            format="json",
+        )
+        self.assertEqual(valid.status_code, 200)
+        progress = CourseProgress.objects.get(user=self.user, lesson=activity)
+        self.assertEqual(
+            progress.interaction_response,
+            {"selected_items": ["preciso", "canal"]},
+        )
 
     def test_video_requires_watch_confirmation_without_storing_free_text(self):
         video = Lesson.objects.create(

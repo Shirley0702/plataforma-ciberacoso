@@ -3,7 +3,7 @@ import { getCoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import { DecisionMapPuzzle } from './DecisionMapPuzzle'
 import { DialogueBuilderPuzzle } from './DialogueBuilderPuzzle'
 import { ClassificationPuzzle } from './ClassificationPuzzle'
-import { CompletionPuzzle } from './CompletionPuzzle'
+import { ApplicationBuilderPuzzle } from './ApplicationBuilderPuzzle'
 import { GuidedExploration } from './GuidedExploration'
 import { MatchingPuzzle } from './MatchingPuzzle'
 import { OrderingPuzzle } from './OrderingPuzzle'
@@ -159,15 +159,15 @@ export function InteractionPanel({
   if (lesson.interaction_type === 'completion') {
     const visual = getCoursePuzzleVisual(unitSlug, 'completion')
     return (
-      <CompletionPuzzle
-        options={config.options ?? []}
-        chosenOptionId={response.chosen_option}
+      <ApplicationBuilderPuzzle
+        slots={config.application_slots ?? []}
+        selectedItemIds={response.selected_items ?? []}
         prompt={lesson.interaction_prompt}
         visual={visual}
         completed={lesson.completed}
         feedback={feedback}
         saving={saving}
-        onChange={(chosenOption) => onResponseChange({ chosen_option: chosenOption })}
+        onChange={(selectedItems) => onResponseChange({ selected_items: selectedItems })}
         onCompletion={onCompletion}
       />
     )
