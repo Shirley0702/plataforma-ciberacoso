@@ -30,6 +30,46 @@ def _validate_video(response):
     return {"watched": True}, "Video completado. Continúa con el siguiente reto."
 
 
+def _validate_visual_case_lab(lesson, response):
+    cards = lesson.interaction_config.get("cards", [])
+    if not cards:
+        return {}, lesson.interaction_config.get("completion_message", "")
+
+    expected = {}
+    for card in cards:
+        card_id = str(card.get("id", ""))
+        recommended = [
+            str(option["id"])
+            for option in card.get("options", [])
+            if option.get("id") is not None and option.get("recommended") is True
+        ]
+        if not card_id or len(recommended) != 1:
+            raise ValidationError(
+                {"interaction_response": ["El laboratorio no tiene una solución válida."]}
+            )
+        expected[card_id] = recommended[0]
+
+    response_data = response if isinstance(response, dict) else {}
+    submitted = response_data.get("classifications")
+    normalized = (
+        {str(key): str(value) for key, value in submitted.items()}
+        if isinstance(submitted, dict)
+        else {}
+    )
+    if normalized != expected:
+        raise ValidationError(
+            {
+                "interaction_response": [
+                    "Revisa las decisiones marcadas y aplica el principio de cada situación."
+                ]
+            }
+        )
+    return (
+        {"classifications": expected},
+        lesson.interaction_config.get("completion_message", "Laboratorio resuelto."),
+    )
+
+
 def _validate_exploration(lesson, response):
     response_data = response if isinstance(response, dict) else {}
     selected_items = response_data.get("selected_items")
@@ -212,7 +252,7 @@ def _validate_completion(lesson, response):
 
 def _validated_interaction(lesson, response):
     if lesson.interaction_type == Lesson.InteractionType.GUIDED:
-        return {}, lesson.interaction_config.get("completion_message", "")
+        return _validate_visual_case_lab(lesson, response)
     if lesson.interaction_type == Lesson.InteractionType.VIDEO:
         return _validate_video(response)
     if lesson.interaction_type in {

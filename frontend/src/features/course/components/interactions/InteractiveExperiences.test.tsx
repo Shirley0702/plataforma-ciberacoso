@@ -9,7 +9,7 @@ import { ClassificationPuzzle } from './ClassificationPuzzle'
 import { ApplicationBuilderPuzzle } from './ApplicationBuilderPuzzle'
 import { DecisionMapPuzzle } from './DecisionMapPuzzle'
 import { DialogueBuilderPuzzle } from './DialogueBuilderPuzzle'
-import { GuidedExploration } from './GuidedExploration'
+import { VisualCaseLab } from './VisualCaseLab'
 import { MatchingPuzzle } from './MatchingPuzzle'
 import { OrderingPuzzle } from './OrderingPuzzle'
 import { ToolkitPuzzle } from './ToolkitPuzzle'
@@ -25,30 +25,78 @@ const expectPuzzleImages = (count: number) => {
 }
 
 describe('actividades interactivas del curso', () => {
-  it('abre escenas ilustradas dentro del puzzle y revela su significado', async () => {
+  it('exige aplicar una decisión correcta en cada caso visual', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
-    render(
-      <GuidedExploration
-        cards={[
-          { title: 'Límite', body: 'Idea revelada' },
-          { title: 'Apoyo', body: 'Segunda idea' },
-          { title: 'Control', body: 'Tercera idea' },
-        ]}
-        prompt="Encuentra las señales."
-        visual={visual}
-        completed={false}
-        saving={false}
-        onCompletion={onCompletion}
-      />,
-    )
+
+    function StatefulLab() {
+      const [answers, setAnswers] = useState<Record<string, string>>({})
+      return (
+        <VisualCaseLab
+          cards={[
+            {
+              id: 'foto',
+              title: 'Foto del grupo',
+              prompt: 'La foto cambiará de audiencia.',
+              body: 'El permiso depende del uso concreto.',
+              options: [
+                { id: 'preguntar', label: 'Preguntar antes', feedback: 'Conserva control', recommended: true },
+                { id: 'publicar', label: 'Publicar sin consultar', feedback: 'La audiencia cambió' },
+              ],
+            },
+            {
+              id: 'alcance',
+              title: 'Nueva audiencia',
+              prompt: 'El archivo saldrá del chat.',
+              body: 'Cada audiencia necesita una decisión.',
+              options: [
+                { id: 'consultar', label: 'Consultar de nuevo', feedback: 'Comprueba el alcance', recommended: true },
+                { id: 'extender', label: 'Extender el permiso', feedback: 'Ese permiso no cubre el nuevo grupo' },
+              ],
+            },
+            {
+              id: 'retiro',
+              title: 'Cambio de opinión',
+              prompt: 'Una persona pide retirar la publicación.',
+              body: 'El consentimiento puede retirarse.',
+              options: [
+                { id: 'retirar', label: 'Detener y retirar', feedback: 'Reduce la difusión', recommended: true },
+                { id: 'mantener', label: 'Mantener la copia', feedback: 'La decisión puede cambiar' },
+              ],
+            },
+          ]}
+          answers={answers}
+          prompt="Decide en cada situación."
+          visual={visual}
+          completed={false}
+          saving={false}
+          onChange={setAnswers}
+          onCompletion={onCompletion}
+        />
+      )
+    }
+
+    render(<StatefulLab />)
 
     expectPuzzleImages(3)
-    await user.click(screen.getByRole('button', { name: /Descubrir señal 1: Límite/ }))
-    expect(screen.getByText('Idea revelada')).toBeVisible()
-    await user.click(screen.getByRole('button', { name: /Descubrir señal 2: Apoyo/ }))
-    await user.click(screen.getByRole('button', { name: /Descubrir señal 3: Control/ }))
-    expect(onCompletion).toHaveBeenCalledWith(true)
+    await user.click(screen.getByRole('button', { name: 'Preguntar antes' }))
+    await user.click(screen.getByRole('button', { name: 'Extender el permiso' }))
+    await user.click(screen.getByRole('button', { name: 'Detener y retirar' }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar decisiones' }))
+
+    expect(screen.getByText('Ese permiso no cubre el nuevo grupo')).toBeVisible()
+    expect(screen.getByText('El permiso depende del uso concreto.')).toBeVisible()
+    expect(onCompletion).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Consultar de nuevo' }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar decisiones' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, {
+      classifications: {
+        foto: 'preguntar',
+        alcance: 'consultar',
+        retiro: 'retirar',
+      },
+    })
   })
 
   it('enseña consecuencias en un mapa antes de elegir una ruta', async () => {

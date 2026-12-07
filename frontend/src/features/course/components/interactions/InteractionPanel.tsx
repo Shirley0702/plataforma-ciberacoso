@@ -4,7 +4,7 @@ import { DecisionMapPuzzle } from './DecisionMapPuzzle'
 import { DialogueBuilderPuzzle } from './DialogueBuilderPuzzle'
 import { ClassificationPuzzle } from './ClassificationPuzzle'
 import { ApplicationBuilderPuzzle } from './ApplicationBuilderPuzzle'
-import { GuidedExploration } from './GuidedExploration'
+import { VisualCaseLab } from './VisualCaseLab'
 import { MatchingPuzzle } from './MatchingPuzzle'
 import { OrderingPuzzle } from './OrderingPuzzle'
 import { ToolkitPuzzle } from './ToolkitPuzzle'
@@ -50,13 +50,15 @@ export function InteractionPanel({
   if (lesson.interaction_type === 'guided') {
     const visual = getCoursePuzzleVisual(unitSlug, 'guided')
     return (
-      <GuidedExploration
+      <VisualCaseLab
         cards={config.cards ?? []}
+        answers={response.classifications ?? {}}
         prompt={lesson.interaction_prompt}
         visual={visual}
         completed={lesson.completed}
         feedback={feedback}
         saving={saving}
+        onChange={(classifications) => onResponseChange({ classifications })}
         onCompletion={onCompletion}
       />
     )

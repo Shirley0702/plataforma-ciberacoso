@@ -3,7 +3,7 @@ import { InteractionPanel } from './interactions/InteractionPanel'
 
 const INTERACTION_LABELS: Record<InteractionType, string> = {
   video: 'Video de aprendizaje',
-  guided: 'Puzzle de pistas',
+  guided: 'Laboratorio visual',
   decision: 'Puzzle de caminos',
   matching: 'Puzzle de conexiones',
   practice: 'Laboratorio de respuestas',

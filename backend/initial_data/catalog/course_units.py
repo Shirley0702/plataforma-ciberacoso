@@ -1,17 +1,17 @@
 """Contenido formativo interactivo de las rutas de aprendizaje."""
 
 
-def _guided(title, summary, content, cards, duration=6):
+def _visual_lab(title, summary, content, prompt, cards, duration=6):
     return {
         "title": title,
         "summary": summary,
         "content": content,
         "duration": duration,
         "interaction_type": "guided",
-        "interaction_prompt": f"Encuentra en la escena tres señales relacionadas con «{title}» y abre cada marcador para comprender qué observar.",
+        "interaction_prompt": prompt,
         "interaction_config": {
             "cards": cards,
-            "completion_message": "Puedes volver a estas ideas cuando necesites comprobar una situación con calma.",
+            "completion_message": "Aplicaste los tres principios a situaciones nuevas y justificaste decisiones que conservan seguridad y control.",
         },
     }
 
@@ -201,14 +201,42 @@ COURSE_UNITS = (
                 "Acompaña a Ana para distinguir una retroalimentación exigente de una conducta que usa la autoridad para humillar o presionar.",
                 "La historia compara dos tutorías y enseña a observar criterios, posibilidad de preguntar, exposición pública, represalias e impacto antes de decidir cómo actuar.",
             ),
-            _guided(
-                "Compara las dos tutorías de Ana",
-                "Reconstruye las pistas que separan una corrección exigente de un uso dañino de la autoridad.",
-                "En el video, Ana recibe primero una retroalimentación centrada en la rúbrica y después una exposición pública centrada en su persona. Abre las pistas y compara qué cambia entre ambas escenas.",
+            _visual_lab(
+                "Laboratorio: retroalimentación o presión",
+                "Aplica criterios de aprendizaje, participación y seguridad a tres situaciones nuevas.",
+                "Las decisiones no dependen del cargo ni del tono. Examina si existe un criterio verificable, libertad para preguntar y consecuencias por disentir.",
+                "Analiza tres situaciones nuevas. Decide cuál respuesta conserva aprendizaje, participación y opciones frente a una autoridad.",
                 (
-                    {"title": "Criterio verificable", "body": "La primera tutoría usa una rúbrica, muestra ejemplos y explica qué parte del proyecto debe mejorar."},
-                    {"title": "Posibilidad de preguntar", "body": "Ana puede expresar una duda y recibe una explicación sin que la pregunta se convierta en una falta de respeto."},
-                    {"title": "Exposición y presión", "body": "La segunda escena deja el trabajo, ridiculiza a Ana frente al grupo y utiliza la diferencia de poder para silenciarla."},
+                    {
+                        "id": "retroalimentacion-publica",
+                        "title": "Corrección frente al curso",
+                        "prompt": "Una docente señala un error delante del grupo, pero no explica el criterio ni permite preguntas.",
+                        "body": "Una corrección que enseña explica el criterio, se centra en el trabajo y permite aclaraciones sin humillar.",
+                        "options": (
+                            _option("pedir-criterio", "Pedir el criterio concreto y un espacio para aclararlo.", "Convierte la crítica en información verificable y evita discutir sobre la persona.", recommended=True),
+                            _option("aceptar-silencio", "Guardar silencio porque toda corrección pública enseña.", "La autoridad no convierte automáticamente una exposición personal en retroalimentación útil."),
+                        ),
+                    },
+                    {
+                        "id": "amenaza-oportunidad",
+                        "title": "Una oportunidad condicionada",
+                        "prompt": "Un tutor insinúa que hacer más preguntas podría afectar una futura recomendación.",
+                        "body": "Condicionar notas u oportunidades reduce la libertad de preguntar; conviene registrar el hecho y buscar acompañamiento.",
+                        "options": (
+                            _option("registrar-apoyo", "Registrar la frase y consultar acompañado por un canal formal.", "Conserva hechos, apoyo y opciones sin exponerte a una conversación aislada.", recommended=True),
+                            _option("negociar-solo", "Ofrecer no preguntar más a cambio de la recomendación.", "Aceptar la condición refuerza la presión y elimina tu posibilidad de aclarar dudas."),
+                        ),
+                    },
+                    {
+                        "id": "impacto-repetido",
+                        "title": "Participación que disminuye",
+                        "prompt": "Después de varias tutorías, una estudiante evita asistir y teme que cualquier duda se use en su contra.",
+                        "body": "La repetición y el impacto observable ayudan a reconocer un patrón, incluso si cada episodio se minimiza por separado.",
+                        "options": (
+                            _option("mirar-patron", "Reunir fechas, hechos e impacto antes de decidir el siguiente paso.", "Observar el patrón permite explicar lo ocurrido sin adivinar intenciones.", recommended=True),
+                            _option("ignorar-impacto", "Evaluar solo la última tutoría y descartar las anteriores.", "Separar los episodios oculta la repetición y el cambio que ya produjo en la participación."),
+                        ),
+                    },
                 ),
             ),
             _choice(
@@ -343,14 +371,42 @@ COURSE_UNITS = (
                 "Acompaña a Mateo para reconocer cuándo una diferencia entre compañeros se convierte en exclusión, presión o castigo por poner límites.",
                 "La historia enseña a revisar repetición, poder dentro del grupo, consentimiento e impacto, sin asumir que toda discusión es igual.",
             ),
-            _guided(
-                "Reconstruye el cambio en el grupo de Mateo",
-                "Distingue una diferencia puntual de una presión que se repite y castiga los límites.",
-                "El primer video no clasifica una situación por una sola escena. Compara el espacio para responder, la repetición y el poder que aparece cuando el grupo controla información o pertenencia.",
+            _visual_lab(
+                "Laboratorio: conflicto o presión grupal",
+                "Aplica repetición, poder, consentimiento e impacto a tres situaciones de trabajo en grupo.",
+                "Un desacuerdo puede negociarse. El problema cambia cuando poner un límite provoca exclusión, pérdida de información o una decisión obtenida bajo amenaza.",
+                "Resuelve tres situaciones del trabajo en grupo. Decide cuándo negociar y cuándo proteger participación, evidencia y apoyo.",
                 (
-                    {"title": "Espacio para responder", "body": "En un desacuerdo puntual, Mateo puede explicar su posición, pedir tiempo y negociar sin ser castigado."},
-                    {"title": "Repetición y exclusión", "body": "El patrón aparece cuando el grupo deja de avisarle, elimina sus aportes y dirige las mismas bromas contra él durante semanas."},
-                    {"title": "Poder y consentimiento", "body": "Controlar el chat, el acceso al equipo o la información convierte un supuesto sí en presión cuando negarse implica quedar fuera."},
+                    {
+                        "id": "desacuerdo-negociable",
+                        "title": "Dos propuestas distintas",
+                        "prompt": "El equipo discrepa sobre el formato, pero todos conservan acceso y tiempo para explicar su idea.",
+                        "body": "Un desacuerdo puede negociarse cuando existe espacio para responder y nadie pierde pertenencia por opinar distinto.",
+                        "options": (
+                            _option("comparar-criterios", "Comparar criterios y acordar una prueba breve de ambas ideas.", "Mantiene la participación y transforma el desacuerdo en una decisión compartida.", recommended=True),
+                            _option("expulsar-minoria", "Excluir a quien sostiene la propuesta menos popular.", "La mayoría no necesita quitar participación para resolver una diferencia de trabajo."),
+                        ),
+                    },
+                    {
+                        "id": "exclusion-repetida",
+                        "title": "Información que deja de llegar",
+                        "prompt": "Durante dos semanas cambian reuniones sin avisar a una persona después de que pidió detener una broma.",
+                        "body": "La repetición y el castigo por marcar un límite convierten hechos aislados en un patrón de exclusión.",
+                        "options": (
+                            _option("registrar-repeticion", "Guardar cambios, fechas y mensajes; pedir apoyo para recuperar acceso.", "Relaciona la repetición con su impacto y conserva elementos para solicitar una solución.", recommended=True),
+                            _option("culparse", "Asumir que perder información es el precio de haber puesto un límite.", "Pedir que una broma se detenga no justifica perder información ni participación académica."),
+                        ),
+                    },
+                    {
+                        "id": "si-bajo-presion",
+                        "title": "El supuesto permiso del grupo",
+                        "prompt": "Alguien acepta una publicación porque le advierten que, si se niega, saldrá del chat del proyecto.",
+                        "body": "Una elección no es libre cuando negarse implica exclusión o pérdida de recursos necesarios.",
+                        "options": (
+                            _option("detener-presion", "No publicar y separar el acceso al proyecto de esa decisión personal.", "Devuelve libertad para decidir sin usar la pertenencia como amenaza.", recommended=True),
+                            _option("tomar-como-si", "Publicar porque finalmente respondió que sí.", "La respuesta fue obtenida bajo una consecuencia que limita la capacidad real de negarse."),
+                        ),
+                    },
                 ),
             ),
             _choice(
@@ -485,14 +541,42 @@ COURSE_UNITS = (
                 "Acompaña a Killa para comprender que recibir una foto, captura o contraseña no autoriza a usarla ni compartirla.",
                 "La historia enseña que el consentimiento digital debe ser claro, específico, libre y reversible, y que cada reenvío crea una audiencia nueva.",
             ),
-            _guided(
-                "La regla de tres preguntas de Killa",
-                "Descubre qué debe comprobarse antes de compartir cualquier contenido.",
-                "El primer video muestra que recibir una foto o captura no concede permiso universal. Killa se detiene y revisa consentimiento, audiencia y posibilidad de retirar la autorización.",
+            _visual_lab(
+                "Laboratorio: decide antes de compartir",
+                "Aplica consentimiento, audiencia y reversibilidad a tres decisiones digitales.",
+                "Recibir un archivo no concede permiso universal. Cada uso, audiencia y cambio de decisión requiere una respuesta concreta.",
+                "Analiza tres situaciones nuevas y decide qué debe hacerse antes de publicar, ampliar una audiencia o mantener una copia.",
                 (
-                    {"title": "¿Tengo permiso claro?", "body": "El silencio, la falta de respuesta o aceptar una fotografía no equivalen a autorizar su publicación o reenvío."},
-                    {"title": "¿Incluye esta audiencia?", "body": "Un permiso para un chat o propósito concreto no se extiende automáticamente a otras plataformas y personas."},
-                    {"title": "¿Puede retirarse?", "body": "El consentimiento es reversible. Cambiar de opinión obliga a detener nuevas publicaciones y retirar lo que todavía controlas."},
+                    {
+                        "id": "foto-grupo",
+                        "title": "Foto del grupo",
+                        "prompt": "Una foto tomada para el chat interno se quiere publicar en una red abierta.",
+                        "body": "Recibir una foto no autoriza cualquier uso: el permiso debe cubrir esa publicación concreta.",
+                        "options": (
+                            _option("preguntar-publicacion", "Preguntar si aceptan esa publicación.", "Comprueba un uso concreto antes de crear una copia pública.", recommended=True),
+                            _option("publicar-por-chat", "Publicarla porque ya circuló en el chat.", "Una audiencia privada y una red abierta son usos diferentes."),
+                        ),
+                    },
+                    {
+                        "id": "audiencia-nueva",
+                        "title": "Una audiencia diferente",
+                        "prompt": "La publicación original era para compañeros, pero ahora se enviará a un grupo externo.",
+                        "body": "Cada audiencia nueva necesita una decisión nueva; el permiso no viaja automáticamente con el archivo.",
+                        "options": (
+                            _option("consultar-audiencia", "Consultar de nuevo por la nueva audiencia.", "Permite decidir conociendo quién recibirá el contenido.", recommended=True),
+                            _option("extender-permiso", "Usar el permiso anterior para cualquier grupo.", "El alcance cambió y la autorización anterior no cubre ese destino."),
+                        ),
+                    },
+                    {
+                        "id": "cambio-decision",
+                        "title": "Cambio de decisión",
+                        "prompt": "Después de aceptar una publicación, una persona pide retirarla.",
+                        "body": "El consentimiento puede retirarse; actuar detiene nuevas copias y reduce la exposición futura.",
+                        "options": (
+                            _option("retirar-contenido", "Detener nuevos usos y retirar lo que todavía controlas.", "Respeta el cambio de decisión y reduce la difusión restante.", recommended=True),
+                            _option("mantener-porque-acepto", "Mantenerla porque antes había dicho que sí.", "Una autorización anterior no elimina la posibilidad de retirarla."),
+                        ),
+                    },
                 ),
             ),
             _choice(
@@ -627,14 +711,42 @@ COURSE_UNITS = (
                 "Acompaña a Sam para reconocer barreras, estereotipos y diferencias de participación sin convertir una identidad en una suposición.",
                 "La historia muestra que igualdad no siempre significa dar exactamente lo mismo: también implica accesibilidad, privacidad, turnos y oportunidades reales.",
             ),
-            _guided(
-                "Barreras que Sam encuentra en el campus",
-                "Reconoce cuándo dar lo mismo no garantiza los mismos derechos ni una participación real.",
-                "El primer video muestra reuniones inaccesibles, suposiciones sobre capacidades e interrupciones repetidas. Abre cada pista y relaciona la diferencia con una barrera concreta.",
+            _visual_lab(
+                "Laboratorio: elimina la barrera",
+                "Elige ajustes que devuelven acceso, autonomía, participación y crédito.",
+                "Dar exactamente lo mismo no siempre permite ejercer el mismo derecho. Resuelve cada barrera sin etiquetar ni revelar información privada.",
+                "Analiza tres escenas del campus y elige la acción que elimina una barrera sin hablar por otra persona ni revelar su identidad.",
                 (
-                    {"title": "Acceso real", "body": "Dar el mismo archivo no basta si no funciona con lector de pantalla; los apoyos distintos pueden permitir el mismo derecho."},
-                    {"title": "Identidad sin suposiciones", "body": "La forma de vestir, el origen o una discapacidad no predicen qué tarea, nombre o apoyo prefiere una persona."},
-                    {"title": "Participación distribuida", "body": "Interrumpir siempre a Sam o reconocer la misma idea solo cuando otra persona la repite también crea una barrera."},
+                    {
+                        "id": "archivo-inaccesible",
+                        "title": "El mismo archivo para todos",
+                        "prompt": "El material se entrega como imagen y una estudiante no puede leerlo con su tecnología de apoyo.",
+                        "body": "Igualdad de acceso puede requerir formatos distintos para usar el mismo contenido con autonomía.",
+                        "options": (
+                            _option("ofrecer-formato", "Entregar un formato accesible y preguntar si funciona.", "Corrige la barrera sin exigir información personal ni decidir por la estudiante.", recommended=True),
+                            _option("mantener-igual", "Mantener la imagen porque todos recibieron lo mismo.", "Dar exactamente lo mismo no garantiza que todas las personas puedan utilizarlo."),
+                        ),
+                    },
+                    {
+                        "id": "tarea-asumida",
+                        "title": "Una tarea asignada por apariencia",
+                        "prompt": "El grupo asigna una función sin consultar porque supone qué puede hacer una persona.",
+                        "body": "Preguntar preferencias y necesidades evita convertir una identidad o apariencia en una capacidad asumida.",
+                        "options": (
+                            _option("preguntar-preferencia", "Preguntar qué función prefiere y qué necesita para realizarla.", "Devuelve decisión y evita etiquetar capacidades.", recommended=True),
+                            _option("decidir-proteger", "Elegir por ella para evitarle una tarea difícil.", "Una intención protectora también puede quitar autonomía y oportunidad."),
+                        ),
+                    },
+                    {
+                        "id": "idea-sin-credito",
+                        "title": "Una idea que cambia de autor",
+                        "prompt": "Interrumpen una propuesta y luego la celebran cuando otra persona la repite.",
+                        "body": "Devolver el turno y reconocer la autoría repara participación sin revelar información privada.",
+                        "options": (
+                            _option("devolver-credito", "Devolver el turno y señalar quién propuso primero la idea.", "Repara participación y crédito con hechos observables.", recommended=True),
+                            _option("explicar-identidad", "Revelar una identidad privada para demostrar que fue injusto.", "La privacidad no debe convertirse en el precio de obtener reconocimiento."),
+                        ),
+                    },
                 ),
             ),
             _choice(
@@ -769,14 +881,42 @@ COURSE_UNITS = (
                 "Acompaña a Diego para reconocer urgencia, remitentes alterados, enlaces ocultos, archivos inesperados y solicitudes de credenciales.",
                 "La historia propone una rutina de diez segundos: detenerse, revisar, entrar por el canal conocido y reportar sin reenviar el mensaje.",
             ),
-            _guided(
-                "La revisión de diez segundos de Diego",
-                "Encuentra las señales que el primer video propone revisar antes de abrir un mensaje.",
-                "Un correo puede copiar colores y nombres institucionales. Diego no confía solo en la apariencia: revisa la dirección completa, la presión del mensaje y la acción que intenta provocar.",
+            _visual_lab(
+                "Laboratorio: verifica antes de actuar",
+                "Elige comprobaciones independientes frente a remitentes, urgencias y solicitudes sospechosas.",
+                "La apariencia de un mensaje puede copiarse. Una verificación segura usa direcciones y canales conocidos, no los datos proporcionados por la alerta.",
+                "Resuelve tres alertas digitales. Elige una comprobación independiente sin abrir enlaces ni entregar datos al propio mensaje.",
                 (
-                    {"title": "Remitente y destino", "body": "Revisa la dirección completa y previsualiza el enlace: el nombre visible y el texto de un botón pueden ocultar otro origen."},
-                    {"title": "Urgencia fabricada", "body": "Frases como «último aviso» o «perderás el acceso» buscan impedir que compruebes la información por otra vía."},
-                    {"title": "Solicitud peligrosa", "body": "Contraseñas, códigos de verificación, dinero o archivos inesperados requieren detenerse y consultar por un canal conocido."},
+                    {
+                        "id": "dominio-alterado",
+                        "title": "Un dominio casi idéntico",
+                        "prompt": "Un correo con logotipo universitario llega desde una dirección que cambia una letra del dominio.",
+                        "body": "El nombre visible no verifica el origen; comparar la dirección completa revela cambios pequeños pero decisivos.",
+                        "options": (
+                            _option("comparar-dominio", "Comparar el remitente con una dirección oficial ya conocida.", "Comprueba el origen sin depender de datos incluidos en el mensaje.", recommended=True),
+                            _option("confiar-logotipo", "Confiar porque el diseño y la firma parecen oficiales.", "La apariencia puede copiarse y no demuestra quién envió el correo."),
+                        ),
+                    },
+                    {
+                        "id": "bloqueo-urgente",
+                        "title": "Cuenta bloqueada en diez minutos",
+                        "prompt": "El mensaje exige iniciar sesión de inmediato desde un botón para evitar un supuesto bloqueo.",
+                        "body": "La urgencia busca reducir la comprobación; entrar por una dirección conocida separa la alerta del enlace recibido.",
+                        "options": (
+                            _option("abrir-portal", "Cerrar el mensaje y entrar al portal escribiendo la dirección conocida.", "Verifica la cuenta por un canal independiente.", recommended=True),
+                            _option("usar-boton", "Usar el botón para resolverlo antes de que termine el plazo.", "Actuar bajo el plazo impuesto entrega el control al propio mensaje sospechoso."),
+                        ),
+                    },
+                    {
+                        "id": "codigo-verificacion",
+                        "title": "Solicitud de un código",
+                        "prompt": "Un supuesto soporte pide por chat el código que acaba de llegar al teléfono.",
+                        "body": "Una contraseña o código de verificación autoriza accesos; soporte legítimo no necesita que lo compartas.",
+                        "options": (
+                            _option("no-compartir", "No compartirlo y contactar soporte desde el portal oficial.", "Protege el segundo factor y permite comprobar la solicitud por separado.", recommended=True),
+                            _option("enviar-codigo", "Enviarlo porque la persona conoce tu nombre y carrera.", "Datos personales visibles no prueban identidad y el código puede abrir tu cuenta."),
+                        ),
+                    },
                 ),
             ),
             _choice(

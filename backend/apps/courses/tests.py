@@ -109,6 +109,30 @@ class CourseCatalogTests(SimpleTestCase):
                 msg=unit["slug"],
             )
 
+    def test_every_visual_lab_contains_three_valid_application_cases(self):
+        for unit in COURSE_UNITS:
+            guided = next(
+                item
+                for item in unit["learning_items"]
+                if item["interaction_type"] == "guided"
+            )
+            cards = guided["interaction_config"]["cards"]
+            self.assertEqual(len(cards), 3, msg=unit["slug"])
+            self.assertEqual(
+                len({card["id"] for card in cards}),
+                len(cards),
+                msg=unit["slug"],
+            )
+            for card in cards:
+                self.assertTrue(card["prompt"], msg=unit["slug"])
+                self.assertTrue(card["body"], msg=unit["slug"])
+                self.assertEqual(len(card["options"]), 2, msg=unit["slug"])
+                self.assertEqual(
+                    sum(option.get("recommended") is True for option in card["options"]),
+                    1,
+                    msg=f'{unit["slug"]}: {card["id"]}',
+                )
+
     def test_units_have_specific_quizzes_and_no_free_text_interactions(self):
         question_sets = []
         allowed_visuals = {
@@ -641,15 +665,73 @@ class CourseProgressTests(APITestCase):
             {"selected_items": ["pausa", "evidencia", "apoyo"]},
         )
 
-    def test_guided_exploration_does_not_store_personal_content(self):
-        response = self.client.post(
-            f"/api/courses/lessons/{self.lesson.id}/complete/",
-            {"interaction_response": {"free_text": "Información privada"}},
+    def test_visual_case_lab_validates_all_decisions_and_ignores_personal_content(self):
+        puzzle = Lesson.objects.create(
+            unit=self.assigned_unit,
+            title="Laboratorio visual",
+            summary="Aplica principios",
+            content="Decide sobre situaciones nuevas",
+            interaction_type=Lesson.InteractionType.GUIDED,
+            order=4,
+            interaction_config={
+                "cards": [
+                    {
+                        "id": "audiencia",
+                        "options": [
+                            {"id": "consultar", "recommended": True},
+                            {"id": "publicar"},
+                        ],
+                    },
+                    {
+                        "id": "retiro",
+                        "options": [
+                            {"id": "retirar", "recommended": True},
+                            {"id": "mantener"},
+                        ],
+                    },
+                ],
+                "completion_message": "Principios aplicados",
+            },
+        )
+        incorrect = self.client.post(
+            f"/api/courses/lessons/{puzzle.id}/complete/",
+            {
+                "interaction_response": {
+                    "classifications": {
+                        "audiencia": "publicar",
+                        "retiro": "retirar",
+                    }
+                }
+            },
             format="json",
         )
-        self.assertEqual(response.status_code, 200)
-        progress = CourseProgress.objects.get(user=self.user, lesson=self.lesson)
-        self.assertEqual(progress.interaction_response, {})
+        self.assertEqual(incorrect.status_code, 400)
+
+        valid = self.client.post(
+            f"/api/courses/lessons/{puzzle.id}/complete/",
+            {
+                "interaction_response": {
+                    "classifications": {
+                        "audiencia": "consultar",
+                        "retiro": "retirar",
+                    },
+                    "free_text": "Información privada",
+                }
+            },
+            format="json",
+        )
+        self.assertEqual(valid.status_code, 200)
+        self.assertEqual(valid.data["feedback"], "Principios aplicados")
+        progress = CourseProgress.objects.get(user=self.user, lesson=puzzle)
+        self.assertEqual(
+            progress.interaction_response,
+            {
+                "classifications": {
+                    "audiencia": "consultar",
+                    "retiro": "retirar",
+                }
+            },
+        )
 
     def test_quiz_is_locked_until_learning_items_are_complete(self):
         response = self.client.post(

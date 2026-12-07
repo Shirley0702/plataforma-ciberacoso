@@ -21,6 +21,10 @@ test('muestra ilustraciones dentro del puzzle sin modificar el progreso', async 
   await nextActivity.click()
 
   await expect(page.locator('.learning-activity')).toBeVisible()
+  await expect(page.getByText('Laboratorio visual', { exact: true }).first()).toBeVisible()
+  await expect(page.locator('.visual-case-card')).toHaveCount(3)
+  await expect(page.locator('.visual-case-options button')).toHaveCount(6)
+  await expect(page.getByRole('button', { name: 'Comprobar decisiones' })).toBeDisabled()
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(
     'src',

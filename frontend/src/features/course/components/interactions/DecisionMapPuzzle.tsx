@@ -102,7 +102,7 @@ export function DecisionMapPuzzle({
         </div>
       </section>
 
-      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Recuerda el video: {visual.videoCue}</p>
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
 
       <div className="decision-progress" aria-live="polite">
         <span>{exploredAll ? 'Ya conoces las consecuencias. Elige un camino.' : 'Caminos explorados'}</span>

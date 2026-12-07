@@ -10,8 +10,11 @@ export type InteractionType =
   | 'safety_plan'
 
 export interface InteractionCard {
+  id: string
   title: string
+  prompt: string
   body: string
+  options: InteractionOption[]
 }
 
 export interface InteractionOption {
