@@ -24,21 +24,11 @@ function hasEveryItem(order: string[], expectedIds: string[]) {
     && expectedIds.every((itemId) => order.includes(itemId))
 }
 
-function moveItem(order: string[], itemId: string, offset: number) {
+function placeItemAtPosition(order: string[], itemId: string, targetIndex: number) {
   const currentIndex = order.indexOf(itemId)
-  const targetIndex = currentIndex + offset
   if (currentIndex < 0 || targetIndex < 0 || targetIndex >= order.length) return order
   const nextOrder = [...order]
   ;[nextOrder[currentIndex], nextOrder[targetIndex]] = [nextOrder[targetIndex], nextOrder[currentIndex]]
-  return nextOrder
-}
-
-function swapItems(order: string[], sourceId: string, targetId: string) {
-  const sourceIndex = order.indexOf(sourceId)
-  const targetIndex = order.indexOf(targetId)
-  if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return order
-  const nextOrder = [...order]
-  ;[nextOrder[sourceIndex], nextOrder[targetIndex]] = [nextOrder[targetIndex], nextOrder[sourceIndex]]
   return nextOrder
 }
 
@@ -54,7 +44,6 @@ export function OrderingPuzzle({
   onChange,
   onCompletion,
 }: OrderingPuzzleProps) {
-  const [draggedItemId, setDraggedItemId] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
   const expectedOrder = useMemo(() => items.map((item) => item.id), [items])
   const scrambledOrder = useMemo(
@@ -69,10 +58,17 @@ export function OrderingPuzzle({
     .filter((item): item is InteractionItem => Boolean(item))
   const solved = activeOrder.every((itemId, index) => itemId === expectedOrder[index])
   const correctPositions = activeOrder.filter((itemId, index) => itemId === expectedOrder[index]).length
+  const lockedPositions = activeOrder.map(
+    (itemId, index) => checked && itemId === expectedOrder[index],
+  )
 
   const updateOrder = (nextOrder: string[]) => {
-    setChecked(false)
     onChange(nextOrder)
+  }
+
+  const resetOrder = () => {
+    setChecked(false)
+    onChange(scrambledOrder)
   }
 
   const checkOrder = () => {
@@ -87,9 +83,9 @@ export function OrderingPuzzle({
         title="Ordena una ruta que pueda aplicarse paso a paso"
         summary={prompt}
         steps={[
-          'Lee las cuatro acciones antes de moverlas.',
-          'Arrastra las piezas o usa sus flechas para cambiar el orden.',
-          'Comprueba la ruta; el tablero indicará cuántas posiciones están correctas.',
+          'Lee todas las acciones antes de asignarles un paso.',
+          'En cada tarjeta, elige directamente el número de paso que le corresponde.',
+          'Comprueba la ruta: las posiciones correctas quedarán bloqueadas y solo corregirás las pendientes.',
         ]}
         completion="todas las acciones queden en una secuencia que se pueda seguir."
       />
@@ -97,24 +93,16 @@ export function OrderingPuzzle({
 
       <div className="sequence-status" aria-live="polite">
         <div><span>Ruta actual</span><strong>De la primera acción a la última</strong></div>
-        {checked && <p>{correctPositions} de {items.length} posiciones correctas</p>}
+        {checked && <p>{correctPositions} de {items.length} posiciones correctas · Las correctas no se moverán</p>}
       </div>
 
-      <ol className="sequence-pieces" aria-label="Acciones ordenables">
+      <ol className="sequence-pieces" aria-label="Acciones asignadas a pasos">
         {orderedItems.map((item, index) => {
           const isCorrect = checked && item.id === expectedOrder[index]
           const pieceIndex = items.findIndex((candidate) => candidate.id === item.id)
           return (
             <li
-              className={`${draggedItemId === item.id ? 'dragging' : ''} ${isCorrect ? 'correct-position' : ''} ${checked && !isCorrect ? 'needs-review' : ''}`}
-              draggable={!completed}
-              onDragStart={() => setDraggedItemId(item.id)}
-              onDragEnd={() => setDraggedItemId(null)}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={() => {
-                if (draggedItemId) updateOrder(swapItems(activeOrder, draggedItemId, item.id))
-                setDraggedItemId(null)
-              }}
+              className={`${isCorrect ? 'correct-position' : ''} ${checked && !isCorrect ? 'needs-review' : ''}`}
               key={item.id}
             >
               <div className="sequence-piece-top">
@@ -128,10 +116,34 @@ export function OrderingPuzzle({
               />
               <span className="sequence-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
               {!completed && (
-                <span className="sequence-controls">
-                  <button type="button" disabled={index === 0} aria-label={`Mover ${item.label} un lugar hacia el inicio`} onClick={() => updateOrder(moveItem(activeOrder, item.id, -1))}><PuzzleIcon name="chevron-left" size={19} /> Antes</button>
-                  <button type="button" disabled={index === orderedItems.length - 1} aria-label={`Mover ${item.label} un lugar hacia el final`} onClick={() => updateOrder(moveItem(activeOrder, item.id, 1))}>Después <PuzzleIcon name="chevron-right" size={19} /></button>
-                </span>
+                isCorrect ? (
+                  <span className="sequence-locked" role="status">
+                    <PuzzleIcon name="lock" size={17} /> Posición confirmada
+                  </span>
+                ) : (
+                  <label className="sequence-placement">
+                    <span>Ubicar esta acción en</span>
+                    <select
+                      aria-label={`Ubicar ${item.label} en otro paso`}
+                      value={index}
+                      onChange={(event) => updateOrder(placeItemAtPosition(
+                        activeOrder,
+                        item.id,
+                        Number(event.target.value),
+                      ))}
+                    >
+                      {activeOrder.map((_, targetIndex) => (
+                        <option
+                          value={targetIndex}
+                          disabled={lockedPositions[targetIndex]}
+                          key={targetIndex}
+                        >
+                          Paso {targetIndex + 1}{lockedPositions[targetIndex] ? ' · confirmado' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )
               )}
             </li>
           )
@@ -140,14 +152,15 @@ export function OrderingPuzzle({
 
       <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
 
-      {checked && !solved && <p className="ordering-feedback" role="alert">La ruta todavía no puede seguirse de principio a fin. Revisa las piezas marcadas y piensa qué acción prepara la siguiente.</p>}
+      {checked && !solved && <p className="ordering-feedback" role="alert">Las posiciones correctas quedaron bloqueadas. En las tarjetas marcadas para revisar, elige el paso exacto; solo se intercambiarán esas dos tarjetas.</p>}
+      {checked && solved && !completed && <p className="activity-feedback" role="status">La secuencia ya está correcta. Confirma la ruta para guardarla.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (
         <p className="puzzle-completed" role="status"><PuzzleIcon name="check" size={16} /> Ruta construida correctamente</p>
       ) : (
         <div className="ordering-actions">
-          <button className="btn btn-primary" type="button" disabled={saving} onClick={checkOrder}>{saving ? 'Guardando…' : 'Comprobar la ruta'}</button>
-          <button className="btn btn-outline-primary" type="button" onClick={() => updateOrder(scrambledOrder)}>Volver a empezar</button>
+          <button className="btn btn-primary" type="button" disabled={saving} onClick={checkOrder}>{saving ? 'Guardando…' : checked && solved ? 'Confirmar la ruta' : 'Comprobar la ruta'}</button>
+          <button className="btn btn-outline-primary" type="button" onClick={resetOrder}>Volver a empezar</button>
         </div>
       )}
     </div>

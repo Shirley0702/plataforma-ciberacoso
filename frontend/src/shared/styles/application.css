@@ -583,16 +583,15 @@ small { font-size: var(--type-small); }
 .connection-meanings button:not(:disabled):hover, .connection-meanings button:not(:disabled):focus-visible { border-color: var(--course-color); background: var(--course-soft); }
 .puzzle-check-button { justify-self: end; min-height: 36px; padding: .42rem .72rem; border-radius: 9px; font-size: var(--course-type-button); }
 
-/* Ruta ordenable: piezas ilustradas con flechas accesibles y retroalimentación posicional. */
+/* Ruta por posiciones: cada pieza se asigna a un paso sin desplazar toda la secuencia. */
 .sequence-status { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .75rem; border-radius: 10px; background: var(--color-surface-subtle); }
 .sequence-status > div { display: grid; }
 .sequence-status span { color: var(--course-accent-text); font-size: .62rem; font-weight: 850; text-transform: uppercase; }
 .sequence-status strong { color: var(--color-text-main); font-size: var(--course-type-meta); }
 .sequence-status p { margin: 0; color: var(--color-text-muted); font-size: var(--course-type-meta); }
 .sequence-pieces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: 0; padding: 0; list-style: none; }
-.sequence-pieces > li { position: relative; display: grid; grid-template-columns: minmax(130px, .65fr) 1fr; gap: .6rem; min-height: 210px; padding: .65rem; border: 2px solid var(--color-border); border-radius: 15px; background: var(--color-surface); cursor: grab; transition: transform .2s ease, border-color .2s ease, opacity .2s ease; }
+.sequence-pieces > li { position: relative; display: grid; grid-template-columns: minmax(130px, .65fr) 1fr; gap: .6rem; min-height: 210px; padding: .65rem; border: 2px solid var(--color-border); border-radius: 15px; background: var(--color-surface); transition: transform .2s ease, border-color .2s ease; }
 .sequence-pieces > li:hover { transform: translateY(-2px); border-color: var(--course-border); }
-.sequence-pieces > li.dragging { opacity: .5; }
 .sequence-pieces > li.correct-position { border-color: var(--course-color); }
 .sequence-pieces > li.needs-review { border-color: var(--color-panic); }
 .sequence-piece-top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
@@ -604,9 +603,11 @@ small { font-size: var(--type-small); }
 .sequence-copy { display: grid; align-content: start; gap: .25rem; }
 .sequence-copy strong { color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; }
 .sequence-copy small { color: var(--color-text-muted); font-size: var(--course-type-meta); line-height: 1.4; }
-.sequence-controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, 1fr); gap: .45rem; }
-.sequence-controls button { display: flex; align-items: center; justify-content: center; gap: .25rem; min-height: 34px; border: 1px solid var(--course-border); border-radius: 8px; background: var(--course-soft); color: var(--color-text-main); font-size: var(--course-type-button); font-weight: 800; }
-.sequence-controls button:disabled { opacity: .35; }
+.sequence-placement { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(130px, .65fr) 1fr; align-items: center; gap: .6rem; padding: .55rem; border: 1px solid var(--course-border); border-radius: 10px; background: var(--course-soft); }
+.sequence-placement > span { color: var(--color-text-main); font-size: var(--course-type-meta); font-weight: 800; }
+.sequence-placement select { min-height: 38px; width: 100%; padding: .4rem 2rem .4rem .6rem; border: 1px solid var(--course-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-button); font-weight: 750; cursor: pointer; }
+.sequence-placement select:focus-visible { outline: 3px solid color-mix(in srgb, var(--course-color) 38%, transparent); outline-offset: 2px; }
+.sequence-locked { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 38px; padding: .45rem .65rem; border: 1px solid var(--course-border); border-radius: 9px; background: var(--course-soft); color: var(--course-accent-text); font-size: var(--course-type-button); font-weight: 850; }
 .ordering-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
 .quiz-question label { display: flex; gap: .7rem; align-items: flex-start; padding: .85rem 1rem; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface); color: var(--course-muted); cursor: pointer; }
 .quiz-question label.selected { border-color: var(--course-color); background: var(--course-soft); color: var(--color-text-main); }
@@ -773,6 +774,7 @@ small { font-size: var(--type-small); }
   .classification-cards { grid-template-columns: 1fr; }
   .toolkit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sequence-pieces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sequence-status { align-items: flex-start; flex-direction: column; }
   .completion-options { grid-template-columns: 1fr; }
   .emergency-banner { grid-template-columns: 1fr; }
   .emergency-number { padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.3); }
@@ -824,6 +826,7 @@ small { font-size: var(--type-small); }
   .sequence-pieces { grid-template-columns: 1fr; }
   .classification-legend, .classification-actions, .toolkit-grid { grid-template-columns: 1fr; }
   .sequence-pieces > li { grid-template-columns: 1fr; min-height: 0; }
+  .sequence-placement { grid-template-columns: 1fr; }
   .route-steps { gap: .7rem; }
   .resource-disclaimer { grid-template-columns: 1fr; }
 }

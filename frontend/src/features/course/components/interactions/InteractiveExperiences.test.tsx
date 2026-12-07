@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 
 import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import { ClassificationPuzzle } from './ClassificationPuzzle'
@@ -263,7 +264,7 @@ describe('actividades interactivas del curso', () => {
     expect(onCompletion).toHaveBeenCalledWith(true, { chosen_option: 'consultar' })
   })
 
-  it('ordena una ruta ilustrada mediante controles accesibles', async () => {
+  it('ubica cada acción en un paso exacto mediante controles accesibles', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
 
@@ -289,9 +290,62 @@ describe('actividades interactivas del curso', () => {
 
     render(<StatefulOrderingPuzzle />)
     expectPuzzleImages(2)
-    await user.click(screen.getByRole('button', { name: 'Mover Buscar apoyo un lugar hacia el final' }))
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Ubicar Buscar apoyo en otro paso' }),
+      '1',
+    )
     await user.click(screen.getByRole('button', { name: 'Comprobar la ruta' }))
     expect(onCompletion).toHaveBeenCalledWith(true)
+  })
+
+  it('bloquea los pasos correctos y corrige únicamente las dos posiciones pendientes', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+
+    function StatefulOrderingPuzzle() {
+      const [order, setOrder] = useState(['uno', 'tres', 'dos', 'cuatro'])
+      return (
+        <OrderingPuzzle
+          items={[
+            { id: 'uno', label: 'Primera acción', detail: 'Ya está correctamente ubicada' },
+            { id: 'dos', label: 'Segunda acción', detail: 'Debe ocupar el segundo paso' },
+            { id: 'tres', label: 'Tercera acción', detail: 'Debe ocupar el tercer paso' },
+            { id: 'cuatro', label: 'Cuarta acción', detail: 'Ya está correctamente ubicada' },
+          ]}
+          orderedItemIds={order}
+          prompt="Ordena sin perder los aciertos."
+          visual={visual}
+          completed={false}
+          saving={false}
+          onChange={setOrder}
+          onCompletion={onCompletion}
+        />
+      )
+    }
+
+    const { container } = render(<StatefulOrderingPuzzle />)
+    await user.click(screen.getByRole('button', { name: 'Comprobar la ruta' }))
+
+    expect(screen.getByText('2 de 4 posiciones correctas · Las correctas no se moverán')).toBeVisible()
+    expect(screen.getAllByText('Posición confirmada')).toHaveLength(2)
+    expect(screen.queryByRole('combobox', { name: 'Ubicar Primera acción en otro paso' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Ubicar Cuarta acción en otro paso' })).not.toBeInTheDocument()
+    expect(
+      screen.getAllByRole('option', { name: 'Paso 1 · confirmado' })
+        .every((option) => option.hasAttribute('disabled')),
+    ).toBe(true)
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Ubicar Tercera acción en otro paso' }),
+      '2',
+    )
+
+    expect(screen.getByText('4 de 4 posiciones correctas · Las correctas no se moverán')).toBeVisible()
+    expect(screen.getAllByText('Posición confirmada')).toHaveLength(4)
+    await user.click(screen.getByRole('button', { name: 'Confirmar la ruta' }))
+    expect(onCompletion).toHaveBeenCalledWith(true)
+    const accessibility = await axe(container)
+    expect(accessibility.violations).toEqual([])
   })
 
   it('marca el video automáticamente cuando el reproductor llega al final', async () => {
