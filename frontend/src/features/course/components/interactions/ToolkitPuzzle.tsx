@@ -3,7 +3,7 @@ import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionItem } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
-import { PuzzleSceneImage } from './PuzzleSceneImage'
+import { PuzzlePieceImage } from './PuzzlePieceImage'
 
 interface ToolkitPuzzleProps {
   items: InteractionItem[]
@@ -60,15 +60,11 @@ export function ToolkitPuzzle({
         ]}
         completion="el kit incluya lo necesario sin acciones que aumenten la exposición."
       />
-      <figure className="toolkit-reference">
-        <PuzzleSceneImage visual={visual} />
-        <figcaption><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</figcaption>
-      </figure>
       <div className="toolkit-status" aria-live="polite">
         <span>Herramientas elegidas</span><strong>{visibleSelection.length}</strong>
       </div>
       <div className="toolkit-grid">
-        {items.map((item) => {
+        {items.map((item, index) => {
           const selected = visibleSelection.includes(item.id)
           return (
             <button
@@ -79,7 +75,11 @@ export function ToolkitPuzzle({
               onClick={() => toggle(item.id)}
               key={item.id}
             >
-              <span><PuzzleIcon name={item.visual || 'puzzle'} size={28} /></span>
+              <PuzzlePieceImage
+                visual={visual}
+                pieceIndex={index}
+                label={`Ilustración de la herramienta: ${item.label}`}
+              />
               <strong>{item.label}</strong>
               <small>{item.detail}</small>
               <span className="toolkit-toggle">{selected ? 'En el kit' : 'Agregar'}</span>
@@ -87,6 +87,7 @@ export function ToolkitPuzzle({
           )
         })}
       </div>
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
       {checked && !solved && <p className="toolkit-feedback" role="alert">El kit necesita ajustes. Retira las acciones que exponen o quitan control y conserva las herramientas protectoras.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (

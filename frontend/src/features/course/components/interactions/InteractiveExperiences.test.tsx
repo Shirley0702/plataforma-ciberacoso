@@ -15,13 +15,16 @@ import { ToolkitPuzzle } from './ToolkitPuzzle'
 import { VideoExperience } from './VideoExperience'
 
 const visual: CoursePuzzleVisual = {
-  src: '/assets/course-puzzles/test.jpg',
-  alt: 'Escena educativa para resolver el puzzle.',
+  src: '/assets/course-videos/narrative/atlases/autoridad-limites-narrativo/act-01.png',
   videoCue: 'Usa la idea central del video como pista.',
 }
 
+const expectPuzzleImages = (count: number) => {
+  expect(screen.getAllByRole('img')).toHaveLength(count)
+}
+
 describe('actividades interactivas del curso', () => {
-  it('descubre señales dentro de una escena y revela su significado', async () => {
+  it('abre escenas ilustradas dentro del puzzle y revela su significado', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
     render(
@@ -39,6 +42,7 @@ describe('actividades interactivas del curso', () => {
       />,
     )
 
+    expectPuzzleImages(3)
     await user.click(screen.getByRole('button', { name: /Descubrir señal 1: Límite/ }))
     expect(screen.getByText('Idea revelada')).toBeVisible()
     await user.click(screen.getByRole('button', { name: /Descubrir señal 2: Apoyo/ }))
@@ -75,6 +79,7 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulPuzzle />)
+    expectPuzzleImages(2)
     await user.click(screen.getByRole('button', { name: /Explorar camino 1: Pausar y buscar apoyo/ }))
     await user.click(screen.getByRole('button', { name: /Explorar camino 2: Responder de inmediato/ }))
     await user.click(screen.getByRole('button', { name: /Elegir camino 2: Responder de inmediato/ }))
@@ -115,6 +120,7 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulDialogue />)
+    expectPuzzleImages(2)
     await user.click(screen.getByRole('button', { name: /Probar respuesta 1: Responder con una amenaza/ }))
     expect(screen.getByText('Escala la situación')).toBeVisible()
     await user.click(screen.getByRole('button', { name: /Probar respuesta 2: Marcar un límite claro/ }))
@@ -149,6 +155,7 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulMatchingPuzzle />)
+    expectPuzzleImages(2)
     await user.click(screen.getByRole('button', { name: /Hecho observable/ }))
     await user.click(screen.getByRole('button', { name: /Puede describirse/ }))
     expect(screen.getAllByLabelText('Pareja 1')).toHaveLength(2)
@@ -187,6 +194,7 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulClassification />)
+    expectPuzzleImages(2)
     await user.click(screen.getAllByRole('button', { name: 'Preguntar' })[0])
     await user.click(screen.getAllByRole('button', { name: 'Decidir' })[1])
     await user.click(screen.getByRole('button', { name: 'Comprobar clasificación' }))
@@ -218,6 +226,7 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulToolkit />)
+    expectPuzzleImages(3)
     await user.click(screen.getByRole('button', { name: /Buscar apoyo/ }))
     await user.click(screen.getByRole('button', { name: /Conservar hechos/ }))
     await user.click(screen.getByRole('button', { name: 'Comprobar herramientas' }))
@@ -248,6 +257,7 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulCompletion />)
+    expectPuzzleImages(2)
     await user.click(screen.getByRole('button', { name: /Preguntar antes de compartir/ }))
     await user.click(screen.getByRole('button', { name: 'Comprobar la regla' }))
     expect(onCompletion).toHaveBeenCalledWith(true, { chosen_option: 'consultar' })
@@ -278,6 +288,7 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulOrderingPuzzle />)
+    expectPuzzleImages(2)
     await user.click(screen.getByRole('button', { name: 'Mover Buscar apoyo un lugar hacia el final' }))
     await user.click(screen.getByRole('button', { name: 'Comprobar la ruta' }))
     expect(onCompletion).toHaveBeenCalledWith(true)

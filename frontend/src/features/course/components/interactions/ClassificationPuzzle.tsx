@@ -3,7 +3,7 @@ import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionCategory, InteractionItem } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
-import { PuzzleSceneImage } from './PuzzleSceneImage'
+import { PuzzlePieceImage } from './PuzzlePieceImage'
 
 interface ClassificationPuzzleProps {
   categories: InteractionCategory[]
@@ -61,19 +61,19 @@ export function ClassificationPuzzle({
         ]}
         completion="cada tarjeta quede en el grupo que explica su función."
       />
-      <figure className="classification-reference">
-        <PuzzleSceneImage visual={visual} />
-        <figcaption><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</figcaption>
-      </figure>
       <div className="classification-legend" aria-label="Grupos disponibles">
         {categories.map((category) => (
           <div key={category.id}><strong>{category.label}</strong><span>{category.description}</span></div>
         ))}
       </div>
       <div className="classification-cards">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <article className={checked && visibleClassifications[item.id] !== item.category ? 'needs-review' : ''} key={item.id}>
-            <span><PuzzleIcon name={item.visual || 'tag'} size={25} /></span>
+            <PuzzlePieceImage
+              visual={visual}
+              pieceIndex={index}
+              label={`Ilustración para clasificar: ${item.label}`}
+            />
             <div><strong>{item.label}</strong><p>{item.detail}</p></div>
             <div className="classification-actions">
               {categories.map((category) => (
@@ -92,6 +92,7 @@ export function ClassificationPuzzle({
           </article>
         ))}
       </div>
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
       {checked && !solved && <p className="classification-feedback" role="alert">Algunas tarjetas están en un grupo que no corresponde. Revisa su función y vuelve a clasificarlas.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (

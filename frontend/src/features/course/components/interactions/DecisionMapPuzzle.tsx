@@ -2,7 +2,7 @@ import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionOption, InteractionResponse } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
-import { PuzzleSceneImage } from './PuzzleSceneImage'
+import { PuzzlePieceImage } from './PuzzlePieceImage'
 
 interface DecisionMapPuzzleProps {
   options: InteractionOption[]
@@ -16,8 +16,6 @@ interface DecisionMapPuzzleProps {
   onChange: (optionIds: string[], chosenOptionId?: string) => void
   onCompletion: (completed: boolean, response?: InteractionResponse) => Promise<void>
 }
-
-const PATH_ICONS = ['broadcast', 'shield', 'escalate']
 
 export function DecisionMapPuzzle({
   options,
@@ -65,11 +63,6 @@ export function DecisionMapPuzzle({
         completion="explores todos los caminos y elijas el más protector."
       />
 
-      <figure className="decision-panorama">
-        <PuzzleSceneImage visual={visual} />
-        <figcaption><PuzzleIcon name="play" size={16} /> Recuerda el video: {visual.videoCue}</figcaption>
-      </figure>
-
       <section className="decision-board" aria-label="Tablero de caminos y consecuencias">
         <div className="decision-start">
           <PuzzleIcon name="compass" size={21} />
@@ -82,7 +75,11 @@ export function DecisionMapPuzzle({
             return (
               <article className={`decision-card ${revealed ? 'revealed' : ''}`} key={option.id}>
                 <span className="decision-card-number">Camino {index + 1}</span>
-                <span className="decision-card-icon"><PuzzleIcon name={PATH_ICONS[index] ?? 'route'} size={25} /></span>
+                <PuzzlePieceImage
+                  visual={visual}
+                  pieceIndex={index}
+                  label={`Ilustración del camino ${index + 1}: ${option.label}`}
+                />
                 <h4>{option.label}</h4>
                 {revealed ? (
                   <div className="decision-consequence">
@@ -104,6 +101,8 @@ export function DecisionMapPuzzle({
           })}
         </div>
       </section>
+
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Recuerda el video: {visual.videoCue}</p>
 
       <div className="decision-progress" aria-live="polite">
         <span>{exploredAll ? 'Ya conoces las consecuencias. Elige un camino.' : 'Caminos explorados'}</span>

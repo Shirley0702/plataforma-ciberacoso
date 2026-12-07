@@ -3,7 +3,7 @@ import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionOption, InteractionResponse } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
-import { PuzzleSceneImage } from './PuzzleSceneImage'
+import { PuzzlePieceImage } from './PuzzlePieceImage'
 
 interface CompletionPuzzleProps {
   options: InteractionOption[]
@@ -59,10 +59,6 @@ export function CompletionPuzzle({
         ]}
         completion="la pieza elegida convierta la situación en una regla aplicable."
       />
-      <figure className="completion-reference">
-        <PuzzleSceneImage visual={visual} />
-        <figcaption><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</figcaption>
-      </figure>
       <section className="completion-board" aria-label="Frase para completar">
         <span>Situación</span>
         <p>{prompt}</p>
@@ -81,10 +77,16 @@ export function CompletionPuzzle({
             onClick={() => choose(option.id)}
             key={option.id}
           >
+            <PuzzlePieceImage
+              visual={visual}
+              pieceIndex={index}
+              label={`Ilustración de la pieza ${index + 1}: ${option.label}`}
+            />
             <span>{index + 1}</span><strong>{option.label}</strong>
           </button>
         ))}
       </div>
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
       {checked && selectedOption && !selectedOption.recommended && (
         <p className="completion-feedback" role="alert">{selectedOption.feedback}</p>
       )}

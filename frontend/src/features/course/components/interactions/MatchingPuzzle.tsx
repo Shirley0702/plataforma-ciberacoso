@@ -3,7 +3,7 @@ import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionItem } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
-import { PuzzleSceneImage } from './PuzzleSceneImage'
+import { PuzzlePieceImage } from './PuzzlePieceImage'
 
 interface MatchingPuzzleProps {
   items: InteractionItem[]
@@ -69,11 +69,6 @@ export function MatchingPuzzle({
         completion={`formes correctamente las ${items.length} conexiones.`}
       />
 
-      <figure className="connection-reference">
-        <PuzzleSceneImage visual={visual} />
-        <figcaption><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</figcaption>
-      </figure>
-
       <div className="connection-selection" role="status">
         <PuzzleIcon name={selectedClue ? selectedClue.visual || 'clue' : 'target'} size={22} />
         <div>
@@ -105,7 +100,11 @@ export function MatchingPuzzle({
                 }}
                 key={item.id}
               >
-                <span><PuzzleIcon name={item.visual || 'clue'} size={23} /></span>
+                <PuzzlePieceImage
+                  visual={visual}
+                  pieceIndex={index}
+                  label={`Ilustración de la señal: ${item.label}`}
+                />
                 <div><strong>{item.label}</strong><small>{currentMeaning ? `Pareja ${pairNumber} creada · pulsa para cambiar` : 'Seleccionar señal'}</small></div>
                 {currentMeaning && <span className="connection-pair-marker" aria-label={`Pareja ${pairNumber}`}>{pairNumber}</span>}
               </button>
@@ -139,6 +138,8 @@ export function MatchingPuzzle({
           })}
         </section>
       </div>
+
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
 
       {checked && !solved && (
         <p className="matching-feedback" role="alert">Cada número muestra las dos tarjetas que uniste. Revisa las parejas destacadas, selecciona otra vez su señal y elige una explicación diferente.</p>

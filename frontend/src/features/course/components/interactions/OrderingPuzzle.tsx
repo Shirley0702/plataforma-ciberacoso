@@ -3,7 +3,7 @@ import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionItem } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
-import { PuzzleSceneImage } from './PuzzleSceneImage'
+import { PuzzlePieceImage } from './PuzzlePieceImage'
 
 interface OrderingPuzzleProps {
   items: InteractionItem[]
@@ -95,11 +95,6 @@ export function OrderingPuzzle({
       />
       {privacyNote && <p className="interaction-privacy"><strong>Cuida tu privacidad:</strong> {privacyNote}</p>}
 
-      <figure className="sequence-reference">
-        <PuzzleSceneImage visual={visual} />
-        <figcaption><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</figcaption>
-      </figure>
-
       <div className="sequence-status" aria-live="polite">
         <div><span>Ruta actual</span><strong>De la primera acción a la última</strong></div>
         {checked && <p>{correctPositions} de {items.length} posiciones correctas</p>}
@@ -108,6 +103,7 @@ export function OrderingPuzzle({
       <ol className="sequence-pieces" aria-label="Acciones ordenables">
         {orderedItems.map((item, index) => {
           const isCorrect = checked && item.id === expectedOrder[index]
+          const pieceIndex = items.findIndex((candidate) => candidate.id === item.id)
           return (
             <li
               className={`${draggedItemId === item.id ? 'dragging' : ''} ${isCorrect ? 'correct-position' : ''} ${checked && !isCorrect ? 'needs-review' : ''}`}
@@ -125,7 +121,11 @@ export function OrderingPuzzle({
                 <span className="sequence-position">Paso {index + 1}</span>
                 {checked && <span className="sequence-verdict">{isCorrect ? 'En su lugar' : 'Revisar posición'}</span>}
               </div>
-              <span className="sequence-icon"><PuzzleIcon name={item.visual} size={31} /></span>
+              <PuzzlePieceImage
+                visual={visual}
+                pieceIndex={pieceIndex}
+                label={`Ilustración del paso: ${item.label}`}
+              />
               <span className="sequence-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
               {!completed && (
                 <span className="sequence-controls">
@@ -137,6 +137,8 @@ export function OrderingPuzzle({
           )
         })}
       </ol>
+
+      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
 
       {checked && !solved && <p className="ordering-feedback" role="alert">La ruta todavía no puede seguirse de principio a fin. Revisa las piezas marcadas y piensa qué acción prepara la siguiente.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}

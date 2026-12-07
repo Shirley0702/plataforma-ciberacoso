@@ -2,7 +2,7 @@ import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionOption, InteractionResponse } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
-import { PuzzleSceneImage } from './PuzzleSceneImage'
+import { PuzzlePieceImage } from './PuzzlePieceImage'
 
 interface DialogueBuilderPuzzleProps {
   options: InteractionOption[]
@@ -62,11 +62,6 @@ export function DialogueBuilderPuzzle({
       />
 
       <div className="chat-simulator">
-        <div className="chat-scene">
-          <PuzzleSceneImage visual={visual} />
-          <div><PuzzleIcon name="play" size={16} /><span>Pista del video: {visual.videoCue}</span></div>
-        </div>
-
         <section className="chat-window" aria-label="Simulador de conversación">
           <header>
             <span><PuzzleIcon name="group" size={20} /></span>
@@ -105,6 +100,11 @@ export function DialogueBuilderPuzzle({
                   onClick={() => exploredAll ? sendFinalResponse(option) : testResponse(option)}
                   key={option.id}
                 >
+                  <PuzzlePieceImage
+                    visual={visual}
+                    pieceIndex={index}
+                    label={`Escena que representa la respuesta ${index + 1}: ${option.label}`}
+                  />
                   <span>{index + 1}</span>
                   <p>{option.label}</p>
                   <small>{exploredAll ? 'Usar esta' : tested ? 'Revisar de nuevo' : 'Probar en el chat'}</small>
@@ -113,6 +113,7 @@ export function DialogueBuilderPuzzle({
             })}
           </div>
         </section>
+        <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Pista del video: {visual.videoCue}</p>
       </div>
 
       {exploredAll && selectedOption && !selectedOption.recommended && !completed && (
