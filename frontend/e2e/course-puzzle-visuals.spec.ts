@@ -64,7 +64,12 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   await expect(page.getByText('Laboratorio visual', { exact: true }).first()).toBeVisible()
   await expect(page.locator('.visual-case-card')).toHaveCount(3)
   await expect(page.locator('.visual-case-options button')).toHaveCount(6)
-  await expect(page.getByRole('button', { name: 'Comprobar decisiones' })).toBeDisabled()
+  const checkDecisionsButton = page.getByRole('button', { name: 'Comprobar decisiones' })
+  if (await checkDecisionsButton.isVisible()) {
+    await expect(checkDecisionsButton).toBeDisabled()
+  } else {
+    await expect(page.getByText('Laboratorio resuelto', { exact: true })).toBeVisible()
+  }
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(
     'src',
@@ -93,9 +98,31 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   expect(progressPanelLayout.clippedLabels).toBe(0)
   if (viewport && viewport.width > 1050) {
     expect(progressPanelLayout.position).toBe('fixed')
-    expect(progressPanelLayout.width).toBeGreaterThanOrEqual(350)
+    expect(progressPanelLayout.width).toBe(268)
     expect(progressPanelLayout.right).toBe(viewport.width)
     expect(progressPanelLayout.bottom).toBe(viewport.height)
+
+    const sidebar = page.locator('#navegacion-principal')
+    const progressPanel = page.getByRole('complementary', {
+      name: 'Panel de progreso del curso',
+    })
+    const mainContent = page.locator('.main-content')
+    await expect(sidebar).toHaveCSS('width', '78px')
+    await sidebar.hover()
+    await expect(sidebar).toHaveCSS('width', '268px')
+    await expect(progressPanel).toBeHidden()
+    await expect.poll(async () => mainContent.evaluate((element) => {
+      const bounds = element.getBoundingClientRect()
+      return { left: bounds.left, right: bounds.right }
+    })).toEqual({ left: 268, right: viewport.width })
+
+    await page.locator('.course-main-column').hover({ position: { x: 20, y: 20 } })
+    await expect(sidebar).toHaveCSS('width', '78px')
+    await expect(progressPanel).toBeVisible()
+    await expect.poll(async () => mainContent.evaluate((element) => {
+      const bounds = element.getBoundingClientRect()
+      return { left: bounds.left, right: bounds.right }
+    })).toEqual({ left: 78, right: viewport.width - 268 })
   } else {
     expect(progressPanelLayout.position).toBe('static')
   }
