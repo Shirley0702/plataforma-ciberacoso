@@ -16,9 +16,18 @@ describe('escala tipográfica global', () => {
     expect(applicationStyles).toContain('.btn { border-radius: 12px; font-size: var(--type-button);')
     expect(applicationStyles).toContain('--course-type-page-title: var(--type-page-title);')
     expect(applicationStyles).toContain('--course-type-body: var(--type-body);')
+    expect(applicationStyles).toContain('--course-type-meta: var(--type-body);')
+    expect(applicationStyles).toContain('--course-type-label: var(--type-small);')
+    expect(applicationStyles).toContain('.learning-activity { width: 100%;')
   })
 
   it('evita tamaños fluidos que rompan la consistencia entre páginas', () => {
     expect(applicationStyles).not.toMatch(/font-size:\s*clamp\(/)
+  })
+
+  it('adapta las cuadrículas al ancho real de cada actividad', () => {
+    expect(applicationStyles).toContain('container: course-activity / inline-size;')
+    expect(applicationStyles).toContain('@container course-activity (max-width: 820px)')
+    expect(applicationStyles).toContain('@container course-activity (max-width: 560px)')
   })
 })

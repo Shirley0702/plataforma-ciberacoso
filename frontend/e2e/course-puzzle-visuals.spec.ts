@@ -30,6 +30,15 @@ test('muestra ilustraciones dentro del puzzle sin modificar el progreso', async 
     'src',
     /\/assets\/course-videos\/narrative\/atlases\/.+\/act-0[1-4]\.png$/,
   )
+  const activityWidth = await page.locator('.interactive-activity').evaluate(
+    (element) => element.getBoundingClientRect().width,
+  )
+  const cardWidths = await page.locator('.visual-case-card').evaluateAll(
+    (elements) => elements.map((element) => element.getBoundingClientRect().width),
+  )
+  if (activityWidth >= 860) {
+    expect(cardWidths.every((width) => width >= 240)).toBe(true)
+  }
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   )
