@@ -63,9 +63,13 @@ export function DialogueBuilderPuzzle({
 
       <div className="chat-simulator">
         <section className="chat-window" aria-label="Simulador de conversación">
+          <div className="chat-phone-status" aria-hidden="true">
+            <span>09:41</span>
+            <span className="chat-phone-signals"><i /><i /><i /></span>
+          </div>
           <header>
             <span><PuzzleIcon name="group" size={20} /></span>
-            <div><strong>Conversación de práctica</strong><small>No se envía ningún mensaje real</small></div>
+            <div><strong>Práctica segura</strong><small>Conversación simulada · no se envía nada</small></div>
           </header>
           <div className="chat-transcript" aria-live="polite">
             <div className="chat-bubble incoming"><small>Situación</small><p>{prompt}</p></div>
@@ -81,11 +85,15 @@ export function DialogueBuilderPuzzle({
               <div className="chat-empty"><PuzzleIcon name="reply" size={22} /><span>Elige abajo una respuesta para ensayarla.</span></div>
             )}
           </div>
+          <div className="chat-phone-composer" aria-hidden="true">
+            <span>Escribe una respuesta…</span>
+            <i><PuzzleIcon name="reply" size={17} /></i>
+          </div>
         </section>
 
         <section className="reply-tray" aria-label="Respuestas para ensayar">
           <div className="reply-tray-heading">
-            <strong>{exploredAll ? 'Elige la respuesta final' : 'Respuestas para probar'}</strong>
+            <strong>{exploredAll ? 'Elige la respuesta que aplicarías' : 'Respuestas para probar en el teléfono'}</strong>
             <span>{exploredIds.length}/{options.length} comparadas</span>
           </div>
           <div>

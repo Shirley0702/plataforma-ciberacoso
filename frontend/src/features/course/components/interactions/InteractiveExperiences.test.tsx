@@ -99,7 +99,7 @@ describe('actividades interactivas del curso', () => {
     })
   })
 
-  it('enseña a recuperar control en cada consecuencia antes de elegir una ruta', async () => {
+  it('enseña a recuperar control sin exigir una elección final redundante', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
 
@@ -175,9 +175,6 @@ describe('actividades interactivas del curso', () => {
     expect(onCompletion).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: /Pausar y cambiar de canal/ }))
     await user.click(screen.getByRole('button', { name: /Comprobar decisiones/ }))
-    await user.click(screen.getByRole('button', { name: /Elegir camino 2: Responder de inmediato/ }))
-    expect(screen.getByRole('alert')).toHaveTextContent(/reparar un daño/i)
-    await user.click(screen.getByRole('button', { name: /Elegir camino 1: Pausar y buscar apoyo/ }))
     expect(onCompletion).toHaveBeenCalledWith(true, {
       selected_items: ['pausar', 'responder', 'publicar'],
       classifications: {
@@ -218,6 +215,8 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulDialogue />)
+    expect(screen.getByRole('region', { name: 'Simulador de conversación' })).toBeVisible()
+    expect(screen.getByText(/Conversación simulada · no se envía nada/)).toBeVisible()
     expectPuzzleImages(2)
     await user.click(screen.getByRole('button', { name: /Probar respuesta 1: Responder con una amenaza/ }))
     expect(screen.getByText('Escala la situación')).toBeVisible()
