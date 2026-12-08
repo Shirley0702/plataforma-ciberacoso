@@ -70,6 +70,35 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
     'src',
     /\/assets\/course-videos\/narrative\/atlases\/.+\/act-0[1-4]\.png$/,
   )
+  const progressPanelLayout = await page.getByRole('complementary', {
+    name: 'Panel de progreso del curso',
+  }).evaluate((element) => {
+    const bounds = element.getBoundingClientRect()
+    const visibleLabels = [
+      ...element.querySelectorAll(
+        '.unit-tab-copy strong, .module-route-group > header strong, .module-item-copy small',
+      ),
+    ].filter((label) => label.getClientRects().length > 0)
+    return {
+      position: getComputedStyle(element).position,
+      right: bounds.right,
+      bottom: bounds.bottom,
+      width: bounds.width,
+      clippedLabels: visibleLabels.filter((label) => (
+        label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight
+      )).length,
+    }
+  })
+  const viewport = page.viewportSize()
+  expect(progressPanelLayout.clippedLabels).toBe(0)
+  if (viewport && viewport.width > 1050) {
+    expect(progressPanelLayout.position).toBe('fixed')
+    expect(progressPanelLayout.width).toBeGreaterThanOrEqual(350)
+    expect(progressPanelLayout.right).toBe(viewport.width)
+    expect(progressPanelLayout.bottom).toBe(viewport.height)
+  } else {
+    expect(progressPanelLayout.position).toBe('static')
+  }
   const activityWidth = await page.locator('.interactive-activity').evaluate(
     (element) => element.getBoundingClientRect().width,
   )
