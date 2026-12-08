@@ -1,6 +1,39 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
-test('muestra ilustraciones dentro del puzzle sin modificar el progreso', async ({ page }) => {
+
+function courseEntryButton(page: Page) {
+  return page.getByRole('button', {
+    name: /Continuar curso|Comenzar módulo|Volver al curso/,
+  }).first()
+}
+
+function nextActivityButton(page: Page) {
+  return page.getByRole('button', { name: /Siguiente actividad/ })
+}
+
+async function ensurePersonalizedRoute(page: Page) {
+  await page.goto('/curso')
+  const evaluationLink = page.getByRole('link', { name: 'Volver a la evaluación' })
+  await expect(
+    evaluationLink.or(courseEntryButton(page)).or(nextActivityButton(page)).first(),
+  ).toBeVisible()
+
+  if (!await evaluationLink.isVisible()) return
+
+  await page.goto('/evaluacion')
+  await expect(page.getByText('Escenario 1 de 16')).toBeVisible()
+  for (let scenario = 1; scenario <= 16; scenario += 1) {
+    await page.getByRole('radio').first().check()
+    await page.getByRole('button', {
+      name: scenario === 16 ? 'Generar mi curso personalizado' : 'Siguiente escenario',
+    }).click()
+  }
+  await expect(page).toHaveURL(/\/panel$/)
+  await page.goto('/curso')
+  await expect(courseEntryButton(page).or(nextActivityButton(page)).first()).toBeVisible()
+}
+
+test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page }) => {
   const demoPassword = process.env.E2E_DEMO_PASSWORD
   test.skip(!demoPassword, 'Se requiere la contraseña demo local.')
 
@@ -9,14 +42,21 @@ test('muestra ilustraciones dentro del puzzle sin modificar el progreso', async 
   await page.locator('#password').fill(demoPassword as string)
   await page.getByRole('button', { name: 'Entrar a mi espacio' }).click()
   await expect(page).toHaveURL(/\/inicio$/)
-  await page.goto('/curso')
+  await ensurePersonalizedRoute(page)
 
-  const continueButton = page.getByRole('button', {
-    name: /Continuar curso|Comenzar módulo|Volver al curso/,
-  }).first()
-  if (await continueButton.isVisible()) await continueButton.click()
+  const nextActivity = nextActivityButton(page)
+  const continueButton = courseEntryButton(page)
+  if (!await nextActivity.isVisible()) {
+    await expect(continueButton).toBeVisible()
+    await continueButton.click()
+  }
 
-  const nextActivity = page.getByRole('button', { name: /Siguiente actividad/ })
+  await expect(nextActivity).toBeVisible()
+  if (await nextActivity.isDisabled()) {
+    const courseVideo = page.locator('.video-frame video')
+    await expect(courseVideo).toBeVisible()
+    await courseVideo.dispatchEvent('ended')
+  }
   await expect(nextActivity).toBeEnabled()
   await nextActivity.click()
 
