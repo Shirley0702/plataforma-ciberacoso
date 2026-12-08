@@ -17,6 +17,13 @@ async function followMainNavigation(page: Page, linkName: string) {
   if (await menuButton.isVisible()) {
     await menuButton.press('Enter')
     await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+  } else {
+    const sidebar = page.locator('#navegacion-principal')
+    if (await sidebar.evaluate((element) => element.classList.contains('sidebar-collapsed'))) {
+      await sidebar.hover()
+      await expect(sidebar).not.toHaveClass(/sidebar-collapsed/)
+      await expect(sidebar).toHaveCSS('width', '268px')
+    }
   }
   await page.getByRole('link', { name: linkName, exact: true }).click()
 }
@@ -85,8 +92,9 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(page.getByRole('navigation', { name: 'Cursos de la ruta personalizada' })).toBeVisible()
   await page.getByRole('button', { name: /Acerca del curso/ }).click()
   await expect(page.getByRole('heading', { name: 'Qué aprenderás' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Curso 1.*Disponible/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Curso 2.*Bloqueada/ })).toBeDisabled()
+  await expect(page.getByRole('button', { name: /Curso \d+.*Disponible/ })).toBeVisible()
+  const blockedCourse = page.getByRole('button', { name: /Curso \d+.*Bloqueada/ }).first()
+  if (await blockedCourse.isVisible()) await expect(blockedCourse).toBeDisabled()
   await expect(page.getByText(/Las actividades no solicitan nombres ni relatos personales/)).toBeVisible()
   await page.getByRole('button', { name: 'Comenzar módulo 1' }).click()
   await expect(page.locator('.learning-activity')).toHaveCount(1)

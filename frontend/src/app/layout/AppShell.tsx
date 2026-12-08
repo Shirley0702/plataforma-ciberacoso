@@ -25,12 +25,14 @@ const pageTitles: Record<string, string> = {
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [courseMenuExpanded, setCourseMenuExpanded] = useState(false)
+  const [courseMenuHovered, setCourseMenuHovered] = useState(false)
+  const [courseMenuFocused, setCourseMenuFocused] = useState(false)
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const mainContentRef = useRef<HTMLElement>(null)
   const isCoursePage = location.pathname === '/curso'
+  const courseMenuExpanded = isCoursePage && (courseMenuHovered || courseMenuFocused)
   const sidebarCollapsed = isCoursePage && !courseMenuExpanded
 
   useEffect(() => {
@@ -38,7 +40,8 @@ export function AppShell() {
     document.title = `${pageTitle} | CiberSegura`
     mainContentRef.current?.focus()
     setMenuOpen(false)
-    setCourseMenuExpanded(false)
+    setCourseMenuHovered(false)
+    setCourseMenuFocused(false)
   }, [location.pathname])
 
   const handleLogout = async () => {
@@ -47,7 +50,7 @@ export function AppShell() {
   }
 
   return (
-    <div className={`app-shell ${isCoursePage ? 'course-focus' : ''}`}>
+    <div className={`app-shell ${isCoursePage ? 'course-focus' : ''} ${courseMenuExpanded ? 'course-navigation-active' : ''}`}>
       <a className="skip-link" href="#contenido-principal">Saltar al contenido</a>
       <header className="mobile-header">
         <NavLink className="brand" to="/inicio">
@@ -70,6 +73,14 @@ export function AppShell() {
       <aside
         className={`sidebar ${menuOpen ? 'sidebar-open' : ''} ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}
         id="navegacion-principal"
+        onMouseEnter={() => isCoursePage && setCourseMenuHovered(true)}
+        onMouseLeave={() => isCoursePage && setCourseMenuHovered(false)}
+        onFocusCapture={() => isCoursePage && setCourseMenuFocused(true)}
+        onBlurCapture={(event) => {
+          if (isCoursePage && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setCourseMenuFocused(false)
+          }
+        }}
       >
         <div className="sidebar-heading">
           <NavLink className="brand sidebar-brand" to="/inicio" onClick={() => setMenuOpen(false)}>
@@ -77,17 +88,6 @@ export function AppShell() {
             <span className="brand-label">CiberSegura</span>
             <span className="visually-hidden">Ir al inicio de CiberSegura</span>
           </NavLink>
-          {isCoursePage && (
-            <button
-              className="sidebar-collapse-button"
-              type="button"
-              aria-label={sidebarCollapsed ? 'Ampliar menú principal' : 'Retraer menú principal'}
-              aria-expanded={!sidebarCollapsed}
-              onClick={() => setCourseMenuExpanded((current) => !current)}
-            >
-              <span aria-hidden="true">{sidebarCollapsed ? '›' : '‹'}</span>
-            </button>
-          )}
         </div>
         <div className="sidebar-intro">
           <span className="eyebrow">Tu espacio</span>
