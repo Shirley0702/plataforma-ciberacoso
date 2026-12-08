@@ -31,7 +31,6 @@ function recommendedRecovery(option: InteractionOption) {
 export function DecisionMapPuzzle({
   options,
   exploredOptionIds,
-  chosenOptionId,
   recoveryChoices,
   completed,
   feedback,
@@ -48,12 +47,11 @@ export function DecisionMapPuzzle({
   const [recoveriesValidated, setRecoveriesValidated] = useState(completed)
   const exploredIds = completed ? options.map((option) => option.id) : exploredOptionIds
   const exploredAll = options.length > 0 && exploredIds.length === options.length
-  const chosenOption = options.find((option) => option.id === chosenOptionId)
   const answeredAll = options.every((option) => Boolean(recoveryChoices[option.id]))
 
   const explorePath = (optionId: string) => {
     if (completed || saving || exploredIds.includes(optionId)) return
-    onChange([...exploredIds, optionId], chosenOptionId, recoveryChoices)
+    onChange([...exploredIds, optionId], undefined, recoveryChoices)
   }
 
   const chooseRecovery = (pathId: string, choiceId: string) => {
@@ -61,7 +59,7 @@ export function DecisionMapPuzzle({
     const nextChoices = { ...recoveryChoices, [pathId]: choiceId }
     setPathsToReview((current) => current.filter((id) => id !== pathId))
     setRecoveriesValidated(false)
-    onChange(exploredIds, chosenOptionId, nextChoices)
+    onChange(exploredIds, undefined, nextChoices)
   }
 
   const checkRecoveries = () => {
@@ -75,16 +73,13 @@ export function DecisionMapPuzzle({
     setCheckedPaths(correctPaths)
     setPathsToReview(incorrectPaths)
     setRecoveriesValidated(incorrectPaths.length === 0)
-  }
-
-  const choosePath = (option: InteractionOption) => {
-    if (completed || saving || !exploredAll || !recoveriesValidated) return
-    onChange(exploredIds, option.id, recoveryChoices)
-    if (option.recommended) {
+    if (incorrectPaths.length === 0) {
+      const recommendedPathId = options.find((option) => option.recommended)?.id
+      onChange(exploredIds, recommendedPathId, recoveryChoices)
       void onCompletion(true, {
         selected_items: exploredIds,
         classifications: recoveryChoices,
-        chosen_option: option.id,
+        chosen_option: recommendedPathId,
       })
     }
   }
@@ -98,9 +93,9 @@ export function DecisionMapPuzzle({
         steps={[
           'Abre cada camino y observa su consecuencia.',
           'Resuelve qué harías después en cada caso.',
-          'Compara los aprendizajes y elige la mejor decisión inicial.',
+          'Compara los aprendizajes para reconocer qué protege en cada situación.',
         ]}
-        completion="resuelvas las tres consecuencias y justifiques la ruta más protectora."
+        completion="resuelvas correctamente las tres consecuencias."
       />
 
       <section className="decision-board" aria-label="Simulación de caminos, consecuencias y respuestas">
@@ -193,7 +188,7 @@ export function DecisionMapPuzzle({
           {!exploredAll
             ? 'Abre los tres caminos para continuar.'
             : recoveriesValidated
-              ? 'Resolviste las consecuencias. Compara la decisión inicial.'
+              ? 'Resolviste las tres consecuencias y completaste la simulación.'
               : 'Decide cómo responderías a cada consecuencia.'}
         </span>
         <strong>{checkedPaths.length}/{options.length} resueltas</strong>
@@ -212,34 +207,6 @@ export function DecisionMapPuzzle({
         </div>
       )}
 
-      {recoveriesValidated && !completed && (
-        <section className="decision-final-choice" aria-label="Elección final">
-          <div>
-            <span>Comparación final</span>
-            <strong>Ahora que sabes prevenir y recuperarte, ¿qué harías primero?</strong>
-          </div>
-          <div>
-            {options.map((option, index) => (
-              <button
-                className={chosenOptionId === option.id ? 'selected' : ''}
-                type="button"
-                disabled={saving}
-                aria-label={`Elegir camino ${index + 1}: ${option.label}`}
-                onClick={() => choosePath(option)}
-                key={option.id}
-              >
-                Camino {index + 1}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {chosenOption && !chosenOption.recommended && !completed && (
-        <p className="consequence-review" role="alert">
-          Esa opción obliga a reparar un daño que podía evitarse. Compara los tres aprendizajes y prueba otra ruta inicial.
-        </p>
-      )}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed && <p className="puzzle-completed" role="status"><PuzzleIcon name="check" size={16} /> Simulación resuelta</p>}
     </div>
