@@ -103,11 +103,46 @@ def _validate_exploration(lesson, response):
             }
         )
     stored_response = {"selected_items": ordered_ids}
+    expected_recoveries = {}
+    for option in lesson.interaction_config["options"]:
+        follow_up_options = option.get("follow_up_options", [])
+        if not follow_up_options:
+            continue
+        recommended_recoveries = [
+            str(recovery["id"])
+            for recovery in follow_up_options
+            if recovery.get("id") is not None and recovery.get("recommended") is True
+        ]
+        if len(recommended_recoveries) != 1:
+            raise ValidationError(
+                {"interaction_response": ["La simulación no tiene una solución válida."]}
+            )
+        expected_recoveries[str(option["id"])] = recommended_recoveries[0]
+    if expected_recoveries:
+        if len(expected_recoveries) != len(configured_ids):
+            raise ValidationError(
+                {"interaction_response": ["La simulación no tiene una solución válida."]}
+            )
+        submitted_recoveries = response_data.get("classifications")
+        normalized_recoveries = (
+            {str(key): str(value) for key, value in submitted_recoveries.items()}
+            if isinstance(submitted_recoveries, dict)
+            else {}
+        )
+        if normalized_recoveries != expected_recoveries:
+            raise ValidationError(
+                {
+                    "interaction_response": [
+                        "Revisa cómo recuperar o conservar el control en cada camino."
+                    ]
+                }
+            )
+        stored_response["classifications"] = expected_recoveries
     if recommended_ids:
         stored_response["chosen_option"] = chosen_option
     return (
         stored_response,
-        "Resolviste el camino: observaste las consecuencias y elegiste la opción que conserva más seguridad y apoyo.",
+        "Resolviste la simulación: comparaste consecuencias, recuperaste opciones y elegiste una decisión inicial protectora.",
     )
 
 

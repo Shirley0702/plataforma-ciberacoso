@@ -138,6 +138,26 @@ def _option(option_id, label, feedback, recommended=False):
     return option
 
 
+def _decision_path(
+    option_id,
+    label,
+    feedback,
+    follow_up_prompt,
+    follow_up_options,
+    principle,
+    recommended=False,
+):
+    option = _option(option_id, label, feedback, recommended)
+    option.update(
+        {
+            "follow_up_prompt": follow_up_prompt,
+            "follow_up_options": follow_up_options,
+            "principle": principle,
+        }
+    )
+    return option
+
+
 def _application_slot(slot_id, label, prompt, options):
     return {
         "id": slot_id,
@@ -246,9 +266,40 @@ COURSE_UNITS = (
                 "El video muestra que Ana no necesita adivinar intenciones ni responder bajo presión. Puede observar hechos, registrar el impacto y conservar opciones.",
                 "Después de la segunda tutoría, Ana evita participar y teme una represalia académica. ¿Qué primer camino conserva mejor sus opciones?",
                 (
-                    _option("responder-solo", "Volver a solas y exigir una explicación inmediatamente.", "Responder mientras existe presión puede aumentar el riesgo. Ana puede elegir primero un lugar seguro y compañía."),
-                    _option("registrar-apoyo", "Anotar palabras, fecha, lugar e impacto; después hablar con alguien de confianza.", "Es el camino del video: separa hechos de interpretaciones, conserva contexto y evita afrontar la situación a solas.", recommended=True),
-                    _option("publicar", "Publicar una captura para que el grupo decida quién tiene razón.", "La publicación expone información, puede perder contexto y no devuelve a Ana control sobre la decisión."),
+                    _decision_path(
+                        "responder-solo",
+                        "Volver a solas y exigir una explicación inmediatamente.",
+                        "La conversación ocurre con la misma diferencia de poder y sin apoyo; Ana se bloquea y sale sin acuerdos verificables.",
+                        "La conversación ya empezó a sentirse insegura. ¿Cómo recuperas opciones?",
+                        (
+                            _option("salir-acompanada", "Pausar, salir del encuentro y retomarlo con acompañamiento o en un canal formal.", "Recupera seguridad y permite decidir el siguiente paso con calma.", recommended=True),
+                            _option("seguir-discutiendo", "Continuar hasta obtener una respuesta en ese momento.", "Permanecer bajo presión reduce la capacidad de decidir y documentar lo ocurrido."),
+                        ),
+                        "Pausar no es perder: cambia el contexto antes de intentar resolver el problema.",
+                    ),
+                    _decision_path(
+                        "registrar-apoyo",
+                        "Anotar palabras, fecha, lugar e impacto; después hablar con alguien de confianza.",
+                        "Ana conserva hechos concretos y puede explicar cómo cambió su participación sin adivinar intenciones.",
+                        "Tienes notas y apoyo. ¿Cómo preparas una consulta útil?",
+                        (
+                            _option("ordenar-hechos", "Separar hechos, fechas e impacto; definir qué solución o aclaración necesita.", "Una consulta concreta facilita orientación y mantiene el foco en la conducta.", recommended=True),
+                            _option("agregar-rumores", "Completar lo que falta con rumores y conclusiones sobre la persona.", "Las suposiciones debilitan los hechos y pueden desviar la respuesta."),
+                        ),
+                        "Documentar sirve cuando transforma una experiencia confusa en hechos, impacto y una petición concreta.",
+                        recommended=True,
+                    ),
+                    _decision_path(
+                        "publicar",
+                        "Publicar una captura para que el grupo decida quién tiene razón.",
+                        "La captura circula sin contexto, aparecen comentarios y Ana pierde control sobre quién recibe la información.",
+                        "La captura ya se compartió. ¿Qué reduce el daño sin borrar la evidencia?",
+                        (
+                            _option("detener-resguardar", "Detener nuevas publicaciones, guardar el original en privado y usar un canal de apoyo.", "Reduce la exposición sin destruir el contexto que puede necesitarse.", recommended=True),
+                            _option("buscar-votos", "Seguir publicando para reunir más opiniones a favor.", "Más difusión aumenta la exposición y no convierte al grupo en un canal de solución."),
+                        ),
+                        "Conservar evidencia no significa hacerla pública: se puede resguardar y compartir solo con quien corresponde.",
+                    ),
                 ),
             ),
             _item_activity(
@@ -416,9 +467,40 @@ COURSE_UNITS = (
                 "Mateo observa que evita clases y recibe menos información del proyecto. El video enseña a revisar seguridad, objetivo y apoyo antes de confrontar al grupo.",
                 "El grupo vuelve a compartir una imagen de Mateo y amenaza con excluirlo si pide que se detenga. ¿Qué camino protege mejor sus opciones?",
                 (
-                    _option("aceptar", "Aceptar para no perder su lugar en el grupo.", "Aceptar bajo amenaza de exclusión no es una elección libre y permite que el patrón continúe."),
-                    _option("evaluar-apoyo", "No reenviar, guardar el contexto y decidir con una persona de confianza si pondrá un límite o buscará orientación.", "Aplica las tres preguntas del video: seguridad, objetivo y apoyo disponible.", recommended=True),
-                    _option("contraatacar", "Publicar información privada del grupo para equilibrar la situación.", "El contraataque crea otra exposición, aumenta el riesgo y no recupera la participación de Mateo."),
+                    _decision_path(
+                        "aceptar",
+                        "Aceptar para no perder su lugar en el grupo.",
+                        "La imagen sigue circulando y la amenaza se vuelve una regla implícita para permanecer en el proyecto.",
+                        "Mateo dijo que sí bajo presión. ¿Cómo puede recuperar capacidad de decidir?",
+                        (
+                            _option("separar-acceso", "Explicar que el acceso al proyecto no puede depender de aceptar la publicación y pedir apoyo.", "Separa una necesidad académica de una decisión personal y cuestiona la presión.", recommended=True),
+                            _option("aguantar", "Seguir aceptando para evitar nuevas discusiones.", "Ceder repetidamente mantiene la condición y puede aumentar el impacto."),
+                        ),
+                        "Un sí pierde validez cuando negarse implica exclusión o pérdida de recursos necesarios.",
+                    ),
+                    _decision_path(
+                        "evaluar-apoyo",
+                        "No reenviar, guardar el contexto y decidir con una persona de confianza si pondrá un límite o buscará orientación.",
+                        "Mateo conserva el contexto, identifica qué quiere detener y no queda solo frente al grupo.",
+                        "¿Cómo convierte el apoyo en un siguiente paso concreto?",
+                        (
+                            _option("definir-plan", "Elegir objetivo, persona de apoyo, canal y una alternativa si existe represalia.", "Un plan anticipa riesgos y permite actuar sin improvisar.", recommended=True),
+                            _option("delegar-todo", "Entregar el teléfono y dejar que otra persona decida y responda por él.", "El apoyo acompaña; no debe quitarle a Mateo el control de su decisión."),
+                        ),
+                        "Buscar apoyo es construir un plan con la persona, no sustituir su voz.",
+                        recommended=True,
+                    ),
+                    _decision_path(
+                        "contraatacar",
+                        "Publicar información privada del grupo para equilibrar la situación.",
+                        "Aparece una segunda exposición, el conflicto escala y ya existen más personas afectadas.",
+                        "El contraataque ya ocurrió. ¿Cómo detienes la escalada?",
+                        (
+                            _option("retirar-reparar", "Retirar lo controlable, conservar el contexto original y pedir apoyo para reparar ambas exposiciones.", "Detiene nuevas copias y permite abordar el problema original sin justificar otro daño.", recommended=True),
+                            _option("subir-mas", "Publicar más información hasta que el grupo elimine la imagen de Mateo.", "La escalada aumenta riesgos y hace más difícil recuperar participación y confianza."),
+                        ),
+                        "Reparar no significa negar lo ocurrido: detiene el daño nuevo y conserva el problema original para resolverlo.",
+                    ),
                 ),
             ),
             _item_activity(
@@ -586,9 +668,40 @@ COURSE_UNITS = (
                 "Killa aprende que una copia puede salir del grupo original y que ocultar un nombre no siempre protege la identidad. La ausencia de un no tampoco significa permiso.",
                 "Recibes una fotografía de una reunión universitaria y quieres publicarla en otra red. ¿Qué haces primero?",
                 (
-                    _option("publicar", "Publicarla porque nadie dijo expresamente que no.", "El silencio no sustituye un sí claro y específico para esa audiencia."),
-                    _option("preguntar", "Preguntar a las personas identificables si aceptan esa publicación y respetar cualquier cambio de opinión.", "Aplica consentimiento específico, libre y reversible antes de crear una nueva copia.", recommended=True),
-                    _option("ocultar-nombre", "Tapar un nombre y publicarla sin consultar.", "El lugar, el rostro, el horario u otros detalles todavía pueden identificar a una persona."),
+                    _decision_path(
+                        "publicar",
+                        "Publicarla porque nadie dijo expresamente que no.",
+                        "La imagen llega a otra audiencia y una persona pide retirarla porque nunca aceptó esa publicación.",
+                        "La fotografía ya está visible. ¿Cómo recuperas control?",
+                        (
+                            _option("retirar-consultar", "Detener nuevas copias, retirar lo controlable y consultar a las personas antes de cualquier uso futuro.", "Reduce la exposición y devuelve a cada persona una decisión que no tuvo.", recommended=True),
+                            _option("esperar-queja", "Mantenerla hasta que todas las personas reclamen de manera individual.", "La responsabilidad no depende de que cada persona descubra y denuncie la publicación."),
+                        ),
+                        "Cuando falta permiso, la reparación empieza por detener la difusión y devolver la decisión.",
+                    ),
+                    _decision_path(
+                        "preguntar",
+                        "Preguntar a las personas identificables si aceptan esa publicación y respetar cualquier cambio de opinión.",
+                        "Las personas conocen la red y la audiencia; una acepta solo para un grupo concreto y otra prefiere no aparecer.",
+                        "¿Cómo respetas acuerdos diferentes en una misma fotografía?",
+                        (
+                            _option("ajustar-alcance", "Editar o no publicar hasta que el contenido y la audiencia respeten cada decisión.", "Adapta la publicación al permiso real, no al permiso más amplio disponible.", recommended=True),
+                            _option("usar-mayoria", "Publicar si la mayoría acepta y avisar después a quien no quería aparecer.", "El permiso de otras personas no reemplaza la decisión de quien puede ser identificado."),
+                        ),
+                        "El consentimiento se aplica por persona, contenido y audiencia; no se decide por mayoría.",
+                        recommended=True,
+                    ),
+                    _decision_path(
+                        "ocultar-nombre",
+                        "Tapar un nombre y publicarla sin consultar.",
+                        "El rostro, el lugar y el horario permiten reconocer a una persona aunque el nombre no aparezca.",
+                        "Descubres que todavía se puede identificar a alguien. ¿Qué haces?",
+                        (
+                            _option("detener-verificar", "Pausar la publicación y preguntar por ese uso concreto antes de continuar.", "Comprueba el riesgo real de identificación y devuelve control sobre la publicación.", recommended=True),
+                            _option("poner-filtro", "Añadir un filtro visual y asumir que la imagen ya es anónima.", "Un cambio estético no elimina necesariamente los datos que permiten reconocer a alguien."),
+                        ),
+                        "Anonimizar exige revisar el conjunto de pistas; ocultar un solo dato puede no ser suficiente.",
+                    ),
                 ),
             ),
             _item_activity(
@@ -756,9 +869,40 @@ COURSE_UNITS = (
                 "Sam observa que describir hechos concretos permite corregir una barrera sin convertir la conversación en una pelea sobre intenciones.",
                 "En una reunión interrumpen tres veces a Sam y otra persona recibe crédito al repetir su propuesta. ¿Qué harías?",
                 (
-                    _option("etiquetar", "Decir que todo el grupo es intolerante y terminar la reunión.", "Etiquetar personas aleja la atención de las interrupciones y de la oportunidad que debe repararse."),
-                    _option("devolver-idea", "Señalar que Sam no había terminado, devolverle el turno y reconocer que la propuesta era suya.", "Describe hechos observables y repara participación y crédito sin revelar información privada.", recommended=True),
-                    _option("explicar-identidad", "Contar información privada de Sam para demostrar por qué fue injusto.", "La privacidad no se sacrifica para ganar una discusión; esa información sigue perteneciendo a Sam."),
+                    _decision_path(
+                        "etiquetar",
+                        "Decir que todo el grupo es intolerante y terminar la reunión.",
+                        "El grupo discute la etiqueta; las interrupciones y el crédito de la idea quedan sin corregir.",
+                        "La conversación se desvió hacia las intenciones. ¿Cómo la vuelves reparable?",
+                        (
+                            _option("volver-hechos", "Nombrar las interrupciones observables y pedir turno y crédito para Sam.", "Centra la conversación en conductas que el grupo puede corregir ahora.", recommended=True),
+                            _option("defender-etiqueta", "Reunir más calificativos para demostrar cómo es cada integrante.", "Discutir identidades del grupo no repara la participación perdida."),
+                        ),
+                        "Describir hechos y pedir un ajuste concreto facilita una reparación sin definir a las personas.",
+                    ),
+                    _decision_path(
+                        "devolver-idea",
+                        "Señalar que Sam no había terminado, devolverle el turno y reconocer que la propuesta era suya.",
+                        "Sam recupera el espacio para terminar y el grupo puede evaluar su propuesta con la autoría correcta.",
+                        "¿Cómo evitas que la reparación dependa de intervenir cada vez?",
+                        (
+                            _option("acordar-regla", "Acordar turnos, atribución de ideas y una forma de señalar interrupciones.", "Convierte una corrección puntual en una práctica compartida de participación.", recommended=True),
+                            _option("hablar-por-sam", "Responder siempre por Sam para evitar que vuelvan a interrumpirle.", "Proteger sustituyendo su voz también reduce autonomía y participación."),
+                        ),
+                        "Una buena reparación devuelve participación y crea una regla que previene la repetición.",
+                        recommended=True,
+                    ),
+                    _decision_path(
+                        "explicar-identidad",
+                        "Contar información privada de Sam para demostrar por qué fue injusto.",
+                        "La reunión conoce información que Sam no decidió compartir y el foco sigue lejos de la conducta.",
+                        "La información privada ya fue mencionada. ¿Cómo reparas sin ampliarla?",
+                        (
+                            _option("detener-consultar", "No añadir detalles, reconocer el error y preguntar en privado qué necesita Sam.", "Limita la exposición y devuelve a Sam el control sobre cualquier paso posterior.", recommended=True),
+                            _option("dar-contexto", "Explicar más detalles para que el grupo entienda por qué se reveló.", "Cada explicación amplía una divulgación que no era necesaria para corregir la barrera."),
+                        ),
+                        "La reparación de una revelación involuntaria limita la difusión y devuelve control a la persona.",
+                    ),
                 ),
             ),
             _item_activity(
@@ -926,9 +1070,40 @@ COURSE_UNITS = (
                 "Diego cierra el mensaje y entra desde una dirección que ya conoce. También puede llamar al número oficial; nunca utiliza los datos de contacto incluidos en el mensaje sospechoso.",
                 "Recibes un correo que anuncia el bloqueo inmediato de tu cuenta y ofrece un botón para iniciar sesión. ¿Qué haces?",
                 (
-                    _option("abrir-enlace", "Abrir el enlace porque el logotipo y la redacción parecen correctos.", "Un mensaje perfecto también puede ser falso; la apariencia no verifica el destino real."),
-                    _option("canal-oficial", "Cerrar el mensaje, escribir la dirección oficial conocida y consultar soporte desde ese portal.", "Es la comprobación independiente del video y evita entregar credenciales al enlace recibido.", recommended=True),
-                    _option("reenviar", "Reenviar el correo al grupo para preguntar si a alguien más le funciona.", "Reenviar amplía el engaño. El reporte debe hacerse con la función o el canal institucional correspondiente."),
+                    _decision_path(
+                        "abrir-enlace",
+                        "Abrir el enlace porque el logotipo y la redacción parecen correctos.",
+                        "La página solicita contraseña y código de verificación; su apariencia no permite comprobar quién la controla.",
+                        "Abriste el enlace. ¿Qué haces antes de entregar información?",
+                        (
+                            _option("cerrar-verificar", "Cerrar la página y comprobar la cuenta desde una dirección oficial escrita por ti.", "Corta el recorrido del mensaje y verifica el aviso en un canal independiente.", recommended=True),
+                            _option("probar-clave", "Ingresar la contraseña para ver si la página muestra un error real.", "Probar credenciales ya las entrega; el resultado visible puede ser parte del engaño."),
+                        ),
+                        "Abrir no obliga a continuar: detenerse antes de entregar datos todavía protege la cuenta.",
+                    ),
+                    _decision_path(
+                        "canal-oficial",
+                        "Cerrar el mensaje, escribir la dirección oficial conocida y consultar soporte desde ese portal.",
+                        "El portal funciona con normalidad y soporte confirma que el correo no pertenece a la universidad.",
+                        "La amenaza era falsa. ¿Qué acción ayuda a proteger a más personas?",
+                        (
+                            _option("reportar-canal", "Reportar el mensaje por el canal institucional e incluirlo sin volver a difundir sus enlaces.", "Permite bloquear la campaña y advertir con información verificable.", recommended=True),
+                            _option("responder-remitente", "Responder al correo para avisar que descubriste el engaño.", "Responder confirma que la cuenta está activa y mantiene el contacto con el atacante."),
+                        ),
+                        "Verificar por separado resuelve tu duda; reportar por el canal correcto ayuda a contener el riesgo.",
+                        recommended=True,
+                    ),
+                    _decision_path(
+                        "reenviar",
+                        "Reenviar el correo al grupo para preguntar si a alguien más le funciona.",
+                        "Otra persona abre el botón desde el mensaje reenviado y la campaña alcanza a más cuentas.",
+                        "El mensaje ya circula en el grupo. ¿Cómo detienes la cadena?",
+                        (
+                            _option("alertar-reportar", "Pedir que no lo abran, eliminar el reenvío si es posible y reportarlo al canal oficial.", "Reduce nuevas aperturas y lleva la evidencia a quien puede actuar.", recommended=True),
+                            _option("seguir-consultando", "Reenviarlo a más grupos hasta encontrar a alguien que sepa si es real.", "Cada copia aumenta la exposición y no reemplaza una comprobación oficial."),
+                        ),
+                        "Consultar no requiere propagar el contenido peligroso: se verifica y reporta en un canal conocido.",
+                    ),
                 ),
             ),
             _item_activity(

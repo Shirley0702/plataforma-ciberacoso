@@ -99,28 +99,63 @@ describe('actividades interactivas del curso', () => {
     })
   })
 
-  it('enseña consecuencias en un mapa antes de elegir una ruta', async () => {
+  it('enseña a recuperar control en cada consecuencia antes de elegir una ruta', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
 
     function StatefulPuzzle() {
       const [exploredOptionIds, setExploredOptionIds] = useState<string[]>([])
       const [chosenOptionId, setChosenOptionId] = useState<string>()
+      const [recoveryChoices, setRecoveryChoices] = useState<Record<string, string>>({})
       return (
         <DecisionMapPuzzle
           options={[
-            { id: 'pausar', label: 'Pausar y buscar apoyo', feedback: 'Conserva opciones', recommended: true },
-            { id: 'responder', label: 'Responder de inmediato', feedback: 'Puede aumentar el riesgo' },
+            {
+              id: 'pausar',
+              label: 'Pausar y buscar apoyo',
+              feedback: 'Conserva opciones',
+              recommended: true,
+              follow_up_prompt: '¿Cómo preparas el apoyo?',
+              principle: 'El apoyo acompaña una decisión concreta.',
+              follow_up_options: [
+                { id: 'plan', label: 'Definir objetivo y canal', feedback: 'Conserva control', recommended: true },
+                { id: 'improvisar', label: 'Dejar que alguien decida', feedback: 'El apoyo no debe sustituir tu voz' },
+              ],
+            },
+            {
+              id: 'responder',
+              label: 'Responder de inmediato',
+              feedback: 'Puede aumentar el riesgo',
+              follow_up_prompt: '¿Cómo detienes la escalada?',
+              principle: 'Pausar permite cambiar el contexto.',
+              follow_up_options: [
+                { id: 'detener', label: 'Pausar y cambiar de canal', feedback: 'Recupera opciones', recommended: true },
+                { id: 'insistir', label: 'Seguir discutiendo', feedback: 'Seguir bajo presión reduce tus opciones' },
+              ],
+            },
+            {
+              id: 'publicar',
+              label: 'Publicar para pedir opiniones',
+              feedback: 'Expone información',
+              follow_up_prompt: '¿Cómo reduces la exposición?',
+              principle: 'La evidencia se conserva en privado.',
+              follow_up_options: [
+                { id: 'retirar', label: 'Retirar y resguardar', feedback: 'Reduce el daño', recommended: true },
+                { id: 'ampliar', label: 'Difundir a más personas', feedback: 'Aumenta la exposición' },
+              ],
+            },
           ]}
           exploredOptionIds={exploredOptionIds}
           chosenOptionId={chosenOptionId}
+          recoveryChoices={recoveryChoices}
           completed={false}
           saving={false}
           prompt="Compara los caminos."
           visual={visual}
-          onChange={(nextIds, nextChoice) => {
+          onChange={(nextIds, nextChoice, nextRecoveries) => {
             setExploredOptionIds(nextIds)
             setChosenOptionId(nextChoice)
+            setRecoveryChoices(nextRecoveries)
           }}
           onCompletion={onCompletion}
         />
@@ -128,14 +163,28 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulPuzzle />)
-    expectPuzzleImages(2)
+    expectPuzzleImages(3)
     await user.click(screen.getByRole('button', { name: /Explorar camino 1: Pausar y buscar apoyo/ }))
     await user.click(screen.getByRole('button', { name: /Explorar camino 2: Responder de inmediato/ }))
+    await user.click(screen.getByRole('button', { name: /Explorar camino 3: Publicar para pedir opiniones/ }))
+    await user.click(screen.getByRole('button', { name: /Definir objetivo y canal/ }))
+    await user.click(screen.getByRole('button', { name: /Seguir discutiendo/ }))
+    await user.click(screen.getByRole('button', { name: /Retirar y resguardar/ }))
+    await user.click(screen.getByRole('button', { name: /Comprobar decisiones/ }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/reduce tus opciones/i)
+    expect(onCompletion).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: /Pausar y cambiar de canal/ }))
+    await user.click(screen.getByRole('button', { name: /Comprobar decisiones/ }))
     await user.click(screen.getByRole('button', { name: /Elegir camino 2: Responder de inmediato/ }))
-    expect(screen.getByRole('alert')).toHaveTextContent(/aumenta el riesgo/i)
+    expect(screen.getByRole('alert')).toHaveTextContent(/reparar un daño/i)
     await user.click(screen.getByRole('button', { name: /Elegir camino 1: Pausar y buscar apoyo/ }))
     expect(onCompletion).toHaveBeenCalledWith(true, {
-      selected_items: ['pausar', 'responder'],
+      selected_items: ['pausar', 'responder', 'publicar'],
+      classifications: {
+        pausar: 'plan',
+        responder: 'detener',
+        publicar: 'retirar',
+      },
       chosen_option: 'pausar',
     })
   })

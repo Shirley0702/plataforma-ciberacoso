@@ -133,6 +133,31 @@ class CourseCatalogTests(SimpleTestCase):
                     msg=f'{unit["slug"]}: {card["id"]}',
                 )
 
+    def test_every_decision_simulation_teaches_recovery_for_each_path(self):
+        for unit in COURSE_UNITS:
+            decision = next(
+                item
+                for item in unit["learning_items"]
+                if item["interaction_type"] == "decision"
+            )
+            paths = decision["interaction_config"]["options"]
+            self.assertEqual(len(paths), 3, msg=unit["slug"])
+            self.assertEqual(
+                sum(path.get("recommended") is True for path in paths),
+                1,
+                msg=unit["slug"],
+            )
+            for path in paths:
+                self.assertTrue(path["follow_up_prompt"], msg=unit["slug"])
+                self.assertTrue(path["principle"], msg=unit["slug"])
+                recoveries = path["follow_up_options"]
+                self.assertEqual(len(recoveries), 2, msg=unit["slug"])
+                self.assertEqual(
+                    sum(option.get("recommended") is True for option in recoveries),
+                    1,
+                    msg=f'{unit["slug"]}: {path["id"]}',
+                )
+
     def test_units_have_specific_quizzes_and_no_free_text_interactions(self):
         question_sets = []
         allowed_visuals = {
@@ -413,6 +438,74 @@ class CourseProgressTests(APITestCase):
         self.assertEqual(
             progress.interaction_response,
             {"selected_items": ["reportar"], "chosen_option": "reportar"},
+        )
+
+    def test_decision_simulation_requires_resolving_every_consequence(self):
+        activity = Lesson.objects.create(
+            unit=self.assigned_unit,
+            title="Simulación de decisiones",
+            summary="Prevención y recuperación",
+            content="Caso aplicado",
+            interaction_type=Lesson.InteractionType.DECISION,
+            order=3,
+            interaction_config={
+                "options": [
+                    {
+                        "id": "pausar",
+                        "label": "Pausar",
+                        "feedback": "Conserva opciones",
+                        "recommended": True,
+                        "follow_up_options": [
+                            {"id": "plan", "label": "Crear un plan", "recommended": True},
+                            {"id": "delegar", "label": "Delegar todo"},
+                        ],
+                    },
+                    {
+                        "id": "reaccionar",
+                        "label": "Reaccionar",
+                        "feedback": "Escala el riesgo",
+                        "follow_up_options": [
+                            {"id": "detener", "label": "Detener", "recommended": True},
+                            {"id": "insistir", "label": "Insistir"},
+                        ],
+                    },
+                ]
+            },
+        )
+        wrong_recovery = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {
+                "interaction_response": {
+                    "selected_items": ["pausar", "reaccionar"],
+                    "classifications": {"pausar": "plan", "reaccionar": "insistir"},
+                    "chosen_option": "pausar",
+                }
+            },
+            format="json",
+        )
+        self.assertEqual(wrong_recovery.status_code, 400)
+
+        valid = self.client.post(
+            f"/api/courses/lessons/{activity.id}/complete/",
+            {
+                "interaction_response": {
+                    "selected_items": ["pausar", "reaccionar"],
+                    "classifications": {"pausar": "plan", "reaccionar": "detener"},
+                    "chosen_option": "pausar",
+                    "private_story": "No debe almacenarse",
+                }
+            },
+            format="json",
+        )
+        self.assertEqual(valid.status_code, 200)
+        progress = CourseProgress.objects.get(user=self.user, lesson=activity)
+        self.assertEqual(
+            progress.interaction_response,
+            {
+                "selected_items": ["pausar", "reaccionar"],
+                "classifications": {"pausar": "plan", "reaccionar": "detener"},
+                "chosen_option": "pausar",
+            },
         )
 
     def test_matching_puzzle_requires_every_correct_connection(self):

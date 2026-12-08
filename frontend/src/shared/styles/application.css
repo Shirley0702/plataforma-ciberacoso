@@ -538,7 +538,7 @@ small { font-size: var(--type-small); }
 
 @container course-activity (max-width: 560px) {
   .visual-case-grid, .principle-notebook ol, .decision-paths, .reply-tray > div:last-child, .classification-cards, .toolkit-grid, .application-builder-slots, .sequence-pieces { grid-template-columns: 1fr; }
-  .visual-case-check, .sequence-status { align-items: stretch; flex-direction: column; }
+  .visual-case-check, .decision-check, .sequence-status { align-items: stretch; flex-direction: column; }
 }
 
 /* Tablero de decisiones: cada camino contiene su propia escena. */
@@ -546,17 +546,56 @@ small { font-size: var(--type-small); }
 .decision-start { display: flex; align-items: center; gap: .45rem; width: fit-content; margin: 0 auto; padding: .45rem .75rem; border-radius: 999px; background: var(--course-color); color: white; font-size: var(--course-type-label); font-weight: 850; }
 .decision-route-line { width: 72%; height: 2px; margin: 0 auto -.85rem; background: var(--course-border); }
 .decision-paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
-.decision-card { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; align-content: start; gap: .5rem; min-height: 290px; padding: .65rem; border: 1px solid var(--color-border); border-top: 4px solid var(--course-border); border-radius: 14px; background: var(--color-surface); }
+.decision-card { position: relative; display: flex; flex-direction: column; align-content: start; gap: .55rem; min-height: 290px; padding: .7rem; border: 1px solid var(--color-border); border-top: 4px solid var(--course-border); border-radius: 14px; background: var(--color-surface); }
 .decision-card.revealed { border-top-color: var(--course-color); }
+.decision-card.resolved { border-color: var(--course-color); box-shadow: inset 0 0 0 1px var(--course-border); }
+.decision-card.needs-review { border-color: var(--color-panic); }
 .decision-card-number { color: var(--course-accent-text); font-size: .65rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
 .decision-card > .puzzle-piece-image { border: 1px solid var(--course-border); }
 .decision-card h4 { margin: 0; color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; }
-.decision-card > button { align-self: end; display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 38px; border: 1px solid var(--course-border); border-radius: 9px; background: var(--course-soft); color: var(--color-text-main); font-size: var(--course-type-button); font-weight: 800; }
-.decision-consequence { align-self: end; display: grid; grid-template-columns: 21px 1fr; gap: .45rem; padding: .6rem; border-radius: 9px; background: var(--color-surface-subtle); color: var(--course-accent-text); }
+.decision-card > button { align-self: stretch; display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 38px; margin-top: auto; border: 1px solid var(--course-border); border-radius: 9px; background: var(--course-soft); color: var(--color-text-main); font-size: var(--course-type-button); font-weight: 800; }
+.decision-consequence { display: grid; grid-template-columns: 21px 1fr; gap: .45rem; padding: .6rem; border-radius: 9px; background: var(--color-surface-subtle); color: var(--course-accent-text); }
 .decision-consequence p { margin: 0; color: var(--color-text-muted); font-size: var(--course-type-meta); line-height: 1.4; }
 .decision-consequence strong { display: block; color: var(--color-text-main); }
+.decision-recovery { display: grid; gap: .45rem; margin: 0; padding: .6rem; border: 1px solid var(--course-border); border-radius: 10px; background: var(--course-soft); }
+.decision-recovery legend { width: 100%; padding: 0; color: var(--color-text-main); font-size: var(--course-type-meta); font-weight: 850; line-height: 1.35; }
+.decision-recovery > div { display: grid; gap: .4rem; }
+.decision-recovery button { min-height: 44px; padding: .5rem .6rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-label); font-weight: 750; line-height: 1.35; text-align: left; }
+.decision-recovery button:not(:disabled):hover, .decision-recovery button:not(:disabled):focus-visible { border-color: var(--course-color); background: var(--course-soft-strong); }
+.decision-recovery button.selected { border-color: var(--course-color); background: var(--course-soft-strong); box-shadow: inset 3px 0 var(--course-color); }
+.decision-recovery button:disabled { cursor: default; opacity: 1; }
+.decision-learning { display: grid; grid-template-columns: 18px 1fr; gap: .45rem; padding: .55rem .6rem; border-radius: 9px; background: var(--course-soft-strong); color: var(--course-accent-text); }
+.decision-learning p { margin: 0; color: var(--color-text-muted); font-size: var(--course-type-label); line-height: 1.4; }
+.decision-learning strong { display: block; color: var(--color-text-main); }
+.decision-path-review { margin: 0; padding: .55rem .6rem; border-left: 3px solid var(--color-panic); border-radius: 8px; background: var(--color-panic-soft); color: var(--color-panic-label); font-size: var(--course-type-label); line-height: 1.4; }
 .decision-progress { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .75rem; border-radius: 10px; background: var(--color-surface-subtle); color: var(--color-text-muted); font-size: var(--course-type-meta); }
 .decision-progress strong { color: var(--course-accent-text); font-size: var(--course-type-body); }
+.decision-check { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .8rem; border: 1px solid var(--course-border); border-radius: 11px; background: var(--course-soft); color: var(--color-text-muted); font-size: var(--course-type-meta); }
+.decision-check button { min-height: 38px; padding: .45rem .75rem; border: 0; border-radius: 9px; background: var(--course-color); color: white; font-size: var(--course-type-button); font-weight: 850; }
+.decision-check button:disabled { cursor: not-allowed; opacity: .55; }
+.decision-paths.analysis-mode { grid-template-columns: 1fr; }
+.decision-paths.analysis-mode .decision-card { display: grid; grid-template-columns: minmax(210px, .8fr) minmax(210px, 1fr) minmax(260px, 1.15fr); grid-template-rows: auto auto 1fr; min-height: 0; gap: .6rem .75rem; }
+.decision-paths.analysis-mode .decision-card-number { grid-column: 1 / -1; }
+.decision-paths.analysis-mode .puzzle-piece-image { grid-column: 1; grid-row: 2; }
+.decision-paths.analysis-mode .decision-card h4 { grid-column: 1; grid-row: 3; }
+.decision-paths.analysis-mode .decision-consequence { grid-column: 2; grid-row: 2 / 4; align-self: stretch; align-content: start; }
+.decision-paths.analysis-mode .decision-recovery { grid-column: 3; grid-row: 2 / 4; align-self: stretch; align-content: start; }
+.decision-paths.analysis-mode .decision-learning,
+.decision-paths.analysis-mode .decision-path-review { grid-column: 2 / 4; }
+.decision-paths.analysis-mode .decision-card > button { grid-column: 2 / 4; grid-row: 2 / 4; align-self: center; min-height: 44px; }
+
+@container course-activity (max-width: 820px) {
+  .decision-paths.analysis-mode .decision-card { grid-template-columns: minmax(180px, .75fr) 1.25fr; }
+  .decision-paths.analysis-mode .decision-consequence { grid-column: 2; grid-row: 2; }
+  .decision-paths.analysis-mode .decision-recovery { grid-column: 2; grid-row: 3; }
+  .decision-paths.analysis-mode .decision-learning,
+  .decision-paths.analysis-mode .decision-path-review { grid-column: 1 / -1; }
+  .decision-paths.analysis-mode .decision-card > button { grid-column: 2; grid-row: 2 / 4; }
+}
+
+@container course-activity (max-width: 560px) {
+  .decision-paths.analysis-mode .decision-card { display: flex; }
+}
 .decision-final-choice { display: grid; grid-template-columns: minmax(220px, 1fr) auto; align-items: center; gap: .75rem; padding: .85rem; border: 1px solid var(--course-border); border-radius: 13px; background: var(--course-soft); }
 .decision-final-choice > div:first-child { display: grid; gap: .1rem; }
 .decision-final-choice span { color: var(--course-accent-text); font-size: .65rem; font-weight: 850; text-transform: uppercase; }

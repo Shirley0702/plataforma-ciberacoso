@@ -71,14 +71,16 @@ export function InteractionPanel({
         options={config.options ?? []}
         exploredOptionIds={response.selected_items ?? []}
         chosenOptionId={response.chosen_option}
+        recoveryChoices={response.classifications ?? {}}
         completed={lesson.completed}
         feedback={feedback}
         saving={saving}
         prompt={lesson.interaction_prompt}
         visual={visual}
-        onChange={(selectedItems, chosenOption) => onResponseChange({
+        onChange={(selectedItems, chosenOption, classifications) => onResponseChange({
           selected_items: selectedItems,
           chosen_option: chosenOption,
+          classifications,
         })}
         onCompletion={onCompletion}
       />

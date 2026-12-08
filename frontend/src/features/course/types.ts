@@ -22,6 +22,9 @@ export interface InteractionOption {
   label: string
   feedback: string
   recommended?: boolean
+  follow_up_prompt?: string
+  follow_up_options?: InteractionOption[]
+  principle?: string
 }
 
 export interface ApplicationPuzzleSlot {
