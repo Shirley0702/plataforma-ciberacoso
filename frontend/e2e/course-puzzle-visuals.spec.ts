@@ -98,7 +98,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   expect(progressPanelLayout.clippedLabels).toBe(0)
   if (viewport && viewport.width > 1050) {
     expect(progressPanelLayout.position).toBe('fixed')
-    expect(progressPanelLayout.width).toBe(268)
+    expect(progressPanelLayout.width).toBe(252)
     expect(progressPanelLayout.right).toBe(viewport.width)
     expect(progressPanelLayout.bottom).toBe(viewport.height)
 
@@ -122,7 +122,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
     await expect.poll(async () => mainContent.evaluate((element) => {
       const bounds = element.getBoundingClientRect()
       return { left: bounds.left, right: bounds.right }
-    })).toEqual({ left: 78, right: viewport.width - 268 })
+    })).toEqual({ left: 78, right: viewport.width - 252 })
   } else {
     expect(progressPanelLayout.position).toBe('static')
   }
