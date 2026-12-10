@@ -30,12 +30,15 @@ export function ToolkitPuzzle({
 }: ToolkitPuzzleProps) {
   const [checked, setChecked] = useState(false)
   const expectedIds = items.filter((item) => item.recommended).map((item) => item.id)
+  const [lockedItemIds, setLockedItemIds] = useState<string[]>(
+    completed ? items.map((item) => item.id) : [],
+  )
   const visibleSelection = completed ? expectedIds : selectedItemIds
   const solved = visibleSelection.length === expectedIds.length
     && expectedIds.every((itemId) => visibleSelection.includes(itemId))
 
   const toggle = (itemId: string) => {
-    if (completed || saving) return
+    if (completed || saving || lockedItemIds.includes(itemId)) return
     setChecked(false)
     onChange(visibleSelection.includes(itemId)
       ? visibleSelection.filter((currentId) => currentId !== itemId)
@@ -43,6 +46,10 @@ export function ToolkitPuzzle({
   }
 
   const checkToolkit = () => {
+    const correctItemIds = items
+      .filter((item) => visibleSelection.includes(item.id) === Boolean(item.recommended))
+      .map((item) => item.id)
+    setLockedItemIds((current) => [...new Set([...current, ...correctItemIds])])
     setChecked(true)
     if (solved) void onCompletion(true)
   }
@@ -66,12 +73,13 @@ export function ToolkitPuzzle({
       <div className="toolkit-grid">
         {items.map((item, index) => {
           const selected = visibleSelection.includes(item.id)
+          const locked = completed || lockedItemIds.includes(item.id)
           return (
             <button
-              className={`${selected ? 'selected' : ''} ${checked && selected !== Boolean(item.recommended) ? 'needs-review' : ''}`}
+              className={`${selected ? 'selected' : ''} ${locked ? 'is-locked' : ''} ${checked && selected !== Boolean(item.recommended) ? 'needs-review' : ''}`}
               type="button"
               aria-pressed={selected}
-              disabled={completed || saving}
+              disabled={locked || saving}
               onClick={() => toggle(item.id)}
               key={item.id}
             >
@@ -82,13 +90,13 @@ export function ToolkitPuzzle({
               />
               <strong>{item.label}</strong>
               <small>{item.detail}</small>
-              <span className="toolkit-toggle">{selected ? 'En el kit' : 'Agregar'}</span>
+              <span className="toolkit-toggle">{locked ? 'Confirmada' : selected ? 'En el kit' : 'Agregar'}</span>
             </button>
           )
         })}
       </div>
       <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
-      {checked && !solved && <p className="toolkit-feedback" role="alert">El kit necesita ajustes. Retira las acciones que exponen o quitan control y conserva las herramientas protectoras.</p>}
+      {checked && !solved && <p className="toolkit-feedback" role="alert">Las decisiones correctas quedaron confirmadas. Ajusta únicamente las herramientas marcadas.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (
         <p className="puzzle-completed" role="status"><PuzzleIcon name="check" size={16} /> Kit construido</p>

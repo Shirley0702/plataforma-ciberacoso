@@ -31,6 +31,9 @@ export function ClassificationPuzzle({
   onCompletion,
 }: ClassificationPuzzleProps) {
   const [checked, setChecked] = useState(false)
+  const [lockedItemIds, setLockedItemIds] = useState<string[]>(
+    completed ? items.map((item) => item.id) : [],
+  )
   const visibleClassifications = completed
     ? Object.fromEntries(items.map((item) => [item.id, item.category ?? '']))
     : classifications
@@ -38,12 +41,16 @@ export function ClassificationPuzzle({
   const solved = allClassified && items.every((item) => visibleClassifications[item.id] === item.category)
 
   const classify = (itemId: string, categoryId: string) => {
-    if (completed || saving) return
+    if (completed || saving || lockedItemIds.includes(itemId)) return
     setChecked(false)
     onChange({ ...visibleClassifications, [itemId]: categoryId })
   }
 
   const checkBoard = () => {
+    const correctItemIds = items
+      .filter((item) => visibleClassifications[item.id] === item.category)
+      .map((item) => item.id)
+    setLockedItemIds((current) => [...new Set([...current, ...correctItemIds])])
     setChecked(true)
     if (solved) void onCompletion(true)
   }
@@ -67,33 +74,38 @@ export function ClassificationPuzzle({
         ))}
       </div>
       <div className="classification-cards">
-        {items.map((item, index) => (
-          <article className={checked && visibleClassifications[item.id] !== item.category ? 'needs-review' : ''} key={item.id}>
-            <PuzzlePieceImage
-              visual={visual}
-              pieceIndex={index}
-              label={`Ilustración para clasificar: ${item.label}`}
-            />
-            <div><strong>{item.label}</strong><p>{item.detail}</p></div>
-            <div className="classification-actions">
-              {categories.map((category) => (
-                <button
-                  className={visibleClassifications[item.id] === category.id ? 'selected' : ''}
-                  type="button"
-                  aria-pressed={visibleClassifications[item.id] === category.id}
-                  disabled={completed || saving}
-                  onClick={() => classify(item.id, category.id)}
-                  key={category.id}
-                >
-                  {category.label}
-                </button>
-              ))}
-            </div>
-          </article>
-        ))}
+        {items.map((item, index) => {
+          const locked = completed || lockedItemIds.includes(item.id)
+          const needsReview = checked && visibleClassifications[item.id] !== item.category
+          return (
+            <article className={`${locked ? 'is-locked' : ''} ${needsReview ? 'needs-review' : ''}`} key={item.id}>
+              <PuzzlePieceImage
+                visual={visual}
+                pieceIndex={index}
+                label={`Ilustración para clasificar: ${item.label}`}
+              />
+              <div><strong>{item.label}</strong><p>{item.detail}</p></div>
+              {locked && <span className="puzzle-lock-status"><PuzzleIcon name="lock" size={14} /> Clasificación confirmada</span>}
+              <div className="classification-actions">
+                {categories.map((category) => (
+                  <button
+                    className={visibleClassifications[item.id] === category.id ? 'selected' : ''}
+                    type="button"
+                    aria-pressed={visibleClassifications[item.id] === category.id}
+                    disabled={locked || saving}
+                    onClick={() => classify(item.id, category.id)}
+                    key={category.id}
+                  >
+                    {category.label}
+                  </button>
+                ))}
+              </div>
+            </article>
+          )
+        })}
       </div>
       <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
-      {checked && !solved && <p className="classification-feedback" role="alert">Algunas tarjetas están en un grupo que no corresponde. Revisa su función y vuelve a clasificarlas.</p>}
+      {checked && !solved && <p className="classification-feedback" role="alert">Las clasificaciones correctas quedaron confirmadas. Revisa únicamente las tarjetas marcadas.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (
         <p className="puzzle-completed" role="status"><PuzzleIcon name="check" size={16} /> Tablero clasificado</p>
