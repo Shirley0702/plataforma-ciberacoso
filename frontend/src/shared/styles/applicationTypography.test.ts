@@ -32,7 +32,7 @@ describe('escala tipográfica global', () => {
   })
 
   it('acopla el progreso al lado derecho sin recortar los textos', () => {
-    expect(applicationStyles).toContain('--course-progress-dock-width: 268px;')
+    expect(applicationStyles).toContain('--course-progress-dock-width: 252px;')
     expect(applicationStyles).toContain('.course-focus .main-content { margin-right: var(--course-progress-dock-width); margin-left: 78px; }')
     expect(applicationStyles).toContain('.course-focus.course-navigation-active .main-content { margin-right: 0; margin-left: 268px; }')
     expect(applicationStyles).toContain('.course-focus.course-navigation-active .course-progress-panel { visibility: hidden;')

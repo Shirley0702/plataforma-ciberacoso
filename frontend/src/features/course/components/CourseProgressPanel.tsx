@@ -52,7 +52,7 @@ export function CourseProgressPanel({
       <div id="course-progress-detail" className={`course-progress-panel-body ${mobileExpanded ? 'expanded' : 'collapsed'}`}>
         <section className="course-progress-navigation" aria-labelledby="course-units-heading">
           <h2 id="course-units-heading">
-            Ruta personalizada · {units.length} {units.length === 1 ? 'curso' : 'cursos'}
+            Tu ruta · {units.length} {units.length === 1 ? 'curso' : 'cursos'}
           </h2>
           <CourseUnitNavigator
             units={units}
