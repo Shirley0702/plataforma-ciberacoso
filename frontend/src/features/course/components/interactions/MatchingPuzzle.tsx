@@ -30,6 +30,9 @@ export function MatchingPuzzle({
 }: MatchingPuzzleProps) {
   const [selectedClueId, setSelectedClueId] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
+  const [lockedClueIds, setLockedClueIds] = useState<string[]>(
+    completed ? items.map((item) => item.id) : [],
+  )
   const visibleMatches = completed
     ? Object.fromEntries(items.map((item) => [item.id, item.id]))
     : matches
@@ -40,7 +43,16 @@ export function MatchingPuzzle({
   const solved = allConnected && items.every((item) => visibleMatches[item.id] === item.id)
 
   const connectMeaning = (meaningId: string) => {
-    if (!selectedClueId || completed || saving) return
+    const connectedClueId = Object.keys(visibleMatches).find(
+      (clueId) => visibleMatches[clueId] === meaningId,
+    )
+    if (
+      !selectedClueId
+      || completed
+      || saving
+      || lockedClueIds.includes(selectedClueId)
+      || (connectedClueId && lockedClueIds.includes(connectedClueId))
+    ) return
     const nextMatches = Object.fromEntries(
       Object.entries(visibleMatches).filter(([, currentMeaningId]) => currentMeaningId !== meaningId),
     )
@@ -51,6 +63,11 @@ export function MatchingPuzzle({
   }
 
   const checkConnections = () => {
+    const correctClueIds = items
+      .filter((item) => visibleMatches[item.id] === item.id)
+      .map((item) => item.id)
+    setLockedClueIds((current) => [...new Set([...current, ...correctClueIds])])
+    if (selectedClueId && correctClueIds.includes(selectedClueId)) setSelectedClueId(null)
     setChecked(true)
     if (solved) void onCompletion(true)
   }
@@ -87,13 +104,14 @@ export function MatchingPuzzle({
           {items.map((item, index) => {
             const currentMeaning = visibleMatches[item.id]
             const isIncorrect = checked && currentMeaning !== item.id
+            const locked = completed || lockedClueIds.includes(item.id)
             const pairNumber = index + 1
             return (
               <button
-                className={`${selectedClueId === item.id ? 'selected' : ''} ${currentMeaning ? `connected connection-pair-${pairNumber}` : ''} ${isIncorrect ? 'needs-review' : ''}`}
+                className={`${selectedClueId === item.id ? 'selected' : ''} ${currentMeaning ? `connected connection-pair-${pairNumber}` : ''} ${locked ? 'is-locked' : ''} ${isIncorrect ? 'needs-review' : ''}`}
                 type="button"
                 aria-pressed={selectedClueId === item.id}
-                disabled={completed || saving}
+                disabled={locked || saving}
                 onClick={() => {
                   setChecked(false)
                   setSelectedClueId(item.id)
@@ -105,7 +123,7 @@ export function MatchingPuzzle({
                   pieceIndex={index}
                   label={`Ilustración de la señal: ${item.label}`}
                 />
-                <div><strong>{item.label}</strong><small>{currentMeaning ? `Pareja ${pairNumber} creada · pulsa para cambiar` : 'Seleccionar señal'}</small></div>
+                <div><strong>{item.label}</strong><small>{locked ? 'Conexión confirmada' : currentMeaning ? `Pareja ${pairNumber} creada · pulsa para cambiar` : 'Seleccionar señal'}</small></div>
                 {currentMeaning && <span className="connection-pair-marker" aria-label={`Pareja ${pairNumber}`}>{pairNumber}</span>}
               </button>
             )
@@ -121,11 +139,12 @@ export function MatchingPuzzle({
             const connectedClueIndex = items.findIndex((item) => item.id === connectedClueId)
             const pairNumber = connectedClueIndex + 1
             const isIncorrect = checked && connectedClueId && connectedClueId !== meaning.id
+            const locked = Boolean(connectedClueId && lockedClueIds.includes(connectedClueId))
             return (
               <button
-                className={`${connectedClueId ? `filled connection-pair-${pairNumber}` : ''} ${isIncorrect ? 'needs-review' : ''}`}
+                className={`${connectedClueId ? `filled connection-pair-${pairNumber}` : ''} ${locked ? 'is-locked' : ''} ${isIncorrect ? 'needs-review' : ''}`}
                 type="button"
-                disabled={completed || saving || !selectedClueId}
+                disabled={completed || saving || locked || !selectedClueId}
                 onClick={() => connectMeaning(meaning.id)}
                 key={meaning.id}
               >
@@ -142,7 +161,7 @@ export function MatchingPuzzle({
       <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
 
       {checked && !solved && (
-        <p className="matching-feedback" role="alert">Cada número muestra las dos tarjetas que uniste. Revisa las parejas destacadas, selecciona otra vez su señal y elige una explicación diferente.</p>
+        <p className="matching-feedback" role="alert">Las conexiones correctas quedaron confirmadas. Corrige únicamente las parejas destacadas.</p>
       )}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (

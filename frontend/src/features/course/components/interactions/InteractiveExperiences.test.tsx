@@ -239,6 +239,7 @@ describe('actividades interactivas del curso', () => {
           items={[
             { id: 'hecho', label: 'Hecho observable', detail: 'Puede describirse sin adivinar intenciones', visual: 'observe' },
             { id: 'apoyo', label: 'Red de apoyo', detail: 'Puede acompañar', visual: 'support' },
+            { id: 'canal', label: 'Canal de ayuda', detail: 'Ofrece orientación oficial', visual: 'shield' },
           ]}
           matches={matches}
           prompt="Conecta las señales."
@@ -252,14 +253,25 @@ describe('actividades interactivas del curso', () => {
     }
 
     render(<StatefulMatchingPuzzle />)
-    expectPuzzleImages(2)
+    expectPuzzleImages(3)
     await user.click(screen.getByRole('button', { name: /Hecho observable/ }))
     await user.click(screen.getByRole('button', { name: /Puede describirse/ }))
     expect(screen.getAllByLabelText('Pareja 1')).toHaveLength(2)
     await user.click(screen.getByRole('button', { name: /Red de apoyo/ }))
-    await user.click(screen.getByRole('button', { name: /Puede acompañar/ }))
+    await user.click(screen.getByRole('button', { name: /Ofrece orientación oficial/ }))
     expect(screen.getAllByLabelText('Pareja 2')).toHaveLength(2)
-    await user.click(screen.getByRole('button', { name: 'Comprobar 2 conexiones' }))
+    await user.click(screen.getByRole('button', { name: /Canal de ayuda/ }))
+    await user.click(screen.getByRole('button', { name: /Puede acompañar/ }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar 3 conexiones' }))
+    expect(onCompletion).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: /Hecho observable/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Puede describirse/ })).toBeDisabled()
+    expect(screen.getByText('Conexión confirmada')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /Red de apoyo/ }))
+    await user.click(screen.getByRole('button', { name: /Puede acompañar/ }))
+    await user.click(screen.getByRole('button', { name: /Canal de ayuda/ }))
+    await user.click(screen.getByRole('button', { name: /Ofrece orientación oficial/ }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar 3 conexiones' }))
     expect(onCompletion).toHaveBeenCalledWith(true)
   })
 
@@ -293,6 +305,12 @@ describe('actividades interactivas del curso', () => {
     render(<StatefulClassification />)
     expectPuzzleImages(2)
     await user.click(screen.getAllByRole('button', { name: 'Preguntar' })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Preguntar' })[1])
+    await user.click(screen.getByRole('button', { name: 'Comprobar clasificación' }))
+    expect(onCompletion).not.toHaveBeenCalled()
+    expect(screen.getAllByRole('button', { name: 'Preguntar' })[0]).toBeDisabled()
+    expect(screen.getAllByRole('button', { name: 'Decidir' })[0]).toBeDisabled()
+    expect(screen.getByText('Clasificación confirmada')).toBeVisible()
     await user.click(screen.getAllByRole('button', { name: 'Decidir' })[1])
     await user.click(screen.getByRole('button', { name: 'Comprobar clasificación' }))
     expect(onCompletion).toHaveBeenCalledWith(true)
@@ -325,6 +343,11 @@ describe('actividades interactivas del curso', () => {
     render(<StatefulToolkit />)
     expectPuzzleImages(3)
     await user.click(screen.getByRole('button', { name: /Buscar apoyo/ }))
+    await user.click(screen.getByRole('button', { name: /Publicar capturas/ }))
+    await user.click(screen.getByRole('button', { name: 'Comprobar herramientas' }))
+    expect(onCompletion).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: /Buscar apoyo/ })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: /Publicar capturas/ }))
     await user.click(screen.getByRole('button', { name: /Conservar hechos/ }))
     await user.click(screen.getByRole('button', { name: 'Comprobar herramientas' }))
     expect(onCompletion).toHaveBeenCalledWith(true)
