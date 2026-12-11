@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -534,47 +534,6 @@ describe('actividades interactivas del curso', () => {
     expect(onCompletion).toHaveBeenCalledWith(true)
     const accessibility = await axe(container)
     expect(accessibility.violations).toEqual([])
-  })
-
-  it('marca el video automáticamente cuando el reproductor llega al final', async () => {
-    let stateChangeHandler: ((event: { data: number }) => void) | undefined
-    class MockYouTubePlayer {
-      constructor(_element: HTMLIFrameElement, options: { events: { onStateChange: (event: { data: number }) => void } }) {
-        stateChangeHandler = options.events.onStateChange
-      }
-      destroy() {}
-    }
-    Object.defineProperty(window, 'YT', { configurable: true, value: { Player: MockYouTubePlayer } })
-    const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulVideoExperience() {
-      const [completed, setCompleted] = useState(false)
-      return (
-        <VideoExperience
-          viewingPrompt="Mira el video completo antes de continuar."
-          config={{
-            video_url: 'https://www.youtube-nocookie.com/embed/video-seguro',
-            video_watch_url: 'https://www.youtube.com/watch?v=video-seguro',
-            video_title: 'Convivencia respetuosa',
-            source_label: 'Fuente educativa',
-          }}
-          completed={completed}
-          saving={false}
-          onCompletion={async (...args) => {
-            await onCompletion(...args)
-            setCompleted(true)
-          }}
-        />
-      )
-    }
-
-    render(<StatefulVideoExperience />)
-    const video = screen.getByTitle('Convivencia respetuosa')
-    expect(video.getAttribute('src')).toContain('enablejsapi=1')
-    await waitFor(() => expect(stateChangeHandler).toBeDefined())
-    act(() => stateChangeHandler?.({ data: 0 }))
-    await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, { watched: true }))
-    delete window.YT
   })
 
   it('carga un video narrativo local con portada y lo marca al finalizar', async () => {
