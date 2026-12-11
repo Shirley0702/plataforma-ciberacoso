@@ -191,7 +191,15 @@ class CourseCatalogTests(SimpleTestCase):
             "source_country",
         }
         for unit in COURSE_UNITS:
-            self.assertEqual(len(unit["quiz"]), 5)
+            self.assertEqual(len(unit["quiz"]), 10, msg=unit["slug"])
+            self.assertEqual(
+                len({question["text"] for question in unit["quiz"]}),
+                10,
+                msg=unit["slug"],
+            )
+            for question in unit["quiz"]:
+                self.assertEqual(len(question["options"]), 3, msg=question["text"])
+                self.assertIn(question["correct_index"], range(3), msg=question["text"])
             question_sets.append(tuple(question["text"] for question in unit["quiz"]))
             for item in unit["learning_items"]:
                 self.assertTrue(
@@ -231,6 +239,17 @@ class CourseCatalogTests(SimpleTestCase):
 
 
 class CourseContentSynchronizationTests(TestCase):
+    @staticmethod
+    def _seed_catalog():
+        with patch.dict(
+            os.environ,
+            {
+                "DEMO_USER_PASSWORD": "DemoSinPredecir2026!",
+                "DEMO_ADMIN_PASSWORD": "AdminSinPredecir2026!",
+            },
+        ):
+            call_command("seed_initial_data", stdout=StringIO())
+
     def test_seed_invalidates_progress_when_a_learning_activity_changes(self):
         user = get_user_model().objects.create_user(
             "participante-con-avance",
@@ -262,18 +281,36 @@ class CourseContentSynchronizationTests(TestCase):
             verification_code="CURSO-ANTERIOR",
         )
 
-        with patch.dict(
-            os.environ,
-            {
-                "DEMO_USER_PASSWORD": "DemoSinPredecir2026!",
-                "DEMO_ADMIN_PASSWORD": "AdminSinPredecir2026!",
-            },
-        ):
-            call_command("seed_initial_data", stdout=StringIO())
+        self._seed_catalog()
 
         self.assertFalse(CourseProgress.objects.filter(user=user).exists())
         self.assertFalse(ModuleQuizAttempt.objects.filter(user=user).exists())
         self.assertFalse(Certificate.objects.filter(user=user).exists())
+
+    def test_seed_invalidates_attempts_when_the_quiz_bank_changes(self):
+        self._seed_catalog()
+        user = get_user_model().objects.get(username="demo")
+        unit = CourseUnit.objects.get(slug="acoso-vertical")
+        ModuleQuizAttempt.objects.create(
+            user=user,
+            unit=unit,
+            score_percentage=100,
+            passed=True,
+        )
+        Certificate.objects.create(
+            user=user,
+            unit=unit,
+            verification_code="BANCO-ANTERIOR",
+        )
+        question = unit.quiz_questions.filter(active=True).order_by("order").first()
+        question.text = "Pregunta desactualizada"
+        question.save(update_fields=["text"])
+
+        self._seed_catalog()
+
+        self.assertFalse(ModuleQuizAttempt.objects.filter(user=user, unit=unit).exists())
+        self.assertFalse(Certificate.objects.filter(user=user, unit=unit).exists())
+        self.assertEqual(unit.quiz_questions.filter(active=True).count(), 10)
 
 
 class CourseProgressTests(APITestCase):
@@ -327,7 +364,7 @@ class CourseProgressTests(APITestCase):
             },
         )
         self.quiz_questions = []
-        for order in range(1, 6):
+        for order in range(1, 11):
             question = ModuleQuizQuestion.objects.create(
                 unit=self.assigned_unit, text=f"Pregunta {order}", order=order
             )
@@ -841,7 +878,7 @@ class CourseProgressTests(APITestCase):
             answers.append(
                 {
                     "question_id": question.id,
-                    "option_id": correct.id if index < 4 else wrong.id,
+                    "option_id": correct.id if index < 8 else wrong.id,
                 }
             )
         response = self.client.post(
