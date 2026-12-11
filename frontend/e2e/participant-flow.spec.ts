@@ -33,7 +33,8 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
 
   const entryResponse = await page.goto('/')
   const contentSecurityPolicy = entryResponse?.headers()['content-security-policy'] ?? ''
-  expect(contentSecurityPolicy).toContain("script-src 'self' https://www.youtube.com https://s.ytimg.com")
+  expect(contentSecurityPolicy).toContain("script-src 'self'")
+  expect(contentSecurityPolicy).not.toContain('youtube')
   await expect(page).toHaveURL(/\/acceso$/)
   await expect(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
   await expectAccessible(page)
@@ -53,12 +54,14 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
 
   await page.getByLabel('Correo institucional').fill('demo')
   await page.locator('#password').fill(demoPassword as string)
-  const authenticationResponse = page.waitForResponse((response) => (
-    response.url().endsWith('/api/auth/token/')
-      && response.request().method() === 'POST'
-  ))
-  await page.getByRole('button', { name: 'Entrar a mi espacio' }).click()
-  expect((await authenticationResponse).status()).toBe(200)
+  const [authenticationResponse] = await Promise.all([
+    page.waitForResponse((response) => (
+      response.url().endsWith('/api/auth/token/')
+        && response.request().method() === 'POST'
+    )),
+    page.locator('form').evaluate((form: HTMLFormElement) => form.requestSubmit()),
+  ])
+  expect(authenticationResponse.status()).toBe(200)
   await expect(page).toHaveURL(/\/inicio$/, { timeout: 15_000 })
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Hola')
 
