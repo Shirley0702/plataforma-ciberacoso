@@ -186,28 +186,6 @@ def _quiz(text, options, correct_index):
     return {"text": text, "options": options, "correct_index": correct_index}
 
 
-COMMON_QUIZ = (
-    _quiz(
-        "Si actuar directamente puede aumentar el riesgo, ¿qué opción es más segura?",
-        (
-            "Responder de inmediato y sin acompañamiento",
-            "Buscar apoyo y usar un canal seguro",
-            "Eliminar toda la información disponible",
-        ),
-        1,
-    ),
-    _quiz(
-        "¿Cuándo se debe pedir ayuda urgente?",
-        (
-            "Cuando existe peligro inmediato o una amenaza a la integridad",
-            "Solo después de completar todo el curso",
-            "Únicamente cuando muchas personas conocen la situación",
-        ),
-        0,
-    ),
-)
-
-
 COURSE_UNITS = (
     {
         "slug": "acoso-vertical",
@@ -407,7 +385,13 @@ COURSE_UNITS = (
             _quiz("En la historia de Ana, ¿qué distingue la primera tutoría de la segunda?", ("Usa criterios y permite preguntas", "Ocurre dentro de la universidad", "Incluye una calificación"), 0),
             _quiz("Antes de contar detalles en orientación, ¿qué enseña el segundo video?", ("Publicar primero la evidencia", "Preguntar por confidencialidad, registro y opciones", "Solicitar una confrontación inmediata"), 1),
             _quiz("¿Qué secuencia conserva mejor el control de Ana?", ("Responder, publicar y borrar", "Ignorar, confrontar y retirarse", "Recuperar calma, ordenar hechos, conocer el canal y elegir apoyo"), 2),
-            *COMMON_QUIZ,
+            _quiz("Una docente corrige un trabajo con una rúbrica, explica el criterio y permite preguntas. ¿Qué indica esta situación?", ("Existe retroalimentación orientada al aprendizaje", "Toda corrección es una forma de presión", "La rúbrica elimina el derecho a pedir aclaraciones"), 0),
+            _quiz("Un tutor insinúa que hacer preguntas afectará una recomendación. ¿Qué conviene observar primero?", ("Si otras personas también guardan silencio", "La condición, la diferencia de poder y su impacto", "Si el tutor suele hablar con voz fuerte"), 1),
+            _quiz("Una crítica pasa del trabajo a insultos personales frente al grupo. ¿Qué respuesta conserva más opciones?", ("Responder con otro insulto para equilibrar la situación", "Anotar hechos e impacto y buscar una consulta acompañada", "Borrar cualquier registro para olvidar lo ocurrido"), 1),
+            _quiz("Ana tiene una captura que puede servir como evidencia. ¿Cómo debe manejarla?", ("Publicarla para reunir opiniones", "Resguardarla y compartir solo lo necesario por un canal adecuado", "Editar el contenido y enviarlo a todo el curso"), 1),
+            _quiz("Antes de explicar una situación en una oficina de orientación, la confidencialidad no está clara. ¿Qué hace Ana?", ("Pregunta quién accederá a la información y qué opciones tiene", "Cuenta todos los detalles y pregunta después", "Se retira definitivamente sin solicitar información"), 0),
+            _quiz("Durante una reunión Ana siente peligro o teme una represalia inmediata. ¿Cuál es la prioridad?", ("Permanecer hasta obtener una disculpa", "Pausar, salir a un lugar seguro y buscar acompañamiento", "Responder públicamente desde el mismo lugar"), 1),
+            _quiz("Después de conocer varias rutas institucionales, ¿quién decide el siguiente paso de Ana?", ("La persona que la orienta", "El grupo de compañeros", "Ana, con información clara y el apoyo que elija"), 2),
         ),
     },
     {
@@ -608,7 +592,13 @@ COURSE_UNITS = (
             _quiz("¿Qué cuatro elementos usa Mateo para reconocer presión repetida?", ("Popularidad, notas, edad y horario", "Repetición, poder, consentimiento e impacto", "Cantidad de mensajes, lugar y duración"), 1),
             _quiz("¿Cómo comienza el acompañamiento del segundo video?", ("Sin reenviar y acercándose en privado", "Publicando una denuncia", "Interrogando al grupo"), 0),
             _quiz("¿Qué mantiene el control en la persona acompañada?", ("Resolver todo sin consultarle", "Prometer que nadie lo sabrá", "Preguntar qué apoyo desea y respetar su decisión"), 2),
-            *COMMON_QUIZ,
+            _quiz("Un desacuerdo ocurrió una vez y ambas personas pudieron explicar su postura. ¿Qué falta para hablar de presión repetida?", ("Observar repetición, desequilibrio e impacto", "Contar cuántas amistades tiene cada persona", "Esperar a que la discusión sea pública"), 0),
+            _quiz("Un grupo amenaza con excluir a Mateo si no comparte una captura privada. ¿Qué señal es más importante?", ("La hora del mensaje", "El uso de pertenencia y presión para anular su decisión", "La cantidad de palabras del chat"), 1),
+            _quiz("Recibes una captura sobre un compañero. ¿Qué primera acción evita aumentar el daño?", ("No reenviarla y acercarte en privado", "Pedir más capturas para entender", "Publicarla sin nombres"), 0),
+            _quiz("Mateo dice que por ahora solo quiere que alguien lo acompañe. ¿Qué respuesta respeta su control?", ("Reportar sin avisarle porque es más rápido", "Escucharlo, acordar límites y revisar opciones juntos", "Pedirle que confronte al grupo inmediatamente"), 1),
+            _quiz("Una amistad promete guardar secreto absoluto antes de conocer el riesgo. ¿Qué sería más responsable?", ("Explicar con honestidad los límites si existe peligro inmediato", "Mantener la promesa aunque alguien esté en riesgo", "Contarlo al grupo completo para repartir responsabilidad"), 0),
+            _quiz("El chat grupal continúa presionando y Mateo se siente inseguro. ¿Qué plan es más protector?", ("Responder a cada mensaje hasta convencerlos", "Silenciar el chat, conservar evidencia y buscar apoyo elegido", "Eliminar su cuenta y todas las pruebas"), 1),
+            _quiz("Existe una amenaza inmediata contra la integridad de una persona. ¿Qué cambia en la respuesta?", ("Se prioriza ayuda urgente y un lugar seguro", "Se espera a completar todas las actividades", "Se pide permiso al grupo que envió la amenaza"), 0),
         ),
     },
     {
@@ -809,7 +799,13 @@ COURSE_UNITS = (
             _quiz("¿Qué tres preguntas usa Killa antes de compartir?", ("Permiso, audiencia y posibilidad de retirarlo", "Cantidad de reacciones, hora y plataforma", "Calidad, tamaño y formato"), 0),
             _quiz("Al recuperar una cuenta, ¿qué conviene proteger primero?", ("La foto de perfil", "El correo principal usado para recuperar otras cuentas", "La lista pública de contactos"), 1),
             _quiz("¿Qué completa una recuperación segura?", ("Solo cambiar la contraseña", "Pedir la clave a una amistad", "Cerrar sesiones, revisar datos de recuperación y activar un segundo factor"), 2),
-            *COMMON_QUIZ,
+            _quiz("Una fotografía se autorizó para un chat pequeño. ¿Puede reenviarse a otra red?", ("Sí, porque ya fue compartida una vez", "Solo si existe permiso claro para esa nueva audiencia", "Sí, si se oculta la fecha"), 1),
+            _quiz("Una persona retira hoy el permiso para una publicación que aceptó ayer. ¿Qué principio se aplica?", ("El consentimiento es reversible", "La primera decisión no puede cambiar", "La cantidad de reacciones decide"), 0),
+            _quiz("Descubres una copia no autorizada de una imagen. ¿Qué acción recupera control sin difundirla más?", ("Compartir el enlace para pedir ayuda pública", "Detener nuevos envíos, guardar evidencia privada y solicitar retiro", "Borrar todos los mensajes sin conservar información"), 1),
+            _quiz("Llega una alerta con un enlace para cambiar la contraseña. ¿Cómo verificas sin exponerte?", ("Abres el enlace si tiene el logotipo correcto", "Entras desde la aplicación o dirección oficial conocida", "Respondes con tu código para confirmar identidad"), 1),
+            _quiz("Tras cambiar la clave, aparece una sesión que no reconoces. ¿Qué haces?", ("La dejas abierta para observarla", "Cierras sesiones desconocidas y revisas recuperación y segundo factor", "Cambias únicamente el nombre visible"), 1),
+            _quiz("Necesitas pedir soporte por una cuenta comprometida. ¿Qué información no debes enviar?", ("La fecha aproximada del incidente", "Contraseñas y códigos de verificación", "El nombre del servicio afectado"), 1),
+            _quiz("Una amenaza digital indica peligro inmediato fuera de línea. ¿Cuál es la prioridad?", ("Responder desde la cuenta afectada", "Buscar un lugar seguro y ayuda urgente", "Esperar a recuperar todas las cuentas"), 1),
         ),
     },
     {
@@ -1010,7 +1006,13 @@ COURSE_UNITS = (
             _quiz("¿Qué enseña el primer video sobre igualdad y acceso?", ("Dar exactamente lo mismo siempre es suficiente", "Apoyos distintos pueden ser necesarios para garantizar el mismo derecho", "La accesibilidad depende solo de quien la necesita"), 1),
             _quiz("¿Cómo se apoya sin quitar protagonismo?", ("Preguntando en privado qué desea y respetando su decisión", "Contando su historia para convencer al grupo", "Reportando siempre sin consultar"), 0),
             _quiz("¿Qué intervención devuelve participación sin revelar información?", ("Todos ustedes son malas personas", "Sam no había terminado; escuchemos su propuesta", "Yo explicaré la identidad de Sam"), 1),
-            *COMMON_QUIZ,
+            _quiz("Una actividad ofrece el mismo material, pero una estudiante no puede acceder a su formato. ¿Qué muestra esto?", ("La igualdad formal no garantiza participación real", "La estudiante debe resolverlo sola", "Cambiar el formato da una ventaja injusta"), 0),
+            _quiz("Alguien supone capacidades o intereses por la identidad de Sam. ¿Qué criterio ayuda a reconocer el problema?", ("La suposición reemplaza la voz y decisión de la persona", "La intención siempre elimina el impacto", "Solo importa si el comentario fue escrito"), 0),
+            _quiz("Un compañero quiere apoyar a Sam y conoce información sensible. ¿Qué debe hacer antes de compartirla?", ("Preguntar en privado qué puede decirse y a quién", "Contarla para que el grupo comprenda", "Publicarla sin usar el nombre"), 0),
+            _quiz("Durante un trabajo grupal interrumpen varias veces a Sam. ¿Qué intervención es concreta y respetuosa?", ("Sam no había terminado; escuchemos su propuesta", "Ustedes siempre discriminan a todo el mundo", "Yo hablaré por Sam desde ahora"), 0),
+            _quiz("Sam pide que no se presente una queja todavía. No existe peligro inmediato. ¿Qué apoyo conserva su protagonismo?", ("Explorar opciones y respetar su ritmo", "Presentar la queja en secreto", "Contar el caso al curso para obtener respaldo"), 0),
+            _quiz("Una publicación revela un dato sensible sin permiso. ¿Qué reparación es adecuada?", ("Retirarla, detener nuevas copias y consultar cómo reparar", "Cambiar el título y mantenerla", "Pedir a Sam que explique públicamente el dato"), 0),
+            _quiz("Una exclusión incluye una amenaza inmediata contra Sam. ¿Qué debe priorizarse?", ("Debatir la intención de quien amenaza", "Seguridad, ayuda urgente y acompañamiento elegido", "Esperar a reunir comentarios del grupo"), 1),
         ),
     },
     {
@@ -1211,7 +1213,13 @@ COURSE_UNITS = (
             _quiz("¿Qué cuatro elementos forman la revisión rápida de un mensaje?", ("Color, longitud, saludo y firma", "Remitente, urgencia, enlace y solicitud", "Fecha, tamaño, idioma y archivo"), 1),
             _quiz("¿Qué evita que una filtración abra varias cuentas?", ("Usar claves únicas guardadas en un gestor confiable", "Cambiar una letra de la misma clave", "Guardar la clave en un chat"), 0),
             _quiz("¿Qué debe hacerse con una solicitud de segundo factor no iniciada?", ("Aceptarla para detener avisos", "Compartir el código con soporte", "Rechazarla y revisar la cuenta desde el canal oficial"), 2),
-            *COMMON_QUIZ,
+            _quiz("Un mensaje crea urgencia y pide iniciar sesión desde un enlace acortado. ¿Qué señal exige detenerse?", ("La combinación de urgencia, enlace oculto y solicitud de acceso", "Que el mensaje tenga una firma", "Que llegue durante una clase"), 0),
+            _quiz("El remitente parece conocido, pero una letra del dominio cambió. ¿Cómo verificas?", ("Respondes al mismo mensaje", "Contactas por un canal habitual e independiente", "Abres el archivo para confirmar el logotipo"), 1),
+            _quiz("Recibes un archivo inesperado de una cuenta conocida. ¿Qué decisión reduce el riesgo?", ("Abrirlo sin conexión", "Confirmar por otro canal antes de descargar", "Reenviarlo a una amistad para probar"), 1),
+            _quiz("¿Dónde conviene guardar los códigos de recuperación del segundo factor?", ("En una copia separada y protegida", "En el mismo chat donde está la contraseña", "En una publicación privada de una red social"), 0),
+            _quiz("Una aplicación antigua conserva acceso a tu cuenta. ¿Qué rutina permite detectarlo?", ("Revisar periódicamente sesiones y permisos", "Cambiar la foto de perfil cada mes", "Cerrar solo la ventana del navegador"), 0),
+            _quiz("Hiciste clic en un enlace sospechoso, pero aún controlas la cuenta. ¿Qué haces primero?", ("Ocultas lo ocurrido y esperas", "Entras desde un dispositivo confiable, cambias la clave y revisas sesiones", "Respondes al mensaje para pedir que borren tus datos"), 1),
+            _quiz("Un mensaje amenaza con consecuencias inmediatas si no compartes un código. ¿Qué respuesta aplica la rutina preventiva?", ("Pausar, no compartir el código y verificar por el canal oficial", "Enviar el código y cambiarlo después", "Publicar la amenaza con el código oculto"), 0),
         ),
     },
 )

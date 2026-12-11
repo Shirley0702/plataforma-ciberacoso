@@ -127,6 +127,35 @@ class SeedInitialDataCommand(BaseCommand):
         )
         for unit_data in COURSE_UNITS:
             unit = units_by_slug[unit_data["slug"]]
+            current_signature = tuple(
+                (
+                    question.order,
+                    question.text,
+                    tuple(
+                        (option.order, option.label, option.is_correct)
+                        for option in question.options.all().order_by("order")
+                    ),
+                )
+                for question in unit.quiz_questions.filter(active=True)
+                .prefetch_related("options")
+                .order_by("order")
+            )
+            expected_signature = tuple(
+                (
+                    question_order,
+                    item["text"],
+                    tuple(
+                        (
+                            option_order,
+                            label,
+                            option_order - 1 == item["correct_index"],
+                        )
+                        for option_order, label in enumerate(item["options"], start=1)
+                    ),
+                )
+                for question_order, item in enumerate(unit_data["quiz"], start=1)
+            )
+            quiz_changed = current_signature != expected_signature
             kept_question_ids = []
             for question_order, item in enumerate(unit_data["quiz"], start=1):
                 question, _ = ModuleQuizQuestion.objects.update_or_create(
@@ -148,6 +177,9 @@ class SeedInitialDataCommand(BaseCommand):
                     kept_option_ids.append(option.id)
                 question.options.exclude(id__in=kept_option_ids).delete()
             unit.quiz_questions.exclude(id__in=kept_question_ids).update(active=False)
+            if quiz_changed:
+                ModuleQuizAttempt.objects.filter(unit=unit).delete()
+                Certificate.objects.filter(unit=unit).delete()
 
     def _seed_questions(self):
         units = {unit.slug: unit for unit in CourseUnit.objects.filter(active=True)}
