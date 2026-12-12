@@ -184,7 +184,6 @@ class CourseCatalogTests(SimpleTestCase):
             "completion_feedback",
             "privacy_note",
             "video_url",
-            "video_watch_url",
             "poster_url",
             "video_title",
             "source_label",
@@ -733,7 +732,7 @@ class CourseProgressTests(APITestCase):
             interaction_type=Lesson.InteractionType.VIDEO,
             order=2,
             interaction_config={
-                "video_url": "https://www.youtube-nocookie.com/embed/example",
+                "video_url": "/assets/course-videos/narrative/videos/example.mp4",
             },
         )
         invalid = self.client.post(f"/api/courses/lessons/{video.id}/complete/")
