@@ -105,11 +105,9 @@ En Windows también puede validarse toda la línea base desde la raíz:
 .\verify-baseline.ps1
 ```
 
-La automatización de GitHub ejecuta pruebas backend, frontend, accesibilidad y el recorrido completo con Playwright. Después comprueba un respaldo/restauración de PostgreSQL. Si todo pasa en `main`, publica imágenes inmutables del backend y frontend en GitHub Container Registry. El procedimiento de salud, monitoreo, respaldo y entorno de pruebas está en `docs/operacion_y_recuperacion.md`.
+La automatización de GitHub ejecuta pruebas backend, frontend, accesibilidad y el recorrido completo con Playwright. Después comprueba un respaldo/restauración de PostgreSQL. Si todo pasa en `main`, publica imágenes inmutables del backend y frontend en GitHub Container Registry.
 
 Los resultados del clasificador de revisión de texto (comparación de algoritmos, métricas de prueba y matriz de confusión) están en `docs/resultados_clasificador.md`.
-
-La organización de carpetas y la responsabilidad de cada archivo están explicadas en `docs/estructura_proyecto.md`. La evidencia y los riesgos de la primera semana están en `docs/linea_base_inicial.md`; la relación entre requisitos y sprints está en `docs/matriz_trazabilidad.md`.
 
 ## API principal
 
@@ -139,7 +137,7 @@ La organización de carpetas y la responsabilidad de cada archivo están explica
 plataforma-ciberacoso/
 |-- frontend/              # React organizado por funcionalidades
 |-- backend/               # Django REST organizado por dominios y servicios
-|-- docs/                  # Alcance, requisitos y diagramas
+|-- docs/                  # Documentación técnica
 |-- docker-compose.yml
 |-- .env.example
 `-- README.md
@@ -153,4 +151,4 @@ plataforma-ciberacoso/
 - CORS y hosts permitidos se configuran por entorno.
 - Los resultados de las evaluaciones siempre muestran una advertencia de uso orientativo.
 
-Consulta `docs/` para el alcance, requisitos, navegación y modelo de datos.
+Consulta `docs/` para la documentación técnica del proyecto.
