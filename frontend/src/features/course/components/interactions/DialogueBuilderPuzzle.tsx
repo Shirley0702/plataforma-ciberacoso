@@ -121,7 +121,6 @@ export function DialogueBuilderPuzzle({
             })}
           </div>
         </section>
-        <details className="puzzle-video-cue"><summary><PuzzleIcon name="play" size={16} /> Recordar la idea del video</summary><p>{visual.videoCue}</p></details>
       </div>
 
       {exploredAll && selectedOption && !selectedOption.recommended && !completed && (

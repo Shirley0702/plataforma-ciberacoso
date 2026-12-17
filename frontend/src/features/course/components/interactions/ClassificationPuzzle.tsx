@@ -104,7 +104,6 @@ export function ClassificationPuzzle({
           )
         })}
       </div>
-      <details className="puzzle-video-cue"><summary><PuzzleIcon name="play" size={16} /> Recordar la idea del video</summary><p>{visual.videoCue}</p></details>
       {checked && !solved && <p className="classification-feedback" role="alert">Las clasificaciones correctas quedaron confirmadas. Revisa únicamente las tarjetas marcadas.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (

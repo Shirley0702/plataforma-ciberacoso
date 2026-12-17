@@ -78,7 +78,6 @@ export function ApplicationBuilderPuzzle({
       <header className="application-builder-intro">
         <span className="application-builder-icon"><PuzzleIcon name="puzzle" size={24} /></span>
         <div>
-          <span>Reto de aplicación</span>
           <strong>Construye una respuesta para un caso nuevo</strong>
           <p>{prompt}</p>
         </div>

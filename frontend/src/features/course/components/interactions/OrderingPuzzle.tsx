@@ -159,7 +159,7 @@ export function OrderingPuzzle({
 
       {!completed && loosePieces.length > 0 && (
         <section className="jigsaw-tray route-tray" aria-label="Acciones por ubicar">
-          <h4><PuzzleIcon name="mosaic" size={18} /> Acciones por ubicar</h4>
+          <h4><PuzzleIcon name="mosaic" size={18} /> Acciones por ubicar <small>Arrástralas o púlsalas y luego pulsa su paso</small></h4>
           <div>
             {loosePieces.map((piece) => (
               <button
@@ -180,7 +180,6 @@ export function OrderingPuzzle({
         </section>
       )}
 
-      <details className="puzzle-video-cue"><summary><PuzzleIcon name="play" size={16} /> Recordar la idea del video</summary><p>{visual.videoCue}</p></details>
 
       {!completed && message && (
         <p className={message.tone === 'error' ? 'ordering-feedback' : 'puzzle-live-note'} role="status">{message.text}</p>

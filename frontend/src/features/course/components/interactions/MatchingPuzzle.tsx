@@ -159,7 +159,7 @@ export function MatchingPuzzle({
 
       {!completed && loosePieces.length > 0 && (
         <section className="jigsaw-tray" aria-label="Bandeja de piezas">
-          <h4><PuzzleIcon name="mosaic" size={18} /> Piezas sueltas</h4>
+          <h4><PuzzleIcon name="mosaic" size={18} /> Piezas sueltas <small>Arrástralas o púlsalas y luego pulsa su hueco</small></h4>
           <div>
             {loosePieces.map((piece) => {
               const props = drag.pieceProps(piece.id)
@@ -179,7 +179,6 @@ export function MatchingPuzzle({
         </section>
       )}
 
-      <details className="puzzle-video-cue"><summary><PuzzleIcon name="play" size={16} /> Recordar la idea del video</summary><p>{visual.videoCue}</p></details>
 
       {!completed && message && (
         <p className={message.tone === 'error' ? 'matching-feedback' : 'puzzle-live-note'} role="status">{message.text}</p>

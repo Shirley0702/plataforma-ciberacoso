@@ -57,10 +57,6 @@ export function LearningActivity({
       {lesson.interaction_type !== 'video' && (
         <section className="learning-concept" aria-labelledby={`concept-${lesson.id}`}>
           <h3 id={`concept-${lesson.id}`}>{lesson.summary}</h3>
-          <details>
-            <summary>Ver el contexto</summary>
-            <p className="activity-content">{lesson.content}</p>
-          </details>
         </section>
       )}
       <section className="interactive-activity" aria-label={INTERACTION_LABELS[lesson.interaction_type]}>
