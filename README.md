@@ -106,6 +106,8 @@ En Windows también puede validarse toda la línea base desde la raíz:
 
 La automatización de GitHub ejecuta pruebas backend, frontend, accesibilidad y el recorrido completo con Playwright. Después comprueba un respaldo/restauración de PostgreSQL. Si todo pasa en `main`, publica imágenes inmutables del backend y frontend en GitHub Container Registry. El procedimiento de salud, monitoreo, respaldo y entorno de pruebas está en `docs/operacion_y_recuperacion.md`.
 
+Los resultados del clasificador de revisión de texto (comparación de algoritmos, métricas de prueba y matriz de confusión) están en `docs/resultados_clasificador.md`.
+
 La organización de carpetas y la responsabilidad de cada archivo están explicadas en `docs/estructura_proyecto.md`. La evidencia y los riesgos de la primera semana están en `docs/linea_base_inicial.md`; la relación entre requisitos y sprints está en `docs/matriz_trazabilidad.md`.
 
 ## API principal
