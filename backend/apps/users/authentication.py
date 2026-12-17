@@ -3,6 +3,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.serializers import (
     TokenRefreshSerializer,
 )
@@ -38,6 +39,8 @@ class ParticipantTokenSerializer(serializers.Serializer):
 
 class ParticipantTokenView(TokenObtainPairView):
     serializer_class = ParticipantTokenSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
 
 
 class ParticipantTokenRefreshSerializer(TokenRefreshSerializer):
@@ -57,3 +60,5 @@ class ParticipantTokenRefreshSerializer(TokenRefreshSerializer):
 
 class ParticipantTokenRefreshView(TokenRefreshView):
     serializer_class = ParticipantTokenRefreshSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "token_refresh"

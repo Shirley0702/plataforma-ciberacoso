@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.users.permissions import IsLearningParticipant
@@ -114,6 +115,8 @@ class CertificateDownloadView(APIView):
 
 class CertificateVerifyView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "certificate_verification"
 
     def get(self, request, code):
         certificate = get_object_or_404(
