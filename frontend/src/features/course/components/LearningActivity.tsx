@@ -56,15 +56,15 @@ export function LearningActivity({
       <h2>{lesson.title}</h2>
       {lesson.interaction_type !== 'video' && (
         <section className="learning-concept" aria-labelledby={`concept-${lesson.id}`}>
-          <span className="learning-phase">Idea clave</span>
           <h3 id={`concept-${lesson.id}`}>{lesson.summary}</h3>
-          <p className="activity-content">{lesson.content}</p>
+          <details>
+            <summary>Ver el contexto</summary>
+            <p className="activity-content">{lesson.content}</p>
+          </details>
         </section>
       )}
       <section className="interactive-activity" aria-label={INTERACTION_LABELS[lesson.interaction_type]}>
-        <span className="learning-phase">
-          {lesson.interaction_type === 'video' ? 'Observa' : 'Actividad interactiva'}
-        </span>
+        {lesson.interaction_type === 'video' && <span className="learning-phase">Observa</span>}
         <InteractionPanel
           lesson={lesson}
           unitSlug={unitSlug}

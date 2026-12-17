@@ -179,7 +179,7 @@ export function MatchingPuzzle({
         </section>
       )}
 
-      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
+      <details className="puzzle-video-cue"><summary><PuzzleIcon name="play" size={16} /> Recordar la idea del video</summary><p>{visual.videoCue}</p></details>
 
       {!completed && message && (
         <p className={message.tone === 'error' ? 'matching-feedback' : 'puzzle-live-note'} role="status">{message.text}</p>
