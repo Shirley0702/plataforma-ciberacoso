@@ -1,21 +1,57 @@
 """Validación, calificación y certificación del cuestionario final."""
 
+import math
 import secrets
+from datetime import timedelta
 
+from django.conf import settings
 from django.db import transaction
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from django.utils import timezone
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 
 from ..models import (
     Certificate,
     CourseProgress,
     Lesson,
     ModuleQuizAttempt,
-    ModuleQuizOption,
     ModuleQuizQuestion,
 )
 
 
 PASSING_SCORE_PERCENT = 80
+
+
+class QuizRetryLimited(APIException):
+    status_code = 429
+    default_detail = "Alcanzaste el número de intentos permitidos. Repasa el contenido e inténtalo más tarde."
+    default_code = "quiz_retry_limited"
+
+
+def _require_retry_available(user, unit):
+    """Evita aprobar por ensayo y error limitando los intentos fallidos recientes."""
+    max_failed = settings.COURSE_QUIZ_MAX_FAILED_ATTEMPTS
+    if max_failed <= 0:
+        return
+    window = timedelta(minutes=settings.COURSE_QUIZ_RETRY_MINUTES)
+    now = timezone.now()
+    recent_failures = list(
+        ModuleQuizAttempt.objects.filter(
+            user=user,
+            unit=unit,
+            passed=False,
+            created_at__gt=now - window,
+        )
+        .order_by("-created_at")
+        .values_list("created_at", flat=True)[:max_failed]
+    )
+    if len(recent_failures) < max_failed:
+        return
+    available_at = recent_failures[-1] + window
+    minutes = max(1, math.ceil((available_at - now).total_seconds() / 60))
+    raise QuizRetryLimited(
+        f"Alcanzaste {max_failed} intentos sin aprobar. Repasa las actividades "
+        f"y vuelve a intentarlo en {minutes} minuto{'s' if minutes != 1 else ''}."
+    )
 
 
 def _validate_answer_map(raw_answers, questions):
@@ -47,9 +83,8 @@ def _validate_answer_map(raw_answers, questions):
 def _calculate_score(questions, answer_map):
     correct_count = 0
     for question in questions:
-        option = ModuleQuizOption.objects.filter(
-            id=answer_map[question.id], question=question
-        ).first()
+        options_by_id = {option.id: option for option in question.options.all()}
+        option = options_by_id.get(answer_map[question.id])
         if option is None:
             raise ValidationError(
                 {"answers": ["Una opción seleccionada no pertenece a su pregunta."]}
@@ -76,6 +111,7 @@ def submit_module_quiz(user, unit, raw_answers):
             "Completa todos los microcontenidos y la actividad antes del cuestionario."
         )
 
+    _require_retry_available(user, unit)
     questions = list(
         ModuleQuizQuestion.objects.filter(unit=unit, active=True).prefetch_related(
             "options"

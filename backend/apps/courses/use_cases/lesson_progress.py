@@ -1,6 +1,7 @@
 """Reglas para completar actividades interactivas de una ruta asignada."""
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import APIException, ValidationError
 
@@ -11,6 +12,25 @@ class CertifiedCourseConflict(APIException):
     status_code = 409
     default_detail = "La ruta certificada ya no puede marcarse como pendiente."
     default_code = "certified_course_conflict"
+
+
+class PreviousLessonPending(APIException):
+    status_code = 409
+    default_detail = "Completa primero la actividad anterior de esta unidad."
+    default_code = "previous_lesson_pending"
+
+
+def _require_previous_lessons_completed(user, lesson):
+    """Aplica en el servidor el recorrido secuencial que muestra la interfaz."""
+    previous_lessons = Lesson.objects.filter(unit=lesson.unit).filter(
+        Q(order__lt=lesson.order) | Q(order=lesson.order, id__lt=lesson.id)
+    )
+    pending = previous_lessons.exclude(
+        progress__user=user,
+        progress__completed=True,
+    )
+    if pending.exists():
+        raise PreviousLessonPending()
 
 
 def _configured_ids(lesson, key):
@@ -314,6 +334,8 @@ def _validated_interaction(lesson, response):
 def update_lesson_progress(user, lesson, completed, interaction_response=None):
     if Certificate.objects.filter(user=user, unit=lesson.unit).exists() and not completed:
         raise CertifiedCourseConflict()
+    if completed:
+        _require_previous_lessons_completed(user, lesson)
 
     stored_response, feedback = (
         _validated_interaction(lesson, interaction_response) if completed else ({}, "")
