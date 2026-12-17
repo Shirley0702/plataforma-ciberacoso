@@ -21,6 +21,8 @@ services:
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
       APP_VERSION: ${APP_VERSION:-1.0.0}
       CORS_ALLOWED_ORIGINS: http://localhost:8080
+      LOGIN_THROTTLE_RATE: ${LOGIN_THROTTLE_RATE:-10/minute}
+      DRF_NUM_PROXIES: ${DRF_NUM_PROXIES:-1}
       DATABASE_ENGINE: postgresql
       POSTGRES_DB: ${POSTGRES_DB:-cibersegura}
       POSTGRES_USER: ${POSTGRES_USER:-cibersegura}

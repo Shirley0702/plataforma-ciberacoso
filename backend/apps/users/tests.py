@@ -354,6 +354,34 @@ class RoleAccessTests(APITestCase):
         self.assertIn("confirm_password", mismatch.data)
 
 
+class LoginThrottlingTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        User.objects.create_user(username="demo", password="DemoSegura2026!")
+
+    def _attempt_login(self, forwarded_for):
+        return self.client.post(
+            reverse("token_obtain_pair"),
+            {"identifier": "demo", "password": "Clave-Incorrecta-1234!"},
+            format="json",
+            HTTP_X_FORWARDED_FOR=forwarded_for,
+        )
+
+    def test_login_is_rate_limited_per_client(self):
+        for _ in range(10):
+            response = self._attempt_login("203.0.113.7")
+            self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        response = self._attempt_login("203.0.113.7")
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+    def test_spoofed_forwarded_header_does_not_bypass_the_limit(self):
+        # nginx añade la IP real al final; el valor enviado por el cliente queda delante.
+        for attempt in range(10):
+            self._attempt_login(f"198.51.100.{attempt}, 203.0.113.7")
+        response = self._attempt_login("198.51.100.250, 203.0.113.7")
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+
 class AccountSynchronizationTests(APITestCase):
     def test_seed_preserves_registered_users_and_synchronizes_initial_roles(self):
         User.objects.create_user("participante-existente", password="Temporal2026!")
