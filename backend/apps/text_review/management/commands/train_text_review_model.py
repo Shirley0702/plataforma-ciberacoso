@@ -7,7 +7,7 @@ class Command(BaseCommand):
     help = "Entrena, compara y guarda los modelos de clasificación textual."
 
     def handle(self, *args, **options):
-        artifact = train_and_save_classifier()
+        artifact = train_and_save_classifier(write_report=True)
         metrics = artifact["test_metrics"]
         self.stdout.write(
             self.style.SUCCESS(
