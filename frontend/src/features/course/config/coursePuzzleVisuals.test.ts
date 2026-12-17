@@ -39,12 +39,13 @@ describe('recursos visuales de los puzzles', () => {
     expect(new Set(sources)).toHaveLength(10)
   })
 
-  it('muestra la pista del video que corresponde a cada bloque de actividades', () => {
-    const conceptCue = getCoursePuzzleVisual('acoso-tecnologico', 'decision').videoCue
-    const responseCue = getCoursePuzzleVisual('acoso-tecnologico', 'matching').videoCue
+  it('muestra en cada módulo la pista de su propio video', () => {
+    const moduleOneCues = (['guided', 'decision', 'matching', 'practice'] as const)
+      .map((kind) => getCoursePuzzleVisual('acoso-tecnologico', kind).videoCue)
+    const moduleTwoCues = (['classification', 'toolkit', 'completion', 'safety_plan'] as const)
+      .map((kind) => getCoursePuzzleVisual('acoso-tecnologico', kind).videoCue)
 
-    expect(conceptCue).toContain('permiso claro')
-    expect(responseCue).toContain('protege el correo')
-    expect(conceptCue).not.toBe(responseCue)
+    expect(moduleOneCues.every((cue) => cue.includes('permiso claro'))).toBe(true)
+    expect(moduleTwoCues.every((cue) => cue.includes('protege el correo'))).toBe(true)
   })
 })
