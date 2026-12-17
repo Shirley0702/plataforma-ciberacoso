@@ -17,6 +17,7 @@ Flujo educativo obligatorio: **Registro/Login → Verificación del correo → E
 - Curso secuencial que presenta una unidad y una experiencia a la vez, retrae el menú lateral en escritorio y registra el progreso en todas las unidades recomendadas.
 - Ruta dinámica con siete experiencias por unidad: dos videos educativos ecuatorianos separados por actividades, exploración guiada, decisión con consecuencias, lista de señales observables, práctica de respuesta y plan personal seguro; cada unidad tiene un cuestionario propio.
 - Certificado individual al obtener al menos 80 %, descargable en PDF y verificable mediante código público.
+- Reglas aplicadas también en el servidor: actividades en orden, máximo de tres intentos fallidos del cuestionario cada 30 minutos y límite de intentos de inicio de sesión.
 - Interfaz responsiva, navegación por teclado, etiquetas accesibles y mensajes claros.
 - Encuesta versionada de usabilidad, claridad, utilidad, satisfacción y accesibilidad.
 - Salud de aplicación y base de datos, registros JSON sin contenido sensible y respaldos verificables.
@@ -105,6 +106,8 @@ En Windows también puede validarse toda la línea base desde la raíz:
 ```
 
 La automatización de GitHub ejecuta pruebas backend, frontend, accesibilidad y el recorrido completo con Playwright. Después comprueba un respaldo/restauración de PostgreSQL. Si todo pasa en `main`, publica imágenes inmutables del backend y frontend en GitHub Container Registry. El procedimiento de salud, monitoreo, respaldo y entorno de pruebas está en `docs/operacion_y_recuperacion.md`.
+
+Los resultados del clasificador de revisión de texto (comparación de algoritmos, métricas de prueba y matriz de confusión) están en `docs/resultados_clasificador.md`.
 
 La organización de carpetas y la responsabilidad de cada archivo están explicadas en `docs/estructura_proyecto.md`. La evidencia y los riesgos de la primera semana están en `docs/linea_base_inicial.md`; la relación entre requisitos y sprints está en `docs/matriz_trazabilidad.md`.
 

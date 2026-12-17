@@ -42,6 +42,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "config.observability.RequestMetricsMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -121,6 +122,12 @@ SECURE_HSTS_PRELOAD = os.getenv(
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 STATIC_URL = "static/"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -149,7 +156,13 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 10,
+    # Número de proxies confiables delante de Django (nginx). Permite identificar
+    # al cliente por la última IP de X-Forwarded-For sin aceptar valores falsificados.
+    "NUM_PROXIES": int(os.getenv("DRF_NUM_PROXIES", "1")),
     "DEFAULT_THROTTLE_RATES": {
+        "login": os.getenv("LOGIN_THROTTLE_RATE", "10/minute"),
+        "token_refresh": "30/minute",
+        "certificate_verification": "60/minute",
         "registration": "5/hour",
         "email_verification": "10/minute",
         "email_verification_resend": "3/hour",
@@ -186,6 +199,10 @@ EMAIL_VERIFICATION_MAX_ATTEMPTS = int(
 EMAIL_VERIFICATION_RESEND_SECONDS = int(
     os.getenv("EMAIL_VERIFICATION_RESEND_SECONDS", "60")
 )
+COURSE_QUIZ_MAX_FAILED_ATTEMPTS = int(
+    os.getenv("COURSE_QUIZ_MAX_FAILED_ATTEMPTS", "3")
+)
+COURSE_QUIZ_RETRY_MINUTES = int(os.getenv("COURSE_QUIZ_RETRY_MINUTES", "30"))
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),

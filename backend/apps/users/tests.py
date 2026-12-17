@@ -468,3 +468,57 @@ class ParticipantAccountTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Clave-Nueva-5274!"))
+
+    def test_password_change_closes_other_sessions(self):
+        old_refresh = str(RefreshToken.for_user(self.user))
+        response = self.client.post(
+            reverse("password_change"),
+            {
+                "current_password": "Clave-Actual-9842!",
+                "new_password": "Clave-Nueva-5274!",
+                "confirm_password": "Clave-Nueva-5274!",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("refresh", response.data)
+
+        self.client.force_authenticate(user=None)
+        old_session = self.client.post(
+            reverse("token_refresh"), {"refresh": old_refresh}, format="json"
+        )
+        self.assertEqual(old_session.status_code, status.HTTP_401_UNAUTHORIZED)
+        new_session = self.client.post(
+            reverse("token_refresh"),
+            {"refresh": response.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(new_session.status_code, status.HTTP_200_OK)
+
+
+class LoginThrottlingTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        User.objects.create_user(username="demo", password="DemoSegura2026!")
+
+    def _attempt_login(self, forwarded_for):
+        return self.client.post(
+            reverse("token_obtain_pair"),
+            {"identifier": "demo", "password": "Clave-Incorrecta-1234!"},
+            format="json",
+            HTTP_X_FORWARDED_FOR=forwarded_for,
+        )
+
+    def test_login_is_rate_limited_per_client(self):
+        for _ in range(10):
+            response = self._attempt_login("203.0.113.7")
+            self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        response = self._attempt_login("203.0.113.7")
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+    def test_spoofed_forwarded_header_does_not_bypass_the_limit(self):
+        # nginx añade la IP real al final; el valor enviado por el cliente queda delante.
+        for attempt in range(10):
+            self._attempt_login(f"198.51.100.{attempt}, 203.0.113.7")
+        response = self._attempt_login("198.51.100.250, 203.0.113.7")
+        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
