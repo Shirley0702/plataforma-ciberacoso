@@ -51,9 +51,14 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await page.getByRole('link', { name: 'Cambiar correo' }).click()
   await page.getByRole('link', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL(/\/acceso$/)
+  // React Router cambia la URL antes de reemplazar la pantalla de registro; se espera al
+  // formulario de acceso para no escribir en el de registro, que también tiene «Correo institucional».
+  await expect(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toHaveCount(0)
 
   await page.getByLabel('Correo institucional').fill('demo')
   await page.locator('#password').fill(demoPassword as string)
+  await expect(page.getByLabel('Correo institucional')).toHaveValue('demo')
   const [authenticationResponse] = await Promise.all([
     page.waitForResponse((response) => (
       response.url().endsWith('/api/auth/token/')
