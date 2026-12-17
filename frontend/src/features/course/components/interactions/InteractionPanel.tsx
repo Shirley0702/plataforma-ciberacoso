@@ -120,7 +120,7 @@ export function InteractionPanel({
         feedback={feedback}
         saving={saving}
         onChange={(matches) => onResponseChange({ matches })}
-        onCompletion={onCompletion}
+        onCompletion={(completed, matches) => onCompletion(completed, matches ? { matches } : undefined)}
       />
     )
   }
@@ -189,7 +189,7 @@ export function InteractionPanel({
       privacyNote={config.privacy_note}
       saving={saving}
       onChange={(orderedItemIds) => onResponseChange({ selected_items: orderedItemIds })}
-      onCompletion={onCompletion}
+      onCompletion={(completed, itemIds) => onCompletion(completed, itemIds ? { selected_items: itemIds } : undefined)}
     />
   )
 }
