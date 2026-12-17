@@ -1,11 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { InteractionConfig, InteractionResponse } from '../../types'
-import {
-  buildTrackedVideoUrl,
-  loadYouTubePlayerApi,
-  type YouTubePlayerInstance,
-  YOUTUBE_VIDEO_ENDED,
-} from '../../services/youtubePlayer'
 import { PuzzleIcon } from '../PuzzleIcon'
 
 interface VideoExperienceProps {
@@ -28,54 +22,13 @@ export function VideoExperience({
   saving,
   onCompletion,
 }: VideoExperienceProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null)
   const completionRequested = useRef(false)
   const completionHandler = useRef(onCompletion)
   const [trackingError, setTrackingError] = useState('')
-  const isYouTubeVideo = (config.video_url ?? '').includes('youtube')
-  const trackedVideoUrl = useMemo(
-    () => isYouTubeVideo
-      ? buildTrackedVideoUrl(config.video_url ?? '')
-      : (config.video_url ?? ''),
-    [config.video_url, isYouTubeVideo],
-  )
 
   useEffect(() => {
     completionHandler.current = onCompletion
   }, [onCompletion])
-
-  useEffect(() => {
-    if (!isYouTubeVideo || completed || !iframeRef.current) return
-    let disposed = false
-    let player: YouTubePlayerInstance | null = null
-
-    void loadYouTubePlayerApi()
-      .then((youtube) => {
-        if (disposed || !iframeRef.current) return
-        player = new youtube.Player(iframeRef.current, {
-          events: {
-            onStateChange: (event) => {
-              if (event.data !== YOUTUBE_VIDEO_ENDED || completionRequested.current) return
-              completionRequested.current = true
-              void completionHandler.current(true, { watched: true })
-                .finally(() => {
-                  completionRequested.current = false
-                })
-            },
-          },
-        })
-      })
-      .catch(() => {
-        if (!disposed) {
-          setTrackingError('No se pudo activar el seguimiento automático. Recarga la página antes de continuar.')
-        }
-      })
-
-    return () => {
-      disposed = true
-      player?.destroy()
-    }
-  }, [completed, isYouTubeVideo, trackedVideoUrl])
 
   const completeNativeVideo = () => {
     if (completed || completionRequested.current) return
@@ -93,40 +46,23 @@ export function VideoExperience({
         <p>{viewingPrompt}</p>
       </div>
       <div className="video-frame">
-        {isYouTubeVideo ? (
-          <iframe
-            ref={iframeRef}
-            src={trackedVideoUrl}
-            title={config.video_title ?? 'Video educativo'}
-            loading="lazy"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        ) : (
-          <video
-            src={trackedVideoUrl}
-            title={config.video_title ?? 'Video educativo'}
-            poster={config.poster_url}
-            controls
-            playsInline
-            preload="metadata"
-            onEnded={completeNativeVideo}
-            onError={() => setTrackingError('No se pudo cargar el video. Comprueba tu conexión e inténtalo nuevamente.')}
-          />
-        )}
+        <video
+          src={config.video_url ?? ''}
+          title={config.video_title ?? 'Video educativo'}
+          poster={config.poster_url}
+          controls
+          playsInline
+          preload="metadata"
+          onEnded={completeNativeVideo}
+          onError={() => setTrackingError('No se pudo cargar el video. Comprueba tu conexión e inténtalo nuevamente.')}
+        />
       </div>
       <div className="video-meta">
         <p>
           {config.source_country
             ? `${config.source_label ?? 'Contenido educativo'} · ${config.source_country}. Se marcará como visto al llegar al final.`
-            : 'El video no se reproduce automáticamente y utiliza el modo de privacidad mejorada de YouTube.'}
+            : 'El video se marcará como visto automáticamente al llegar al final.'}
         </p>
-        {config.video_watch_url && (
-          <a href={config.video_watch_url} target="_blank" rel="noreferrer">
-            Ver en {config.source_label ?? 'la fuente original'}
-          </a>
-        )}
       </div>
       <div
         className={`video-completion-card ${completed ? 'completed' : ''}`}

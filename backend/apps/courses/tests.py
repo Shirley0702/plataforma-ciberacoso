@@ -1,11 +1,12 @@
 import os
+from datetime import timedelta
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -184,7 +185,6 @@ class CourseCatalogTests(SimpleTestCase):
             "completion_feedback",
             "privacy_note",
             "video_url",
-            "video_watch_url",
             "poster_url",
             "video_title",
             "source_label",
@@ -376,6 +376,15 @@ class CourseProgressTests(APITestCase):
             )
             self.quiz_questions.append((question, correct, wrong))
 
+    def _complete_previous_lessons(self, lesson):
+        for previous in Lesson.objects.filter(unit=lesson.unit).exclude(id=lesson.id):
+            if (previous.order, previous.id) < (lesson.order, lesson.id):
+                CourseProgress.objects.update_or_create(
+                    user=self.user,
+                    lesson=previous,
+                    defaults={"completed": True, "completed_at": timezone.now()},
+                )
+
     def test_course_returns_all_prioritized_modules_in_profile_order(self):
         response = self.client.get("/api/courses/units/")
         self.assertEqual(response.status_code, 200)
@@ -429,6 +438,7 @@ class CourseProgressTests(APITestCase):
                 ]
             },
         )
+        self._complete_previous_lessons(activity)
         invalid = self.client.post(f"/api/courses/lessons/{activity.id}/complete/")
         self.assertEqual(invalid.status_code, 400)
         malformed = self.client.post(
@@ -509,6 +519,7 @@ class CourseProgressTests(APITestCase):
                 ]
             },
         )
+        self._complete_previous_lessons(activity)
         wrong_recovery = self.client.post(
             f"/api/courses/lessons/{activity.id}/complete/",
             {
@@ -561,6 +572,7 @@ class CourseProgressTests(APITestCase):
                 "completion_feedback": "Lista completada",
             },
         )
+        self._complete_previous_lessons(matching)
         incomplete = self.client.post(
             f"/api/courses/lessons/{matching.id}/complete/",
             {"interaction_response": {"matches": {"contexto": "apoyo"}}},
@@ -602,6 +614,7 @@ class CourseProgressTests(APITestCase):
                 "completion_feedback": "Tablero completado",
             },
         )
+        self._complete_previous_lessons(activity)
         incorrect = self.client.post(
             f"/api/courses/lessons/{activity.id}/complete/",
             {"interaction_response": {"classifications": {"preguntar": "decidir", "elegir": "informar"}}},
@@ -633,6 +646,7 @@ class CourseProgressTests(APITestCase):
                 "completion_feedback": "Kit completado",
             },
         )
+        self._complete_previous_lessons(activity)
         incorrect = self.client.post(
             f"/api/courses/lessons/{activity.id}/complete/",
             {"interaction_response": {"selected_items": ["apoyo", "publicar"]}},
@@ -663,6 +677,7 @@ class CourseProgressTests(APITestCase):
                 ]
             },
         )
+        self._complete_previous_lessons(activity)
         incorrect = self.client.post(
             f"/api/courses/lessons/{activity.id}/complete/",
             {"interaction_response": {"chosen_option": "exponer"}},
@@ -706,6 +721,7 @@ class CourseProgressTests(APITestCase):
                 "completion_feedback": "Respuesta construida",
             },
         )
+        self._complete_previous_lessons(activity)
         incorrect = self.client.post(
             f"/api/courses/lessons/{activity.id}/complete/",
             {"interaction_response": {"selected_items": ["preciso", "codigo"]}},
@@ -733,9 +749,10 @@ class CourseProgressTests(APITestCase):
             interaction_type=Lesson.InteractionType.VIDEO,
             order=2,
             interaction_config={
-                "video_url": "https://www.youtube-nocookie.com/embed/example",
+                "video_url": "/assets/course-videos/narrative/videos/example.mp4",
             },
         )
+        self._complete_previous_lessons(video)
         invalid = self.client.post(f"/api/courses/lessons/{video.id}/complete/")
         self.assertEqual(invalid.status_code, 400)
 
@@ -770,6 +787,7 @@ class CourseProgressTests(APITestCase):
                 "completion_feedback": "Secuencia aprendida",
             },
         )
+        self._complete_previous_lessons(puzzle)
         incorrect = self.client.post(
             f"/api/courses/lessons/{puzzle.id}/complete/",
             {"interaction_response": {"selected_items": ["apoyo", "evidencia", "pausa"]}},
@@ -823,6 +841,7 @@ class CourseProgressTests(APITestCase):
                 "completion_message": "Principios aplicados",
             },
         )
+        self._complete_previous_lessons(puzzle)
         incorrect = self.client.post(
             f"/api/courses/lessons/{puzzle.id}/complete/",
             {
@@ -902,6 +921,56 @@ class CourseProgressTests(APITestCase):
         verification = self.client.get(f"/api/courses/certificates/verify/{code}/")
         self.assertEqual(verification.status_code, 200)
         self.assertTrue(verification.data["valid"])
+
+    def test_lessons_must_be_completed_in_order(self):
+        next_lesson = Lesson.objects.create(
+            unit=self.assigned_unit,
+            title="Siguiente",
+            summary="Resumen",
+            content="Contenido",
+            order=5,
+        )
+        blocked = self.client.post(f"/api/courses/lessons/{next_lesson.id}/complete/")
+        self.assertEqual(blocked.status_code, 409)
+        self.assertFalse(
+            CourseProgress.objects.filter(user=self.user, lesson=next_lesson).exists()
+        )
+
+        self.client.post(f"/api/courses/lessons/{self.lesson.id}/complete/")
+        allowed = self.client.post(f"/api/courses/lessons/{next_lesson.id}/complete/")
+        self.assertEqual(allowed.status_code, 200)
+
+    def _submit_quiz(self, correct_answers):
+        answers = [
+            {
+                "question_id": question.id,
+                "option_id": correct.id if index < correct_answers else wrong.id,
+            }
+            for index, (question, correct, wrong) in enumerate(self.quiz_questions)
+        ]
+        return self.client.post(
+            "/api/courses/quiz/submit/",
+            {"unit_id": self.assigned_unit.id, "answers": answers},
+            format="json",
+        )
+
+    @override_settings(COURSE_QUIZ_MAX_FAILED_ATTEMPTS=3, COURSE_QUIZ_RETRY_MINUTES=30)
+    def test_quiz_limits_consecutive_failed_attempts(self):
+        self.client.post(f"/api/courses/lessons/{self.lesson.id}/complete/")
+        for _ in range(3):
+            self.assertEqual(self._submit_quiz(correct_answers=5).status_code, 201)
+
+        limited = self._submit_quiz(correct_answers=10)
+        self.assertEqual(limited.status_code, 429)
+        self.assertIn("30 minutos", limited.data["detail"])
+        self.assertFalse(Certificate.objects.filter(user=self.user).exists())
+
+        ModuleQuizAttempt.objects.filter(user=self.user).update(
+            created_at=timezone.now() - timedelta(minutes=31)
+        )
+        retry = self._submit_quiz(correct_answers=10)
+        self.assertEqual(retry.status_code, 201)
+        self.assertTrue(retry.data["passed"])
 
 
 class CourseRequiresDiagnosticTests(APITestCase):

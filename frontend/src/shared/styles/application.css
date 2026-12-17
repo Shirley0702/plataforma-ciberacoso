@@ -403,11 +403,9 @@ small { font-size: var(--type-small); }
 .video-learning-callout > span { display: grid; place-items: center; flex: 0 0 27px; width: 27px; height: 27px; border-radius: 50%; background: var(--course-color); color: white; font-size: .68rem; }
 .video-learning-callout p { margin: 0; color: var(--color-text-main); font-size: var(--course-type-body); font-weight: 700; }
 .video-frame { position: relative; overflow: hidden; width: 100%; padding-top: 56.25%; border-radius: 14px; background: var(--color-dark-panel); box-shadow: var(--shadow-soft); }
-.video-frame iframe, .video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.video-frame video { object-fit: contain; background: #000; }
-.video-meta { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.video-frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; object-fit: contain; }
+.video-meta { display: block; }
 .video-meta p { margin: 0; color: var(--course-muted); font-size: var(--course-type-body); }
-.video-meta a { flex: 0 0 auto; color: var(--course-accent-text); font-size: var(--course-type-body); font-weight: 750; }
 .video-completion-card { width: fit-content; display: grid; gap: .45rem; padding: .6rem; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-subtle); }
 .video-task-pill { width: fit-content; display: inline-flex; align-items: center; gap: .35rem; min-height: 32px; padding: .35rem .7rem; border-radius: 999px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-meta); }
 .video-task-pill small { color: inherit; font-size: inherit; font-weight: 850; }
@@ -980,7 +978,6 @@ small { font-size: var(--type-small); }
   .principle-notebook ol { grid-template-columns: 1fr; }
   .visual-case-check { align-items: stretch; flex-direction: column; }
   .connection-clues, .connection-meanings { padding: .55rem; }
-  .video-meta { align-items: flex-start; flex-direction: column; }
   .course-player-controls { align-items: stretch; flex-direction: column-reverse; }
   .course-player-controls .btn { width: 100%; }
   .sequence-pieces { grid-template-columns: 1fr; }

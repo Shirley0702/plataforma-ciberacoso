@@ -21,6 +21,8 @@ services:
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
       APP_VERSION: ${APP_VERSION:-1.0.0}
       CORS_ALLOWED_ORIGINS: http://localhost:8080
+      LOGIN_THROTTLE_RATE: ${LOGIN_THROTTLE_RATE:-10/minute}
+      DRF_NUM_PROXIES: ${DRF_NUM_PROXIES:-1}
       DATABASE_ENGINE: postgresql
       POSTGRES_DB: ${POSTGRES_DB:-cibersegura}
       POSTGRES_USER: ${POSTGRES_USER:-cibersegura}
@@ -42,6 +44,8 @@ services:
       EMAIL_VERIFICATION_MINUTES: ${EMAIL_VERIFICATION_MINUTES:-10}
       EMAIL_VERIFICATION_MAX_ATTEMPTS: ${EMAIL_VERIFICATION_MAX_ATTEMPTS:-5}
       EMAIL_VERIFICATION_RESEND_SECONDS: ${EMAIL_VERIFICATION_RESEND_SECONDS:-60}
+      COURSE_QUIZ_MAX_FAILED_ATTEMPTS: ${COURSE_QUIZ_MAX_FAILED_ATTEMPTS:-3}
+      COURSE_QUIZ_RETRY_MINUTES: ${COURSE_QUIZ_RETRY_MINUTES:-30}
       TEXT_REVIEW_MODEL_PATH: /app/model_artifacts/text_review_classifier.joblib
     depends_on:
       db:
@@ -59,7 +63,6 @@ services:
     command: >
       sh -c "python manage.py migrate &&
              python manage.py seed_initial_data &&
-             python manage.py train_text_review_model &&
              gunicorn config.wsgi:application --bind 0.0.0.0:8000"
 
   frontend:

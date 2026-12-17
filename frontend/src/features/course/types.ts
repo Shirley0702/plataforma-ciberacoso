@@ -59,7 +59,6 @@ export interface InteractionConfig {
   completion_feedback?: string
   privacy_note?: string
   video_url?: string
-  video_watch_url?: string
   poster_url?: string
   video_title?: string
   source_label?: string

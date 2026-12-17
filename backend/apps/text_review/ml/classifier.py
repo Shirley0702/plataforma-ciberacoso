@@ -16,7 +16,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-from .analysis import write_eda_report
+from .analysis import build_eda_report, write_eda_report
 from .dataset import load_dataset_provenance, load_training_dataset
 from .preprocessing import normalize_spanish_text
 
@@ -142,11 +142,12 @@ def split_dataset(dataset) -> DatasetSplit:
     )
 
 
-def train_and_save_classifier(model_path=None):
+def train_and_save_classifier(model_path=None, write_report=False):
+    """Entrena el modelo; solo el comando de entrenamiento actualiza el informe EDA versionado."""
     target_path = model_path or settings.TEXT_REVIEW_MODEL_PATH
     dataset = load_training_dataset()
     provenance = load_dataset_provenance()
-    eda_report = write_eda_report(dataset)
+    eda_report = write_eda_report(dataset) if write_report else build_eda_report(dataset)
     split = split_dataset(dataset)
 
     validation_evaluations = {}
