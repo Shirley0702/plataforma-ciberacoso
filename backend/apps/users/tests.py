@@ -468,3 +468,29 @@ class ParticipantAccountTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Clave-Nueva-5274!"))
+
+    def test_password_change_closes_other_sessions(self):
+        old_refresh = str(RefreshToken.for_user(self.user))
+        response = self.client.post(
+            reverse("password_change"),
+            {
+                "current_password": "Clave-Actual-9842!",
+                "new_password": "Clave-Nueva-5274!",
+                "confirm_password": "Clave-Nueva-5274!",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("refresh", response.data)
+
+        self.client.force_authenticate(user=None)
+        old_session = self.client.post(
+            reverse("token_refresh"), {"refresh": old_refresh}, format="json"
+        )
+        self.assertEqual(old_session.status_code, status.HTTP_401_UNAUTHORIZED)
+        new_session = self.client.post(
+            reverse("token_refresh"),
+            {"refresh": response.data["refresh"]},
+            format="json",
+        )
+        self.assertEqual(new_session.status_code, status.HTTP_200_OK)

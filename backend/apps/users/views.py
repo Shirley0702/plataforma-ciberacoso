@@ -3,6 +3,10 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
+from rest_framework_simplejwt.token_blacklist.models import (
+    BlacklistedToken,
+    OutstandingToken,
+)
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 from .permissions import IsLearningParticipant
@@ -122,8 +126,19 @@ class PasswordChangeView(APIView):
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response({"detail": "Contraseña actualizada correctamente."})
+        user = serializer.save()
+        # Cierra las demás sesiones: invalida todos los tokens de renovación
+        # emitidos antes del cambio y entrega uno nuevo a la sesión actual.
+        for token in OutstandingToken.objects.filter(user=user):
+            BlacklistedToken.objects.get_or_create(token=token)
+        refresh = RefreshToken.for_user(user)
+        return Response(
+            {
+                "detail": "Contraseña actualizada correctamente. Se cerraron tus otras sesiones.",
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+            }
+        )
 
 
 class DashboardView(APIView):

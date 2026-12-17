@@ -2,7 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { PasswordInput } from '../../auth/components/PasswordInput'
 import { useAuth } from '../../auth/context/AuthContext'
 import { calculateAge, EARLIEST_BIRTH_DATE, sanitizeFullName, TODAY_DATE } from '../../auth/registrationValidation'
-import { api, getErrorMessage } from '../../../shared/api/httpClient'
+import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
 
 
 interface ProfileForm {
@@ -102,7 +102,11 @@ export function AccountPage() {
     }
     setSavingPassword(true)
     try {
-      const { data } = await api.post<{ detail: string }>('/users/password/', passwords)
+      const { data } = await api.post<{ detail: string; access?: string; refresh?: string }>(
+        '/users/password/',
+        passwords,
+      )
+      if (data.access) tokenStorage.save(data.access, data.refresh)
       setPasswords(EMPTY_PASSWORD_FORM)
       setPasswordStatus({ error: '', success: data.detail })
     } catch (error) {
