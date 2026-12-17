@@ -62,13 +62,12 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
 
   await expect(page.locator('.learning-activity')).toBeVisible()
   await expect(page.getByText('Laboratorio visual', { exact: true }).first()).toBeVisible()
-  await expect(page.locator('.visual-case-card')).toHaveCount(3)
-  await expect(page.locator('.visual-case-options button')).toHaveCount(6)
-  const checkDecisionsButton = page.getByRole('button', { name: 'Comprobar decisiones' })
-  if (await checkDecisionsButton.isVisible()) {
-    await expect(checkDecisionsButton).toBeDisabled()
+  await expect(page.locator('.socket-zone')).toHaveCount(3)
+  if (await page.getByText('Laboratorio resuelto', { exact: true }).isVisible()) {
+    await expect(page.locator('.socket-zone .socket-piece.is-locked')).toHaveCount(3)
   } else {
-    await expect(page.getByText('Laboratorio resuelto', { exact: true })).toBeVisible()
+    await expect(page.locator('.socket-tray .socket-piece')).toHaveCount(6)
+    await expect(page.getByRole('button', { name: 'Pedir una pista' })).toBeEnabled()
   }
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(

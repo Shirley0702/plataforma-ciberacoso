@@ -25,207 +25,207 @@ const expectPuzzleImages = (count: number) => {
 }
 
 describe('actividades interactivas del curso', () => {
-  it('exige aplicar una decisión correcta en cada caso visual', async () => {
+  it('encaja en cada situación solo su decisión protectora', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulLab() {
-      const [answers, setAnswers] = useState<Record<string, string>>({})
-      return (
-        <VisualCaseLab
-          cards={[
-            {
-              id: 'foto',
-              title: 'Foto del grupo',
-              prompt: 'La foto cambiará de audiencia.',
-              body: 'El permiso depende del uso concreto.',
-              options: [
-                { id: 'preguntar', label: 'Preguntar antes', feedback: 'Conserva control', recommended: true },
-                { id: 'publicar', label: 'Publicar sin consultar', feedback: 'La audiencia cambió' },
-              ],
-            },
-            {
-              id: 'alcance',
-              title: 'Nueva audiencia',
-              prompt: 'El archivo saldrá del chat.',
-              body: 'Cada audiencia necesita una decisión.',
-              options: [
-                { id: 'consultar', label: 'Consultar de nuevo', feedback: 'Comprueba el alcance', recommended: true },
-                { id: 'extender', label: 'Extender el permiso', feedback: 'Ese permiso no cubre el nuevo grupo' },
-              ],
-            },
-            {
-              id: 'retiro',
-              title: 'Cambio de opinión',
-              prompt: 'Una persona pide retirar la publicación.',
-              body: 'El consentimiento puede retirarse.',
-              options: [
-                { id: 'retirar', label: 'Detener y retirar', feedback: 'Reduce la difusión', recommended: true },
-                { id: 'mantener', label: 'Mantener la copia', feedback: 'La decisión puede cambiar' },
-              ],
-            },
-          ]}
-          answers={answers}
-          prompt="Decide en cada situación."
-          visual={visual}
-          completed={false}
-          saving={false}
-          onChange={setAnswers}
-          onCompletion={onCompletion}
-        />
-      )
-    }
-
-    render(<StatefulLab />)
-
-    expectPuzzleImages(3)
-    await user.click(screen.getByRole('button', { name: 'Preguntar antes' }))
-    await user.click(screen.getByRole('button', { name: 'Extender el permiso' }))
-    await user.click(screen.getByRole('button', { name: 'Detener y retirar' }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar decisiones' }))
-
-    expect(screen.getByText('Ese permiso no cubre el nuevo grupo')).toBeVisible()
-    expect(screen.getByText('El permiso depende del uso concreto.')).toBeVisible()
-    expect(onCompletion).not.toHaveBeenCalled()
-
-    await user.click(screen.getByRole('button', { name: 'Consultar de nuevo' }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar decisiones' }))
-    expect(onCompletion).toHaveBeenCalledWith(true, {
-      classifications: {
-        foto: 'preguntar',
-        alcance: 'consultar',
-        retiro: 'retirar',
-      },
-    })
-  })
-
-  it('enseña a recuperar control sin exigir una elección final redundante', async () => {
-    const user = userEvent.setup()
-    const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulPuzzle() {
-      const [exploredOptionIds, setExploredOptionIds] = useState<string[]>([])
-      const [chosenOptionId, setChosenOptionId] = useState<string>()
-      const [recoveryChoices, setRecoveryChoices] = useState<Record<string, string>>({})
-      return (
-        <DecisionMapPuzzle
-          options={[
-            {
-              id: 'pausar',
-              label: 'Pausar y buscar apoyo',
-              feedback: 'Conserva opciones',
-              recommended: true,
-              follow_up_prompt: '¿Cómo preparas el apoyo?',
-              principle: 'El apoyo acompaña una decisión concreta.',
-              follow_up_options: [
-                { id: 'plan', label: 'Definir objetivo y canal', feedback: 'Conserva control', recommended: true },
-                { id: 'improvisar', label: 'Dejar que alguien decida', feedback: 'El apoyo no debe sustituir tu voz' },
-              ],
-            },
-            {
-              id: 'responder',
-              label: 'Responder de inmediato',
-              feedback: 'Puede aumentar el riesgo',
-              follow_up_prompt: '¿Cómo detienes la escalada?',
-              principle: 'Pausar permite cambiar el contexto.',
-              follow_up_options: [
-                { id: 'detener', label: 'Pausar y cambiar de canal', feedback: 'Recupera opciones', recommended: true },
-                { id: 'insistir', label: 'Seguir discutiendo', feedback: 'Seguir bajo presión reduce tus opciones' },
-              ],
-            },
-            {
-              id: 'publicar',
-              label: 'Publicar para pedir opiniones',
-              feedback: 'Expone información',
-              follow_up_prompt: '¿Cómo reduces la exposición?',
-              principle: 'La evidencia se conserva en privado.',
-              follow_up_options: [
-                { id: 'retirar', label: 'Retirar y resguardar', feedback: 'Reduce el daño', recommended: true },
-                { id: 'ampliar', label: 'Difundir a más personas', feedback: 'Aumenta la exposición' },
-              ],
-            },
-          ]}
-          exploredOptionIds={exploredOptionIds}
-          chosenOptionId={chosenOptionId}
-          recoveryChoices={recoveryChoices}
-          completed={false}
-          saving={false}
-          prompt="Compara los caminos."
-          visual={visual}
-          onChange={(nextIds, nextChoice, nextRecoveries) => {
-            setExploredOptionIds(nextIds)
-            setChosenOptionId(nextChoice)
-            setRecoveryChoices(nextRecoveries)
-          }}
-          onCompletion={onCompletion}
-        />
-      )
-    }
-
-    render(<StatefulPuzzle />)
-    expectPuzzleImages(3)
-    await user.click(screen.getByRole('button', { name: /Explorar camino 1: Pausar y buscar apoyo/ }))
-    await user.click(screen.getByRole('button', { name: /Explorar camino 2: Responder de inmediato/ }))
-    await user.click(screen.getByRole('button', { name: /Explorar camino 3: Publicar para pedir opiniones/ }))
-    await user.click(screen.getByRole('button', { name: /Definir objetivo y canal/ }))
-    await user.click(screen.getByRole('button', { name: /Seguir discutiendo/ }))
-    await user.click(screen.getByRole('button', { name: /Retirar y resguardar/ }))
-    await user.click(screen.getByRole('button', { name: /Comprobar decisiones/ }))
-    expect(screen.getByRole('alert')).toHaveTextContent(/reduce tus opciones/i)
-    expect(onCompletion).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: /Pausar y cambiar de canal/ }))
-    await user.click(screen.getByRole('button', { name: /Comprobar decisiones/ }))
-    expect(onCompletion).toHaveBeenCalledWith(true, {
-      selected_items: ['pausar', 'responder', 'publicar'],
-      classifications: {
-        pausar: 'plan',
-        responder: 'detener',
-        publicar: 'retirar',
-      },
-      chosen_option: 'pausar',
-    })
-  })
-
-  it('construye y compara respuestas dentro de un diálogo', async () => {
-    const user = userEvent.setup()
-    const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulDialogue() {
-      const [explored, setExplored] = useState<string[]>([])
-      const [chosen, setChosen] = useState<string>()
-      return (
-        <DialogueBuilderPuzzle
-          options={[
-            { id: 'ataque', label: 'Responder con una amenaza', feedback: 'Escala la situación' },
-            { id: 'limite', label: 'Marcar un límite claro', feedback: 'Conserva el control', recommended: true },
-          ]}
-          exploredOptionIds={explored}
-          chosenOptionId={chosen}
-          completed={false}
-          saving={false}
-          prompt="Construye una respuesta."
-          visual={visual}
-          onChange={(nextIds, nextChoice) => {
-            setExplored(nextIds)
-            setChosen(nextChoice)
-          }}
-          onCompletion={onCompletion}
-        />
-      )
-    }
-
-    render(<StatefulDialogue />)
-    expect(screen.getByRole('region', { name: 'Simulador de conversación' })).toBeVisible()
-    expect(screen.getByText(/Conversación simulada · no se envía nada/)).toBeVisible()
+    const { container } = render(
+      <VisualCaseLab
+        cards={[
+          { id: 'a', title: 'Situación A', prompt: 'Caso A', body: '', options: [
+            { id: 'a-ok', label: 'Proteger A', feedback: 'Bien', recommended: true },
+            { id: 'a-no', label: 'Exponer A', feedback: 'Aumenta la exposición.' },
+          ] },
+          { id: 'b', title: 'Situación B', prompt: 'Caso B', body: '', options: [
+            { id: 'b-ok', label: 'Proteger B', feedback: 'Bien', recommended: true },
+            { id: 'b-no', label: 'Ignorar B', feedback: 'Deja sola a la persona.' },
+          ] },
+        ]}
+        answers={{}}
+        prompt="Resuelve las situaciones."
+        visual={visual}
+        completed={false}
+        saving={false}
+        onChange={vi.fn()}
+        onCompletion={onCompletion}
+      />,
+    )
     expectPuzzleImages(2)
-    await user.click(screen.getByRole('button', { name: /Probar respuesta 1: Responder con una amenaza/ }))
-    expect(screen.getByText('Escala la situación')).toBeVisible()
-    await user.click(screen.getByRole('button', { name: /Probar respuesta 2: Marcar un límite claro/ }))
-    await user.click(screen.getByRole('button', { name: /Elegir respuesta final 2: Marcar un límite claro/ }))
+    await user.click(screen.getByRole('button', { name: 'Pieza: Exponer A' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Exponer A» en «Situación A»' }))
+    expect(screen.getByText('Aumenta la exposición.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: Proteger B' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Proteger B» en «Situación A»' }))
+    expect(screen.getByText('Esa decisión pertenece a otra situación.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: Proteger A' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Proteger A» en «Situación A»' }))
+    await user.click(screen.getByRole('button', { name: 'Pieza: Proteger B' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Proteger B» en «Situación B»' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { classifications: { a: 'a-ok', b: 'b-ok' } })
+    expect((await axe(container)).violations).toEqual([])
+  })
+
+  it('repara cada camino y coloca la ficha del primer paso más seguro', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+    render(
+      <DecisionMapPuzzle
+        options={[
+          { id: 'ceder', label: 'Ceder', feedback: 'La presión sigue.', follow_up_options: [
+            { id: 'pedir-apoyo', label: 'Pedir apoyo', feedback: 'Bien', recommended: true },
+            { id: 'aguantar', label: 'Aguantar', feedback: 'El impacto crece.' },
+          ] },
+          { id: 'planear', label: 'Planear con apoyo', feedback: 'Conserva opciones.', recommended: true, follow_up_options: [
+            { id: 'plan', label: 'Definir un plan', feedback: 'Bien', recommended: true },
+            { id: 'delegar', label: 'Delegar todo', feedback: 'Pierde control.' },
+          ] },
+        ]}
+        exploredOptionIds={[]}
+        recoveryChoices={{}}
+        completed={false}
+        saving={false}
+        prompt="¿Qué camino protege mejor?"
+        visual={visual}
+        onChange={vi.fn()}
+        onCompletion={onCompletion}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Pieza: Ficha: camino 1' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Ficha: camino 1» en «Primer paso más seguro»' }))
+    expect(screen.getByText(/no conserva tantas opciones/)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: Pedir apoyo' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Pedir apoyo» en «Camino 1: Ceder»' }))
+    await user.click(screen.getByRole('button', { name: 'Pieza: Definir un plan' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Definir un plan» en «Camino 2: Planear con apoyo»' }))
+    await user.click(screen.getByRole('button', { name: 'Pieza: Ficha: camino 2' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Ficha: camino 2» en «Primer paso más seguro»' }))
     expect(onCompletion).toHaveBeenCalledWith(true, {
-      selected_items: ['ataque', 'limite'],
-      chosen_option: 'limite',
+      selected_items: ['ceder', 'planear'],
+      chosen_option: 'planear',
+      classifications: { ceder: 'pedir-apoyo', planear: 'plan' },
     })
+  })
+
+  it('coloca en el chat solo el mensaje que marca un límite', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+    render(
+      <DialogueBuilderPuzzle
+        options={[
+          { id: 'ataque', label: 'Amenazar al grupo', feedback: 'El ataque aumenta la exposición.' },
+          { id: 'limite', label: 'No autorizo que lo compartan', feedback: 'Bien', recommended: true },
+        ]}
+        exploredOptionIds={[]}
+        completed={false}
+        saving={false}
+        prompt="¿Qué mensaje establece un límite?"
+        visual={visual}
+        onChange={vi.fn()}
+        onCompletion={onCompletion}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Pieza: Amenazar al grupo' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Amenazar al grupo» en «Tu mensaje en el chat»' }))
+    expect(screen.getByText('El ataque aumenta la exposición.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: No autorizo que lo compartan' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «No autorizo que lo compartan» en «Tu mensaje en el chat»' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['ataque', 'limite'], chosen_option: 'limite' })
+  })
+
+  it('lleva cada tarjeta a su grupo', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+    const { container } = render(
+      <ClassificationPuzzle
+        categories={[
+          { id: 'devuelve', label: 'Devuelve control', description: 'Respeta decisiones.' },
+          { id: 'quita', label: 'Quita control', description: 'Decide por otra persona.' },
+        ]}
+        items={[
+          { id: 'escuchar', label: 'Escuchar', detail: 'La persona decide.', category: 'devuelve' },
+          { id: 'reenviar', label: 'Reenviar', detail: 'Amplía la exposición.', category: 'quita' },
+        ]}
+        classifications={{}}
+        prompt="Clasifica:"
+        visual={visual}
+        completed={false}
+        saving={false}
+        onChange={vi.fn()}
+        onCompletion={onCompletion}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Pieza: Reenviar' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Reenviar» en «Devuelve control»' }))
+    expect(screen.getByText('Amplía la exposición.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: Reenviar' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Reenviar» en «Quita control»' }))
+    await user.click(screen.getByRole('button', { name: 'Pieza: Escuchar' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Escuchar» en «Devuelve control»' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { classifications: { reenviar: 'quita', escuchar: 'devuelve' } })
+    expect((await axe(container)).violations).toEqual([])
+  })
+
+  it('llena la mochila solo con las herramientas útiles', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+    render(
+      <ToolkitPuzzle
+        items={[
+          { id: 'detener', label: 'Detener el reenvío', detail: 'Evita copias.', recommended: true },
+          { id: 'investigar', label: 'Pedir todos los detalles', detail: 'Convierte el apoyo en investigación.', recommended: false },
+          { id: 'preguntar', label: 'Preguntar qué apoyo desea', detail: 'Permite elegir.', recommended: true },
+        ]}
+        selectedItemIds={[]}
+        prompt="Arma el kit:"
+        visual={visual}
+        completed={false}
+        saving={false}
+        onChange={vi.fn()}
+        onCompletion={onCompletion}
+      />,
+    )
+    expect(screen.getByText('Tiene 2 espacios: no cabe todo.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: Pedir todos los detalles' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Pedir todos los detalles» en «Mochila»' }))
+    expect(screen.getByText('Convierte el apoyo en investigación.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: Preguntar qué apoyo desea' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Preguntar qué apoyo desea» en «Mochila»' }))
+    await user.click(screen.getByRole('button', { name: 'Pieza: Detener el reenvío' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Detener el reenvío» en «Mochila»' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['detener', 'preguntar'] })
+  })
+
+  it('arma una respuesta colocando cada frase en su parte', async () => {
+    const user = userEvent.setup()
+    const onCompletion = vi.fn().mockResolvedValue(undefined)
+    render(
+      <ApplicationBuilderPuzzle
+        slots={[
+          { id: 'observacion', label: 'Observación', prompt: 'Menciona lo que viste.', options: [
+            { id: 'note', label: 'Noté algo', feedback: 'Bien', recommended: true },
+            { id: 'se-todo', label: 'Sé lo que pasó', feedback: 'No puedes conocerlo sin escuchar.' },
+          ] },
+          { id: 'apoyo', label: 'Apoyo', prompt: 'Ofrece sin imponer.', options: [
+            { id: 'acompanar', label: 'Puedo acompañarte', feedback: 'Bien', recommended: true },
+            { id: 'reportar', label: 'Ya lo reporté', feedback: 'Quita control.' },
+          ] },
+        ]}
+        selectedItemIds={[]}
+        prompt="Prepara un acercamiento."
+        visual={visual}
+        completed={false}
+        saving={false}
+        onChange={vi.fn()}
+        onCompletion={onCompletion}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Pieza: Sé lo que pasó' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Sé lo que pasó» en «1. Observación»' }))
+    expect(screen.getByText('No puedes conocerlo sin escuchar.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: Puedo acompañarte' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Puedo acompañarte» en «2. Apoyo»' }))
+    await user.click(screen.getByRole('button', { name: 'Pieza: Noté algo' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Noté algo» en «1. Observación»' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['note', 'acompanar'] })
   })
 
   it('encaja cada explicación en el hueco de su señal y rechaza las piezas incorrectas', async () => {
@@ -314,183 +314,6 @@ describe('actividades interactivas del curso', () => {
       vi.unstubAllGlobals()
     }
     expect(onChange).toHaveBeenCalledWith({ apoyo: 'apoyo' })
-  })
-
-  it('clasifica tarjetas en grupos sin repetir el puzzle de conexiones', async () => {
-    const user = userEvent.setup()
-    const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulClassification() {
-      const [classifications, setClassifications] = useState<Record<string, string>>({})
-      return (
-        <ClassificationPuzzle
-          categories={[
-            { id: 'informar', label: 'Preguntar', description: 'Aclara reglas' },
-            { id: 'decidir', label: 'Decidir', description: 'Conserva la elección' },
-          ]}
-          items={[
-            { id: 'registro', label: 'Qué se registra', detail: 'Pregunta al servicio', category: 'informar' },
-            { id: 'apoyo', label: 'Con quién acudir', detail: 'Decisión personal', category: 'decidir' },
-          ]}
-          classifications={classifications}
-          prompt="Clasifica las tarjetas."
-          visual={visual}
-          completed={false}
-          saving={false}
-          onChange={setClassifications}
-          onCompletion={onCompletion}
-        />
-      )
-    }
-
-    render(<StatefulClassification />)
-    expectPuzzleImages(2)
-    await user.click(screen.getAllByRole('button', { name: 'Preguntar' })[0])
-    await user.click(screen.getAllByRole('button', { name: 'Preguntar' })[1])
-    await user.click(screen.getByRole('button', { name: 'Comprobar clasificación' }))
-    expect(onCompletion).not.toHaveBeenCalled()
-    expect(screen.getAllByRole('button', { name: 'Preguntar' })[0]).toBeDisabled()
-    expect(screen.getAllByRole('button', { name: 'Decidir' })[0]).toBeDisabled()
-    expect(screen.getByText('Clasificación confirmada')).toBeVisible()
-    await user.click(screen.getAllByRole('button', { name: 'Decidir' })[1])
-    await user.click(screen.getByRole('button', { name: 'Comprobar clasificación' }))
-    expect(onCompletion).toHaveBeenCalledWith(true)
-  })
-
-  it('construye un kit seleccionando herramientas y descartando distractores', async () => {
-    const user = userEvent.setup()
-    const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulToolkit() {
-      const [selected, setSelected] = useState<string[]>([])
-      return (
-        <ToolkitPuzzle
-          items={[
-            { id: 'apoyo', label: 'Buscar apoyo', detail: 'Acompañamiento', recommended: true },
-            { id: 'registro', label: 'Conservar hechos', detail: 'Contexto privado', recommended: true },
-            { id: 'publicar', label: 'Publicar capturas', detail: 'Aumenta la exposición', recommended: false },
-          ]}
-          selectedItemIds={selected}
-          prompt="Construye el kit."
-          visual={visual}
-          completed={false}
-          saving={false}
-          onChange={setSelected}
-          onCompletion={onCompletion}
-        />
-      )
-    }
-
-    render(<StatefulToolkit />)
-    expectPuzzleImages(3)
-    await user.click(screen.getByRole('button', { name: /Buscar apoyo/ }))
-    await user.click(screen.getByRole('button', { name: /Publicar capturas/ }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar herramientas' }))
-    expect(onCompletion).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: /Buscar apoyo/ })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: /Publicar capturas/ }))
-    await user.click(screen.getByRole('button', { name: /Conservar hechos/ }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar herramientas' }))
-    expect(onCompletion).toHaveBeenCalledWith(true)
-  })
-
-  it('aplica el aprendizaje construyendo una respuesta por partes', async () => {
-    const user = userEvent.setup()
-    const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulApplication() {
-      const [selected, setSelected] = useState<string[]>([])
-      return (
-        <ApplicationBuilderPuzzle
-          slots={[
-            {
-              id: 'hecho',
-              label: 'Hecho',
-              prompt: 'Describe lo ocurrido.',
-              options: [
-                { id: 'preciso', label: 'Detecté actividad extraña.', feedback: 'Describe el hecho.', recommended: true },
-                { id: 'culpa', label: 'Alguien arruinó todo.', feedback: 'Evita culpar sin comprobar.' },
-              ],
-            },
-            {
-              id: 'accion',
-              label: 'Acción',
-              prompt: 'Reduce el riesgo.',
-              options: [
-                { id: 'canal', label: 'Confirmaré por el canal habitual.', feedback: 'Permite verificar.', recommended: true },
-                { id: 'codigo', label: 'Envíame el código.', feedback: 'No compartas códigos.' },
-              ],
-            },
-          ]}
-          selectedItemIds={selected}
-          prompt="Construye un aviso para un caso nuevo."
-          visual={visual}
-          completed={false}
-          saving={false}
-          onChange={setSelected}
-          onCompletion={onCompletion}
-        />
-      )
-    }
-
-    render(<StatefulApplication />)
-    expectPuzzleImages(4)
-    await user.click(screen.getByRole('button', { name: /Detecté actividad extraña/ }))
-    await user.click(screen.getByRole('button', { name: /Confirmaré por el canal habitual/ }))
-    expect(screen.getByText('Detecté actividad extraña. Confirmaré por el canal habitual.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
-    expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['preciso', 'canal'] })
-  })
-
-  it('conserva las partes correctas y permite corregir solo la parte marcada', async () => {
-    const user = userEvent.setup()
-    const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulApplication() {
-      const [selected, setSelected] = useState<string[]>([])
-      return (
-        <ApplicationBuilderPuzzle
-          slots={[
-            {
-              id: 'hecho',
-              label: 'Hecho',
-              prompt: 'Describe lo ocurrido.',
-              options: [
-                { id: 'preciso', label: 'Detecté actividad extraña.', feedback: 'Describe el hecho.', recommended: true },
-                { id: 'culpa', label: 'Alguien arruinó todo.', feedback: 'Evita culpar sin comprobar.' },
-              ],
-            },
-            {
-              id: 'accion',
-              label: 'Acción',
-              prompt: 'Reduce el riesgo.',
-              options: [
-                { id: 'canal', label: 'Confirmaré por el canal habitual.', feedback: 'Permite verificar.', recommended: true },
-                { id: 'codigo', label: 'Envíame el código.', feedback: 'No compartas códigos.' },
-              ],
-            },
-          ]}
-          selectedItemIds={selected}
-          prompt="Construye un aviso para un caso nuevo."
-          visual={visual}
-          completed={false}
-          saving={false}
-          onChange={setSelected}
-          onCompletion={onCompletion}
-        />
-      )
-    }
-
-    render(<StatefulApplication />)
-    const correctFirstPiece = screen.getByRole('button', { name: /Detecté actividad extraña/ })
-    await user.click(correctFirstPiece)
-    await user.click(screen.getByRole('button', { name: /Envíame el código/ }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
-    expect(correctFirstPiece).toBeDisabled()
-    expect(screen.getByText('No compartas códigos.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /Confirmaré por el canal habitual/ }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar respuesta' }))
-    expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['preciso', 'canal'] })
   })
 
   it('arma la ruta colocando cada acción solo en su paso correcto', async () => {
