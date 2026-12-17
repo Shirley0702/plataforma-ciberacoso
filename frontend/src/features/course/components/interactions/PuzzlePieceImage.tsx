@@ -16,8 +16,9 @@ export function PuzzlePieceImage({
   return (
     <span
       className={`puzzle-piece-image puzzle-piece-image-${quadrant}`}
-      role="img"
-      aria-label={label}
+      role={label ? 'img' : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
     >
       <img
         className="puzzle-piece-image-artwork"

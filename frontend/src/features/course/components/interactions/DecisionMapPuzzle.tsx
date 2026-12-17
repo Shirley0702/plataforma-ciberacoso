@@ -53,7 +53,6 @@ export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
         ...options.map((option, index) => ({
           id: pathZone(option.id),
           title: `Camino ${index + 1}: ${option.label}`,
-          detail: option.feedback,
           image: <PuzzlePieceImage visual={visual} pieceIndex={index} label={`Ilustración del camino ${index + 1}`} />,
         })),
         { id: START_ZONE, title: 'Primer paso más seguro', detail: 'Coloca aquí la ficha del camino que conviene seguir.' },
@@ -66,12 +65,13 @@ export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
       completed={props.completed}
       saving={props.saving}
       feedback={props.feedback}
+      visual={visual}
       trayTitle="Salidas y fichas"
       completedLabel="Simulación resuelta"
       rejectReason={(pieceId, zoneId) => {
         if (pieceId.startsWith('token|')) {
           return zoneId === START_ZONE
-            ? 'Ese camino no conserva tantas opciones. Compara las consecuencias.'
+            ? options.find((option) => tokenKey(option.id) === pieceId)?.feedback ?? 'Ese camino no conserva tantas opciones.'
             : 'Las fichas de camino van en «Primer paso más seguro».'
         }
         const [, optionId, recoveryId] = pieceId.split('|')

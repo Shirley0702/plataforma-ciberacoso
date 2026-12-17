@@ -40,6 +40,7 @@ export function ToolkitPuzzle(props: ToolkitPuzzleProps) {
       completed={props.completed}
       saving={props.saving}
       feedback={props.feedback}
+      visual={visual}
       trayTitle="Herramientas"
       completedLabel="Kit construido"
       rejectReason={(pieceId) => items.find((item) => item.id === pieceId)?.detail}

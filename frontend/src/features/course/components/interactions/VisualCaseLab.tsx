@@ -42,6 +42,7 @@ export function VisualCaseLab(props: VisualCaseLabProps) {
       completed={props.completed}
       saving={props.saving}
       feedback={props.feedback}
+      visual={visual}
       trayTitle="Decisiones"
       completedLabel="Laboratorio resuelto"
       rejectReason={(pieceId, zoneId) => {
