@@ -60,8 +60,10 @@ export function HomePage() {
     <div className="page-wrap home-page">
       <header className="home-hero home-enter">
         <div className="home-hero-copy">
-          <span className="home-hero-greeting">{hasDiagnostic ? 'Hola de nuevo' : 'Hola'}</span>
-          <h1>{user?.full_name}</h1>
+          <h1>
+            <span className="home-hero-greeting">{hasDiagnostic ? 'Hola de nuevo' : 'Hola'}</span>
+            {user?.full_name}
+          </h1>
           <p>{hasDiagnostic ? 'Sigue donde lo dejaste.' : 'Empieza con una evaluación corta y privada.'}</p>
           {summary.next && (
             <div className="home-next">

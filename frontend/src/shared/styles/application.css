@@ -207,7 +207,7 @@ small { font-size: var(--type-small); }
 @keyframes home-glow { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 18%, transparent), 0 10px 26px color-mix(in srgb, var(--color-primary-solid) 35%, transparent); } }
 .home-enter { animation: home-enter .6s cubic-bezier(.2, .7, .2, 1) var(--enter-delay, 0ms) both; }
 .home-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: center; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 1.75rem); border-radius: var(--radius-lg); background: radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 42%), linear-gradient(135deg, var(--color-dark-panel), var(--color-primary-solid)); box-shadow: var(--shadow); color: var(--color-on-dark); }
-.home-hero-greeting { color: var(--color-on-dark-muted); font-size: var(--type-body); }
+.home-hero-greeting { display: block; margin-bottom: .15rem; color: var(--color-on-dark-muted); font-size: var(--type-body); font-weight: 500; letter-spacing: normal; }
 .home-hero h1 { margin: .15rem 0 .35rem; color: white; font-size: var(--type-display); }
 .home-hero p { margin: 0 0 1rem; color: var(--color-on-dark-muted); font-size: var(--type-body); }
 .home-next { display: flex; align-items: center; gap: .75rem; max-width: 440px; margin-bottom: 1rem; padding: .7rem .8rem; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: rgba(255,255,255,.08); }
