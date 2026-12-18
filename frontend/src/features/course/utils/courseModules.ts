@@ -66,3 +66,15 @@ export function getActivityPosition(
 
   return { moduleNumber: 1, activityNumber: null }
 }
+
+export const INTERACTION_SHORT_LABELS: Record<LearningItem['interaction_type'], string> = {
+  video: 'Video',
+  guided: 'Laboratorio',
+  decision: 'Decisiones',
+  matching: 'Conexiones',
+  practice: 'Respuestas',
+  classification: 'Clasificación',
+  toolkit: 'Herramientas',
+  completion: 'Completar',
+  safety_plan: 'Secuencia',
+}

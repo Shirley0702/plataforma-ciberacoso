@@ -93,7 +93,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(page).toHaveURL(/\/curso$/)
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-collapsed/)
   await expect(page.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()
-  await expect(page.getByText('Tu progreso')).toBeVisible()
+  await expect(page.getByRole('progressbar', { name: 'Tu progreso' })).toBeAttached()
   await expect(page.getByText(/cursos? asignados?/).first()).toBeVisible()
   const progressDetailButton = page.getByRole('button', { name: 'Ver detalle' })
   if (await progressDetailButton.isVisible()) await progressDetailButton.click()

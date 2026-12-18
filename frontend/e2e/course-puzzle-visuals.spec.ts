@@ -81,7 +81,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
     const bounds = element.getBoundingClientRect()
     const visibleLabels = [
       ...element.querySelectorAll(
-        '.unit-tab-copy strong, .module-route-group > header strong, .module-item-copy small',
+        '.course-progress-current strong, .module-route-toggle strong, .module-item-copy strong',
       ),
     ].filter((label) => label.getClientRects().length > 0)
     return {
