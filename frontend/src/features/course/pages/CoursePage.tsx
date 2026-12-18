@@ -163,7 +163,7 @@ export function CoursePage() {
                   <CourseOverview
                     units={course.units}
                     activeUnitIndex={activeUnitIndex}
-                    onStart={() => { setDirection('forward'); setShowOverview(false) }}
+                    onStart={() => { setDirection('forward'); setActiveStep(0); setShowOverview(false) }}
                   />
                 ) : activeLesson ? (
                   <LearningActivity
