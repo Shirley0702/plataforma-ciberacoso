@@ -200,7 +200,7 @@ small { font-size: var(--type-small); }
 
 /* Welcome */
 .home-page { display: grid; gap: 1.25rem; }
-@keyframes home-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes home-enter { from { transform: translateY(14px); } to { transform: none; } }
 @keyframes home-fill { from { width: 0; } }
 @keyframes home-ring { from { stroke-dasharray: 0 100; } }
 @keyframes home-drift { 50% { transform: scale(1.06) translateY(-4px); } }
@@ -381,13 +381,13 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
 .scenario-card { padding: clamp(1.2rem, 3vw, 1.75rem); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-soft); }
 .scenario-enter-forward { animation: scenario-slide-forward .45s cubic-bezier(.2, .7, .2, 1) both; }
 .scenario-enter-back { animation: scenario-slide-back .45s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes scenario-slide-forward { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
-@keyframes scenario-slide-back { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }
+@keyframes scenario-slide-forward { from { transform: translateX(48px); } to { transform: none; } }
+@keyframes scenario-slide-back { from { transform: translateX(-48px); } to { transform: none; } }
 .scenario-count { color: var(--color-text-muted); font-size: var(--type-small); font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
 .scenario-card h2 { margin: .35rem 0 1.1rem; font-size: var(--type-section-title); line-height: 1.35; }
 .scenario-options { display: grid; gap: .65rem; }
 .scenario-option { position: relative; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: .8rem; min-height: 56px; padding: .65rem .9rem; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-subtle, var(--color-surface)); color: var(--color-text-main); font-size: var(--type-body); cursor: pointer; animation: scenario-option-in .45s cubic-bezier(.2, .7, .2, 1) both; transition: border-color .2s ease, background-color .2s ease, transform .2s ease; }
-@keyframes scenario-option-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes scenario-option-in { from { transform: translateY(10px); } to { transform: none; } }
 .scenario-option:hover { border-color: color-mix(in srgb, var(--color-primary) 60%, transparent); transform: translateX(3px); }
 .scenario-option:focus-within { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 .scenario-option.selected { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)); }
