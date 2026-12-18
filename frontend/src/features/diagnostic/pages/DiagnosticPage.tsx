@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
 import type { DiagnosticQuestion } from '../types'
 import { diagnosticDraftStorage } from '../diagnosticDraftStorage'
+import { PuzzleIcon } from '../../course/components/PuzzleIcon'
+
+const GROUP_SIZE = 4
 
 export function DiagnosticPage() {
   const navigate = useNavigate()
@@ -13,6 +16,7 @@ export function DiagnosticPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward')
 
   useEffect(() => {
     api.get<DiagnosticQuestion[]>('/diagnostics/questions/')
@@ -38,10 +42,15 @@ export function DiagnosticPage() {
 
   const question = questions[currentIndex]
   const answered = questions.filter((item) => Boolean(answers[item.id])).length
-  const percentage = questions.length
-    ? Math.round((currentIndex + 1) / questions.length * 100)
-    : 0
   const isLast = currentIndex === questions.length - 1
+  const groups = Array.from({ length: Math.ceil(questions.length / GROUP_SIZE) }, (_, group) => (
+    questions.slice(group * GROUP_SIZE, (group + 1) * GROUP_SIZE).map((item, offset) => ({
+      item,
+      index: group * GROUP_SIZE + offset,
+    }))
+  ))
+  const currentGroup = Math.floor(currentIndex / GROUP_SIZE)
+  const hasAnswer = Boolean(question && answers[question.id])
 
   const submit = async () => {
     setError('')
@@ -79,46 +88,79 @@ export function DiagnosticPage() {
     }
     setError('')
     if (isLast) void submit()
-    else setCurrentIndex((index) => index + 1)
+    else {
+      setDirection('forward')
+      setCurrentIndex((index) => index + 1)
+    }
+  }
+
+  const goBack = () => {
+    setDirection('back')
+    setCurrentIndex((index) => index - 1)
   }
 
   return (
     <div className="page-wrap scenario-page">
-      <header className="page-header scenario-header">
-        <div>
-          <span className="eyebrow">Situaciones Cotidianas</span>
-          <h1>¿Qué suele pasar en estas situaciones?</h1>
-          <p>Elige la opción que más se parece a lo que has visto o vivido en la universidad. No hay respuestas correctas o incorrectas.</p>
-        </div>
-        <div className="progress-summary" aria-label={`Escenario ${questions.length ? currentIndex + 1 : 0} de ${questions.length}`}>
-          <strong>{questions.length ? currentIndex + 1 : 0} de {questions.length}</strong>
-          <span>escenarios</span>
-        </div>
+      <header className="scenario-header">
+        <h1>Evaluación</h1>
+        <span className="scenario-privacy">
+          <PuzzleIcon name="lock" size={14} />
+          Privada · orientativa · sin respuestas correctas
+        </span>
+        <button className="quick-exit-button scenario-exit" type="button" onClick={quickExit}>× Salir rápido (Esc)</button>
       </header>
 
-      <div className="privacy-banner" role="note">
-        <span className="privacy-icon" aria-hidden="true">i</span>
-        <p><strong>Tu espacio es privado.</strong> Tus respuestas organizan un recorrido educativo; el resultado es orientativo y no constituye un diagnóstico profesional.</p>
-      </div>
+      {!loading && questions.length > 0 && (
+        <div
+          className="scenario-groups"
+          role="progressbar"
+          aria-label="Progreso de la evaluación"
+          aria-valuemin={1}
+          aria-valuemax={questions.length}
+          aria-valuenow={currentIndex + 1}
+          aria-valuetext={`Escenario ${currentIndex + 1} de ${questions.length}`}
+        >
+          {groups.map((group, groupIndex) => (
+            <div className={`scenario-group ${groupIndex === currentGroup ? 'current' : ''}`} key={groupIndex}>
+              <small aria-hidden="true">
+                <span>Parte {groupIndex + 1}</span>
+                {groupIndex === currentGroup && <span>{currentIndex - groupIndex * GROUP_SIZE + 1} de {group.length}</span>}
+              </small>
+              <div className="scenario-segments" aria-hidden="true">
+                {group.map(({ item, index }) => (
+                  <span
+                    className={`scenario-segment ${answers[item.id] ? 'answered' : ''} ${index === currentIndex ? 'current' : ''}`}
+                    key={item.id}
+                  >
+                    <i />
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {loading && <div className="skeleton-block" aria-label="Cargando escenarios" />}
 
       {!loading && question && (
-        <section key={question.id} className="scenario-card scenario-enter" aria-labelledby={`scenario-${question.id}`}>
-          <div className="scenario-card-top">
-            <span>Escenario {currentIndex + 1}</span>
-            <div className="scenario-card-actions">
-              <span>Respuesta confidencial</span>
-              <button className="quick-exit-button" type="button" onClick={quickExit}>× Salir Rápido (Esc)</button>
-            </div>
-          </div>
+        <section
+          key={question.id}
+          className={`scenario-card scenario-enter-${direction}`}
+          aria-labelledby={`scenario-${question.id}`}
+        >
+          <small className="scenario-count">Escenario {currentIndex + 1} de {questions.length}</small>
           <h2 id={`scenario-${question.id}`}>{question.text}</h2>
-          <div className="scenario-options" role="radiogroup" aria-label="Opciones del escenario">
+          <div className="scenario-options" role="radiogroup" aria-labelledby={`scenario-${question.id}`}>
             {question.options.map((option, index) => {
               const selected = answers[question.id] === option.id
               return (
-                <label className={`scenario-option ${selected ? 'selected' : ''}`} key={option.id}>
+                <label
+                  className={`scenario-option ${selected ? 'selected' : ''}`}
+                  style={{ animationDelay: `${index * 70}ms` }}
+                  key={option.id}
+                >
                   <input
                     type="radio"
                     name={`question-${question.id}`}
@@ -128,7 +170,9 @@ export function DiagnosticPage() {
                       setError('')
                     }}
                   />
-                  <span className="option-letter" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
+                  <span className="option-letter" aria-hidden="true">
+                    {selected ? <PuzzleIcon name="check" size={16} /> : String.fromCharCode(65 + index)}
+                  </span>
                   <span>{option.label}</span>
                 </label>
               )
@@ -140,26 +184,27 @@ export function DiagnosticPage() {
       {!loading && question && (
         <div className="scenario-controls">
           <button
-            className="btn btn-outline-primary"
+            className="scenario-back"
             type="button"
+            aria-label="Escenario anterior"
+            title="Escenario anterior"
             disabled={currentIndex === 0 || submitting}
-            onClick={() => setCurrentIndex((index) => index - 1)}
+            onClick={goBack}
           >
-            Anterior
+            <PuzzleIcon name="chevron-left" size={20} />
           </button>
-          <div className="scenario-progress-wrap">
-            <span className="scenario-progress-text">Escenario {currentIndex + 1} de {questions.length}</span>
-            <div className="scenario-progress" role="progressbar" aria-label="Progreso de situaciones" aria-valuenow={currentIndex + 1} aria-valuemin={1} aria-valuemax={questions.length}>
-              <span style={{ width: `${percentage}%` }} />
-            </div>
-          </div>
+          <span className="scenario-hint" id="scenario-hint" aria-live="polite">
+            {hasAnswer ? 'Listo, puedes seguir' : 'Elige una opción para seguir'}
+          </span>
           <button
-            className="btn btn-primary btn-lg"
+            className={`btn btn-primary scenario-next ${hasAnswer ? 'ready' : ''}`}
             type="button"
-            disabled={submitting}
+            disabled={submitting || !hasAnswer}
+            aria-describedby="scenario-hint"
             onClick={continueFlow}
           >
             {submitting ? 'Generando tu ruta…' : isLast ? 'Generar mi curso personalizado' : 'Siguiente escenario'}
+            {!submitting && <PuzzleIcon name="chevron-right" size={16} />}
           </button>
         </div>
       )}
