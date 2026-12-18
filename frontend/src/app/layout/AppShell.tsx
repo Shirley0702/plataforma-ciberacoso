@@ -1,15 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/context/AuthContext'
+import { NavIcon } from './NavIcon'
+import { SidebarCourseCard } from './SidebarCourseCard'
 
-const links = [
-  { to: '/inicio', icon: '⌂', label: 'Inicio' },
-  { to: '/evaluacion', icon: '✓', label: 'Evaluación' },
-  { to: '/orientacion-privada', icon: '◫', label: 'Orientación Privada' },
-  { to: '/panel', icon: '◇', label: 'Panel personalizado' },
-  { to: '/curso', icon: '▤', label: 'Curso' },
-  { to: '/recursos', icon: '+', label: 'Recursos' },
-  { to: '/mi-cuenta', icon: '●', label: 'Mi Cuenta' },
+const linkGroups = [
+  {
+    label: 'Aprender',
+    links: [
+      { to: '/inicio', icon: 'home', label: 'Inicio' },
+      { to: '/evaluacion', icon: 'assessment', label: 'Evaluación' },
+      { to: '/panel', icon: 'dashboard', label: 'Panel personalizado' },
+      { to: '/curso', icon: 'course', label: 'Curso' },
+    ],
+  },
+  {
+    label: 'Apoyo',
+    links: [
+      { to: '/orientacion-privada', icon: 'guidance', label: 'Orientación privada' },
+      { to: '/recursos', icon: 'resources', label: 'Recursos' },
+    ],
+  },
 ]
 
 const pageTitles: Record<string, string> = {
@@ -65,7 +76,7 @@ export function AppShell() {
           aria-controls="navegacion-principal"
           onClick={() => setMenuOpen((value) => !value)}
         >
-          <span aria-hidden="true">☰</span>
+          <NavIcon name="menu" size={22} />
           <span className="visually-hidden">{menuOpen ? 'Cerrar menú' : 'Abrir menú'}</span>
         </button>
       </header>
@@ -89,23 +100,28 @@ export function AppShell() {
             <span className="visually-hidden">Ir al inicio de CiberSegura</span>
           </NavLink>
         </div>
-        <div className="sidebar-intro">
-          <span className="eyebrow">Tu espacio</span>
-          <strong>Aprende. Detecta. Actúa.</strong>
-        </div>
+        <SidebarCourseCard
+          refreshKey={`${location.pathname}:${courseMenuExpanded}`}
+          onNavigate={() => setMenuOpen(false)}
+        />
         <nav aria-label="Navegación principal">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              title={sidebarCollapsed ? link.label : undefined}
-              aria-label={sidebarCollapsed ? link.label : undefined}
-              onClick={() => setMenuOpen(false)}
-              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            >
-              <span className="nav-icon" aria-hidden="true">{link.icon}</span>
-              <span className="nav-label">{link.label}</span>
-            </NavLink>
+          {linkGroups.map((group) => (
+            <div className="nav-group" role="group" aria-labelledby={`nav-group-${group.label}`} key={group.label}>
+              <span className="nav-group-label" id={`nav-group-${group.label}`}>{group.label}</span>
+              {group.links.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  title={sidebarCollapsed ? link.label : undefined}
+                  aria-label={sidebarCollapsed ? link.label : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                >
+                  <span className="nav-icon"><NavIcon name={link.icon} /></span>
+                  <span className="nav-label">{link.label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sidebar-footer">
@@ -122,13 +138,18 @@ export function AppShell() {
                 : <span aria-hidden="true">{user?.full_name?.charAt(0).toUpperCase() || 'U'}</span>}
             </span>
             <span>
-              <small>Sesión de</small>
               <strong>{user?.full_name}</strong>
+              <small>Mi cuenta</small>
             </span>
           </NavLink>
-          <button className="logout-button" type="button" aria-label="Cerrar sesión" onClick={() => void handleLogout()}>
-            <span className="logout-icon" aria-hidden="true">↪</span>
-            <span className="logout-label">Cerrar sesión</span>
+          <button
+            className="logout-button"
+            type="button"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            onClick={() => void handleLogout()}
+          >
+            <NavIcon name="logout" size={18} />
           </button>
         </div>
       </aside>
