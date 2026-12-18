@@ -15,7 +15,6 @@ interface VideoExperienceProps {
 }
 
 export function VideoExperience({
-  viewingPrompt,
   config,
   completed,
   feedback,
@@ -41,10 +40,6 @@ export function VideoExperience({
 
   return (
     <div className="video-experience">
-      <div className="video-learning-callout">
-        <span aria-hidden="true">▶</span>
-        <p>{viewingPrompt}</p>
-      </div>
       <div className="video-frame">
         <video
           src={config.video_url ?? ''}
@@ -57,28 +52,20 @@ export function VideoExperience({
           onError={() => setTrackingError('No se pudo cargar el video. Comprueba tu conexión e inténtalo nuevamente.')}
         />
       </div>
-      <div className="video-meta">
-        <p>
-          {config.source_country
-            ? `${config.source_label ?? 'Contenido educativo'} · ${config.source_country}. Se marcará como visto al llegar al final.`
-            : 'El video se marcará como visto automáticamente al llegar al final.'}
+      <div className="video-status-row">
+        <p
+          key={completed ? 'done' : 'pending'}
+          className={`video-status-pill ${completed ? 'is-done' : ''}`}
+          role="status"
+        >
+          <PuzzleIcon name={completed ? 'check' : 'play'} size={18} />
+          <span>
+            {saving ? 'Guardando avance…' : completed ? 'Visto · ya puedes seguir' : 'Mira hasta el final para seguir'}
+          </span>
         </p>
-      </div>
-      <div
-        className={`video-completion-card ${completed ? 'completed' : ''}`}
-        role="status"
-        aria-label={completed ? 'Video visto hasta el final' : 'Falta ver el video hasta el final'}
-      >
-        <span className="video-task-pill done">
-          <PuzzleIcon name="check" size={18} />
-          <small>Hecho:</small>
-          <strong>Ver</strong>
-        </span>
-        <span className={`video-task-pill requirement ${completed ? 'done' : ''}`}>
-          {completed && <PuzzleIcon name="check" size={18} />}
-          <small>{completed ? 'Hecho:' : 'Por hacer:'}</small>
-          <strong>{saving ? 'Guardando avance…' : completed ? 'Visto hasta el final' : 'Ver hasta el final'}</strong>
-        </span>
+        {config.source_country && (
+          <p className="video-credit">{`${config.source_label ?? 'Contenido educativo'} · ${config.source_country}.`}</p>
+        )}
       </div>
       {trackingError && <p className="video-tracking-error" role="alert">{trackingError}</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}

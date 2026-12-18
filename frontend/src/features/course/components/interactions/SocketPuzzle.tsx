@@ -280,13 +280,13 @@ export function SocketPuzzle({
                     className="socket-hole"
                     type="button"
                     disabled={blocked || !heldPiece}
-                    aria-label={heldPiece
-                      ? `Colocar «${heldPiece.label}» en «${zone.title}»`
-                      : `Hueco vacío de «${zone.title}»`}
                     {...drag.zoneProps(zone.id)}
                   >
                     <PuzzleIcon name="puzzle" size={18} />
                     <span>{heldPiece ? 'Pulsa para colocar aquí' : 'Suelta aquí una pieza'}</span>
+                    <span className="visually-hidden">
+                      {heldPiece ? ` «${heldPiece.label}» en «${zone.title}»` : ` en «${zone.title}»`}
+                    </span>
                   </button>
                 )}
               </div>

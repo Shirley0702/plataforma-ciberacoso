@@ -29,7 +29,8 @@ export function PuzzleScoreboard({
       <dl>
         <div>
           <dt>Comprobaciones</dt>
-          <dd aria-label={`${checksLeft} de ${maxChecks}`}>
+          <dd>
+            <span className="visually-hidden">{checksLeft} de {maxChecks}</span>
             {Array.from({ length: maxChecks }, (_, index) => (
               <span className={`puzzle-life ${index < checksLeft ? 'is-left' : ''}`} aria-hidden="true" key={index} />
             ))}

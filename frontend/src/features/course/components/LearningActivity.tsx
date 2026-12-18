@@ -1,5 +1,6 @@
 import type { InteractionResponse, InteractionType, LearningItem } from '../types'
 import { InteractionPanel } from './interactions/InteractionPanel'
+import { PuzzleIcon } from './PuzzleIcon'
 
 const INTERACTION_LABELS: Record<InteractionType, string> = {
   video: 'Video de aprendizaje',
@@ -11,6 +12,18 @@ const INTERACTION_LABELS: Record<InteractionType, string> = {
   toolkit: 'Constructor de herramientas',
   completion: 'Puzzle para completar',
   safety_plan: 'Puzzle de secuencia segura',
+}
+
+const INTERACTION_ICONS: Record<InteractionType, Parameters<typeof PuzzleIcon>[0]['name']> = {
+  video: 'play',
+  guided: 'mosaic',
+  decision: 'route',
+  matching: 'connect',
+  practice: 'reply',
+  classification: 'tag',
+  toolkit: 'key',
+  completion: 'puzzle',
+  safety_plan: 'sequence',
 }
 
 interface LearningActivityProps {
@@ -40,27 +53,24 @@ export function LearningActivity({
   onResponseChange,
   onCompletion,
 }: LearningActivityProps) {
-  const positionLabel = lesson.interaction_type === 'video'
-    ? `Módulo ${moduleNumber} · Video`
-    : `Módulo ${moduleNumber} · Actividad ${activityNumber}`
+  const label = INTERACTION_LABELS[lesson.interaction_type]
 
   return (
     <article className={`learning-activity interaction-${lesson.interaction_type}`}>
-      <header className="learning-activity-header">
-        <div>
-          <span className="activity-kicker">{positionLabel}</span>
-          <span className="activity-type">{INTERACTION_LABELS[lesson.interaction_type]}</span>
+      <header className="learning-activity-header" data-module={moduleNumber} data-activity={activityNumber ?? 'video'}>
+        <span className="learning-activity-icon" aria-hidden="true">
+          <PuzzleIcon name={INTERACTION_ICONS[lesson.interaction_type]} size={28} />
+        </span>
+        <div className="learning-activity-heading">
+          <p className="learning-activity-kicker">
+            <span className="activity-type">{label}</span>
+            <span className="activity-duration"> · {lesson.duration_minutes} min</span>
+          </p>
+          <h2>{lesson.title}</h2>
+          {lesson.interaction_type !== 'video' && <p className="learning-activity-summary">{lesson.summary}</p>}
         </div>
-        <span className="activity-duration">{lesson.duration_minutes} min</span>
       </header>
-      <h2>{lesson.title}</h2>
-      {lesson.interaction_type !== 'video' && (
-        <section className="learning-concept" aria-labelledby={`concept-${lesson.id}`}>
-          <h3 id={`concept-${lesson.id}`}>{lesson.summary}</h3>
-        </section>
-      )}
-      <section className="interactive-activity" aria-label={INTERACTION_LABELS[lesson.interaction_type]}>
-        {lesson.interaction_type === 'video' && <span className="learning-phase">Observa</span>}
+      <section className="interactive-activity" aria-label={label}>
         <InteractionPanel
           lesson={lesson}
           unitSlug={unitSlug}

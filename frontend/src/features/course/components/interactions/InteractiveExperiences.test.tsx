@@ -24,7 +24,7 @@ type User = ReturnType<typeof userEvent.setup>
 
 async function place(user: User, piece: string, zone: string) {
   await user.click(screen.getByRole('button', { name: `Pieza: ${piece}` }))
-  await user.click(screen.getByRole('button', { name: `Colocar «${piece}» en «${zone}»` }))
+  await user.click(screen.getByRole('button', { name: `Pulsa para colocar aquí «${piece}» en «${zone}»` }))
 }
 
 const check = (user: User) => user.click(screen.getByRole('button', { name: 'Comprobar' }))
@@ -66,7 +66,7 @@ describe('actividades interactivas del curso', () => {
     await check(user)
     expect(screen.getByText('Aumenta la exposición.')).toBeVisible()
     expect(screen.getByText('1 pieza no encajaba y volvió a la bandeja.')).toBeVisible()
-    expect(screen.getByLabelText('2 de 3')).toBeInTheDocument()
+    expect(screen.getByText('2 de 3')).toBeInTheDocument()
     expect(screen.getByText('1 de 2 piezas correctas')).toBeVisible()
     expect(onCompletion).not.toHaveBeenCalled()
 
@@ -142,7 +142,7 @@ describe('actividades interactivas del curso', () => {
     expect(screen.getByText(/Se acabaron las comprobaciones/)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Comprobar' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
-    expect(screen.getByLabelText('3 de 3')).toBeInTheDocument()
+    expect(screen.getByText('3 de 3')).toBeInTheDocument()
     await place(user, 'No autorizo que lo compartan', 'Tu mensaje en el chat')
     await check(user)
     expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['ataque', 'limite'], chosen_option: 'limite' })
@@ -300,7 +300,7 @@ describe('actividades interactivas del curso', () => {
       />,
     )
     const piece = screen.getByRole('button', { name: 'Pieza: Puede acompañar' })
-    const socket = screen.getByRole('button', { name: 'Hueco vacío de «Red de apoyo»' })
+    const socket = screen.getByRole('button', { name: 'Suelta aquí una pieza en «Red de apoyo»' })
     const original = document.elementsFromPoint
     document.elementsFromPoint = vi.fn(() => [piece, socket])
     if (!('PointerEvent' in window)) {
@@ -318,7 +318,7 @@ describe('actividades interactivas del curso', () => {
     }
     const tray = screen.getByRole('region', { name: 'Explicaciones' })
     expect(within(tray).queryByRole('button', { name: 'Pieza: Puede acompañar' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Hueco vacío de «Red de apoyo»' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Suelta aquí una pieza en «Red de apoyo»' })).not.toBeInTheDocument()
   })
 
   it('arma la ruta y explica si una acción va antes o después', async () => {

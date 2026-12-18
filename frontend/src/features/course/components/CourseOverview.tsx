@@ -83,7 +83,7 @@ export function CourseOverview({ units, activeUnitIndex, onStart }: CourseOvervi
       </section>
 
       <footer className="course-overview-actions">
-        <p>Tu avance se guarda automáticamente. Puedes pausar y volver cuando lo necesites.</p>
+        <p>Tu avance se guarda solo. Las actividades no solicitan nombres ni relatos personales.</p>
         <button className="btn btn-primary" type="button" onClick={onStart}>
           Comenzar módulo 1
         </button>
