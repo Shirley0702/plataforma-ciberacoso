@@ -287,6 +287,39 @@ class CourseContentSynchronizationTests(TestCase):
         self.assertFalse(ModuleQuizAttempt.objects.filter(user=user).exists())
         self.assertFalse(Certificate.objects.filter(user=user).exists())
 
+    def test_seed_keeps_progress_when_only_the_wording_changes(self):
+        self._seed_catalog()
+        user = get_user_model().objects.get(username="demo")
+        lesson = Lesson.objects.get(unit__slug="acoso-vertical", interaction_type="matching")
+        CourseProgress.objects.create(user=user, lesson=lesson, completed=True)
+        config = lesson.interaction_config
+        config["items"][0]["label"] = "Texto anterior de la señal"
+        lesson.title = "Título anterior"
+        lesson.interaction_prompt = "Enunciado anterior"
+        lesson.interaction_config = config
+        lesson.save()
+
+        self._seed_catalog()
+
+        lesson.refresh_from_db()
+        self.assertNotEqual(lesson.title, "Título anterior")
+        self.assertTrue(CourseProgress.objects.filter(user=user, lesson=lesson).exists())
+
+    def test_seed_invalidates_progress_when_the_correct_answer_changes(self):
+        self._seed_catalog()
+        user = get_user_model().objects.get(username="demo")
+        lesson = Lesson.objects.get(unit__slug="acoso-vertical", interaction_type="practice")
+        CourseProgress.objects.create(user=user, lesson=lesson, completed=True)
+        config = lesson.interaction_config
+        for option in config["options"]:
+            option["recommended"] = not option.get("recommended", False)
+        lesson.interaction_config = config
+        lesson.save()
+
+        self._seed_catalog()
+
+        self.assertFalse(CourseProgress.objects.filter(user=user, lesson=lesson).exists())
+
     def test_seed_invalidates_attempts_when_the_quiz_bank_changes(self):
         self._seed_catalog()
         user = get_user_model().objects.get(username="demo")

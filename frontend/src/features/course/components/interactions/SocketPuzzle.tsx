@@ -36,7 +36,7 @@ interface SocketPuzzleProps {
   feedback?: string
   trayTitle: string
   completedLabel: string
-  /** Viñeta que acompaña la idea aprendida al terminar. */
+  /** Ilustración que acompaña la idea aprendida al terminar. */
   visual?: CoursePuzzleVisual
   before?: ReactNode
   rejectReason?: (pieceId: string, zoneId: string) => string | undefined
@@ -325,14 +325,14 @@ export function SocketPuzzle({
       )}
       {outOfChecks && (
         <div className="puzzle-out-of-checks" role="status">
-          <p>Se acabaron las comprobaciones. Mira de nuevo las viñetas y vuelve a intentarlo.</p>
+          <p>Se acabaron las comprobaciones. Revisa los motivos y vuelve a intentarlo.</p>
           <button className="btn btn-primary" type="button" onClick={restart}>Empezar de nuevo</button>
         </div>
       )}
 
       {(completed || solved) && (
         <div className="puzzle-learned" role="status">
-          {visual && <PuzzlePieceImage visual={visual} pieceIndex={3} label="Viñeta final de la historia" />}
+          {visual && <PuzzlePieceImage visual={visual} pieceIndex={3} label="Ilustración del tema" />}
           <div>
             <strong><PuzzleIcon name="check" size={16} /> {completedLabel}</strong>
             {stars !== null && <PuzzleStars stars={stars} />}
