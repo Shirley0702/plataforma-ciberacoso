@@ -122,7 +122,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
     await expect.poll(async () => mainContent.evaluate((element) => {
       const bounds = element.getBoundingClientRect()
       return { left: bounds.left, right: bounds.right }
-    })).toEqual({ left: 78, right: viewport.width - 252 })
+    })).toEqual({ left: 78, right: viewport.width - 288 })
   } else {
     expect(progressPanelLayout.position).toBe('static')
   }
