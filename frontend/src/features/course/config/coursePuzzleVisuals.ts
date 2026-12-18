@@ -63,7 +63,8 @@ export function getCoursePuzzleVisual(
   const moduleAsset = identity.moduleAssets[asset.moduleIndex]
   const fileName = `/assets/course-videos/narrative/atlases/${moduleAsset}/act-${String(asset.activityNumber).padStart(2, '0')}.png`
 
-  const usesConceptVideo = kind === 'guided' || kind === 'decision'
+  // Cada módulo usa la idea de su propio video: el módulo 2 aún no se ha visto en el módulo 1.
+  const usesConceptVideo = asset.moduleIndex === 0
 
   return {
     src: fileName,
