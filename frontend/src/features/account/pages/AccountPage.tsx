@@ -1,17 +1,12 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { PasswordInput } from '../../auth/components/PasswordInput'
 import { useAuth } from '../../auth/context/AuthContext'
 import { calculateAge, EARLIEST_BIRTH_DATE, sanitizeFullName, TODAY_DATE } from '../../auth/registrationValidation'
 import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
+import { getPasswordRules, getProfileCompletion, type ProfileForm } from '../utils/accountSummary'
 
 
-interface ProfileForm {
-  full_name: string
-  birth_date: string
-  university: string
-  academic_program: string
-  bio: string
-}
+type AccountTab = 'perfil' | 'seguridad'
 
 const EMPTY_PASSWORD_FORM = {
   current_password: '',
@@ -19,16 +14,39 @@ const EMPTY_PASSWORD_FORM = {
   confirm_password: '',
 }
 
+const TABS: { id: AccountTab; label: string; icon: 'person' | 'shield' }[] = [
+  { id: 'perfil', label: 'Perfil', icon: 'person' },
+  { id: 'seguridad', label: 'Seguridad', icon: 'shield' },
+]
+
+
+function AccountIcon({ name, size = 16 }: { name: 'person' | 'shield' | 'lock' | 'camera' | 'check'; size?: number }) {
+  const paths = {
+    person: <><circle cx="12" cy="8" r="3" /><path d="M6 21c.5-5 2.5-7 6-7s5.5 2 6 7" /></>,
+    shield: <path d="M12 3 5 6v5c0 4.6 2.6 8 7 10 4.4-2 7-5.4 7-10V6z" />,
+    lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
+    camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
+    check: <path d="m5 12 4 4L19 6" />,
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {paths[name]}
+    </svg>
+  )
+}
+
 
 export function AccountPage() {
   const { user, refreshUser } = useAuth()
-  const [profile, setProfile] = useState<ProfileForm>({
+  const savedProfile = useMemo<ProfileForm>(() => ({
     full_name: user?.full_name ?? '',
     birth_date: user?.birth_date ?? '',
     university: user?.university ?? '',
     academic_program: user?.academic_program ?? '',
     bio: user?.bio ?? '',
-  })
+  }), [user?.full_name, user?.birth_date, user?.university, user?.academic_program, user?.bio])
+  const [tab, setTab] = useState<AccountTab>('perfil')
+  const [profile, setProfile] = useState<ProfileForm>(savedProfile)
   const [avatar, setAvatar] = useState<File | null>(null)
   const [removeAvatar, setRemoveAvatar] = useState(false)
   const [profileStatus, setProfileStatus] = useState({ error: '', success: '' })
@@ -37,7 +55,15 @@ export function AccountPage() {
   const [savingProfile, setSavingProfile] = useState(false)
   const [savingPassword, setSavingPassword] = useState(false)
   const [previewUrl, setPreviewUrl] = useState(user?.avatar_url ?? '')
+  const [syncAfterSave, setSyncAfterSave] = useState(false)
   const currentAge = calculateAge(profile.birth_date)
+  const savedAge = calculateAge(savedProfile.birth_date)
+  const hasPhoto = Boolean(previewUrl)
+  const completion = getProfileCompletion(savedProfile, Boolean(user?.avatar_url))
+  const passwordRules = getPasswordRules(passwords.new_password)
+  const passwordsMatch = Boolean(passwords.confirm_password) && passwords.confirm_password === passwords.new_password
+  const isDirty = Boolean(avatar) || removeAvatar || (Object.keys(profile) as (keyof ProfileForm)[])
+    .some((field) => profile[field] !== savedProfile[field])
 
   useEffect(() => {
     if (!avatar) {
@@ -48,6 +74,12 @@ export function AccountPage() {
     setPreviewUrl(temporaryUrl)
     return () => URL.revokeObjectURL(temporaryUrl)
   }, [avatar, removeAvatar, user?.avatar_url])
+
+  useEffect(() => {
+    if (!syncAfterSave) return
+    setProfile(savedProfile)
+    setSyncAfterSave(false)
+  }, [savedProfile, syncAfterSave])
 
   const updateProfile = (field: keyof ProfileForm, value: string) => {
     setProfile((current) => ({ ...current, [field]: value }))
@@ -62,6 +94,14 @@ export function AccountPage() {
       return
     }
     setAvatar(file)
+    setRemoveAvatar(false)
+    setProfileStatus({ error: '', success: '' })
+    setTab('perfil')
+  }
+
+  const discardChanges = () => {
+    setProfile(savedProfile)
+    setAvatar(null)
     setRemoveAvatar(false)
     setProfileStatus({ error: '', success: '' })
   }
@@ -85,7 +125,8 @@ export function AccountPage() {
       await refreshUser()
       setAvatar(null)
       setRemoveAvatar(false)
-      setProfileStatus({ error: '', success: 'Tu información se actualizó correctamente.' })
+      setSyncAfterSave(true)
+      setProfileStatus({ error: '', success: 'Tu información se guardó.' })
     } catch (error) {
       setProfileStatus({ error: getErrorMessage(error), success: '' })
     } finally {
@@ -116,106 +157,200 @@ export function AccountPage() {
     }
   }
 
+  const moveTab = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    event.preventDefault()
+    const next = tab === 'perfil' ? 'seguridad' : 'perfil'
+    setTab(next)
+    document.getElementById(`account-tab-${next}`)?.focus()
+  }
+
   return (
     <div className="page-wrap account-page">
-      <header className="page-header account-header">
-        <div>
-          <span className="eyebrow">Configuración Personal</span>
-          <h1>Mi Cuenta</h1>
-          <p>Actualiza tu información, tu fotografía y la seguridad de tu acceso.</p>
-        </div>
+      <header className="account-header">
+        <h1>Mi cuenta</h1>
+        <span className="account-privacy"><AccountIcon name="lock" size={14} />Solo tú ves estos datos</span>
       </header>
 
-      <section className="account-card" aria-labelledby="profile-heading">
-        <div className="account-card-heading">
-          <div>
-            <h2 id="profile-heading">Información Personal</h2>
-            <p>El correo institucional y el usuario interno no pueden modificarse.</p>
+      <div className="account-layout">
+        <aside className="account-id-card" aria-label="Tu perfil">
+          <div className="account-avatar">
+            <svg className="account-avatar-ring" viewBox="0 0 76 76" aria-hidden="true">
+              <circle cx="38" cy="38" r="33" className="account-ring-track" />
+              <circle
+                cx="38"
+                cy="38"
+                r="33"
+                className="account-ring-fill"
+                style={{ strokeDashoffset: 207 - (207 * completion.percentage) / 100 }}
+              />
+            </svg>
+            <div className="account-avatar-photo" key={previewUrl || 'initial'}>
+              {previewUrl
+                ? <img src={previewUrl} alt="Tu fotografía de perfil" />
+                : <span aria-hidden="true">{profile.full_name.charAt(0).toUpperCase() || 'U'}</span>}
+            </div>
+            <input
+              id="account-avatar"
+              className="visually-hidden account-avatar-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={selectAvatar}
+            />
+            <label className="account-avatar-button" htmlFor="account-avatar" title="Cambiar foto">
+              <AccountIcon name="camera" size={18} />
+              <span className="visually-hidden">{hasPhoto ? 'Cambiar foto' : 'Subir foto'} (JPG, PNG o WEBP, máx. 3 MB)</span>
+            </label>
           </div>
-          <div className="profile-photo-preview">
-            {previewUrl
-              ? <img src={previewUrl} alt="Vista previa de la fotografía de perfil" />
-              : <span aria-hidden="true">{profile.full_name.charAt(0).toUpperCase() || 'U'}</span>}
+          <h2>{savedProfile.full_name || 'Tu nombre'}</h2>
+          <p className="account-email"><AccountIcon name="lock" size={13} /><span className="visually-hidden">Correo, no se puede cambiar: </span>{user?.email}</p>
+          {savedAge !== null && <span className="account-fact">{savedAge} años</span>}
+          {hasPhoto && (
+            <button className="btn btn-link account-remove-photo" type="button" onClick={() => { setAvatar(null); setRemoveAvatar(true); setTab('perfil') }}>
+              Quitar foto
+            </button>
+          )}
+          <div className="account-completion">
+            <div className="account-completion-row">
+              <span>Perfil completo</span>
+              <strong>{completion.percentage}%</strong>
+            </div>
+            <div
+              className="account-track"
+              role="progressbar"
+              aria-label="Perfil completo"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={completion.percentage}
+            >
+              <span style={{ width: `${completion.percentage}%` }} />
+            </div>
+            <small>{completion.missing.length ? `Falta: ${completion.missing.join(', ')}` : '¡Todo listo!'}</small>
           </div>
-        </div>
+        </aside>
 
-        {profileStatus.error && <div className="alert alert-danger" role="alert">{profileStatus.error}</div>}
-        {profileStatus.success && <div className="alert alert-success" role="status">{profileStatus.success}</div>}
+        <section className="account-panel">
+          <div className="account-tabs" role="tablist" aria-label="Secciones de tu cuenta">
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                id={`account-tab-${item.id}`}
+                className={tab === item.id ? 'is-active' : ''}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                aria-controls={`account-panel-${item.id}`}
+                tabIndex={tab === item.id ? 0 : -1}
+                onClick={() => setTab(item.id)}
+                onKeyDown={moveTab}
+              >
+                <AccountIcon name={item.icon} />
+                {item.label}
+              </button>
+            ))}
+          </div>
 
-        <form onSubmit={saveProfile}>
-          <div className="account-form-grid">
-            <div>
-              <label className="form-label" htmlFor="account-full-name">Nombre Completo</label>
-              <input id="account-full-name" className="form-control" maxLength={120} value={profile.full_name} onChange={(event) => updateProfile('full_name', sanitizeFullName(event.target.value))} required />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="account-email">Correo Institucional</label>
-              <input id="account-email" className="form-control" value={user?.email ?? ''} readOnly disabled />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="account-university">Universidad</label>
-              <input id="account-university" className="form-control" maxLength={150} value={profile.university} onChange={(event) => updateProfile('university', event.target.value)} />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="account-program">Carrera o Programa Académico</label>
-              <input id="account-program" className="form-control" maxLength={150} value={profile.academic_program} onChange={(event) => updateProfile('academic_program', event.target.value)} />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="account-birth-date">Fecha de Nacimiento</label>
-              <input id="account-birth-date" className="form-control" type="date" min={EARLIEST_BIRTH_DATE} max={TODAY_DATE} value={profile.birth_date} onChange={(event) => updateProfile('birth_date', event.target.value)} required />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="account-age">Edad Actual</label>
-              <input id="account-age" className="form-control" value={currentAge === null ? 'Se calculará automáticamente' : `${currentAge} años`} readOnly disabled />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="account-avatar">Fotografía de Perfil</label>
-              <input id="account-avatar" className="form-control" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectAvatar} />
-              <div className="form-text">JPG, PNG o WEBP. Tamaño máximo: 3 MB.</div>
-              {(user?.avatar_url || avatar) && (
-                <button className="btn btn-link remove-photo-button" type="button" onClick={() => { setAvatar(null); setRemoveAvatar(true) }}>
-                  Quitar Fotografía
+          {tab === 'perfil' ? (
+            <form
+              id="account-panel-perfil"
+              className="account-tab-panel"
+              role="tabpanel"
+              aria-labelledby="account-tab-perfil"
+              onSubmit={saveProfile}
+            >
+              {profileStatus.error && <div className="alert alert-danger" role="alert">{profileStatus.error}</div>}
+              <div className="account-form-grid">
+                <div>
+                  <label className="form-label" htmlFor="account-full-name">Nombre completo</label>
+                  <input id="account-full-name" className="form-control" maxLength={120} autoComplete="name" value={profile.full_name} onChange={(event) => updateProfile('full_name', sanitizeFullName(event.target.value))} required />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="account-birth-date">Fecha de nacimiento</label>
+                  <div className="account-date">
+                    <input id="account-birth-date" className="form-control" type="date" min={EARLIEST_BIRTH_DATE} max={TODAY_DATE} value={profile.birth_date} aria-describedby="account-age" onChange={(event) => updateProfile('birth_date', event.target.value)} required />
+                    <span id="account-age" className="account-age" key={currentAge ?? 'none'}>
+                      {currentAge === null ? '' : `${currentAge} años`}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="account-university">Universidad</label>
+                  <input id="account-university" className="form-control" maxLength={150} placeholder="Ej. Universidad Central" value={profile.university} onChange={(event) => updateProfile('university', event.target.value)} />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="account-program">Carrera</label>
+                  <input id="account-program" className="form-control" maxLength={150} placeholder="Ej. Psicología" value={profile.academic_program} onChange={(event) => updateProfile('academic_program', event.target.value)} />
+                </div>
+                <div className="account-form-full">
+                  <label className="form-label" htmlFor="account-bio">Acerca de mí <span className="account-optional">(opcional)</span></label>
+                  <textarea id="account-bio" className="form-control" rows={3} maxLength={300} placeholder="Algo breve sobre ti" aria-describedby="account-bio-count" value={profile.bio} onChange={(event) => updateProfile('bio', event.target.value)} />
+                  <div id="account-bio-count" className="account-counter">{profile.bio.length}/300</div>
+                </div>
+              </div>
+              {isDirty ? (
+                <div className="account-save-bar">
+                  <span className="account-save-dot" aria-hidden="true" />
+                  <strong>Cambios sin guardar</strong>
+                  <button className="btn btn-outline-primary" type="button" onClick={discardChanges} disabled={savingProfile}>Descartar</button>
+                  <button className="btn btn-primary" type="submit" disabled={savingProfile}>
+                    {savingProfile ? 'Guardando…' : 'Guardar cambios'}
+                  </button>
+                </div>
+              ) : profileStatus.success ? (
+                <p className="account-saved" role="status"><AccountIcon name="check" />{profileStatus.success}</p>
+              ) : null}
+            </form>
+          ) : (
+            <form
+              id="account-panel-seguridad"
+              className="account-tab-panel account-security"
+              role="tabpanel"
+              aria-labelledby="account-tab-seguridad"
+              onSubmit={changePassword}
+            >
+              {passwordStatus.error && <div className="alert alert-danger" role="alert">{passwordStatus.error}</div>}
+              {passwordStatus.success && <p className="account-saved" role="status"><AccountIcon name="check" />{passwordStatus.success}</p>}
+              <div className="account-security-fields">
+                <div>
+                  <label className="form-label" htmlFor="current-password">Contraseña actual</label>
+                  <PasswordInput id="current-password" className="form-control" autoComplete="current-password" value={passwords.current_password} onChange={(event) => setPasswords((current) => ({ ...current, current_password: event.target.value }))} required />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="new-password">Nueva contraseña</label>
+                  <PasswordInput id="new-password" className="form-control" minLength={10} maxLength={128} autoComplete="new-password" aria-describedby="password-rules" value={passwords.new_password} onChange={(event) => setPasswords((current) => ({ ...current, new_password: event.target.value }))} required />
+                </div>
+                <div>
+                  <label className="form-label" htmlFor="confirm-new-password">Repite la nueva contraseña</label>
+                  <PasswordInput id="confirm-new-password" className="form-control" autoComplete="new-password" aria-describedby="password-match" value={passwords.confirm_password} onChange={(event) => setPasswords((current) => ({ ...current, confirm_password: event.target.value }))} required />
+                  <p id="password-match" className={`account-match ${passwordsMatch ? 'is-ok' : ''}`} aria-live="polite">
+                    {passwords.confirm_password ? (passwordsMatch ? '✓ Coinciden' : 'Aún no coinciden') : ''}
+                  </p>
+                </div>
+              </div>
+              <div className="account-rules" id="password-rules">
+                <strong>Tu nueva contraseña</strong>
+                <ul>
+                  {passwordRules.rules.map((rule) => (
+                    <li key={rule.label} className={rule.ok ? 'is-ok' : ''}>
+                      <span className="account-rule-check" aria-hidden="true">{rule.ok && <AccountIcon name="check" size={13} />}</span>
+                      {rule.label}
+                      <span className="visually-hidden">{rule.ok ? ': cumplido' : ': pendiente'}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="account-meter" aria-hidden="true">
+                  {passwordRules.rules.map((rule, index) => (
+                    <i key={rule.label} className={index < passwordRules.passed ? 'is-on' : ''} />
+                  ))}
+                </div>
+                <button className="btn btn-primary" type="submit" disabled={savingPassword}>
+                  {savingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
                 </button>
-              )}
-            </div>
-            <div className="account-form-full">
-              <label className="form-label" htmlFor="account-bio">Acerca de Mí</label>
-              <textarea id="account-bio" className="form-control" rows={4} maxLength={300} value={profile.bio} onChange={(event) => updateProfile('bio', event.target.value)} />
-              <div className="form-text">{profile.bio.length}/300 caracteres</div>
-            </div>
-          </div>
-          <button className="btn btn-primary mt-4" type="submit" disabled={savingProfile}>
-            {savingProfile ? 'Guardando…' : 'Guardar Cambios'}
-          </button>
-        </form>
-      </section>
-
-      <section className="account-card" aria-labelledby="password-heading">
-        <h2 id="password-heading">Cambiar Contraseña</h2>
-        <p>Confirma tu contraseña actual antes de establecer una nueva.</p>
-        {passwordStatus.error && <div className="alert alert-danger" role="alert">{passwordStatus.error}</div>}
-        {passwordStatus.success && <div className="alert alert-success" role="status">{passwordStatus.success}</div>}
-        <form onSubmit={changePassword}>
-          <div className="account-form-grid">
-            <div className="account-form-full">
-              <label className="form-label" htmlFor="current-password">Contraseña Actual</label>
-              <PasswordInput id="current-password" className="form-control" autoComplete="current-password" value={passwords.current_password} onChange={(event) => setPasswords((current) => ({ ...current, current_password: event.target.value }))} required />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="new-password">Nueva Contraseña</label>
-              <PasswordInput id="new-password" className="form-control" minLength={10} maxLength={128} autoComplete="new-password" value={passwords.new_password} onChange={(event) => setPasswords((current) => ({ ...current, new_password: event.target.value }))} required />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="confirm-new-password">Confirmar Nueva Contraseña</label>
-              <PasswordInput id="confirm-new-password" className="form-control" autoComplete="new-password" value={passwords.confirm_password} onChange={(event) => setPasswords((current) => ({ ...current, confirm_password: event.target.value }))} required />
-            </div>
-          </div>
-          <div className="form-text mt-2">Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo.</div>
-          <button className="btn btn-primary mt-4" type="submit" disabled={savingPassword}>
-            {savingPassword ? 'Actualizando…' : 'Actualizar Contraseña'}
-          </button>
-        </form>
-      </section>
+              </div>
+            </form>
+          )}
+        </section>
+      </div>
     </div>
   )
 }
