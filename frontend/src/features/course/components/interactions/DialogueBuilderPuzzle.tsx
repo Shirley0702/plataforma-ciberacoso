@@ -40,6 +40,7 @@ export function DialogueBuilderPuzzle(props: DialogueBuilderPuzzleProps) {
       completed={props.completed}
       saving={props.saving}
       feedback={props.feedback}
+      visual={visual}
       trayTitle="Mensajes posibles"
       completedLabel="Respuesta protectora construida"
       rejectReason={(pieceId) => options.find((option) => option.id === pieceId)?.feedback}

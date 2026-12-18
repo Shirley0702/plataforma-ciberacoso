@@ -8,6 +8,7 @@ import { VisualCaseLab } from './VisualCaseLab'
 import { MatchingPuzzle } from './MatchingPuzzle'
 import { OrderingPuzzle } from './OrderingPuzzle'
 import { ToolkitPuzzle } from './ToolkitPuzzle'
+import { StoryPuzzle } from './StoryPuzzle'
 import { VideoExperience } from './VideoExperience'
 
 interface InteractionPanelProps {
@@ -23,7 +24,17 @@ interface InteractionPanelProps {
   ) => Promise<void>
 }
 
-export function InteractionPanel({
+export function InteractionPanel(props: InteractionPanelProps) {
+  const { lesson, unitSlug } = props
+  if (lesson.interaction_type === 'video') return <PuzzleBody {...props} />
+  return (
+    <StoryPuzzle key={lesson.id} visual={getCoursePuzzleVisual(unitSlug, lesson.interaction_type)} completed={lesson.completed}>
+      <PuzzleBody {...props} />
+    </StoryPuzzle>
+  )
+}
+
+function PuzzleBody({
   lesson,
   unitSlug,
   response,

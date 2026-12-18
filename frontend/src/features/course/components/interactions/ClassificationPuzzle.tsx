@@ -38,6 +38,7 @@ export function ClassificationPuzzle(props: ClassificationPuzzleProps) {
       completed={props.completed}
       saving={props.saving}
       feedback={props.feedback}
+      visual={visual}
       trayTitle="Tarjetas"
       completedLabel="Tablero clasificado"
       rejectReason={(pieceId) => items.find((item) => item.id === pieceId)?.detail}

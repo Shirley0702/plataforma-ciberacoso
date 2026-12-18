@@ -62,12 +62,21 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
 
   await expect(page.locator('.learning-activity')).toBeVisible()
   await expect(page.getByText('Laboratorio visual', { exact: true }).first()).toBeVisible()
+  const story = page.getByRole('list', { name: 'Historia' })
+  if (await story.isVisible()) {
+    await expect(page.locator('.story-panel')).toHaveCount(4)
+    for (const index of [0, 1, 2, 3]) {
+      await page.locator(`[data-piece-id="vineta-${index}"]`).click()
+      await page.getByRole('button', { name: new RegExp(`en el cuadro ${index + 1}$`) }).click()
+    }
+  }
   await expect(page.locator('.socket-zone')).toHaveCount(3)
   if (await page.getByText('Laboratorio resuelto', { exact: true }).isVisible()) {
     await expect(page.locator('.socket-zone .socket-piece.is-locked')).toHaveCount(3)
   } else {
     await expect(page.locator('.socket-tray .socket-piece')).toHaveCount(6)
     await expect(page.getByRole('button', { name: 'Pedir una pista' })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Comprobar' })).toBeDisabled()
   }
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(

@@ -40,6 +40,7 @@ export function ApplicationBuilderPuzzle(props: ApplicationBuilderPuzzleProps) {
       completed={props.completed}
       saving={props.saving}
       feedback={props.feedback}
+      visual={visual}
       trayTitle="Frases"
       completedLabel="Respuesta construida"
       rejectReason={(pieceId, zoneId) => {
