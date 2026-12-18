@@ -1,10 +1,7 @@
-import { useState } from 'react'
-
 import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionOption, InteractionResponse } from '../../types'
-import { PuzzleIcon } from '../PuzzleIcon'
-import { PuzzleGuide } from './PuzzleGuide'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
+import { SocketPuzzle } from './SocketPuzzle'
 
 interface DecisionMapPuzzleProps {
   options: InteractionOption[]
@@ -24,190 +21,68 @@ interface DecisionMapPuzzleProps {
   onCompletion: (completed: boolean, response?: InteractionResponse) => Promise<void>
 }
 
-function recommendedRecovery(option: InteractionOption) {
-  return option.follow_up_options?.find((choice) => choice.recommended)
-}
+const START_ZONE = 'primer-paso'
+const pathZone = (optionId: string) => `camino|${optionId}`
+const recoveryKey = (optionId: string, recoveryId: string) => `salida|${optionId}|${recoveryId}`
+const tokenKey = (optionId: string) => `token|${optionId}`
 
-export function DecisionMapPuzzle({
-  options,
-  exploredOptionIds,
-  recoveryChoices,
-  completed,
-  feedback,
-  saving,
-  prompt,
-  visual,
-  onChange,
-  onCompletion,
-}: DecisionMapPuzzleProps) {
-  const [checkedPaths, setCheckedPaths] = useState<string[]>(
-    completed ? options.map((option) => option.id) : [],
+export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
+  const { options, visual } = props
+  const recoveries = options.flatMap((option) => (option.follow_up_options ?? []).map((recovery) => ({ option, recovery })))
+  const recommendedPath = options.find((option) => option.recommended)
+  const solution: Record<string, string> = Object.fromEntries(
+    recoveries.filter(({ recovery }) => recovery.recommended)
+      .map(({ option, recovery }) => [recoveryKey(option.id, recovery.id), pathZone(option.id)]),
   )
-  const [pathsToReview, setPathsToReview] = useState<string[]>([])
-  const [recoveriesValidated, setRecoveriesValidated] = useState(completed)
-  const exploredIds = completed ? options.map((option) => option.id) : exploredOptionIds
-  const exploredAll = options.length > 0 && exploredIds.length === options.length
-  const answeredAll = options.every((option) => Boolean(recoveryChoices[option.id]))
+  if (recommendedPath) solution[tokenKey(recommendedPath.id)] = START_ZONE
 
-  const explorePath = (optionId: string) => {
-    if (completed || saving || exploredIds.includes(optionId)) return
-    onChange([...exploredIds, optionId], undefined, recoveryChoices)
-  }
-
-  const chooseRecovery = (pathId: string, choiceId: string) => {
-    if (completed || saving || checkedPaths.includes(pathId)) return
-    const nextChoices = { ...recoveryChoices, [pathId]: choiceId }
-    setPathsToReview((current) => current.filter((id) => id !== pathId))
-    setRecoveriesValidated(false)
-    onChange(exploredIds, undefined, nextChoices)
-  }
-
-  const checkRecoveries = () => {
-    if (completed || saving || !answeredAll) return
-    const correctPaths = options
-      .filter((option) => recommendedRecovery(option)?.id === recoveryChoices[option.id])
-      .map((option) => option.id)
-    const incorrectPaths = options
-      .filter((option) => !correctPaths.includes(option.id))
-      .map((option) => option.id)
-    setCheckedPaths(correctPaths)
-    setPathsToReview(incorrectPaths)
-    setRecoveriesValidated(incorrectPaths.length === 0)
-    if (incorrectPaths.length === 0) {
-      const recommendedPathId = options.find((option) => option.recommended)?.id
-      onChange(exploredIds, recommendedPathId, recoveryChoices)
-      void onCompletion(true, {
-        selected_items: exploredIds,
-        classifications: recoveryChoices,
-        chosen_option: recommendedPathId,
-      })
-    }
+  const toResponse = (placements: Record<string, string>): InteractionResponse => {
+    const classifications = Object.fromEntries(
+      Object.keys(placements).filter((pieceId) => pieceId.startsWith('salida|'))
+        .map((pieceId) => { const [, optionId, recoveryId] = pieceId.split('|'); return [optionId, recoveryId] }),
+    )
+    const chosen = Object.keys(placements).find((pieceId) => pieceId.startsWith('token|'))?.split('|')[1]
+    return { selected_items: options.map((option) => option.id), chosen_option: chosen, classifications }
   }
 
   return (
-    <div className="decision-map-puzzle">
-      <PuzzleGuide
-        icon="route"
-        title="Simula decisiones y recupera el control"
-        summary={prompt}
-        steps={[
-          'Abre cada camino y observa su consecuencia.',
-          'Resuelve qué harías después en cada caso.',
-          'Compara los aprendizajes para reconocer qué protege en cada situación.',
-        ]}
-        completion="resuelvas correctamente las tres consecuencias."
-      />
-
-      <section className="decision-board" aria-label="Simulación de caminos, consecuencias y respuestas">
-        <div className="decision-start">
-          <PuzzleIcon name="compass" size={21} />
-          <span>Situación</span>
-        </div>
-        <div className="decision-route-line" aria-hidden="true" />
-        <div className={`decision-paths ${exploredIds.length ? 'analysis-mode' : ''}`}>
-          {options.map((option, index) => {
-            const revealed = exploredIds.includes(option.id)
-            const selectedRecoveryId = recoveryChoices[option.id]
-            const selectedRecovery = option.follow_up_options?.find(
-              (choice) => choice.id === selectedRecoveryId,
-            )
-            const pathChecked = checkedPaths.includes(option.id)
-            const needsReview = pathsToReview.includes(option.id)
-            return (
-              <article
-                className={[
-                  'decision-card',
-                  revealed && 'revealed',
-                  pathChecked && 'resolved',
-                  needsReview && 'needs-review',
-                ].filter(Boolean).join(' ')}
-                key={option.id}
-              >
-                <span className="decision-card-number">Camino {index + 1}</span>
-                <PuzzlePieceImage
-                  visual={visual}
-                  pieceIndex={index}
-                  label={`Ilustración del camino ${index + 1}: ${option.label}`}
-                />
-                <h4>{option.label}</h4>
-                {revealed ? (
-                  <>
-                    <div className="decision-consequence">
-                      <PuzzleIcon name="outcome" size={19} />
-                      <p><strong>Consecuencia</strong>{option.feedback}</p>
-                    </div>
-                    <fieldset className="decision-recovery">
-                      <legend>{option.follow_up_prompt ?? '¿Qué harías ahora?'}</legend>
-                      <div>
-                        {(option.follow_up_options ?? []).map((choice) => (
-                          <button
-                            type="button"
-                            className={selectedRecoveryId === choice.id ? 'selected' : ''}
-                            aria-pressed={selectedRecoveryId === choice.id}
-                            disabled={saving || completed || pathChecked}
-                            onClick={() => chooseRecovery(option.id, choice.id)}
-                            key={choice.id}
-                          >
-                            <span>{choice.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </fieldset>
-                    {pathChecked && (
-                      <div className="decision-learning" role="status">
-                        <PuzzleIcon name="check" size={16} />
-                        <p><strong>Aprendizaje</strong>{option.principle}</p>
-                      </div>
-                    )}
-                    {needsReview && selectedRecovery && (
-                      <p className="decision-path-review" role="alert">
-                        {selectedRecovery.feedback}
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    aria-label={`Explorar camino ${index + 1}: ${option.label}`}
-                    onClick={() => explorePath(option.id)}
-                  >
-                    Abrir simulación <PuzzleIcon name="arrow" size={17} />
-                  </button>
-                )}
-              </article>
-            )
-          })}
-        </div>
-      </section>
-
-
-      <div className="decision-progress" aria-live="polite">
-        <span>
-          {!exploredAll
-            ? 'Abre los tres caminos para continuar.'
-            : recoveriesValidated
-              ? 'Resolviste las tres consecuencias y completaste la simulación.'
-              : 'Decide cómo responderías a cada consecuencia.'}
-        </span>
-        <strong>{checkedPaths.length}/{options.length} resueltas</strong>
-      </div>
-
-      {exploredAll && !completed && !recoveriesValidated && (
-        <div className="decision-check">
-          <span>
-            {answeredAll
-              ? 'Ya puedes comprobar tus tres respuestas.'
-              : 'Elige una respuesta en cada camino.'}
-          </span>
-          <button type="button" disabled={!answeredAll || saving} onClick={checkRecoveries}>
-            Comprobar decisiones
-          </button>
-        </div>
-      )}
-
-      {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
-      {completed && <p className="puzzle-completed" role="status"><PuzzleIcon name="check" size={16} /> Simulación resuelta</p>}
-    </div>
+    <SocketPuzzle
+      variant="paths"
+      guide={{ icon: 'route', title: 'Repara cada camino y elige por dónde empezar', summary: props.prompt }}
+      zones={[
+        ...options.map((option, index) => ({
+          id: pathZone(option.id),
+          title: `Camino ${index + 1}: ${option.label}`,
+          detail: option.feedback,
+          image: <PuzzlePieceImage visual={visual} pieceIndex={index} label={`Ilustración del camino ${index + 1}`} />,
+        })),
+        { id: START_ZONE, title: 'Primer paso más seguro', detail: 'Coloca aquí la ficha del camino que conviene seguir.' },
+      ]}
+      pieces={[
+        ...recoveries.map(({ option, recovery }) => ({ id: recoveryKey(option.id, recovery.id), label: recovery.label })),
+        ...options.map((option, index) => ({ id: tokenKey(option.id), label: `Ficha: camino ${index + 1}` })),
+      ]}
+      solution={solution}
+      completed={props.completed}
+      saving={props.saving}
+      feedback={props.feedback}
+      trayTitle="Salidas y fichas"
+      completedLabel="Simulación resuelta"
+      rejectReason={(pieceId, zoneId) => {
+        if (pieceId.startsWith('token|')) {
+          return zoneId === START_ZONE
+            ? 'Ese camino no conserva tantas opciones. Compara las consecuencias.'
+            : 'Las fichas de camino van en «Primer paso más seguro».'
+        }
+        const [, optionId, recoveryId] = pieceId.split('|')
+        if (pathZone(optionId) !== zoneId) return 'Esa salida pertenece a otro camino.'
+        return recoveries.find(({ option, recovery }) => option.id === optionId && recovery.id === recoveryId)?.recovery.feedback
+      }}
+      onPlaced={(placements) => {
+        const response = toResponse(placements)
+        props.onChange(response.selected_items ?? [], response.chosen_option, response.classifications ?? {})
+      }}
+      onSolved={(placements) => props.onCompletion(true, toResponse(placements))}
+    />
   )
 }

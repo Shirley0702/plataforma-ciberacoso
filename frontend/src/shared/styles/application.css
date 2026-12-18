@@ -716,6 +716,36 @@ button.route-slot:not(:disabled) { cursor: pointer; border-color: var(--course-c
 .route-piece-copy strong { color: var(--color-text-main); font-size: var(--course-type-meta); line-height: 1.3; }
 .route-piece-copy small { color: var(--color-text-muted); font-size: var(--course-type-label); line-height: 1.35; }
 
+/* Tablero genérico de encaje para el resto de actividades. */
+.socket-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .6rem; }
+.socket-puzzle-kit .socket-board, .socket-puzzle-chat .socket-board { grid-template-columns: 1fr; }
+.socket-zone { display: grid; align-content: start; gap: .5rem; padding: .6rem; border: 2px solid var(--course-border); border-radius: 12px; background: var(--color-surface); }
+.socket-zone.is-full { border-color: var(--course-color); background: var(--course-soft); }
+.socket-zone > .puzzle-piece-image { border: 1px solid var(--course-border); }
+.socket-zone:has(> .puzzle-piece-image) { grid-template-columns: minmax(120px, 200px) 1fr; }
+.socket-puzzle-scenes .socket-zone, .socket-puzzle-paths .socket-zone, .socket-puzzle-chain .socket-zone { grid-template-columns: 1fr; }
+.socket-zone-copy { align-self: center; }
+.socket-zone-slots { grid-column: 1 / -1; }
+.socket-zone-copy { display: grid; gap: .15rem; }
+.socket-zone-copy strong { color: var(--color-text-main); font-size: var(--course-type-section-title); line-height: 1.3; }
+.socket-zone-copy small { color: var(--color-text-muted); font-size: var(--course-type-body); line-height: 1.4; }
+.socket-zone-slots { display: grid; gap: .4rem; }
+.socket-puzzle-kit .socket-zone-slots { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.socket-hole { display: flex; align-items: center; gap: .45rem; min-height: 58px; padding: .5rem .65rem; border: 2px dashed var(--course-border); border-radius: 10px; background: var(--color-surface-subtle); color: var(--color-text-muted); font-size: var(--course-type-body); text-align: left; }
+button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-color); background: var(--course-soft); color: var(--course-accent-text); }
+.socket-hole[data-drop-target="true"] { border-style: solid; border-color: var(--course-color); background: var(--course-soft-strong); }
+.socket-hole.is-hinted { animation: puzzle-hint 1s ease-in-out 3; }
+.socket-hole.is-rejected, .socket-piece.is-rejected { border-color: var(--color-panic); animation: puzzle-reject .45s ease; }
+.socket-piece { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: start; align-items: center; gap: .5rem; min-height: 58px; padding: .5rem .65rem; border: 2px solid var(--course-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; text-align: left; box-shadow: 0 3px 0 var(--course-border); touch-action: none; user-select: none; cursor: grab; transition: transform .15s ease, box-shadow .15s ease; }
+.socket-piece > .puzzle-piece-image { width: 92px; border: 1px solid var(--course-border); pointer-events: none; }
+.socket-piece-copy { display: grid; gap: .15rem; }
+.socket-piece-copy strong { font-size: var(--course-type-body); font-weight: 700; }
+.socket-piece:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--course-border); }
+.socket-piece.is-held { border-color: var(--course-color); background: var(--course-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 30%, transparent); }
+.socket-piece[data-dragging="true"] { cursor: grabbing; box-shadow: 0 14px 28px rgba(45, 35, 66, .22); transition: none; }
+.socket-piece.is-locked { box-shadow: none; border-color: var(--course-color); background: var(--color-surface); cursor: default; }
+.socket-piece.is-locked svg { color: var(--course-accent-text); }
+
 @keyframes puzzle-reject { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @keyframes puzzle-hint { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--course-color) 35%, transparent); } }
 
