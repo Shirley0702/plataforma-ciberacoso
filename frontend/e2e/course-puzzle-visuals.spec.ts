@@ -98,7 +98,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   expect(progressPanelLayout.clippedLabels).toBe(0)
   if (viewport && viewport.width > 1050) {
     expect(progressPanelLayout.position).toBe('fixed')
-    expect(progressPanelLayout.width).toBe(252)
+    expect(progressPanelLayout.width).toBe(288)
     expect(progressPanelLayout.right).toBe(viewport.width)
     expect(progressPanelLayout.bottom).toBe(viewport.height)
 
