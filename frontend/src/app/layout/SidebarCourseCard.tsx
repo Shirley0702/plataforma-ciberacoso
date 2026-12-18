@@ -52,6 +52,7 @@ export function SidebarCourseCard({ refreshKey, onNavigate }: SidebarCourseCardP
     <NavLink
       className="sidebar-course-card"
       to="/curso"
+      state={{ resume: true }}
       aria-label={`Continuar tu curso ${summary.position} de ${summary.total}: ${summary.title}, ${summary.percentage}% completado`}
       onClick={onNavigate}
     >

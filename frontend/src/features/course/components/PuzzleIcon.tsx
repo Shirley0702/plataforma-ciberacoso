@@ -45,6 +45,8 @@ const ICON_PATHS: Record<string, ReactNode> = {
   target: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" /></>,
   arrow: <><path d="M4 12h15M14 7l5 5-5 5" /></>,
   outcome: <><path d="M4 5h7v6H4zM13 13h7v6h-7zM11 8h3a3 3 0 0 1 3 3v2" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  award: <><circle cx="12" cy="9" r="5" /><path d="m9 13-1 8 4-2 4 2-1-8" /></>,
   'chevron-left': <path d="m14 7-5 5 5 5" />,
   'chevron-right': <path d="m10 7 5 5-5 5" />,
 }

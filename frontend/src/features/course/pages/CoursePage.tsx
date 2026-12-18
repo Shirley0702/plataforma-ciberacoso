@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getCourseThemeClass } from '../config/courseThemes'
 import { CourseProgressPanel } from '../components/CourseProgressPanel'
 import { CourseSafetyBanner } from '../components/CourseSafetyBanner'
@@ -12,6 +12,8 @@ import { buildCourseModules, getActivityPosition, getModuleForLesson } from '../
 
 export function CoursePage() {
   const course = useCourse()
+  const location = useLocation()
+  const resumeRequested = Boolean((location.state as { resume?: boolean } | null)?.resume)
   const [activeUnitIndex, setActiveUnitIndex] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
   const [showOverview, setShowOverview] = useState(true)
@@ -27,13 +29,15 @@ export function CoursePage() {
     const pendingUnitIndex = course.units.findIndex((unit) => !unit.certificate)
     const initialUnitIndex = pendingUnitIndex === -1 ? course.units.length - 1 : pendingUnitIndex
     const initialUnit = course.units[initialUnitIndex]
+    const started = initialUnit.lessons.some((lesson) => lesson.completed)
+    const firstPending = initialUnit.lessons.findIndex((lesson) => !lesson.completed)
     setActiveUnitIndex(initialUnitIndex)
-    setActiveStep(0)
-    setShowOverview(
-      !initialUnit.certificate && !initialUnit.lessons.some((lesson) => lesson.completed),
-    )
+    setActiveStep(resumeRequested && started
+      ? (firstPending === -1 ? initialUnit.lessons.length : firstPending)
+      : 0)
+    setShowOverview(!initialUnit.certificate && !started)
     initialized.current = true
-  }, [course.units])
+  }, [course.units, resumeRequested])
 
   useEffect(() => {
     if (!activeUnit || activeStep <= lessons.length) return
