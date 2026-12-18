@@ -52,6 +52,7 @@ export function SidebarCourseCard({ refreshKey, onNavigate }: SidebarCourseCardP
     <NavLink
       className="sidebar-course-card"
       to="/curso"
+      state={{ resume: true }}
       onClick={onNavigate}
     >
       <small>Tu curso · {summary.position} de {summary.total}</small>

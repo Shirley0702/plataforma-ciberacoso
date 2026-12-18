@@ -1,14 +1,38 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
 import { LoadingScreen } from '../../../shared/components/LoadingScreen'
 import { useAuth } from '../../auth/context/AuthContext'
 import type { DashboardData } from '../../dashboard/types'
+import type { CourseUnit } from '../../course/types'
+import { PuzzleIcon } from '../../course/components/PuzzleIcon'
+import { useCountUp } from '../hooks/useCountUp'
+import { summarizeHome } from '../utils/homeSummary'
 
+function StatTile({ icon, value, suffix = '', label, tone, delay }: {
+  icon: string
+  value: number
+  suffix?: string
+  label: string
+  tone: string
+  delay: number
+}) {
+  const shown = useCountUp(value)
+  return (
+    <div className={`home-stat home-stat-${tone} home-enter`} style={{ '--enter-delay': `${delay}ms` } as CSSProperties}>
+      <span className="home-stat-icon"><PuzzleIcon name={icon} size={22} /></span>
+      <div>
+        <strong>{shown}{suffix}</strong>
+        <span>{label}</span>
+      </div>
+    </div>
+  )
+}
 
 export function HomePage() {
   const { user } = useAuth()
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
+  const [units, setUnits] = useState<CourseUnit[]>([])
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -17,79 +41,155 @@ export function HomePage() {
       .catch((requestError) => setError(getErrorMessage(requestError)))
   }, [])
 
+  useEffect(() => {
+    if (!dashboard?.diagnostic) return
+    api.get<CourseUnit[]>('/courses/units/')
+      .then(({ data }) => setUnits(Array.isArray(data) ? data : []))
+      .catch(() => setUnits([]))
+  }, [dashboard?.diagnostic])
+
   if (!dashboard && !error) return <LoadingScreen label="Preparando tu bienvenida…" />
 
   const hasDiagnostic = Boolean(dashboard?.diagnostic)
+  const summary = summarizeHome(units)
+  const current = summary.current
+  const ringStyle = { '--home-ring-value': `${current?.percentage ?? 0}` } as CSSProperties
+  const routeFill = !hasDiagnostic ? 0 : current ? 50 + current.percentage / 2 : 50
 
   return (
     <div className="page-wrap home-page">
-      <header className="welcome-hero">
-        <div className="welcome-copy">
-          <span className="eyebrow light">Tu espacio seguro de aprendizaje</span>
-          <h1>Hola, {user?.full_name}</h1>
-          <p>
-            Aquí aprenderás a reconocer situaciones incómodas o difíciles en entornos digitales, protegerte y encontrar rutas claras de apoyo.
-            Avanza a tu ritmo; este espacio es privado y orientativo.
-          </p>
-          <div className="welcome-actions">
-            <Link className="btn btn-primary btn-lg" to={hasDiagnostic ? '/panel' : '/evaluacion'}>
-              {hasDiagnostic ? 'Continuar con mi ruta' : 'Comenzar mi evaluación'}
-            </Link>
-            {hasDiagnostic && <Link className="btn btn-outline-light" to="/evaluacion">Repetir evaluación</Link>}
+      <header className="home-hero home-enter">
+        <div className="home-hero-copy">
+          <h1>
+            <span className="home-hero-greeting">{hasDiagnostic ? 'Hola de nuevo' : 'Hola'}</span>
+            {user?.full_name}
+          </h1>
+          <p>{hasDiagnostic ? 'Sigue donde lo dejaste.' : 'Empieza con una evaluación corta y privada.'}</p>
+          {summary.next && (
+            <div className="home-next">
+              <span className="home-next-icon"><PuzzleIcon name={summary.next.icon} size={22} /></span>
+              <div>
+                <strong>{summary.next.title}</strong>
+                <span>{summary.next.detail}</span>
+              </div>
+            </div>
+          )}
+          <div className="home-hero-actions">
+            {hasDiagnostic ? (
+              <>
+                <Link className="btn btn-primary home-continue" to="/curso" state={{ resume: true }}>
+                  Continuar <PuzzleIcon name="chevron-right" size={16} />
+                </Link>
+                <Link className="btn btn-outline-light" to="/panel">Ver mi ruta</Link>
+              </>
+            ) : (
+              <Link className="btn btn-primary home-continue" to="/evaluacion">
+                Comenzar mi evaluación <PuzzleIcon name="chevron-right" size={16} />
+              </Link>
+            )}
           </div>
         </div>
-        <div className="welcome-shield" aria-hidden="true">
-          <span>CS</span>
+        <div className="home-hero-art" aria-hidden="true">
+          {current?.poster
+            ? <img src={current.poster} alt="" />
+            : <span className="home-hero-mark">CS</span>}
+          {current && (
+            <div className="home-ring" style={ringStyle}>
+              <svg viewBox="0 0 100 100">
+                <circle className="home-ring-track" cx="50" cy="50" r="42" />
+                <circle className="home-ring-value" cx="50" cy="50" r="42" pathLength="100" />
+              </svg>
+              <div><strong>{current.percentage}%</strong><span>curso</span></div>
+            </div>
+          )}
         </div>
       </header>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      {!user?.birth_date && (
-        <aside className="profile-reminder" aria-label="Perfil pendiente">
-          <div>
-            <strong>Completa tu información personal</strong>
-            <p>Agrega tu fecha de nacimiento para que el sistema calcule tu edad automáticamente.</p>
-          </div>
-          <Link className="btn btn-outline-primary" to="/mi-cuenta">Completar Perfil</Link>
-        </aside>
+      {hasDiagnostic && summary.cards.length > 0 && (
+        <section className="home-stats" aria-label="Tus logros">
+          <StatTile icon="check" tone="primary" value={summary.completedActivities} label="actividades hechas" delay={80} />
+          <StatTile icon="clock" tone="accent" value={summary.minutes} suffix=" min" label="de aprendizaje" delay={160} />
+          <StatTile icon="award" tone="warm" value={summary.certificates} suffix={` de ${summary.cards.length}`} label="certificados" delay={240} />
+        </section>
       )}
 
-      <section className="journey-section" aria-labelledby="journey-title">
-        <div className="section-heading">
-          <span className="eyebrow">Cómo funciona</span>
-          <h2 id="journey-title">Tu recorrido personalizado</h2>
-          <p>Primero conocemos tu situación y después organizamos el contenido que más puede ayudarte.</p>
-        </div>
-        <ol className="journey-grid">
-          <li className={hasDiagnostic ? 'completed' : 'current'}>
-            <span className="journey-number">01</span>
-            <div>
-              <h3>Evaluación por Escenarios</h3>
-              <p>Responde casos cotidianos. No existen respuestas buenas o malas.</p>
-            </div>
+      <section className="home-section home-enter" style={{ '--enter-delay': '200ms' } as CSSProperties} aria-labelledby="home-route-title">
+        <h2 id="home-route-title">Tu ruta</h2>
+        <ol className="home-route" style={{ '--route-fill': routeFill } as CSSProperties}>
+          <li className={hasDiagnostic ? 'done' : 'current'}>
+            <span className="home-route-dot">{hasDiagnostic ? <PuzzleIcon name="check" size={16} /> : 1}</span>
+            <strong>Evaluación</strong>
+            <small>{hasDiagnostic ? 'Hecha' : 'Pendiente'}</small>
           </li>
-          <li className={hasDiagnostic ? 'current' : ''}>
-            <span className="journey-number">02</span>
-            <div>
-              <h3>Ruta Personalizada</h3>
-              <p>El sistema analiza tus respuestas y recomienda por dónde comenzar.</p>
-            </div>
+          <li className={hasDiagnostic ? 'done' : ''}>
+            <span className="home-route-dot">{hasDiagnostic ? <PuzzleIcon name="check" size={16} /> : 2}</span>
+            <strong>Ruta personalizada</strong>
+            <small>{hasDiagnostic ? `${summary.cards.length || dashboard?.diagnostic?.recommended_units.length || 0} cursos` : 'Después de evaluar'}</small>
           </li>
-          <li>
-            <span className="journey-number">03</span>
-            <div>
-              <h3>Curso y Recursos</h3>
-              <p>Aprende con contenidos prácticos y consulta opciones de ayuda verificadas.</p>
-            </div>
+          <li className={hasDiagnostic ? (summary.certificates === summary.cards.length && summary.cards.length ? 'done' : 'current') : ''}>
+            <span className="home-route-dot">3</span>
+            <strong>Cursos</strong>
+            <small>{hasDiagnostic && current ? `En curso · ${current.percentage}%` : 'Con video y puzzles'}</small>
           </li>
         </ol>
       </section>
 
-      <aside className="home-safety-note">
-        <span aria-hidden="true">i</span>
-        <p><strong>Recuerda:</strong> la plataforma ofrece orientación educativa. Si existe peligro inmediato en Ecuador, comunícate con el 9-1-1.</p>
-      </aside>
+      {summary.cards.length > 0 && (
+        <section className="home-section home-enter" style={{ '--enter-delay': '280ms' } as CSSProperties} aria-labelledby="home-courses-title">
+          <div className="home-section-heading">
+            <h2 id="home-courses-title">Tus cursos</h2>
+            <Link to="/curso">Ver todos <PuzzleIcon name="chevron-right" size={14} /></Link>
+          </div>
+          <ul className="home-courses">
+            {summary.cards.map((card) => (
+              <li className={`home-course ${card.unlocked ? '' : 'locked'}`} key={card.id}>
+                <div className="home-course-image">
+                  {card.poster && <img src={card.poster} alt="" loading="lazy" />}
+                  <span className="home-course-tag">
+                    {!card.unlocked && <PuzzleIcon name="lock" size={12} />}
+                    {card.certified && <PuzzleIcon name="check" size={12} />}
+                    Curso {card.number}
+                  </span>
+                </div>
+                <div className="home-course-body">
+                  <h3>{card.title}</h3>
+                  <div
+                    className="home-course-bar"
+                    role="progressbar"
+                    aria-label={`Avance de ${card.title}`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={card.percentage}
+                  >
+                    <span style={{ width: `${card.percentage}%` }} />
+                  </div>
+                  <small>
+                    {card.unlocked
+                      ? <><span>{card.completed} de {card.total}</span><span>{card.percentage}%</span></>
+                      : <span>Se abre al terminar el curso {card.number - 1}</span>}
+                  </small>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="home-strips home-enter" style={{ '--enter-delay': '340ms' } as CSSProperties}>
+        {!user?.birth_date && (
+          <aside className="home-strip home-strip-profile" aria-label="Perfil pendiente">
+            <strong>Completa tu perfil</strong>
+            <span>Falta tu fecha de nacimiento</span>
+            <Link to="/mi-cuenta">Completar <PuzzleIcon name="chevron-right" size={14} /></Link>
+          </aside>
+        )}
+        <aside className="home-strip home-strip-emergency" aria-label="Emergencias">
+          <strong>¿Peligro inmediato?</strong>
+          <a href="tel:911">Llamar 9-1-1</a>
+        </aside>
+      </div>
     </div>
   )
 }

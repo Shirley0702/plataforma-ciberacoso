@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -92,7 +93,7 @@ describe('CoursePage', () => {
 
   it('permanece en la actividad completada hasta que el usuario pulse siguiente', async () => {
     const user = userEvent.setup()
-    render(<CoursePage />)
+    render(<MemoryRouter><CoursePage /></MemoryRouter>)
 
     await user.click(await screen.findByRole('button', { name: 'Completar actividad actual' }))
     await waitFor(() => expect(mocks.updateCompletion).toHaveBeenCalledWith(firstLesson, true, {}))
