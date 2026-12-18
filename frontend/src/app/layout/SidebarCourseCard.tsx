@@ -53,7 +53,6 @@ export function SidebarCourseCard({ refreshKey, onNavigate }: SidebarCourseCardP
       className="sidebar-course-card"
       to="/curso"
       state={{ resume: true }}
-      aria-label={`Continuar tu curso ${summary.position} de ${summary.total}: ${summary.title}, ${summary.percentage}% completado`}
       onClick={onNavigate}
     >
       <small>Tu curso · {summary.position} de {summary.total}</small>
@@ -61,11 +60,11 @@ export function SidebarCourseCard({ refreshKey, onNavigate }: SidebarCourseCardP
       <span className="sidebar-course-bar" aria-hidden="true">
         <span style={{ width: `${summary.percentage}%` }} />
       </span>
-      <span className="sidebar-course-footer" aria-hidden="true">
+      <span className="sidebar-course-footer">
         <span>{summary.percentage}%</span>
         <span className="sidebar-course-continue">
           Continuar
-          <svg viewBox="0 0 24 24" width="14" height="14"><path d="m10 7 5 5-5 5" /></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m10 7 5 5-5 5" /></svg>
         </span>
       </span>
     </NavLink>
