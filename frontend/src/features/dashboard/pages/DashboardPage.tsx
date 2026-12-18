@@ -1,13 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
 import { LoadingScreen } from '../../../shared/components/LoadingScreen'
+import { PuzzleIcon } from '../../course/components/PuzzleIcon'
+import type { CourseUnit } from '../../course/types'
+import { summarizeHome } from '../../home/utils/homeSummary'
 import type { DashboardData } from '../types'
 
 const dateFormatter = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium' })
 
+function priorityLabel(priority: number | null) {
+  if (priority === 1) return { label: 'Prioridad 1', tone: 'first' }
+  if (priority === 2) return { label: 'Prioridad 2', tone: 'second' }
+  return { label: 'Preventivo', tone: 'preventive' }
+}
+
+const delay = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties
+
 export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null)
+  const [units, setUnits] = useState<CourseUnit[]>([])
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -16,94 +28,171 @@ export function DashboardPage() {
       .catch((requestError) => setError(getErrorMessage(requestError)))
   }, [])
 
+  useEffect(() => {
+    if (!data?.diagnostic) return
+    api.get<CourseUnit[]>('/courses/units/')
+      .then((response) => setUnits(Array.isArray(response.data) ? response.data : []))
+      .catch(() => setUnits([]))
+  }, [data?.diagnostic])
+
   if (!data && !error) return <LoadingScreen label="Preparando tu panel…" />
   if (data && !data.diagnostic) return <Navigate to="/inicio" replace />
-  const mainPriorities = data?.diagnostic?.recommended_units.filter(
-    (unit) => unit.priority === 1,
-  ) ?? []
+
+  const diagnostic = data?.diagnostic
+  const summary = summarizeHome(units)
+  const preventive = diagnostic?.route_type === 'preventive_general'
+  const mainPriorities = diagnostic?.recommended_units.filter((unit) => unit.priority === 1) ?? []
+  const multiplePriorities = !preventive && mainPriorities.length > 1
+  const dimensions = [...(diagnostic?.dimension_profile ?? [])]
+    .sort((first, second) => second.percentage - first.percentage)
+  const started = summary.cards.some((card) => card.completed > 0)
+  const routeCount = diagnostic?.recommended_units.length ?? 0
 
   return (
-    <div className="page-wrap">
-      <header className="page-header dashboard-header">
-        <div>
-          <span className="eyebrow">Tu recorrido</span>
-          <h1>Hola, {data?.user.full_name}</h1>
-          <p>Hoy puedes avanzar con una acción pequeña y concreta.</p>
-        </div>
-        <Link className="btn btn-outline-primary" to="/evaluacion">Repetir evaluación</Link>
+    <div className="page-wrap panel-page">
+      <header className="panel-header home-enter">
+        <h1>Tu panel</h1>
+        {diagnostic && (
+          <span className="panel-date">Evaluación del {dateFormatter.format(new Date(diagnostic.created_at))}</span>
+        )}
+        <Link className="btn btn-outline-primary panel-repeat" to="/evaluacion">Repetir evaluación</Link>
       </header>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      {data && (
+      {data && diagnostic && (
         <>
-          <section className="hero-card" aria-labelledby="next-step-title">
-            <div className="hero-copy">
-              <span className="status-pill">Siguiente paso recomendado</span>
+          <section className="panel-hero home-enter" style={delay(80)} aria-labelledby="next-step-title">
+            <div>
+              <span className="panel-hero-tag">
+                <PuzzleIcon name="spark" size={14} />
+                {preventive ? 'Tu ruta' : multiplePriorities ? 'Tus prioridades' : 'Tu primera prioridad'}
+              </span>
               <h2 id="next-step-title">
-                {data.diagnostic?.route_type === 'preventive_general'
-                  ? 'Tu ruta preventiva está lista'
-                  : mainPriorities.length > 1
-                    ? `Prioridades principales: ${mainPriorities.map((unit) => unit.title).join(' y ')}`
-                    : `Primera prioridad: ${data.diagnostic?.suggested_unit.title}`}
+                {preventive ? 'Tu ruta preventiva está lista' : (
+                  <>
+                    <span className="visually-hidden">
+                      {multiplePriorities ? 'Prioridades principales: ' : 'Primera prioridad: '}
+                    </span>
+                    {multiplePriorities
+                      ? mainPriorities.map((unit) => unit.title).join(' y ')
+                      : diagnostic.suggested_unit.title}
+                  </>
+                )}
               </h2>
               <p>
-                {data.diagnostic?.route_type === 'preventive_general'
-                  ? 'La evaluación asignó un módulo preventivo general de convivencia, límites y autocuidado.'
-                  : `La evaluación asignó ${data.diagnostic?.recommended_units.length} ${data.diagnostic?.recommended_units.length === 1 ? 'módulo priorizado' : 'módulos priorizados'}. Los completarás uno por uno, comenzando por la prioridad principal.`}
+                {preventive
+                  ? 'Un curso preventivo de convivencia, límites y autocuidado.'
+                  : `Tu evaluación ordenó ${routeCount} ${routeCount === 1 ? 'curso' : 'cursos'} para ti. Empieza por este.`}
               </p>
-              <Link className="btn btn-primary" to="/curso">Ver mi ruta y comenzar</Link>
+              <Link className="btn btn-primary panel-hero-action" to="/curso" state={{ resume: true }}>
+                {started ? 'Continuar mi ruta' : 'Comenzar mi ruta'} <PuzzleIcon name="chevron-right" size={16} />
+              </Link>
             </div>
-            <div className="hero-orbit" aria-hidden="true">
-              <div className="orbit orbit-one" />
-              <div className="orbit orbit-two" />
-              <span>{data.course.percentage}%</span>
-              <small>curso</small>
-            </div>
-          </section>
-
-          <section className="metric-grid" aria-label="Resumen de actividad">
-            <article className="metric-card">
-              <div className="metric-label"><span className="metric-icon accent">✓</span> Módulos asignados a tu ruta</div>
-              <ol className="dashboard-route-list">
-                {data.diagnostic?.recommended_units.map((unit, index) => (
-                  <li key={`${unit.title}-${index}`}>
-                    <span>{index + 1}</span>
-                    <strong>{unit.title}</strong>
-                  </li>
-                ))}
-              </ol>
-              <p>Este es el orden de aprendizaje; al completar un módulo se habilita el siguiente.</p>
-              <p>Evaluación procesada el {data.diagnostic && dateFormatter.format(new Date(data.diagnostic.created_at))}.</p>
-              <Link to="/evaluacion">Volver a realizar el test <span aria-hidden="true">→</span></Link>
-            </article>
-            <article className="metric-card">
-              <div className="metric-label"><span className="metric-icon primary">▤</span> Curso</div>
-              <strong>{data.course.percentage}% completado</strong>
-              <div className="progress" role="progressbar" aria-label="Progreso del curso" aria-valuenow={data.course.percentage} aria-valuemin={0} aria-valuemax={100}>
-                <div className="progress-bar" style={{ width: `${data.course.percentage}%` }} />
+            {summary.current && (
+              <div className="panel-hero-art" aria-hidden="true">
+                {summary.current.poster && <img src={summary.current.poster} alt="" />}
+                <span>Curso {summary.current.number} de {summary.cards.length} · {summary.current.percentage}%</span>
               </div>
-              <p>{data.course.completed} de {data.course.total} lecciones completadas.</p>
-              <Link to="/curso">Ir al curso <span aria-hidden="true">→</span></Link>
-            </article>
-            <article className="metric-card">
-              <div className="metric-label"><span className="metric-icon accent">◫</span> Orientación Privada</div>
-              <strong>{data.text_review ? 'Orientación disponible' : 'Explora una situación'}</strong>
-              <p>
-                {data.text_review
-                  ? 'Puedes volver a revisar una situación sin guardar el texto original.'
-                  : 'Describe una situación y recibe pasos personalizados junto con tu ruta.'}
-              </p>
-              <Link to="/orientacion-privada">Recibir orientación <span aria-hidden="true">→</span></Link>
-            </article>
+            )}
           </section>
 
-          <section className="help-card">
-            <span className="eyebrow light">¿Necesitas ayuda ahora?</span>
-            <h2>No tienes que resolverlo a solas.</h2>
-            <p>Revisa recursos oficiales o habla con una persona de confianza. Ante peligro inmediato en Ecuador, llama al 9-1-1.</p>
-            <Link className="btn btn-outline-light" to="/recursos">Ver recursos</Link>
-          </section>
+          <div className="panel-grid">
+            {dimensions.length > 0 && (
+              <section className="panel-card home-enter" style={delay(160)} aria-labelledby="panel-focus-title">
+                <h2 id="panel-focus-title">Dónde enfocarte</h2>
+                <p className="panel-card-sub">Según tus respuestas, de mayor a menor</p>
+                <ul className="panel-dimensions">
+                  {dimensions.map((dimension, index) => {
+                    const priority = priorityLabel(dimension.priority)
+                    return (
+                      <li key={dimension.unit_id}>
+                        <div className="panel-dimension-row">
+                          <strong>{dimension.title}</strong>
+                          <span className={`panel-pill panel-pill-${priority.tone}`}>{priority.label}</span>
+                        </div>
+                        <div
+                          className="panel-track"
+                          role="progressbar"
+                          aria-label={`${dimension.title}: ${priority.label}`}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={dimension.percentage}
+                        >
+                          <span
+                            className={`panel-fill panel-fill-${priority.tone}`}
+                            style={{ width: `${dimension.percentage}%`, animationDelay: `${300 + index * 100}ms` }}
+                          />
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+                <p className="panel-note"><PuzzleIcon name="help" size={14} /> Orientativo, no es un diagnóstico.</p>
+              </section>
+            )}
+
+            <section className="panel-card home-enter" style={delay(240)} aria-labelledby="panel-route-title">
+              <h2 id="panel-route-title">Tu ruta</h2>
+              <p className="panel-card-sub">Se abre un curso al terminar el anterior</p>
+              <ol className="panel-timeline">
+                {(summary.cards.length ? summary.cards : diagnostic.recommended_units.map((unit, index) => ({
+                  id: -(index + 1),
+                  title: unit.title,
+                  number: index + 1,
+                  completed: 0,
+                  total: 0,
+                  percentage: 0,
+                  unlocked: index === 0,
+                  certified: false,
+                }))).map((card) => {
+                  const current = summary.current?.id === card.id && !card.certified
+                  const state = card.certified ? 'done' : current ? 'current' : card.unlocked ? 'open' : 'locked'
+                  return (
+                    <li className={`panel-step panel-step-${state}`} key={card.id}>
+                      <span className="panel-step-dot" aria-hidden="true">
+                        {state === 'done' ? <PuzzleIcon name="check" size={14} />
+                          : state === 'locked' ? <PuzzleIcon name="lock" size={13} />
+                            : card.number}
+                      </span>
+                      <div>
+                        <strong>{card.title}</strong>
+                        <small>
+                          {state === 'done' ? 'Completado'
+                            : state === 'locked' ? 'Bloqueado'
+                              : card.total ? `En curso · ${card.completed} de ${card.total}` : 'Disponible'}
+                        </small>
+                      </div>
+                      {state === 'current' && card.total > 0 && (
+                        <span className="panel-step-bar" aria-hidden="true">
+                          <span style={{ width: `${card.percentage}%` }} />
+                        </span>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </section>
+          </div>
+
+          <div className="panel-actions home-enter" style={delay(320)}>
+            <Link className="panel-action" to="/orientacion-privada">
+              <span className="panel-action-icon"><PuzzleIcon name="chat" size={22} /></span>
+              <span>
+                <strong>Orientación privada</strong>
+                <small>{data.text_review ? 'Revisa otra situación' : 'Describe una situación y recibe pasos'}</small>
+              </span>
+              <PuzzleIcon name="chevron-right" size={18} />
+            </Link>
+            <aside className="panel-action panel-action-help" aria-label="Ayuda inmediata">
+              <span className="panel-action-icon"><PuzzleIcon name="shield" size={22} /></span>
+              <span>
+                <strong>¿Necesitas ayuda ahora?</strong>
+                <Link to="/recursos">Ver recursos oficiales</Link>
+              </span>
+              <a className="panel-call" href="tel:911">Llamar 9-1-1</a>
+            </aside>
+          </div>
         </>
       )}
     </div>

@@ -89,7 +89,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   })).toBeVisible()
   await expectAccessible(page)
 
-  await page.getByRole('link', { name: 'Ver mi ruta y comenzar' }).click()
+  await page.getByRole('link', { name: /^(Comenzar|Continuar) mi ruta$/ }).click()
   await expect(page).toHaveURL(/\/curso$/)
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-collapsed/)
   await expect(page.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()
