@@ -75,6 +75,23 @@ describe('ProductFeedbackPage', () => {
       }),
     ))
     expect(screen.getByRole('status')).toHaveTextContent('Tu evaluación quedó guardada')
+    expect(screen.getByRole('heading', { name: '¡Gracias por tu evaluación!' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Editar respuestas' }))
+    expect(screen.getByLabelText('¿Qué tan fácil fue utilizar la plataforma?: 5 de 5')).toBeChecked()
+  })
+
+  it('muestra el avance y avisa si el comentario tiene datos personales', async () => {
+    const user = userEvent.setup()
+    render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
+    await screen.findByRole('button', { name: 'Guardar Evaluación' })
+
+    expect(screen.getByRole('img', { name: '0 de 5 preguntas respondidas' })).toBeInTheDocument()
+    await user.click(screen.getByLabelText('¿Qué tan fácil fue utilizar la plataforma?: 4 de 5'))
+    expect(screen.getByRole('img', { name: '1 de 5 preguntas respondidas' })).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText(/Comentario/), 'escríbeme a ana@mail.com')
+    expect(screen.getByText(/Parece que escribiste correo/)).toBeInTheDocument()
   })
 
   it('no muestra el formulario antes de completar el curso', async () => {
