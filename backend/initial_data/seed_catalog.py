@@ -21,6 +21,32 @@ from initial_data.catalog.diagnostic_scenarios import DIAGNOSTIC_SCENARIOS
 User = get_user_model()
 
 
+# Claves de interaction_config que definen qué se responde y cuál es la respuesta
+# correcta. Los textos (títulos, enunciados, explicaciones) quedan fuera.
+ANSWER_KEYS = frozenset(
+    {
+        "id",
+        "recommended",
+        "category",
+        "cards",
+        "options",
+        "follow_up_options",
+        "items",
+        "categories",
+        "application_slots",
+        "video_url",
+    }
+)
+
+
+def _answer_key(value):
+    if isinstance(value, dict):
+        return {key: _answer_key(item) for key, item in value.items() if key in ANSWER_KEYS}
+    if isinstance(value, (list, tuple)):
+        return [_answer_key(item) for item in value]
+    return value
+
+
 class SeedInitialDataCommand(BaseCommand):
     help = "Crea usuarios y contenidos iniciales idempotentes para la demostración."
 
@@ -100,9 +126,12 @@ class SeedInitialDataCommand(BaseCommand):
                     unit=unit,
                     order=lesson_order,
                 ).first()
-                lesson_changed = previous_lesson is not None and any(
-                    getattr(previous_lesson, field) != value
-                    for field, value in lesson_defaults.items()
+                # Solo se invalida el progreso si cambia lo que se responde (tipo,
+                # piezas o respuestas correctas). Corregir la redacción no lo borra.
+                lesson_changed = previous_lesson is not None and (
+                    previous_lesson.interaction_type != item["interaction_type"]
+                    or _answer_key(previous_lesson.interaction_config)
+                    != _answer_key(item["interaction_config"])
                 )
                 lesson, _ = Lesson.objects.update_or_create(
                     unit=unit,

@@ -239,15 +239,15 @@ COURSE_UNITS = (
             ),
             _choice(
                 "decision",
-                "Ordena la primera decisión de Ana",
+                "Elige el primer paso ante una autoridad",
                 "Compara tres caminos después de una exposición pública.",
-                "El video muestra que Ana no necesita adivinar intenciones ni responder bajo presión. Puede observar hechos, registrar el impacto y conservar opciones.",
-                "Después de la segunda tutoría, Ana evita participar y teme una represalia académica. ¿Qué primer camino conserva mejor sus opciones?",
+                "Ante una diferencia de poder no hace falta adivinar intenciones ni responder bajo presión. Observar hechos, registrar el impacto y conservar opciones protege la decisión.",
+                "Después de una tutoría humillante, una estudiante evita participar y teme una represalia académica. ¿Qué primer camino conserva mejor sus opciones?",
                 (
                     _decision_path(
                         "responder-solo",
                         "Volver a solas y exigir una explicación inmediatamente.",
-                        "La conversación ocurre con la misma diferencia de poder y sin apoyo; Ana se bloquea y sale sin acuerdos verificables.",
+                        "La conversación ocurre con la misma diferencia de poder y sin apoyo; la estudiante se bloquea y sale sin acuerdos verificables.",
                         "La conversación ya empezó a sentirse insegura. ¿Cómo recuperas opciones?",
                         (
                             _option("salir-acompanada", "Pausar, salir del encuentro y retomarlo con acompañamiento o en un canal formal.", "Recupera seguridad y permite decidir el siguiente paso con calma.", recommended=True),
@@ -258,7 +258,7 @@ COURSE_UNITS = (
                     _decision_path(
                         "registrar-apoyo",
                         "Anotar palabras, fecha, lugar e impacto; después hablar con alguien de confianza.",
-                        "Ana conserva hechos concretos y puede explicar cómo cambió su participación sin adivinar intenciones.",
+                        "La estudiante conserva hechos concretos y puede explicar cómo cambió su participación sin adivinar intenciones.",
                         "Tienes notas y apoyo. ¿Cómo preparas una consulta útil?",
                         (
                             _option("ordenar-hechos", "Separar hechos, fechas e impacto; definir qué solución o aclaración necesita.", "Una consulta concreta facilita orientación y mantiene el foco en la conducta.", recommended=True),
@@ -270,7 +270,7 @@ COURSE_UNITS = (
                     _decision_path(
                         "publicar",
                         "Publicar una captura para que el grupo decida quién tiene razón.",
-                        "La captura circula sin contexto, aparecen comentarios y Ana pierde control sobre quién recibe la información.",
+                        "La captura circula sin contexto, aparecen comentarios y la estudiante pierde control sobre quién recibe la información.",
                         "La captura ya se compartió. ¿Qué reduce el daño sin borrar la evidencia?",
                         (
                             _option("detener-resguardar", "Detener nuevas publicaciones, guardar el original en privado y usar un canal de apoyo.", "Reduce la exposición sin destruir el contexto que puede necesitarse.", recommended=True),
@@ -283,12 +283,12 @@ COURSE_UNITS = (
             _item_activity(
                 "matching",
                 "Separa enseñanza de presión",
-                "Conecta cada detalle de las tutorías con lo que permite reconocer.",
-                "El video no propone decidir por el tono de voz ni por una sola palabra. Ana compara si existen criterios, preguntas, privacidad y libertad frente a una posible represalia.",
+                "Conecta cada señal de una tutoría con lo que permite reconocer.",
+                "No se decide por el tono de voz ni por una sola palabra: se compara si existen criterios, preguntas, privacidad y libertad frente a una posible represalia.",
                 "Conecta cada señal con su significado:",
                 (
                     _item("rubrica", "La corrección se apoya en una rúbrica y ejemplos.", "Se centra en el trabajo y permite comprobar qué debe mejorarse.", "document"),
-                    _item("preguntas", "Ana puede preguntar sin ser ridiculizada.", "Existe espacio para comprender, aclarar y aprender.", "chat"),
+                    _item("preguntas", "Se puede preguntar sin ser ridiculizado.", "Existe espacio para comprender, aclarar y aprender.", "chat"),
                     _item("publico", "La crítica cambia al plano personal frente al grupo.", "La exposición pública deja de enseñar y aumenta la presión.", "observe"),
                     _item("represalia", "Se insinúa que preguntar afectará oportunidades o notas.", "La diferencia de poder se utiliza para condicionar el silencio.", "flag"),
                 ),
@@ -298,8 +298,8 @@ COURSE_UNITS = (
                 "practice",
                 "Practica una respuesta que conserve opciones",
                 "Elige una frase breve para salir de una conversación que ya no se siente segura.",
-                "Ana no necesita resolver el problema en el mismo momento. Puede pedir tiempo, terminar la conversación y preparar una consulta acompañada.",
-                "La tutoría se vuelve personal y Ana siente que no puede pensar con claridad. ¿Qué frase protege mejor su siguiente decisión?",
+                "No hace falta resolver el problema en el mismo momento. Se puede pedir tiempo, terminar la conversación y preparar una consulta acompañada.",
+                "Una tutoría se vuelve personal y ya no puedes pensar con claridad. ¿Qué frase protege mejor tu siguiente decisión?",
                 (
                     _option("discutir", "No me iré hasta demostrar que usted está equivocado.", "Permanecer bajo presión puede cerrar opciones y aumentar el conflicto."),
                     _option("pausa", "Necesito revisar esta información con calma. Continuaré la conversación en otro momento y con acompañamiento.", "La frase establece una pausa, evita una confrontación inmediata y conserva el derecho a buscar apoyo.", recommended=True),
@@ -314,32 +314,32 @@ COURSE_UNITS = (
             ),
             _classification(
                 "Clasifica antes de contar detalles",
-                "Distingue las preguntas dirigidas al servicio de las decisiones que siguen perteneciendo a Ana.",
-                "En el segundo video, Ana se informa antes de compartir datos. Preguntar por las reglas del canal no equivale a elegir inmediatamente un procedimiento.",
+                "Distingue las preguntas dirigidas al servicio de las decisiones que siguen siendo tuyas.",
+                "Informarse antes de compartir datos protege. Preguntar por las reglas del canal no equivale a elegir inmediatamente un procedimiento.",
                 "Coloca cada tarjeta en «Preguntar al servicio» o «Decidir personalmente»:",
                 (
                     _category("servicio", "Preguntar al servicio", "Aclara reglas, registro y confidencialidad antes de compartir."),
-                    _category("personal", "Decidir personalmente", "Son elecciones que Ana conserva después de informarse."),
+                    _category("personal", "Decidir personalmente", "Son elecciones que conservas después de informarte."),
                 ),
                 (
                     _item("confidencial", "Quién puede acceder a la conversación", "Aclara los límites de confidencialidad del canal.", "lock", "servicio"),
                     _item("registro", "Qué información queda registrada", "Permite conocer cómo se tratarán nombres, notas o documentos.", "document", "servicio"),
-                    _item("camino", "Qué opción desea considerar", "Ana puede elegir orientación, acompañamiento u otro camino después de conocerlos.", "compass", "personal"),
-                    _item("compania", "Con quién desea acudir", "Ana decide si quiere compañía y quién puede acompañarla sin imponer decisiones.", "support", "personal"),
+                    _item("camino", "Qué opción desea considerar", "Puedes elegir orientación, acompañamiento u otro camino después de conocerlos.", "compass", "personal"),
+                    _item("compania", "Con quién desea acudir", "Decides si quieres compañía y quién puede acompañarte sin imponer decisiones.", "support", "personal"),
                 ),
-                "Diferenciaste la información que debe ofrecer el servicio de las decisiones que siguen en manos de Ana.",
+                "Diferenciaste la información que debe ofrecer el servicio de las decisiones que siguen en tus manos.",
             ),
             _item_activity(
                 "toolkit",
-                "Construye el kit de apoyo de Ana",
+                "Construye un kit de apoyo",
                 "Elige las herramientas que permiten buscar orientación sin entregar el control.",
-                "Ana aprende que pedir orientación no equivale a denunciar. Primero recupera calma, ordena información y conoce las condiciones del canal antes de elegir.",
-                "Selecciona únicamente las herramientas que pertenecen al kit de Ana:",
+                "Pedir orientación no equivale a denunciar. Primero se recupera la calma, se ordena la información y se conocen las condiciones del canal antes de elegir.",
+                "Selecciona únicamente las herramientas que pertenecen al kit de apoyo:",
                 (
                     _item("salir", "Alejarse de la presión", "Permite recuperar calma antes de tomar una decisión.", "pause", recommended=True),
                     _item("tres-partes", "Ordenar hechos, interpretación y necesidad", "Ayuda a preparar una consulta clara sin publicar información.", "document", recommended=True),
                     _item("confidencialidad", "Preguntar por confidencialidad y registro", "Permite conocer las reglas antes de compartir detalles sensibles.", "lock", recommended=True),
-                    _item("companero", "Elegir a quien escuche sin imponer", "Mantiene la decisión en Ana y facilita preparar preguntas.", "support", recommended=True),
+                    _item("companero", "Elegir a quien escuche sin imponer", "Mantiene la decisión en ti y facilita preparar preguntas.", "support", recommended=True),
                     _item("publicar", "Publicar capturas para recibir opiniones", "Multiplica la exposición y deja la decisión en una audiencia desconocida.", "broadcast", recommended=False),
                 ),
                 "Construiste un kit que combina calma, hechos, información sobre el canal y acompañamiento elegido.",
@@ -348,7 +348,7 @@ COURSE_UNITS = (
                 "Laboratorio: consulta sin perder el control",
                 "Combina tres piezas para preparar una primera consulta.",
                 "Aplica lo aprendido en un caso distinto: conocer el servicio antes de compartir información permite elegir con más claridad.",
-                "Lucía quiere conocer orientación sin revelar todavía su situación. Construye su primera consulta.",
+                "Una estudiante quiere conocer el servicio de orientación sin revelar todavía su situación. Construye su primera consulta.",
                 (
                     _application_slot("inicio", "Propósito", "Explica por qué se acerca.", (
                         _option("conocer", "Quisiera conocer el servicio.", "Comienza con el propósito, sin exponer detalles.", recommended=True),
@@ -369,13 +369,13 @@ COURSE_UNITS = (
                 "safety_plan",
                 "Puzzle: planifica una consulta con control",
                 "Ordena una ruta aplicable a una situación nueva.",
-                "Carla quiere conocer sus opciones sin denunciar ni confrontar de inmediato. Cada paso prepara una decisión más informada.",
-                "Carla siente presión y desea informarse antes de decidir. Ordena una ruta segura:",
+                "Conocer las opciones no obliga a denunciar ni a confrontar de inmediato. Cada paso prepara una decisión más informada.",
+                "Alguien siente presión de una autoridad y desea informarse antes de decidir. Ordena una ruta segura:",
                 (
-                    _item("pausa", "Salir de la presión y recuperar calma.", "Carla puede terminar la conversación e ir a un lugar seguro antes de responder.", "pause"),
+                    _item("pausa", "Salir de la presión y recuperar calma.", "Se puede terminar la conversación e ir a un lugar seguro antes de responder.", "pause"),
                     _item("evidencia", "Ordenar hechos y conservar información completa.", "Registra fecha, palabras y contexto en privado, sin publicar ni editar el material.", "document"),
                     _item("preguntas", "Preguntar por confidencialidad, registro y opciones.", "Conocer el funcionamiento del canal permite decidir cuánto compartir.", "compass"),
-                    _item("persona", "Elegir acompañamiento y el canal más seguro.", "Carla conserva la decisión y puede acudir con una persona de confianza.", "support"),
+                    _item("persona", "Elegir acompañamiento y el canal más seguro.", "La decisión sigue siendo propia y se puede acudir con una persona de confianza.", "support"),
                 ),
                 "Aplicaste una ruta gradual: calma, hechos, información y acompañamiento elegido.",
                 privacy_note="No guardes aquí nombres, capturas ni información personal.",
@@ -446,16 +446,16 @@ COURSE_UNITS = (
             ),
             _choice(
                 "decision",
-                "Elige el siguiente paso de Mateo",
+                "Elige el siguiente paso ante la presión del grupo",
                 "Compara tres caminos cuando una broma ya se repite y afecta la participación.",
-                "Mateo observa que evita clases y recibe menos información del proyecto. El video enseña a revisar seguridad, objetivo y apoyo antes de confrontar al grupo.",
-                "El grupo vuelve a compartir una imagen de Mateo y amenaza con excluirlo si pide que se detenga. ¿Qué camino protege mejor sus opciones?",
+                "Cuando alguien empieza a evitar clases y recibe menos información del proyecto, conviene revisar seguridad, objetivo y apoyo antes de confrontar al grupo.",
+                "El grupo vuelve a compartir la imagen de un compañero y amenaza con excluirlo si pide que se detenga. ¿Qué camino protege mejor sus opciones?",
                 (
                     _decision_path(
                         "aceptar",
                         "Aceptar para no perder su lugar en el grupo.",
                         "La imagen sigue circulando y la amenaza se vuelve una regla implícita para permanecer en el proyecto.",
-                        "Mateo dijo que sí bajo presión. ¿Cómo puede recuperar capacidad de decidir?",
+                        "Dijo que sí bajo presión. ¿Cómo puede recuperar capacidad de decidir?",
                         (
                             _option("separar-acceso", "Explicar que el acceso al proyecto no puede depender de aceptar la publicación y pedir apoyo.", "Separa una necesidad académica de una decisión personal y cuestiona la presión.", recommended=True),
                             _option("aguantar", "Seguir aceptando para evitar nuevas discusiones.", "Ceder repetidamente mantiene la condición y puede aumentar el impacto."),
@@ -465,11 +465,11 @@ COURSE_UNITS = (
                     _decision_path(
                         "evaluar-apoyo",
                         "No reenviar, guardar el contexto y decidir con una persona de confianza si pondrá un límite o buscará orientación.",
-                        "Mateo conserva el contexto, identifica qué quiere detener y no queda solo frente al grupo.",
+                        "Conserva el contexto, identifica qué quiere detener y no queda solo frente al grupo.",
                         "¿Cómo convierte el apoyo en un siguiente paso concreto?",
                         (
                             _option("definir-plan", "Elegir objetivo, persona de apoyo, canal y una alternativa si existe represalia.", "Un plan anticipa riesgos y permite actuar sin improvisar.", recommended=True),
-                            _option("delegar-todo", "Entregar el teléfono y dejar que otra persona decida y responda por él.", "El apoyo acompaña; no debe quitarle a Mateo el control de su decisión."),
+                            _option("delegar-todo", "Entregar el teléfono y dejar que otra persona decida y responda por él.", "El apoyo acompaña; no debe quitarle el control de su decisión."),
                         ),
                         "Buscar apoyo es construir un plan con la persona, no sustituir su voz.",
                         recommended=True,
@@ -481,7 +481,7 @@ COURSE_UNITS = (
                         "El contraataque ya ocurrió. ¿Cómo detienes la escalada?",
                         (
                             _option("retirar-reparar", "Retirar lo controlable, conservar el contexto original y pedir apoyo para reparar ambas exposiciones.", "Detiene nuevas copias y permite abordar el problema original sin justificar otro daño.", recommended=True),
-                            _option("subir-mas", "Publicar más información hasta que el grupo elimine la imagen de Mateo.", "La escalada aumenta riesgos y hace más difícil recuperar participación y confianza."),
+                            _option("subir-mas", "Publicar más información hasta que el grupo elimine la imagen.", "La escalada aumenta riesgos y hace más difícil recuperar participación y confianza."),
                         ),
                         "Reparar no significa negar lo ocurrido: detiene el daño nuevo y conserva el problema original para resolverlo.",
                     ),
@@ -490,23 +490,23 @@ COURSE_UNITS = (
             _item_activity(
                 "matching",
                 "Las cuatro claves del patrón",
-                "Relaciona repetición, poder, consentimiento e impacto con las escenas del primer video.",
-                "Mateo evita clasificar cualquier conflicto como presión. Reúne cuatro piezas y observa cómo cambian su capacidad de decidir y participar.",
-                "Conecta cada escena con la clave que permite interpretarla:",
+                "Relaciona repetición, poder, consentimiento e impacto con situaciones entre compañeros.",
+                "No todo conflicto es presión. Estas cuatro claves ayudan a ver cuándo una persona pierde capacidad de decidir y participar.",
+                "Conecta cada situación con la clave que permite interpretarla:",
                 (
                     _item("repeticion", "La misma broma y exclusión aparecen durante varias semanas.", "La repetición convierte un hecho aislado en un patrón que debe observarse completo.", "repeat"),
                     _item("poder", "El grupo controla el chat, las tareas y la información del proyecto.", "Quien controla recursos o pertenencia puede reducir la capacidad de respuesta de otra persona.", "sessions"),
-                    _item("consentimiento", "Decir que sí evita quedar fuera, pero Mateo no puede negarse sin castigo.", "Una elección bajo amenaza de exclusión no es libre.", "lock"),
-                    _item("impacto", "Mateo deja de participar y pierde información necesaria.", "El efecto observable ayuda a decidir que la situación necesita apoyo, aunque otras personas la minimicen.", "observe"),
+                    _item("consentimiento", "Decir que sí evita quedar fuera, pero no se puede negar sin castigo.", "Una elección bajo amenaza de exclusión no es libre.", "lock"),
+                    _item("impacto", "Un compañero deja de participar y pierde información necesaria.", "El efecto observable ayuda a decidir que la situación necesita apoyo, aunque otras personas la minimicen.", "observe"),
                 ),
-                "Completaste el mapa del video usando hechos observables y no suposiciones sobre el grupo.",
+                "Completaste el mapa del patrón usando hechos observables y no suposiciones sobre el grupo.",
             ),
             _choice(
                 "practice",
                 "Ensaya un límite breve y seguro",
                 "Elige una respuesta que nombre la conducta sin iniciar una confrontación innecesaria.",
-                "El primer video propone revisar seguridad y apoyo antes de poner un límite. Cuando existe un espacio seguro, una frase concreta puede dejar clara la petición sin discutir intenciones.",
-                "En un chat académico vuelven a publicar una imagen de Mateo. ¿Qué mensaje establece un límite claro?",
+                "Antes de poner un límite conviene revisar seguridad y apoyo. Cuando existe un espacio seguro, una frase concreta puede dejar clara la petición sin discutir intenciones.",
+                "En un chat académico vuelven a publicar una imagen tuya sin permiso. ¿Qué mensaje establece un límite claro?",
                 (
                     _option("ataque", "Ustedes son personas horribles y publicaré todo lo que sé del grupo.", "El ataque aumenta la exposición y desplaza la conversación hacia una amenaza mutua."),
                     _option("limite", "No autorizo que compartan esa imagen. Detengan el reenvío y eliminen las copias que controlan.", "Describe la conducta, retira el permiso y pide una acción concreta sin revelar información adicional.", recommended=True),
@@ -522,7 +522,7 @@ COURSE_UNITS = (
             _classification(
                 "Clasifica apoyo y control",
                 "Distingue las acciones que devuelven control de las que deciden por otra persona.",
-                "El segundo video enseña que acompañar significa ofrecer opciones y escuchar la respuesta, no investigar ni asumir el siguiente paso.",
+                "Acompañar significa ofrecer opciones y escuchar la respuesta, no investigar ni asumir el siguiente paso.",
                 "Coloca cada tarjeta en «Devuelve control» o «Quita control»:",
                 (
                     _category("devuelve", "Devuelve control", "Respeta privacidad, silencio y decisiones de la persona."),
@@ -538,10 +538,10 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "toolkit",
-                "Construye el kit de acompañamiento de Mateo",
+                "Construye un kit de acompañamiento",
                 "Elige herramientas que protegen privacidad y respetan la decisión de la persona.",
-                "El segundo video cambia la pregunta de «¿cómo resuelvo esto?» por «¿cómo devuelvo control sin multiplicar la exposición?». Mateo se acerca sin investigar ni decidir por su compañera.",
-                "Selecciona únicamente las herramientas que pertenecen al kit de Mateo:",
+                "La pregunta cambia de «¿cómo resuelvo esto?» a «¿cómo devuelvo control sin multiplicar la exposición?». Acompañar es acercarse sin investigar ni decidir por la otra persona.",
+                "Selecciona únicamente las herramientas que pertenecen al kit de acompañamiento:",
                 (
                     _item("no-reenviar", "Detener el reenvío", "Evita crear nuevas copias aunque la intención sea pedir opiniones.", "stop", recommended=True),
                     _item("acercarse", "Acercarse en privado", "Ofrece apoyo sin convertir la conversación en un interrogatorio.", "chat", recommended=True),
@@ -554,7 +554,7 @@ COURSE_UNITS = (
             _application_puzzle(
                 "Laboratorio: ofrece apoyo sin investigar",
                 "Construye un acercamiento breve y respetuoso.",
-                "Aplica el principio del video a un encuentro nuevo: observar, respetar el silencio y ofrecer una opción concreta.",
+                "Acompañar empieza por observar, respetar el silencio y ofrecer una opción concreta.",
                 "Una compañera se aleja después de que el grupo compartió una publicación. Prepara un acercamiento privado.",
                 (
                     _application_slot("observacion", "Observación", "Menciona solo lo que viste.", (
@@ -654,8 +654,8 @@ COURSE_UNITS = (
             _choice(
                 "decision",
                 "Decide antes de reenviar",
-                "Aplica las preguntas del video a una fotografía del grupo.",
-                "Killa aprende que una copia puede salir del grupo original y que ocultar un nombre no siempre protege la identidad. La ausencia de un no tampoco significa permiso.",
+                "Aplica las preguntas del consentimiento a una fotografía del grupo.",
+                "Una copia puede salir del grupo original y ocultar un nombre no siempre protege la identidad. La ausencia de un no tampoco significa permiso.",
                 "Recibes una fotografía de una reunión universitaria y quieres publicarla en otra red. ¿Qué haces primero?",
                 (
                     _decision_path(
@@ -697,8 +697,8 @@ COURSE_UNITS = (
             _item_activity(
                 "matching",
                 "El mapa del consentimiento digital",
-                "Conecta cada condición del permiso con una escena del primer video.",
-                "Killa aprende que un sí solo sirve para el contenido, la audiencia y el momento acordados. El permiso puede retirarse y no viaja automáticamente con cada copia.",
+                "Conecta cada condición del permiso con una situación concreta.",
+                "Un sí solo sirve para el contenido, la audiencia y el momento acordados. El permiso puede retirarse y no viaja automáticamente con cada copia.",
                 "Relaciona cada situación con la condición que debe comprobarse:",
                 (
                     _item("claro", "La persona responde de forma expresa antes de publicar.", "El permiso no se deduce del silencio ni de haber enviado originalmente el archivo.", "check"),
@@ -706,13 +706,13 @@ COURSE_UNITS = (
                     _item("libre", "Negarse no provoca castigo, presión ni pérdida de una oportunidad.", "Un sí obtenido por miedo o insistencia no refleja una decisión libre.", "boundary"),
                     _item("reversible", "La persona puede cambiar de opinión y detener nuevas copias.", "Retirar el permiso obliga a eliminar lo que todavía controlas y dejar de compartir.", "repeat"),
                 ),
-                "Completaste las cuatro condiciones del consentimiento digital que aparecen en el video.",
+                "Completaste las cuatro condiciones del consentimiento digital.",
             ),
             _choice(
                 "practice",
                 "Responde cuando se retira el permiso",
                 "Elige la acción que respeta un cambio de decisión sin discutirlo.",
-                "El video explica que una autorización anterior no es permanente. Killa detiene nuevas publicaciones y actúa sobre las copias que todavía controla.",
+                "Una autorización anterior no es permanente. Al retirarse, se detienen nuevas publicaciones y se actúa sobre las copias que todavía se controlan.",
                 "Una persona que aceptó una publicación ayer pide retirarla hoy. ¿Qué haces?",
                 (
                     _option("conservar", "Mantenerla porque ya había dado permiso y la publicación recibió reacciones.", "Las reacciones no vuelven permanente una autorización que fue retirada."),
@@ -729,7 +729,7 @@ COURSE_UNITS = (
             _classification(
                 "Clasifica las puertas de una cuenta",
                 "Distingue las acciones que cierran accesos de las que recuperan capacidad de respuesta.",
-                "Recuperar el acceso no termina al crear una nueva clave. Killa cierra puertas abiertas y prepara vías confiables para responder si vuelve a ocurrir.",
+                "Recuperar el acceso no termina al crear una nueva clave. Hay que cerrar puertas abiertas y preparar vías confiables para responder si vuelve a ocurrir.",
                 "Coloca cada tarjeta en «Cerrar accesos» o «Preparar recuperación»:",
                 (
                     _category("cerrar", "Cerrar accesos", "Expulsa entradas desconocidas y retira permisos que no corresponden."),
@@ -745,9 +745,9 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "toolkit",
-                "Construye el kit de recuperación de Killa",
+                "Construye un kit de recuperación",
                 "Elige las herramientas necesarias para recuperar una cuenta sin entregar credenciales.",
-                "Cuando aparece un acceso desconocido, el orden importa. Killa utiliza un dispositivo confiable, protege la cuenta que recupera las demás y conserva evidencia sin seguir difundiendo el incidente.",
+                "Cuando aparece un acceso desconocido, el orden importa: usar un dispositivo confiable, proteger la cuenta que recupera las demás y conservar evidencia sin seguir difundiendo el incidente.",
                 "Selecciona únicamente las herramientas que pertenecen al kit de recuperación:",
                 (
                     _item("correo", "Proteger primero el correo principal", "Permite restablecer otras cuentas desde una base segura.", "key", recommended=True),
@@ -824,7 +824,7 @@ COURSE_UNITS = (
                 "Laboratorio: elimina la barrera",
                 "Elige ajustes que devuelven acceso, autonomía, participación y crédito.",
                 "Dar exactamente lo mismo no siempre permite ejercer el mismo derecho. Resuelve cada barrera sin etiquetar ni revelar información privada.",
-                "Analiza tres escenas del campus y elige la acción que elimina una barrera sin hablar por otra persona ni revelar su identidad.",
+                "Analiza tres situaciones del campus y elige la acción que elimina una barrera sin hablar por otra persona ni revelar su identidad.",
                 (
                     {
                         "id": "archivo-inaccesible",
@@ -862,8 +862,8 @@ COURSE_UNITS = (
                 "decision",
                 "Corrige una barrera sin etiquetar a nadie",
                 "Aplica la enseñanza de hablar de la conducta y no de lo que una persona es.",
-                "Sam observa que describir hechos concretos permite corregir una barrera sin convertir la conversación en una pelea sobre intenciones.",
-                "En una reunión interrumpen tres veces a Sam y otra persona recibe crédito al repetir su propuesta. ¿Qué harías?",
+                "Describir hechos concretos permite corregir una barrera sin convertir la conversación en una pelea sobre intenciones.",
+                "En una reunión interrumpen tres veces a una persona y otra recibe crédito al repetir su propuesta. ¿Qué harías?",
                 (
                     _decision_path(
                         "etiquetar",
@@ -871,30 +871,30 @@ COURSE_UNITS = (
                         "El grupo discute la etiqueta; las interrupciones y el crédito de la idea quedan sin corregir.",
                         "La conversación se desvió hacia las intenciones. ¿Cómo la vuelves reparable?",
                         (
-                            _option("volver-hechos", "Nombrar las interrupciones observables y pedir turno y crédito para Sam.", "Centra la conversación en conductas que el grupo puede corregir ahora.", recommended=True),
+                            _option("volver-hechos", "Nombrar las interrupciones observables y pedir turno y crédito para esa persona.", "Centra la conversación en conductas que el grupo puede corregir ahora.", recommended=True),
                             _option("defender-etiqueta", "Reunir más calificativos para demostrar cómo es cada integrante.", "Discutir identidades del grupo no repara la participación perdida."),
                         ),
                         "Describir hechos y pedir un ajuste concreto facilita una reparación sin definir a las personas.",
                     ),
                     _decision_path(
                         "devolver-idea",
-                        "Señalar que Sam no había terminado, devolverle el turno y reconocer que la propuesta era suya.",
-                        "Sam recupera el espacio para terminar y el grupo puede evaluar su propuesta con la autoría correcta.",
+                        "Señalar que no había terminado, devolverle el turno y reconocer que la propuesta era suya.",
+                        "Recupera el espacio para terminar y el grupo puede evaluar su propuesta con la autoría correcta.",
                         "¿Cómo evitas que la reparación dependa de intervenir cada vez?",
                         (
                             _option("acordar-regla", "Acordar turnos, atribución de ideas y una forma de señalar interrupciones.", "Convierte una corrección puntual en una práctica compartida de participación.", recommended=True),
-                            _option("hablar-por-sam", "Responder siempre por Sam para evitar que vuelvan a interrumpirle.", "Proteger sustituyendo su voz también reduce autonomía y participación."),
+                            _option("hablar-por-sam", "Responder siempre por esa persona para evitar que vuelvan a interrumpirle.", "Proteger sustituyendo su voz también reduce autonomía y participación."),
                         ),
                         "Una buena reparación devuelve participación y crea una regla que previene la repetición.",
                         recommended=True,
                     ),
                     _decision_path(
                         "explicar-identidad",
-                        "Contar información privada de Sam para demostrar por qué fue injusto.",
-                        "La reunión conoce información que Sam no decidió compartir y el foco sigue lejos de la conducta.",
+                        "Contar su información privada para demostrar por qué fue injusto.",
+                        "La reunión conoce información que esa persona no decidió compartir y el foco sigue lejos de la conducta.",
                         "La información privada ya fue mencionada. ¿Cómo reparas sin ampliarla?",
                         (
-                            _option("detener-consultar", "No añadir detalles, reconocer el error y preguntar en privado qué necesita Sam.", "Limita la exposición y devuelve a Sam el control sobre cualquier paso posterior.", recommended=True),
+                            _option("detener-consultar", "No añadir detalles, reconocer el error y preguntar en privado qué necesita.", "Limita la exposición y le devuelve el control sobre cualquier paso posterior.", recommended=True),
                             _option("dar-contexto", "Explicar más detalles para que el grupo entienda por qué se reveló.", "Cada explicación amplía una divulgación que no era necesaria para corregir la barrera."),
                         ),
                         "La reparación de una revelación involuntaria limita la difusión y devuelve control a la persona.",
@@ -904,13 +904,13 @@ COURSE_UNITS = (
             _item_activity(
                 "matching",
                 "De la barrera al ajuste concreto",
-                "Conecta cada barrera del primer video con una respuesta que devuelve participación.",
-                "Sam no necesita demostrar una identidad para pedir acceso. El video centra la respuesta en el formato, el turno, el crédito y la oportunidad que deben corregirse.",
+                "Conecta cada barrera con una respuesta que devuelve participación.",
+                "Nadie necesita demostrar una identidad para pedir acceso. La respuesta se centra en el formato, el turno, el crédito y la oportunidad que deben corregirse.",
                 "Relaciona cada barrera con el ajuste correspondiente:",
                 (
                     _item("formato", "Un documento no funciona con tecnología de apoyo.", "Entregar un formato accesible permite usar el mismo contenido con autonomía.", "document"),
-                    _item("interrupcion", "Sam pierde el turno varias veces durante la reunión.", "Moderación de turnos y tiempo para terminar devuelven participación real.", "chat"),
-                    _item("credito", "Otra persona recibe reconocimiento por una idea de Sam.", "Nombrar la autoría devuelve crédito sin revelar información personal.", "opportunity"),
+                    _item("interrupcion", "Una persona pierde el turno varias veces durante la reunión.", "Moderación de turnos y tiempo para terminar devuelven participación real.", "chat"),
+                    _item("credito", "Alguien recibe reconocimiento por una idea ajena.", "Nombrar la autoría devuelve crédito sin revelar información personal.", "opportunity"),
                     _item("suposicion", "Asignan una tarea basándose en apariencia, origen o discapacidad.", "Preguntar preferencias evita convertir una identidad en una limitación asumida.", "person"),
                 ),
                 "Relacionaste barreras con ajustes concretos sin pedir datos privados ni etiquetar a nadie.",
@@ -919,12 +919,12 @@ COURSE_UNITS = (
                 "practice",
                 "Pregunta antes de asumir",
                 "Elige una forma de organizar tareas que respete preferencias y capacidades reales.",
-                "El primer video muestra que una intención amable también puede crear una barrera si decide por Sam. Preguntar abre opciones sin exigir explicaciones personales.",
+                "Una intención amable también puede crear una barrera si decide por otra persona. Preguntar abre opciones sin exigir explicaciones personales.",
                 "El equipo debe distribuir presentaciones, investigación y diseño. ¿Cómo comienza?",
                 (
-                    _option("asignar", "Asignar a Sam la tarea más sencilla para evitarle dificultades.", "Decidir sin preguntar convierte una suposición en una limitación impuesta."),
+                    _option("asignar", "Asignar a un compañero la tarea más sencilla para evitarle dificultades.", "Decidir sin preguntar convierte una suposición en una limitación impuesta."),
                     _option("preguntar", "Presentar las tareas y preguntar qué rol prefiere cada persona y qué condiciones necesita para participar.", "Distribuye oportunidades mediante preferencias expresadas y necesidades concretas, no mediante estereotipos.", recommended=True),
-                    _option("exigir", "Pedir a Sam que explique su información personal antes de elegir un rol.", "La participación no requiere revelar diagnósticos, identidad u otros datos sensibles."),
+                    _option("exigir", "Pedir a un compañero que explique su información personal antes de elegir un rol.", "La participación no requiere revelar diagnósticos, identidad u otros datos sensibles."),
                 ),
             ),
             _video(
@@ -936,32 +936,32 @@ COURSE_UNITS = (
             _classification(
                 "Clasifica reparación y exposición",
                 "Distingue las acciones que devuelven participación de las que convierten la ayuda en otra invasión.",
-                "El segundo video diferencia una reparación concreta de una intervención que habla por Sam o revela información personal.",
+                "Una reparación concreta es distinta de una intervención que habla por otra persona o revela información personal.",
                 "Coloca cada tarjeta en «Repara participación» o «Aumenta exposición»:",
                 (
                     _category("repara", "Repara participación", "Devuelve palabra, crédito, acceso u oportunidad."),
-                    _category("expone", "Aumenta exposición", "Usa información personal o reemplaza la voz de Sam."),
+                    _category("expone", "Aumenta exposición", "Usa información personal o reemplaza la voz de la persona."),
                 ),
                 (
-                    _item("palabra", "Permitir que Sam termine su idea", "Corrige la interrupción en el mismo momento.", "opportunity", "repara"),
+                    _item("palabra", "Permitir que termine su idea", "Corrige la interrupción en el mismo momento.", "opportunity", "repara"),
                     _item("credito", "Nombrar quién propuso el aporte", "Devuelve autoría sin explicar información privada.", "balance", "repara"),
-                    _item("historia", "Contar la historia personal de Sam al grupo", "La intención de defender no autoriza revelar datos confiados.", "broadcast", "expone"),
+                    _item("historia", "Contar su historia personal al grupo", "La intención de defender no autoriza revelar datos confiados.", "broadcast", "expone"),
                     _item("decidir", "Elegir el siguiente paso sin preguntarle", "Sustituye su voz y puede imponer consecuencias no deseadas.", "report", "expone"),
                 ),
                 "Diferenciaste una reparación que devuelve participación de una intervención que vuelve a quitar protagonismo.",
             ),
             _item_activity(
                 "toolkit",
-                "Construye el kit de apoyo de Sam",
-                "Elige herramientas que corrigen la conducta sin revelar información ni decidir por Sam.",
-                "El apoyo no consiste en hablar más fuerte que Sam. Primero interrumpe la conducta cuando sea seguro; después pregunta en privado y repara el acceso o reconocimiento perdido.",
+                "Construye un kit de apoyo",
+                "Elige herramientas que corrigen la conducta sin revelar información ni decidir por otra persona.",
+                "El apoyo no consiste en hablar más fuerte que la persona afectada. Primero interrumpe la conducta cuando sea seguro; después pregunta en privado y repara el acceso o reconocimiento perdido.",
                 "Selecciona únicamente las herramientas que pertenecen al kit de apoyo:",
                 (
-                    _item("devolver-turno", "Devolver la palabra", "Interrumpe la conducta sin exigir que Sam eduque al grupo.", "opportunity", recommended=True),
+                    _item("devolver-turno", "Devolver la palabra", "Interrumpe la conducta sin exigir que la persona afectada eduque al grupo.", "opportunity", recommended=True),
                     _item("privacidad", "Proteger la información confiada", "Defender no autoriza revelar identidad, diagnóstico u origen.", "lock", recommended=True),
-                    _item("preguntar", "Preguntar en privado qué apoyo desea", "Sam conserva voz sobre los siguientes pasos.", "chat", recommended=True),
+                    _item("preguntar", "Preguntar en privado qué apoyo desea", "La persona conserva voz sobre los siguientes pasos.", "chat", recommended=True),
                     _item("reparar", "Devolver crédito, acceso u oportunidad", "Corrige la consecuencia y reduce la repetición.", "balance", recommended=True),
-                    _item("explicar", "Explicar al grupo la identidad de Sam", "Convierte información privada en una exposición que Sam no eligió.", "broadcast", recommended=False),
+                    _item("explicar", "Explicar al grupo la identidad de la persona", "Convierte información privada en una exposición que no eligió.", "broadcast", recommended=False),
                 ),
                 "Construiste un kit que devuelve participación, protege privacidad, consulta y repara.",
             ),
@@ -1068,8 +1068,8 @@ COURSE_UNITS = (
             _choice(
                 "decision",
                 "Elige la comprobación independiente",
-                "Aplica la rutina del video al supuesto bloqueo de una cuenta universitaria.",
-                "Diego cierra el mensaje y entra desde una dirección que ya conoce. También puede llamar al número oficial; nunca utiliza los datos de contacto incluidos en el mensaje sospechoso.",
+                "Aplica la rutina de verificación al supuesto bloqueo de una cuenta universitaria.",
+                "Lo seguro es cerrar el mensaje y entrar desde una dirección conocida, o llamar al número oficial; nunca usar los datos de contacto incluidos en el mensaje sospechoso.",
                 "Recibes un correo que anuncia el bloqueo inmediato de tu cuenta y ofrece un botón para iniciar sesión. ¿Qué haces?",
                 (
                     _decision_path(
@@ -1112,7 +1112,7 @@ COURSE_UNITS = (
                 "matching",
                 "Señal y comprobación segura",
                 "Conecta cada señal del mensaje con una forma de verificarla fuera del propio correo.",
-                "Diego no intenta descubrir si el mensaje es verdadero haciendo clic. Usa información conocida y canales separados para comprobar cada detalle.",
+                "No se descubre si un mensaje es verdadero haciendo clic. Se usa información conocida y canales separados para comprobar cada detalle.",
                 "Relaciona cada señal con la comprobación adecuada:",
                 (
                     _item("remitente", "La dirección cambia una letra del dominio institucional.", "Compararla con una dirección oficial guardada revela la diferencia que el nombre visible intenta ocultar.", "review"),
@@ -1120,13 +1120,13 @@ COURSE_UNITS = (
                     _item("enlace", "El botón muestra un texto oficial, pero apunta a otro sitio.", "Previsualizar el destino sin abrirlo ayuda a detectar un dominio distinto.", "connect"),
                     _item("solicitud", "Pide contraseña, código o aprobación de segundo factor.", "Un canal oficial nunca necesita que compartas estos secretos por correo o chat.", "key"),
                 ),
-                "Relacionaste las señales del video con comprobaciones que no dependen del mensaje sospechoso.",
+                "Relacionaste cada señal de engaño con comprobaciones que no dependen del mensaje sospechoso.",
             ),
             _choice(
                 "practice",
                 "Reporta sin ampliar el engaño",
                 "Elige la acción que informa del mensaje sin crear nuevas copias entre estudiantes.",
-                "El primer video diferencia reportar de reenviar. Diego utiliza la función institucional o contacta soporte desde un canal conocido.",
+                "Reportar no es lo mismo que reenviar. Lo seguro es usar la función institucional o contactar a soporte desde un canal conocido.",
                 "Varias personas reciben el mismo correo sospechoso. ¿Qué haces?",
                 (
                     _option("grupo", "Reenviarlo al chat del curso para preguntar quién ya hizo clic.", "El reenvío multiplica enlaces y archivos que pueden seguir causando daño."),
@@ -1141,9 +1141,9 @@ COURSE_UNITS = (
                 "La historia convierte la seguridad en una rutina breve y sostenible que también incluye dispositivos, permisos y una red de apoyo.",
             ),
             _classification(
-                "Clasifica la revisión mensual de Diego",
+                "Clasifica una revisión mensual de seguridad",
                 "Distingue el mantenimiento de acceso de la preparación para recuperar una cuenta.",
-                "Las protecciones envejecen: quedan sesiones antiguas, cambian teléfonos y se acumulan permisos. Diego revisa tanto las puertas abiertas como las vías de recuperación.",
+                "Las protecciones envejecen: quedan sesiones antiguas, cambian teléfonos y se acumulan permisos. Hay que revisar tanto las puertas abiertas como las vías de recuperación.",
                 "Coloca cada tarjeta en «Mantener acceso» o «Preparar recuperación»:",
                 (
                     _category("acceso", "Mantener acceso", "Cierra sesiones, permisos y software desactualizado."),
@@ -1159,9 +1159,9 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "toolkit",
-                "Construye el kit preventivo de Diego",
+                "Construye un kit preventivo",
                 "Elige las herramientas que forman una protección cotidiana sostenible.",
-                "Diego no memoriza veinte variaciones de una clave. Construye un sistema con credenciales únicas, recuperación actualizada y revisiones breves.",
+                "No hace falta memorizar veinte variaciones de una clave: basta un sistema con credenciales únicas, recuperación actualizada y revisiones breves.",
                 "Selecciona únicamente las herramientas que pertenecen al kit preventivo:",
                 (
                     _item("unicas", "Claves únicas en un gestor confiable", "Evitan que una filtración abra varias cuentas.", "key", recommended=True),

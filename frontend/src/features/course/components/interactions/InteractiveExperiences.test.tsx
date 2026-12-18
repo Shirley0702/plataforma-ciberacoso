@@ -12,7 +12,6 @@ import { DialogueBuilderPuzzle } from './DialogueBuilderPuzzle'
 import { VisualCaseLab } from './VisualCaseLab'
 import { MatchingPuzzle } from './MatchingPuzzle'
 import { OrderingPuzzle } from './OrderingPuzzle'
-import { StoryPuzzle } from './StoryPuzzle'
 import { ToolkitPuzzle } from './ToolkitPuzzle'
 import { VideoExperience } from './VideoExperience'
 
@@ -376,37 +375,6 @@ describe('actividades interactivas del curso', () => {
     expect(screen.queryByRole('region', { name: 'Acciones' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Comprobar' })).not.toBeInTheDocument()
     expect(screen.getByText('Ruta completa')).toBeVisible()
-  })
-
-  it('abre el puzzle solo después de ordenar las 4 viñetas de la historia', async () => {
-    const user = userEvent.setup()
-    const { container } = render(
-      <StoryPuzzle visual={visual} completed={false}>
-        <p>Puzzle abierto</p>
-      </StoryPuzzle>,
-    )
-    expect(screen.queryByText('Puzzle abierto')).not.toBeInTheDocument()
-    const panel = (index: number) => container.querySelector<HTMLButtonElement>(`[data-piece-id="vineta-${index}"]`) as HTMLButtonElement
-    await user.click(panel(2))
-    await user.click(screen.getByRole('button', { name: /en el cuadro 1$/ }))
-    expect(screen.getByText(/Esa viñeta no va en ese cuadro/)).toBeVisible()
-    expect((await axe(container)).violations).toEqual([])
-    for (const index of [0, 1, 2, 3]) {
-      await user.click(panel(index))
-      await user.click(screen.getByRole('button', { name: new RegExp(`en el cuadro ${index + 1}$`) }))
-    }
-    expect(screen.getByText('Puzzle abierto')).toBeVisible()
-    expect(screen.getByLabelText('Historia ordenada')).toBeInTheDocument()
-  })
-
-  it('no repite la historia cuando la actividad ya fue superada', () => {
-    render(
-      <StoryPuzzle visual={visual} completed>
-        <p>Puzzle abierto</p>
-      </StoryPuzzle>,
-    )
-    expect(screen.getByText('Puzzle abierto')).toBeVisible()
-    expect(screen.queryByRole('list', { name: 'Historia' })).not.toBeInTheDocument()
   })
 
   it('carga un video narrativo local con portada y lo marca al finalizar', async () => {

@@ -689,7 +689,8 @@ small { font-size: var(--type-small); }
 .socket-zone.is-full { border-color: var(--course-color); background: var(--course-soft); }
 .socket-zone > .puzzle-piece-image { border: 1px solid var(--course-border); }
 .socket-zone:has(> .puzzle-piece-image) { grid-template-columns: minmax(120px, 200px) 1fr; }
-.socket-puzzle-scenes .socket-zone, .socket-puzzle-paths .socket-zone, .socket-puzzle-chain .socket-zone { grid-template-columns: 1fr; }
+.socket-puzzle-scenes .socket-zone, .socket-puzzle-paths .socket-zone, .socket-puzzle-chain .socket-zone, .socket-puzzle-signals .socket-zone { grid-template-columns: 1fr; }
+.socket-puzzle-signals .socket-zone-copy strong { font-size: var(--course-type-body); }
 .socket-zone-copy { align-self: center; }
 .socket-zone-slots { grid-column: 1 / -1; }
 .socket-zone-copy { display: grid; gap: .15rem; }
@@ -1033,28 +1034,7 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 .socket-tray[data-drop-target="true"] { outline: 2px dashed var(--course-color); }
 .socket-return { justify-self: start; }
 
-/* Paso 1: ordenar las viñetas de la historia. */
-.story-puzzle { display: grid; gap: .75rem; }
-.story-frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; }
-.story-frame { position: relative; display: grid; }
-.story-frame-number { position: absolute; top: .35rem; left: .35rem; z-index: 2; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--course-color); color: var(--course-on-color, white); font-size: var(--course-type-label); font-weight: 900; }
-.story-frame > .puzzle-piece-image { border: 2px solid var(--course-color); }
-.story-hole { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 2px dashed var(--course-border); border-radius: 10px; background: var(--color-surface-subtle); color: var(--color-text-muted); }
-.story-hole.is-next { border-color: var(--course-color); background: var(--course-soft); color: var(--course-accent-text); }
-button.story-hole:not(:disabled) { cursor: pointer; }
-.story-hole[data-drop-target="true"] { border-style: solid; background: var(--course-soft-strong); }
-.story-tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: .6rem; border-radius: 12px; background: var(--color-surface-subtle); }
-.story-panel { padding: 0; border: 3px solid var(--color-surface); border-radius: 12px; background: var(--color-surface); box-shadow: 0 3px 0 var(--course-border); touch-action: none; user-select: none; cursor: grab; transition: transform .15s ease; }
-.story-panel .puzzle-piece-image { pointer-events: none; }
-.story-panel:hover { transform: translateY(-2px); }
-.story-panel.is-held { border-color: var(--course-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 30%, transparent); }
-.story-panel[data-dragging="true"] { cursor: grabbing; box-shadow: 0 14px 28px rgba(45, 35, 66, .22); transition: none; }
-.story-panel.is-rejected { border-color: var(--color-panic); animation: puzzle-reject .45s ease; }
-.story-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; max-width: 520px; }
-.story-strip .puzzle-piece-image { border-radius: 6px; }
 
 @container course-activity (max-width: 620px) {
-  .story-frames { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .story-tray { grid-template-columns: 1fr; }
   .puzzle-learned { grid-template-columns: 1fr; }
 }
