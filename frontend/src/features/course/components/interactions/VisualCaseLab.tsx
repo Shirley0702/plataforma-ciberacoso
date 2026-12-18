@@ -73,7 +73,6 @@ export function VisualCaseLab({
       <header className="visual-case-intro">
         <span className="visual-case-intro-icon"><PuzzleIcon name="target" size={21} /></span>
         <div>
-          <span>Laboratorio visual</span>
           <strong>Decide qué harías en cada situación</strong>
           <p>{prompt}</p>
         </div>
@@ -128,7 +127,6 @@ export function VisualCaseLab({
               </article>
             )
           })}
-          <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
         </section>
 
         <aside className="principle-notebook" aria-live="polite">

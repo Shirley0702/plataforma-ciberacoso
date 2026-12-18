@@ -9,9 +9,13 @@ const applicationStyles = readFileSync(
 
 describe('escala tipográfica global', () => {
   it('define una sola escala para las pantallas y la reutiliza en el curso', () => {
-    expect(applicationStyles).toContain('--type-page-title: 1.75rem;')
-    expect(applicationStyles).toContain('--type-section-title: 1.25rem;')
+    expect(applicationStyles).toContain('--type-page-title: 1.375rem;')
+    expect(applicationStyles).toContain('--type-section-title: 1.125rem;')
     expect(applicationStyles).toContain('--type-body: .875rem;')
+    expect(applicationStyles).toContain('--type-small: .75rem;')
+    expect(applicationStyles).toContain('--type-lead: var(--type-body);')
+    expect(applicationStyles).toContain('--type-label: var(--type-small);')
+    expect(applicationStyles).toContain('--type-button: var(--type-body);')
     expect(applicationStyles).toContain('h1 { font-size: var(--type-page-title);')
     expect(applicationStyles).toContain('.btn { border-radius: 12px; font-size: var(--type-button);')
     expect(applicationStyles).toContain('--course-type-page-title: var(--type-page-title);')

@@ -228,7 +228,7 @@ describe('actividades interactivas del curso', () => {
     })
   })
 
-  it('identifica ambos extremos de cada conexión y permite comprobarlas', async () => {
+  it('encaja cada explicación en el hueco de su señal y rechaza las piezas incorrectas', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
 
@@ -252,27 +252,68 @@ describe('actividades interactivas del curso', () => {
       )
     }
 
-    render(<StatefulMatchingPuzzle />)
+    const { container } = render(<StatefulMatchingPuzzle />)
     expectPuzzleImages(3)
-    await user.click(screen.getByRole('button', { name: /Hecho observable/ }))
-    await user.click(screen.getByRole('button', { name: /Puede describirse/ }))
-    expect(screen.getAllByLabelText('Pareja 1')).toHaveLength(2)
-    await user.click(screen.getByRole('button', { name: /Red de apoyo/ }))
-    await user.click(screen.getByRole('button', { name: /Ofrece orientación oficial/ }))
-    expect(screen.getAllByLabelText('Pareja 2')).toHaveLength(2)
-    await user.click(screen.getByRole('button', { name: /Canal de ayuda/ }))
-    await user.click(screen.getByRole('button', { name: /Puede acompañar/ }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar 3 conexiones' }))
+    expect(screen.getByRole('button', { name: 'Hueco vacío de «Hecho observable»' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Pieza: Puede acompañar' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar la pieza seleccionada junto a «Canal de ayuda»' }))
+    expect(screen.getByText(/no encaja con «Canal de ayuda»/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Pieza: Puede acompañar' })).toBeVisible()
+    expect(screen.getByText('0 de 3 piezas encajadas')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Pieza: Puede acompañar' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar la pieza seleccionada junto a «Red de apoyo»' }))
+    expect(screen.queryByRole('button', { name: 'Pieza: Puede acompañar' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Hueco de «Red de apoyo», completo')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Pedir una pista' }))
+    expect(screen.getByText(/^Pista:/)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pieza: Puede describirse sin adivinar intenciones' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar la pieza seleccionada junto a «Hecho observable»' }))
     expect(onCompletion).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: /Hecho observable/ })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /Puede describirse/ })).toBeDisabled()
-    expect(screen.getByText('Conexión confirmada')).toBeVisible()
-    await user.click(screen.getByRole('button', { name: /Red de apoyo/ }))
-    await user.click(screen.getByRole('button', { name: /Puede acompañar/ }))
-    await user.click(screen.getByRole('button', { name: /Canal de ayuda/ }))
-    await user.click(screen.getByRole('button', { name: /Ofrece orientación oficial/ }))
-    await user.click(screen.getByRole('button', { name: 'Comprobar 3 conexiones' }))
-    expect(onCompletion).toHaveBeenCalledWith(true)
+    await user.click(screen.getByRole('button', { name: 'Pieza: Ofrece orientación oficial' }))
+    await user.click(screen.getByRole('button', { name: 'Colocar la pieza seleccionada junto a «Canal de ayuda»' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, { apoyo: 'apoyo', hecho: 'hecho', canal: 'canal' })
+    const accessibility = await axe(container)
+    expect(accessibility.violations).toEqual([])
+  })
+
+  it('permite arrastrar una pieza con el puntero hasta su hueco', async () => {
+    const onChange = vi.fn()
+    render(
+      <MatchingPuzzle
+        items={[
+          { id: 'hecho', label: 'Hecho observable', detail: 'Puede describirse' },
+          { id: 'apoyo', label: 'Red de apoyo', detail: 'Puede acompañar' },
+        ]}
+        matches={{}}
+        prompt="Conecta las señales."
+        visual={visual}
+        completed={false}
+        saving={false}
+        onChange={onChange}
+        onCompletion={vi.fn().mockResolvedValue(undefined)}
+      />,
+    )
+    const piece = screen.getByRole('button', { name: 'Pieza: Puede acompañar' })
+    const socket = screen.getByRole('button', { name: 'Hueco vacío de «Red de apoyo»' })
+    const original = document.elementsFromPoint
+    document.elementsFromPoint = vi.fn(() => [piece, socket])
+    if (!('PointerEvent' in window)) {
+      // jsdom no implementa PointerEvent; MouseEvent conserva las coordenadas del puntero.
+      vi.stubGlobal('PointerEvent', class extends MouseEvent {})
+    }
+    try {
+      fireEvent.pointerDown(piece, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+      fireEvent.pointerMove(piece, { clientX: 80, clientY: 60, pointerId: 1 })
+      expect(piece).toHaveAttribute('data-dragging', 'true')
+      fireEvent.pointerUp(piece, { clientX: 80, clientY: 60, pointerId: 1 })
+    } finally {
+      document.elementsFromPoint = original
+      vi.unstubAllGlobals()
+    }
+    expect(onChange).toHaveBeenCalledWith({ apoyo: 'apoyo' })
   })
 
   it('clasifica tarjetas en grupos sin repetir el puzzle de conexiones', async () => {
@@ -452,7 +493,7 @@ describe('actividades interactivas del curso', () => {
     expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['preciso', 'canal'] })
   })
 
-  it('ubica cada acción en un paso exacto mediante controles accesibles', async () => {
+  it('arma la ruta colocando cada acción solo en su paso correcto', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
 
@@ -463,6 +504,7 @@ describe('actividades interactivas del curso', () => {
           items={[
             { id: 'pausa', label: 'Hacer una pausa', detail: 'Recuperar calma', visual: 'pause' },
             { id: 'apoyo', label: 'Buscar apoyo', detail: 'No quedarse a solas', visual: 'support' },
+            { id: 'registro', label: 'Guardar registro', detail: 'Conservar hechos', visual: 'document' },
           ]}
           orderedItemIds={order}
           prompt="Ordena la ruta."
@@ -476,64 +518,46 @@ describe('actividades interactivas del curso', () => {
       )
     }
 
-    render(<StatefulOrderingPuzzle />)
-    expectPuzzleImages(2)
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Ubicar Buscar apoyo en otro paso' }),
-      '1',
-    )
-    await user.click(screen.getByRole('button', { name: 'Comprobar la ruta' }))
-    expect(onCompletion).toHaveBeenCalledWith(true)
-  })
-
-  it('bloquea los pasos correctos y corrige únicamente las dos posiciones pendientes', async () => {
-    const user = userEvent.setup()
-    const onCompletion = vi.fn().mockResolvedValue(undefined)
-
-    function StatefulOrderingPuzzle() {
-      const [order, setOrder] = useState(['uno', 'tres', 'dos', 'cuatro'])
-      return (
-        <OrderingPuzzle
-          items={[
-            { id: 'uno', label: 'Primera acción', detail: 'Ya está correctamente ubicada' },
-            { id: 'dos', label: 'Segunda acción', detail: 'Debe ocupar el segundo paso' },
-            { id: 'tres', label: 'Tercera acción', detail: 'Debe ocupar el tercer paso' },
-            { id: 'cuatro', label: 'Cuarta acción', detail: 'Ya está correctamente ubicada' },
-          ]}
-          orderedItemIds={order}
-          prompt="Ordena sin perder los aciertos."
-          visual={visual}
-          completed={false}
-          saving={false}
-          onChange={setOrder}
-          onCompletion={onCompletion}
-        />
-      )
-    }
-
     const { container } = render(<StatefulOrderingPuzzle />)
-    await user.click(screen.getByRole('button', { name: 'Comprobar la ruta' }))
+    expectPuzzleImages(3)
+    await user.click(screen.getByRole('button', { name: /^Acción: Buscar apoyo/ }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Buscar apoyo» en el paso 1' }))
+    expect(screen.getByText(/no va en el paso 1/)).toBeVisible()
+    expect(onCompletion).not.toHaveBeenCalled()
 
-    expect(screen.getByText('2 de 4 posiciones correctas · Las correctas no se moverán')).toBeVisible()
-    expect(screen.getAllByText('Posición confirmada')).toHaveLength(2)
-    expect(screen.queryByRole('combobox', { name: 'Ubicar Primera acción en otro paso' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('combobox', { name: 'Ubicar Cuarta acción en otro paso' })).not.toBeInTheDocument()
-    expect(
-      screen.getAllByRole('option', { name: 'Paso 1 · confirmado' })
-        .every((option) => option.hasAttribute('disabled')),
-    ).toBe(true)
+    await user.click(screen.getByRole('button', { name: /^Acción: Hacer una pausa/ }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Hacer una pausa» en el paso 1' }))
+    expect(screen.getByLabelText('Paso 1: Hacer una pausa')).toBeVisible()
+    expect(screen.getByText('1 de 3 piezas encajadas')).toBeVisible()
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Ubicar Tercera acción en otro paso' }),
-      '2',
-    )
-
-    expect(screen.getByText('4 de 4 posiciones correctas · Las correctas no se moverán')).toBeVisible()
-    expect(screen.getAllByText('Posición confirmada')).toHaveLength(4)
-    await user.click(screen.getByRole('button', { name: 'Confirmar la ruta' }))
-    expect(onCompletion).toHaveBeenCalledWith(true)
+    await user.click(screen.getByRole('button', { name: /^Acción: Guardar registro/ }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Guardar registro» en el paso 3' }))
+    await user.click(screen.getByRole('button', { name: /^Acción: Buscar apoyo/ }))
+    await user.click(screen.getByRole('button', { name: 'Colocar «Buscar apoyo» en el paso 2' }))
+    expect(onCompletion).toHaveBeenCalledWith(true, ['pausa', 'apoyo', 'registro'])
     const accessibility = await axe(container)
     expect(accessibility.violations).toEqual([])
+  })
+
+  it('muestra la ruta completa sin piezas sueltas cuando la actividad ya fue superada', () => {
+    render(
+      <OrderingPuzzle
+        items={[
+          { id: 'uno', label: 'Primera acción', detail: 'Inicio' },
+          { id: 'dos', label: 'Segunda acción', detail: 'Cierre' },
+        ]}
+        orderedItemIds={[]}
+        prompt="Ordena."
+        visual={visual}
+        completed
+        saving={false}
+        onChange={vi.fn()}
+        onCompletion={vi.fn().mockResolvedValue(undefined)}
+      />,
+    )
+    expect(screen.getByLabelText('Paso 2: Segunda acción')).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'Acciones por ubicar' })).not.toBeInTheDocument()
+    expect(screen.getByText('Ruta construida correctamente')).toBeVisible()
   })
 
   it('carga un video narrativo local con portada y lo marca al finalizar', async () => {

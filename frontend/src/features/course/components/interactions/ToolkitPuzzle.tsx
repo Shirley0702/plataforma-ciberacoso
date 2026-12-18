@@ -95,7 +95,6 @@ export function ToolkitPuzzle({
           )
         })}
       </div>
-      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
       {checked && !solved && <p className="toolkit-feedback" role="alert">Las decisiones correctas quedaron confirmadas. Ajusta únicamente las herramientas marcadas.</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (

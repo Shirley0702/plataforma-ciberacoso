@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionItem } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
+import { PuzzleScoreboard } from './PuzzleScoreboard'
+import { shufflePieces } from './puzzleShuffle'
+import { usePieceDrag } from './usePieceDrag'
 
 interface OrderingPuzzleProps {
   items: InteractionItem[]
@@ -15,22 +18,17 @@ interface OrderingPuzzleProps {
   privacyNote?: string
   saving: boolean
   onChange: (itemIds: string[]) => void
-  onCompletion: (completed: boolean) => Promise<void>
+  onCompletion: (completed: boolean, itemIds?: string[]) => Promise<void>
 }
 
-function hasEveryItem(order: string[], expectedIds: string[]) {
-  return order.length === expectedIds.length
-    && new Set(order).size === expectedIds.length
-    && expectedIds.every((itemId) => order.includes(itemId))
+interface Rejection {
+  pieceId: string
+  slotIndex: number
 }
 
-function placeItemAtPosition(order: string[], itemId: string, targetIndex: number) {
-  const currentIndex = order.indexOf(itemId)
-  if (currentIndex < 0 || targetIndex < 0 || targetIndex >= order.length) return order
-  const nextOrder = [...order]
-  ;[nextOrder[currentIndex], nextOrder[targetIndex]] = [nextOrder[targetIndex], nextOrder[currentIndex]]
-  return nextOrder
-}
+const REJECTION_MS = 650
+const slotZoneId = (index: number) => `paso-${index}`
+const slotFromZoneId = (zoneId: string) => Number(zoneId.replace('paso-', ''))
 
 export function OrderingPuzzle({
   items,
@@ -44,124 +42,155 @@ export function OrderingPuzzle({
   onChange,
   onCompletion,
 }: OrderingPuzzleProps) {
-  const [checked, setChecked] = useState(false)
   const expectedOrder = useMemo(() => items.map((item) => item.id), [items])
-  const scrambledOrder = useMemo(
-    () => expectedOrder.length > 1 ? [...expectedOrder.slice(1), expectedOrder[0]] : expectedOrder,
-    [expectedOrder],
-  )
-  const activeOrder = completed
+  const [mistakes, setMistakes] = useState(0)
+  const [hintsUsed, setHintsUsed] = useState(0)
+  const [hintSlot, setHintSlot] = useState<number | null>(null)
+  const [rejection, setRejection] = useState<Rejection | null>(null)
+  const [message, setMessage] = useState<{ text: string, tone: 'error' | 'info' } | null>(null)
+
+  // Una acción solo queda en un paso si es su posición correcta.
+  const placedIds = completed
     ? expectedOrder
-    : hasEveryItem(orderedItemIds, expectedOrder) ? orderedItemIds : scrambledOrder
-  const orderedItems = activeOrder
-    .map((itemId) => items.find((item) => item.id === itemId))
-    .filter((item): item is InteractionItem => Boolean(item))
-  const solved = activeOrder.every((itemId, index) => itemId === expectedOrder[index])
-  const correctPositions = activeOrder.filter((itemId, index) => itemId === expectedOrder[index]).length
-  const lockedPositions = activeOrder.map(
-    (itemId, index) => checked && itemId === expectedOrder[index],
-  )
+    : expectedOrder.filter((itemId) => orderedItemIds.includes(itemId))
+  const isPlaced = (itemId: string) => placedIds.includes(itemId)
+  const trayPieces = useMemo(() => shufflePieces(items), [items])
+  const loosePieces = trayPieces.filter((piece) => !isPlaced(piece.id))
+  const solved = items.length > 0 && placedIds.length === items.length
 
-  const updateOrder = (nextOrder: string[]) => {
-    onChange(nextOrder)
+  useEffect(() => {
+    if (!rejection) return undefined
+    const timer = window.setTimeout(() => setRejection(null), REJECTION_MS)
+    return () => window.clearTimeout(timer)
+  }, [rejection])
+
+  const placePiece = (pieceId: string, zoneId: string) => {
+    const slotIndex = slotFromZoneId(zoneId)
+    const expectedId = expectedOrder[slotIndex]
+    if (completed || saving || expectedId === undefined || isPlaced(expectedId)) return
+    const piece = items.find((item) => item.id === pieceId)
+    setHintSlot(null)
+    if (pieceId !== expectedId) {
+      setMistakes((current) => current + 1)
+      setRejection({ pieceId, slotIndex })
+      setMessage({
+        tone: 'error',
+        text: `«${piece?.label ?? 'Esa acción'}» no va en el paso ${slotIndex + 1}. Piensa qué necesita ocurrir antes y qué puede esperar.`,
+      })
+      return
+    }
+    const nextPlaced = expectedOrder.filter((itemId) => itemId === pieceId || isPlaced(itemId))
+    setMessage({ tone: 'info', text: `¡Encaja! «${piece?.label ?? 'La acción'}» es el paso ${slotIndex + 1}.` })
+    onChange(nextPlaced)
+    if (nextPlaced.length === expectedOrder.length) void onCompletion(true, nextPlaced)
   }
 
-  const resetOrder = () => {
-    setChecked(false)
-    onChange(scrambledOrder)
+  const drag = usePieceDrag({ disabled: completed || saving, onDrop: placePiece })
+
+  const giveHint = () => {
+    const piece = loosePieces.find((candidate) => candidate.id === drag.heldId) ?? loosePieces[0]
+    if (!piece) return
+    const slotIndex = expectedOrder.indexOf(piece.id)
+    setHintsUsed((current) => current + 1)
+    drag.setHeldId(piece.id)
+    setHintSlot(slotIndex)
+    setMessage({ tone: 'info', text: `Pista: «${piece.label}» corresponde al paso ${slotIndex + 1}.` })
   }
 
-  const checkOrder = () => {
-    setChecked(true)
-    if (solved) void onCompletion(true)
-  }
+  const heldPiece = items.find((item) => item.id === drag.heldId)
 
   return (
-    <div className="ordering-puzzle route-ordering-puzzle">
+    <div className="ordering-puzzle route-puzzle">
       <PuzzleGuide
         icon="sequence"
-        title="Ordena una ruta que pueda aplicarse paso a paso"
+        title="Arma la ruta paso a paso"
         summary={prompt}
         steps={[
-          'Lee todas las acciones antes de asignarles un paso.',
-          'En cada tarjeta, elige directamente el número de paso que le corresponde.',
-          'Comprueba la ruta: las posiciones correctas quedarán bloqueadas y solo corregirás las pendientes.',
+          'Lee todas las piezas antes de mover ninguna.',
+          'Arrastra cada acción al paso que le corresponde, o púlsala y luego pulsa el paso.',
+          'Solo encajan las acciones en su paso correcto: completa toda la ruta.',
         ]}
-        completion="todas las acciones queden en una secuencia que se pueda seguir."
+        completion="todas las acciones formen una ruta que se pueda seguir."
       />
       {privacyNote && <p className="interaction-privacy"><strong>Cuida tu privacidad:</strong> {privacyNote}</p>}
 
-      <div className="sequence-status" aria-live="polite">
-        <div><span>Ruta actual</span><strong>De la primera acción a la última</strong></div>
-        {checked && <p>{correctPositions} de {items.length} posiciones correctas · Las correctas no se moverán</p>}
-      </div>
+      {!completed && (
+        <PuzzleScoreboard
+          placed={placedIds.length}
+          total={items.length}
+          mistakes={mistakes}
+          hintsUsed={hintsUsed}
+          hintDisabled={saving || solved}
+          onHint={giveHint}
+        />
+      )}
 
-      <ol className="sequence-pieces" aria-label="Acciones asignadas a pasos">
-        {orderedItems.map((item, index) => {
-          const isCorrect = checked && item.id === expectedOrder[index]
-          const pieceIndex = items.findIndex((candidate) => candidate.id === item.id)
+      <ol className="route-track" aria-label="Ruta de pasos">
+        {expectedOrder.map((itemId, slotIndex) => {
+          const item = items.find((candidate) => candidate.id === itemId)
+          const filled = isPlaced(itemId)
           return (
-            <li
-              className={`${isCorrect ? 'correct-position' : ''} ${checked && !isCorrect ? 'needs-review' : ''}`}
-              key={item.id}
-            >
-              <div className="sequence-piece-top">
-                <span className="sequence-position">Paso {index + 1}</span>
-                {checked && <span className="sequence-verdict">{isCorrect ? 'En su lugar' : 'Revisar posición'}</span>}
-              </div>
-              <PuzzlePieceImage
-                visual={visual}
-                pieceIndex={pieceIndex}
-                label={`Ilustración del paso: ${item.label}`}
-              />
-              <span className="sequence-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
-              {!completed && (
-                isCorrect ? (
-                  <span className="sequence-locked" role="status">
-                    <PuzzleIcon name="lock" size={17} /> Posición confirmada
-                  </span>
-                ) : (
-                  <label className="sequence-placement">
-                    <span>Ubicar esta acción en</span>
-                    <select
-                      aria-label={`Ubicar ${item.label} en otro paso`}
-                      value={index}
-                      onChange={(event) => updateOrder(placeItemAtPosition(
-                        activeOrder,
-                        item.id,
-                        Number(event.target.value),
-                      ))}
-                    >
-                      {activeOrder.map((_, targetIndex) => (
-                        <option
-                          value={targetIndex}
-                          disabled={lockedPositions[targetIndex]}
-                          key={targetIndex}
-                        >
-                          Paso {targetIndex + 1}{lockedPositions[targetIndex] ? ' · confirmado' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )
+            <li className={`route-stop ${filled ? 'is-filled' : ''}`} key={itemId}>
+              <span className="route-stop-number" aria-hidden="true">{slotIndex + 1}</span>
+              {filled && item ? (
+                <div className="route-slot is-filled" aria-label={`Paso ${slotIndex + 1}: ${item.label}`}>
+                  <PuzzlePieceImage visual={visual} pieceIndex={slotIndex} label={`Ilustración del paso: ${item.label}`} />
+                  <span className="route-piece-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
+                  <PuzzleIcon name="lock" size={16} />
+                </div>
+              ) : (
+                <button
+                  className={`route-slot ${rejection?.slotIndex === slotIndex ? 'is-rejected' : ''} ${hintSlot === slotIndex ? 'is-hinted' : ''}`}
+                  type="button"
+                  disabled={completed || saving || !drag.heldId}
+                  aria-label={heldPiece
+                    ? `Colocar «${heldPiece.label}» en el paso ${slotIndex + 1}`
+                    : `Paso ${slotIndex + 1}, vacío`}
+                  {...drag.zoneProps(slotZoneId(slotIndex), filled)}
+                >
+                  <PuzzleIcon name="puzzle" size={20} />
+                  <span>{heldPiece ? 'Pulsa para colocar aquí' : `Suelta aquí el paso ${slotIndex + 1}`}</span>
+                </button>
               )}
             </li>
           )
         })}
       </ol>
 
-      <p className="puzzle-video-cue"><PuzzleIcon name="play" size={16} /> Concepto para aplicar: {visual.videoCue}</p>
+      {!completed && loosePieces.length > 0 && (
+        <section className="jigsaw-tray route-tray" aria-label="Acciones por ubicar">
+          <h4><PuzzleIcon name="mosaic" size={18} /> Acciones por ubicar <small>Arrástralas o púlsalas y luego pulsa su paso</small></h4>
+          <div>
+            {loosePieces.map((piece) => (
+              <button
+                className={`route-piece ${drag.heldId === piece.id ? 'is-held' : ''} ${rejection?.pieceId === piece.id ? 'is-rejected' : ''}`}
+                aria-label={`Acción: ${piece.label}. ${piece.detail}`}
+                key={piece.id}
+                {...drag.pieceProps(piece.id)}
+              >
+                <PuzzlePieceImage
+                  visual={visual}
+                  pieceIndex={expectedOrder.indexOf(piece.id)}
+                  label={`Ilustración de la acción: ${piece.label}`}
+                />
+                <span className="route-piece-copy"><strong>{piece.label}</strong><small>{piece.detail}</small></span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
-      {checked && !solved && <p className="ordering-feedback" role="alert">Las posiciones correctas quedaron bloqueadas. En las tarjetas marcadas para revisar, elige el paso exacto; solo se intercambiarán esas dos tarjetas.</p>}
-      {checked && solved && !completed && <p className="activity-feedback" role="status">La secuencia ya está correcta. Confirma la ruta para guardarla.</p>}
+
+      {!completed && message && (
+        <p className={message.tone === 'error' ? 'ordering-feedback' : 'puzzle-live-note'} role="status">{message.text}</p>
+      )}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
       {completed ? (
         <p className="puzzle-completed" role="status"><PuzzleIcon name="check" size={16} /> Ruta construida correctamente</p>
-      ) : (
-        <div className="ordering-actions">
-          <button className="btn btn-primary" type="button" disabled={saving} onClick={checkOrder}>{saving ? 'Guardando…' : checked && solved ? 'Confirmar la ruta' : 'Comprobar la ruta'}</button>
-          <button className="btn btn-outline-primary" type="button" onClick={resetOrder}>Volver a empezar</button>
-        </div>
+      ) : solved && (
+        <button className="btn btn-primary puzzle-check-button" type="button" disabled={saving} onClick={() => void onCompletion(true, placedIds)}>
+          {saving ? 'Guardando tu ruta…' : 'Guardar la ruta'}
+        </button>
       )}
     </div>
   )
