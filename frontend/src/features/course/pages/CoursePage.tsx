@@ -17,6 +17,7 @@ export function CoursePage() {
   const [activeUnitIndex, setActiveUnitIndex] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
   const [showOverview, setShowOverview] = useState(true)
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const initialized = useRef(false)
   const activeUnit = course.units[activeUnitIndex]
   const lessons = activeUnit?.lessons ?? []
@@ -44,9 +45,15 @@ export function CoursePage() {
     setActiveStep(0)
   }, [activeStep, activeUnit, lessons.length])
 
+  const goToStep = (index: number) => {
+    setDirection(index < activeStep ? 'back' : 'forward')
+    setActiveStep(index)
+  }
+
   const selectUnit = (index: number) => {
     const unit = course.units[index]
     if (!unit) return
+    setDirection(index < activeUnitIndex ? 'back' : 'forward')
     setActiveUnitIndex(index)
     setActiveStep(0)
     setShowOverview(!unit.certificate && !unit.lessons.some((lesson) => lesson.completed))
@@ -55,10 +62,12 @@ export function CoursePage() {
 
   const selectActivity = (index: number) => {
     if (index < 0) {
+      setDirection('back')
       setShowOverview(true)
       document.querySelector('.course-stage')?.scrollIntoView({ behavior: 'smooth' })
       return
     }
+    setDirection(showOverview || index >= activeStep ? 'forward' : 'back')
     setActiveStep(index)
     setShowOverview(false)
     document.querySelector('.course-stage')?.scrollIntoView({ behavior: 'smooth' })
@@ -80,26 +89,35 @@ export function CoursePage() {
   const crossesModuleBoundary = Boolean(
     nextModule && currentModule && nextModule.number !== currentModule.number,
   )
+  const nextPosition = nextLesson ? getActivityPosition(modules, activeStep + 1) : null
+  const activitiesInModule = currentModule?.items.filter((item) => item.activityNumber !== null).length ?? 0
+
+  const stepLabel = showOverview
+    ? 'Acerca del curso'
+    : !activeLesson
+      ? 'Evaluación final'
+      : activeLesson.interaction_type === 'video'
+        ? 'Video'
+        : `Actividad ${activePosition.activityNumber} de ${activitiesInModule}`
+
+  const nextHint = nextLesson
+    ? crossesModuleBoundary
+      ? `Siguiente · Módulo ${nextModule?.number}`
+      : `Siguiente actividad · ${nextPosition?.activityNumber ?? ''} de ${activitiesInModule}`
+    : 'Siguiente actividad'
+  const nextTitle = nextLesson
+    ? crossesModuleBoundary ? `Continuar al módulo ${nextModule?.number}` : nextLesson.title
+    : 'Evaluación final'
+  const lockedTitle = crossesModuleBoundary ? `Siguiente: Módulo ${nextModule?.number}` : `Siguiente: ${nextTitle}`
+  const lockedReason = activeLesson?.interaction_type === 'video'
+    ? 'Mira el video hasta el final para seguir'
+    : 'Completa el puzzle para seguir'
 
   return (
     <div className={`page-wrap course-page ${getCourseThemeClass(activeUnit?.slug)}`}>
-      <header className="page-header course-header">
-        <div>
-          <span className="eyebrow">
-            {course.units.length
-              ? `Ruta personalizada · ${course.units.length} ${course.units.length === 1 ? 'curso asignado' : 'cursos asignados'}`
-              : 'Curso interactivo · aprende, descubre y practica'}
-          </span>
-          <h1>{activeUnit ? activeUnit.title : 'Ruta de aprendizaje personalizada'}</h1>
-          <p>
-            {activeUnit
-              ? course.units.length === 1
-                ? 'La evaluación preparó este curso para tu recorrido.'
-                : 'La evaluación organizó varios cursos. Cada uno contiene módulos con video y actividades prácticas.'
-              : 'Completa primero la evaluación para generar tu ruta.'}
-          </p>
-        </div>
-      </header>
+      <h1 className="visually-hidden">
+        {activeUnit ? activeUnit.title : 'Ruta de aprendizaje personalizada'}
+      </h1>
 
       {course.error && <div className="alert alert-danger" role="alert">{course.error}</div>}
       {!course.units.length && !course.error && <div className="skeleton-block" aria-label="Cargando curso" />}
@@ -108,24 +126,44 @@ export function CoursePage() {
       {activeUnit && (
         <div className="course-workspace">
           <main className="course-main-column">
-            <CourseSafetyBanner />
-            <section className="course-player" aria-labelledby={`unit-${activeUnit.id}`}>
-              <div className="course-player-topbar">
-                <div>
-                  <span className="eyebrow">Curso {activeUnitIndex + 1} de {course.units.length}</span>
-                  <h2 id={`unit-${activeUnit.id}`}>{activeUnit.title}</h2>
-                </div>
-                <span className="unit-completion">
-                  {lessons.filter((lesson) => lesson.completed).length}/{lessons.length} contenidos
-                </span>
+            <section className="course-player" aria-label={`Curso ${activeUnitIndex + 1}: ${activeUnit.title}`}>
+              <div className="course-topbar">
+                <p className="course-topbar-place">
+                  <span>Curso {activeUnitIndex + 1}</span>
+                  {!showOverview && currentModule && <> · <strong>Módulo {currentModule.number}</strong></>}
+                  {' · '}<span>{stepLabel}</span>
+                </p>
+                {!showOverview && currentModule && (
+                  <ol className="course-topbar-dots" aria-label={`Avance del módulo ${currentModule.number}`}>
+                    {currentModule.items.map((item) => (
+                      <li
+                        key={item.lesson.id}
+                        className={[
+                          item.lesson.completed ? 'is-done' : '',
+                          item.lessonIndex === activeStep ? 'is-current' : '',
+                        ].join(' ').trim()}
+                      >
+                        <span className="visually-hidden">
+                          {item.activityNumber === null ? 'Video' : `Actividad ${item.activityNumber}`}
+                          {item.lesson.completed ? ': completado' : ': pendiente'}
+                          {item.lessonIndex === activeStep ? ' (actual)' : ''}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <CourseSafetyBanner />
               </div>
 
-              <div className="course-stage" key={`${activeUnit.id}-${activeStep}`}>
+              <div
+                className={`course-stage course-stage-${direction}`}
+                key={`${activeUnit.id}-${showOverview ? 'overview' : activeStep}`}
+              >
                 {showOverview ? (
                   <CourseOverview
                     units={course.units}
                     activeUnitIndex={activeUnitIndex}
-                    onStart={() => { setActiveStep(0); setShowOverview(false) }}
+                    onStart={() => { setDirection('forward'); setActiveStep(0); setShowOverview(false) }}
                   />
                 ) : activeLesson ? (
                   <LearningActivity
@@ -157,31 +195,32 @@ export function CoursePage() {
 
               {!showOverview && <footer className="course-player-controls">
                 <button
-                  className="btn btn-outline-primary"
+                  className="btn btn-outline-primary course-prev-button"
                   type="button"
                   disabled={activeStep === 0}
-                  onClick={() => setActiveStep((current) => Math.max(0, current - 1))}
+                  onClick={() => goToStep(Math.max(0, activeStep - 1))}
                 >
-                  ← Anterior
+                  ‹ Anterior
                 </button>
                 {nextUnitAvailable ? (
                   <button
-                    className="btn btn-primary"
+                    className="btn btn-primary course-next-button is-ready"
                     type="button"
                     onClick={() => selectUnit(activeUnitIndex + 1)}
                   >
-                    Continuar al curso {activeUnitIndex + 2} →
+                    <small>Siguiente curso</small>
+                    <span>Continuar al curso {activeUnitIndex + 2} ›</span>
                   </button>
-                ) : (
+                ) : activeStep < lessons.length && (
                   <button
-                    className="btn btn-primary"
+                    key={canMoveForward ? 'ready' : 'locked'}
+                    className={`btn btn-primary course-next-button ${canMoveForward ? 'is-ready' : 'is-locked'}`}
                     type="button"
-                    disabled={!canMoveForward || activeStep >= lessons.length}
-                    onClick={() => setActiveStep((current) => Math.min(lessons.length, current + 1))}
+                    disabled={!canMoveForward}
+                    onClick={() => goToStep(Math.min(lessons.length, activeStep + 1))}
                   >
-                    {crossesModuleBoundary
-                      ? `Continuar al módulo ${nextModule?.number} →`
-                      : 'Siguiente actividad →'}
+                    <small>{canMoveForward ? nextHint : lockedReason}</small>
+                    <span>{canMoveForward ? nextTitle : lockedTitle} ›</span>
                   </button>
                 )}
               </footer>}

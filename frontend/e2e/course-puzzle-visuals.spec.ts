@@ -8,7 +8,7 @@ function courseEntryButton(page: Page) {
 }
 
 function nextActivityButton(page: Page) {
-  return page.getByRole('button', { name: /Siguiente actividad/ })
+  return page.locator('.course-next-button')
 }
 
 async function ensurePersonalizedRoute(page: Page) {
