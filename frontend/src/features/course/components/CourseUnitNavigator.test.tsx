@@ -41,7 +41,7 @@ describe('navegación secuencial de cursos', () => {
     expect(onSelect).toHaveBeenCalledWith(1)
   })
 
-  it('muestra los módulos del curso activo inmediatamente debajo de él', () => {
+  it('muestra los cursos como fichas y los módulos del curso activo debajo', () => {
     render(
       <CourseUnitNavigator
         units={[unit(1), unit(2)]}
@@ -54,7 +54,8 @@ describe('navegación secuencial de cursos', () => {
     const activeUnit = screen.getByRole('button', { name: /Curso 1.*Disponible/ })
     const activeDetails = screen.getByText('Módulos del curso activo')
     const nextUnit = screen.getByRole('button', { name: /Curso 2.*Bloqueada/ })
-    expect(activeUnit.compareDocumentPosition(activeDetails) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(activeDetails.compareDocumentPosition(nextUnit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(activeUnit).toHaveTextContent('Curso 1')
+    expect(nextUnit).toHaveTextContent('2')
+    expect(nextUnit.compareDocumentPosition(activeDetails) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

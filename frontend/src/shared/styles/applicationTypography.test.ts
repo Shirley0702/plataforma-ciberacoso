@@ -36,13 +36,13 @@ describe('escala tipográfica global', () => {
   })
 
   it('acopla el progreso al lado derecho sin recortar los textos', () => {
-    expect(applicationStyles).toContain('--course-progress-dock-width: 252px;')
+    expect(applicationStyles).toContain('--course-progress-dock-width: 288px;')
     expect(applicationStyles).toContain('.course-focus .main-content { margin-right: var(--course-progress-dock-width); margin-left: 78px; }')
     expect(applicationStyles).toContain('.course-focus.course-navigation-active .main-content { margin-right: 0; margin-left: 268px; }')
     expect(applicationStyles).toContain('.course-focus.course-navigation-active .course-progress-panel { visibility: hidden;')
     expect(applicationStyles).toContain('.course-progress-panel { position: fixed; inset: 0 0 0 auto;')
     expect(applicationStyles).toContain('.course-progress-panel-header { position: sticky; top: 0;')
-    expect(applicationStyles).toContain('.unit-tab-copy strong { color: var(--color-text-main);')
-    expect(applicationStyles).toContain('overflow-wrap: anywhere; white-space: normal;')
+    expect(applicationStyles).toContain('.course-progress-current strong { color: var(--color-text-main);')
+    expect(applicationStyles).toContain('.module-item-copy strong { color: inherit; font-size: var(--course-type-body);')
   })
 })

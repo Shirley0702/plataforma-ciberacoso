@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { CourseUnit, LearningItem } from '../types'
 import { CourseProgressPanel } from './CourseProgressPanel'
@@ -44,7 +45,7 @@ const unit: CourseUnit = {
 }
 
 describe('panel lateral de progreso', () => {
-  it('mantiene visibles el avance, los cursos, módulos y actividades', () => {
+  it('muestra el anillo de avance, los cursos y el módulo actual abierto', () => {
     render(
       <CourseProgressPanel
         units={[unit]}
@@ -65,8 +66,44 @@ describe('panel lateral de progreso', () => {
     expect(unitButton).toBeVisible()
     expect(aboutButton).toBeVisible()
     expect(activityButton).toBeVisible()
-    expect(unitButton.compareDocumentPosition(aboutButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(aboutButton.compareDocumentPosition(unitButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(unitButton.compareDocumentPosition(activityButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByText('Curso 1 de 1 · 2 de 2')).toBeVisible()
+    expect(screen.getByRole('button', { name: /Módulo 1 · Video de apertura/ })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.queryByText('Avance del curso')).not.toBeInTheDocument()
+  })
+})
+
+describe('módulos plegables', () => {
+  const pending: LearningItem = { ...activity, id: 3, title: 'Elegir el siguiente paso', interaction_type: 'decision', completed: false }
+  const locked: LearningItem = { ...activity, id: 4, title: 'Ensayar un límite', interaction_type: 'practice', completed: false }
+  const secondVideo: LearningItem = { ...video, id: 5, title: 'Acompañar sin exponer', completed: false }
+
+  it('resalta la siguiente actividad con su tipo, bloquea las siguientes y pliega los otros módulos', async () => {
+    const user = userEvent.setup()
+    const onSelectStep = vi.fn()
+    const lessons = [video, activity, pending, locked, secondVideo]
+    render(
+      <CourseProgressPanel
+        units={[{ ...unit, lessons, quiz_unlocked: false }]}
+        activeUnitIndex={0}
+        lessons={lessons}
+        activeStep={0}
+        progressPercentage={40}
+        onSelectUnit={vi.fn()}
+        onSelectStep={onSelectStep}
+      />,
+    )
+
+    expect(screen.getByText('Decisiones · 6 min')).toBeVisible()
+    expect(screen.getByText('Continuar')).toBeVisible()
+    expect(screen.getByRole('button', { name: /Actividad 3 Ensayar un límite.*bloqueada/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Evaluación final/ })).toBeDisabled()
+    const secondModule = screen.getByRole('button', { name: /Módulo 2 · Acompañar sin exponer/ })
+    expect(secondModule).toHaveAttribute('aria-expanded', 'false')
+    await user.click(secondModule)
+    expect(secondModule).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('button', { name: /Actividad 2 Elegir el siguiente paso/ }))
+    expect(onSelectStep).toHaveBeenCalledWith(2)
   })
 })
