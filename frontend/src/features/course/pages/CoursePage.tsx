@@ -125,7 +125,7 @@ export function CoursePage() {
                   <CourseOverview
                     units={course.units}
                     activeUnitIndex={activeUnitIndex}
-                    onStart={() => setShowOverview(false)}
+                    onStart={() => { setActiveStep(0); setShowOverview(false) }}
                   />
                 ) : activeLesson ? (
                   <LearningActivity
