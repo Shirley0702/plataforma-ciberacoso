@@ -1526,3 +1526,23 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 .course-focus .sidebar-course-card { background: linear-gradient(145deg, color-mix(in srgb, var(--active-course-color, var(--color-primary-solid)) 38%, var(--color-dark-panel)), var(--color-dark-panel)); }
 .course-focus .logout-button { background: transparent; }
 .course-focus .logout-button:hover { background: color-mix(in srgb, var(--active-course-color, var(--color-primary)) 18%, transparent); }
+
+/* CS-68: puzzles más claros (pasos, piezas que faltan) y pistas limitadas */
+.puzzle-stages { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.puzzle-stages li { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem .3rem .3rem; border: 1px solid var(--course-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-muted); font-size: var(--course-type-meta); font-weight: 700; }
+.puzzle-stages li > span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--course-soft-strong); color: var(--color-text-main); font-size: var(--course-type-label); }
+.puzzle-stages li.is-current { border-color: var(--course-color); background: var(--course-soft); color: var(--color-text-main); animation: puzzle-stage-in .35s ease both; }
+.puzzle-stages li.is-current > span { background: var(--course-color); color: var(--course-on-color); }
+.puzzle-stages li.is-done > span { background: var(--course-color); color: var(--course-on-color); }
+.puzzle-check-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.puzzle-check-row .puzzle-check-button { justify-self: auto; }
+.puzzle-missing { color: var(--color-text-muted); font-size: var(--course-type-meta); font-weight: 700; }
+.puzzle-scoreboard-of { color: var(--color-text-muted); font-size: var(--course-type-label); font-weight: 700; }
+.puzzle-hint-button:disabled { opacity: 1; border-color: var(--course-border); color: var(--color-text-muted); }
+@keyframes puzzle-stage-in { from { transform: translateY(4px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .puzzle-stages li.is-current { animation: none; } }
+/* CS-68: la bandeja es un montón mezclado, no columnas alineadas con las tarjetas de arriba */
+.socket-tray { margin-top: .35rem; border: 2px dashed var(--course-border); background: var(--course-soft); }
+.socket-tray > div { display: flex; flex-wrap: wrap; align-items: stretch; gap: .55rem; }
+.socket-tray .socket-piece { flex: 0 1 auto; max-width: min(100%, 330px); min-height: 48px; }
+.socket-tray .socket-piece:nth-child(3n + 2) { max-width: min(100%, 270px); }

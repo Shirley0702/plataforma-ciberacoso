@@ -39,6 +39,7 @@ export function OrderingPuzzle({ items, prompt, visual, completed, feedback, pri
       visual={visual}
       before={privacyNote ? <p className="interaction-privacy"><strong>Cuida tu privacidad:</strong> {privacyNote}</p> : undefined}
       trayTitle="Acciones"
+      holeLabel="Suelta una acción"
       completedLabel="Ruta completa"
       rejectReason={(itemId, zoneId) => {
         const expected = items.findIndex((item) => item.id === itemId)
