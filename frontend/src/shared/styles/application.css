@@ -411,7 +411,7 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
 .quick-exit-button:hover .quick-exit-icon svg { transform: translateX(2px); }
 .quick-exit-button:focus-visible { outline: 3px solid var(--color-panic-label); outline-offset: 2px; }
 .quick-exit-button:active .quick-exit-icon svg { transform: translateX(4px); }
-@media (hover: none) { @media (prefers-reduced-motion: reduce) { .quick-exit-icon svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .quick-exit-icon svg { transition: none; } }
 .privacy-banner { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.5rem; padding: 1rem 1.2rem; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-primary-soft); }
 .privacy-banner p { margin: 0; font-size: var(--type-body); }
 .privacy-icon { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--color-primary-solid); color: white; font-family: serif; font-weight: 800; }
