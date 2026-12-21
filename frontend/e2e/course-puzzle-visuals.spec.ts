@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 function courseEntryButton(page: Page) {
   return page.getByRole('button', {
-    name: /Continuar curso|Comenzar módulo|Volver al curso/,
+    name: /Continuar curso|Comenzar módulo|Empezar el curso|Continuar el curso|Volver al curso/,
   }).first()
 }
 

@@ -109,4 +109,22 @@ describe('CoursePage', () => {
     expect(next).toHaveTextContent('Siguiente: Módulo 2')
     expect(screen.getByText('Actividad 1 de 1')).toBeInTheDocument()
   })
+
+  it('abre la bienvenida antes del video cuando el curso no tiene avance', async () => {
+    const course = mocks.useCourse()
+    mocks.useCourse.mockReturnValue({
+      ...course,
+      units: [{ ...course.units[0], lessons: [firstLesson, { ...secondLesson, completed: false }] }],
+    })
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/curso', state: { resume: true } }]}>
+        <CoursePage />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Tu recorrido' })).toBeVisible()
+    expect(screen.queryByTestId('current-activity')).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Empezar el curso' }))
+    expect(screen.getByTestId('current-activity')).toHaveTextContent('Primera actividad')
+  })
 })

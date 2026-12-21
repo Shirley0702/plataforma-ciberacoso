@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { CourseUnit, InteractionType, LearningItem } from '../types'
-import { CourseOverview } from './CourseOverview'
+import { CourseWelcome } from './CourseWelcome'
 
 function lesson(
   id: number,
@@ -51,24 +51,33 @@ function unit(): CourseUnit {
   }
 }
 
-describe('acerca del curso', () => {
-  it('explica objetivos, habilidades y módulos antes de comenzar', async () => {
+describe('bienvenida al curso', () => {
+  it('da la bienvenida con recorrido y logros antes del primer video', async () => {
     const user = userEvent.setup()
     const onStart = vi.fn()
 
-    render(<CourseOverview units={[unit()]} activeUnitIndex={0} onStart={onStart} />)
+    render(<CourseWelcome units={[unit()]} activeUnitIndex={0} onStart={onStart} />)
 
     expect(screen.getByRole('heading', { name: 'Bienestar y Seguridad Digital' })).toBeVisible()
-    expect(screen.getByRole('heading', { name: 'Qué aprenderás' })).toBeVisible()
-    expect(screen.getByRole('heading', { name: 'Habilidades que desarrollarás' })).toBeVisible()
-    expect(screen.getByRole('heading', { name: 'Contenido del curso' })).toBeVisible()
+    expect(screen.getByText(/Curso 1 de 1 · Bienvenida/)).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Tu recorrido' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Lo que lograrás' })).toBeVisible()
     const details = screen.getByLabelText('Detalles del curso')
     expect(details).toHaveTextContent('2 módulos')
     expect(details).toHaveTextContent('8 actividades')
-    expect(screen.getByText(/Módulo 1 · 1 video · 4 actividades/)).toBeVisible()
-    expect(screen.getByText(/Módulo 2 · 1 video · 4 actividades/)).toBeVisible()
+    expect(screen.getByText('Módulo 1')).toBeVisible()
+    expect(screen.getByText('Módulo 2')).toBeVisible()
+    expect(screen.getByText('Evaluación final y certificado')).toBeVisible()
+    expect(screen.getByText('Aplicar consentimiento digital')).toBeVisible()
 
-    await user.click(screen.getByRole('button', { name: 'Comenzar módulo 1' }))
+    await user.click(screen.getByRole('button', { name: 'Empezar el curso' }))
     expect(onStart).toHaveBeenCalledOnce()
+  })
+
+  it('ofrece continuar cuando ya hay avance', () => {
+    const started = unit()
+    started.lessons[1].completed = true
+    render(<CourseWelcome units={[started]} activeUnitIndex={0} onStart={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Continuar el curso' })).toBeVisible()
   })
 })
