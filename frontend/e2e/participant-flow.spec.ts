@@ -94,7 +94,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-collapsed/)
   await expect(page.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()
   await expect(page.getByRole('progressbar', { name: 'Tu progreso' })).toBeAttached()
-  await expect(page.getByRole('button', { name: '× Salir (Esc)' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Salir rápido' })).toBeVisible()
   const progressDetailButton = page.getByRole('button', { name: 'Ver detalle' })
   if (await progressDetailButton.isVisible()) await progressDetailButton.click()
   await expect(page.getByRole('navigation', { name: 'Cursos de la ruta personalizada' })).toBeVisible()
