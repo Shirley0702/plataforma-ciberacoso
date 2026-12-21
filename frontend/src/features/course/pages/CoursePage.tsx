@@ -3,12 +3,22 @@ import { Link, useLocation } from 'react-router-dom'
 import { getCourseThemeClass } from '../config/courseThemes'
 import { CourseProgressPanel } from '../components/CourseProgressPanel'
 import { CourseSafetyBanner } from '../components/CourseSafetyBanner'
-import { CourseOverview } from '../components/CourseOverview'
+import { CourseWelcome } from '../components/CourseWelcome'
 import { LearningActivity } from '../components/LearningActivity'
 import { CourseAssessment } from '../components/CourseAssessment'
 import { useCourse } from '../hooks/useCourse'
-import type { InteractionResponse, LearningItem } from '../types'
+import type { CourseUnit, InteractionResponse, LearningItem } from '../types'
 import { buildCourseModules, getActivityPosition, getModuleForLesson } from '../utils/courseModules'
+
+// Todo curso sin avance empieza por su bienvenida, nunca directo en el video.
+function needsWelcome(unit: CourseUnit) {
+  return !unit.certificate && !unit.lessons.some((lesson) => lesson.completed)
+}
+
+function firstPendingStep(unit: CourseUnit) {
+  const index = unit.lessons.findIndex((lesson) => !lesson.completed)
+  return index === -1 ? unit.lessons.length : index
+}
 
 export function CoursePage() {
   const course = useCourse()
@@ -31,12 +41,9 @@ export function CoursePage() {
     const initialUnitIndex = pendingUnitIndex === -1 ? course.units.length - 1 : pendingUnitIndex
     const initialUnit = course.units[initialUnitIndex]
     const started = initialUnit.lessons.some((lesson) => lesson.completed)
-    const firstPending = initialUnit.lessons.findIndex((lesson) => !lesson.completed)
     setActiveUnitIndex(initialUnitIndex)
-    setActiveStep(resumeRequested && started
-      ? (firstPending === -1 ? initialUnit.lessons.length : firstPending)
-      : 0)
-    setShowOverview(!initialUnit.certificate && !started)
+    setActiveStep(resumeRequested && started ? firstPendingStep(initialUnit) : 0)
+    setShowOverview(needsWelcome(initialUnit))
     initialized.current = true
   }, [course.units, resumeRequested])
 
@@ -56,7 +63,7 @@ export function CoursePage() {
     setDirection(index < activeUnitIndex ? 'back' : 'forward')
     setActiveUnitIndex(index)
     setActiveStep(0)
-    setShowOverview(!unit.certificate && !unit.lessons.some((lesson) => lesson.completed))
+    setShowOverview(needsWelcome(unit))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -93,7 +100,7 @@ export function CoursePage() {
   const activitiesInModule = currentModule?.items.filter((item) => item.activityNumber !== null).length ?? 0
 
   const stepLabel = showOverview
-    ? 'Acerca del curso'
+    ? 'Bienvenida'
     : !activeLesson
       ? 'Evaluación final'
       : activeLesson.interaction_type === 'video'
@@ -160,10 +167,14 @@ export function CoursePage() {
                 key={`${activeUnit.id}-${showOverview ? 'overview' : activeStep}`}
               >
                 {showOverview ? (
-                  <CourseOverview
+                  <CourseWelcome
                     units={course.units}
                     activeUnitIndex={activeUnitIndex}
-                    onStart={() => { setDirection('forward'); setActiveStep(0); setShowOverview(false) }}
+                    onStart={() => {
+                      setDirection('forward')
+                      setActiveStep(firstPendingStep(activeUnit))
+                      setShowOverview(false)
+                    }}
                   />
                 ) : activeLesson ? (
                   <LearningActivity

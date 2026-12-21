@@ -61,7 +61,7 @@ describe('panel lateral de progreso', () => {
     expect(screen.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()
     expect(screen.getByRole('progressbar')).toHaveValue(42)
     const unitButton = screen.getByRole('button', { name: /Curso 1.*Bienestar digital.*Disponible/ })
-    const aboutButton = screen.getByRole('button', { name: /Acerca del curso.*Objetivos/ })
+    const aboutButton = screen.getByRole('button', { name: /Bienvenida al curso.*Recorrido/ })
     const activityButton = screen.getByRole('button', { name: /Actividad 1 Reconocer una señal.*completada/ })
     expect(unitButton).toBeVisible()
     expect(aboutButton).toBeVisible()

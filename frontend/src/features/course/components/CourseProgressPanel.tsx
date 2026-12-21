@@ -46,9 +46,9 @@ export function CourseProgressPanel({
         <button
           className={`course-about-button ${overviewActive ? 'active' : ''}`}
           type="button"
-          aria-label="Acerca del curso. Objetivos, habilidades y contenido"
+          aria-label="Bienvenida al curso. Recorrido y logros"
           aria-current={overviewActive ? 'step' : undefined}
-          title="Acerca del curso"
+          title="Bienvenida al curso"
           onClick={() => onSelectStep(-1)}
         >
           <span aria-hidden="true">i</span>
