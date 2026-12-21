@@ -151,7 +151,7 @@ export function RegisterPage() {
                 </div>
               </div>
             </div>
-            <button className="btn btn-primary btn-lg w-100 mt-4" disabled={submitting} type="submit">
+            <button className="btn btn-primary btn-lg mt-4" disabled={submitting} type="submit">
               {submitting ? 'Enviando código…' : 'Validar correo y continuar'}
             </button>
           </form>
