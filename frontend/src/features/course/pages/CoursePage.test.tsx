@@ -101,12 +101,12 @@ describe('CoursePage', () => {
     expect(screen.getByTestId('current-activity')).not.toHaveTextContent('Segundo video intermedio')
   })
 
-  it('explica por qué el botón siguiente está bloqueado y qué viene después', async () => {
+  it('explica en una línea por qué el botón siguiente está bloqueado', async () => {
     render(<MemoryRouter><CoursePage /></MemoryRouter>)
 
     const next = await screen.findByRole('button', { name: /Completa el puzzle para seguir/ })
     expect(next).toBeDisabled()
-    expect(next).toHaveTextContent('Siguiente: Módulo 2')
+    expect(next).not.toHaveTextContent('Módulo 2')
     expect(screen.getByText('Actividad 1 de 1')).toBeInTheDocument()
   })
 

@@ -1701,3 +1701,24 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
   .puzzle-game *, .puzzle-game *::before, .puzzle-game *::after { animation: none !important; transition: none !important; }
 }
 .puzzle-game .puzzle-hint-button { justify-self: start; }
+
+/* CS-70 Botón «Siguiente»: texto en peso normal (sin negrilla gigante) y estado bloqueado como aviso con candado. */
+.course-player-controls .btn.course-next-button { display: inline-flex; align-items: center; justify-content: flex-end; gap: .6rem; max-width: min(420px, 72%); min-height: 40px; padding: .3rem .35rem .3rem 1rem; border-radius: 999px; line-height: 1.2; text-align: right; }
+.course-next-copy { display: flex; align-items: baseline; gap: .45rem; min-width: 0; }
+.course-next-button .course-next-copy small { flex: 0 0 auto; font-size: var(--course-type-label); font-weight: 500; opacity: .88; }
+.course-next-button .course-next-copy strong { overflow: hidden; font-size: var(--course-type-button); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.course-next-icon { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .2); }
+.course-next-button.is-ready:hover .course-next-icon svg { transform: translateX(2px); }
+/* Bloqueado: no parece un botón apagado; es un aviso discreto con borde punteado, candado en el color del curso y texto legible. */
+.course-page .course-player-controls .course-next-button.is-locked:disabled { padding-left: .9rem; border: 1px dashed var(--course-border); background: transparent; color: var(--course-muted); box-shadow: none; opacity: 1; cursor: not-allowed; }
+.course-next-button.is-locked .course-next-copy strong { font-weight: 500; }
+.course-next-button.is-locked .course-next-icon { order: -1; background: var(--course-soft); color: var(--course-accent-text); }
+.course-player-controls .course-prev-button { font-weight: 600; }
+.course-next-button.is-ready .course-next-icon { animation: course-pop .5s cubic-bezier(.3,1.6,.5,1) .1s both; }
+@media (max-width: 767px) {
+  .course-player-controls { flex-direction: row; align-items: center; }
+  .course-player-controls .btn { width: auto; }
+  .course-player-controls .btn.course-next-button { flex: 1 1 auto; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .course-player-controls .course-prev-button { font-weight: 600; }
+.course-next-button.is-ready .course-next-icon { animation: none; } }
