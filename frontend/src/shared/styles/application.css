@@ -1495,7 +1495,7 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
   --color-surface-subtle: color-mix(in srgb, var(--course-tint) 7%, #f8fafc);
   --color-primary-soft: color-mix(in srgb, var(--course-tint) 12%, #ffffff);
   --color-border: color-mix(in srgb, var(--course-tint) 18%, #e2e5ea);
-  --color-link: var(--active-course-highlight);
+  --color-link: color-mix(in srgb, var(--active-course-highlight) 85%, #000);
   --color-dark-panel: color-mix(in srgb, var(--course-tint) 30%, #101318);
   --color-dark-panel-raised: color-mix(in srgb, var(--course-tint) 40%, #161a21);
   --color-on-dark: color-mix(in srgb, var(--course-tint) 8%, #f8fafc);
