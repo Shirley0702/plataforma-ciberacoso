@@ -1487,3 +1487,42 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 @media (prefers-color-scheme: dark) {
   .home-hero .btn-primary:disabled, .panel-hero .btn-primary:disabled { border-color: rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .12); color: rgba(207, 250, 254, .6); }
 }
+/* CS-67 Color del curso en todo el menú: dentro de un curso, los neutros lila (fondo del menú, títulos de grupo,
+   textos secundarios, bordes y superficies) toman el tono del curso activo, en claro y en oscuro. */
+.app-shell.course-focus:has(.course-page[class*="course-theme-"]) {
+  --course-tint: var(--active-course-color);
+  --color-bg: color-mix(in srgb, var(--course-tint) 4%, #f8fafc);
+  --color-surface-subtle: color-mix(in srgb, var(--course-tint) 7%, #f8fafc);
+  --color-primary-soft: color-mix(in srgb, var(--course-tint) 12%, #ffffff);
+  --color-border: color-mix(in srgb, var(--course-tint) 18%, #e2e5ea);
+  --color-link: color-mix(in srgb, var(--active-course-highlight) 85%, #000);
+  --color-dark-panel: color-mix(in srgb, var(--course-tint) 30%, #101318);
+  --color-dark-panel-raised: color-mix(in srgb, var(--course-tint) 40%, #161a21);
+  --color-on-dark: color-mix(in srgb, var(--course-tint) 8%, #f8fafc);
+  --color-on-dark-muted: color-mix(in srgb, var(--course-tint) 22%, #e5e9f0);
+  --shadow: 0 18px 44px color-mix(in srgb, var(--course-tint) 10%, transparent);
+  --shadow-soft: 0 4px 20px color-mix(in srgb, var(--course-tint) 7%, transparent);
+  --focus-ring: 0 0 0 .2rem color-mix(in srgb, var(--course-tint) 28%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .app-shell.course-focus:has(.course-page[class*="course-theme-"]) {
+    --color-bg: color-mix(in srgb, var(--course-tint) 7%, #0a0c10);
+    --color-surface: color-mix(in srgb, var(--course-tint) 10%, #12151b);
+    --color-surface-subtle: color-mix(in srgb, var(--course-tint) 15%, #161a21);
+    --color-surface-overlay: color-mix(in srgb, var(--course-tint) 10%, rgba(18, 21, 27, .96));
+    --color-primary-soft: color-mix(in srgb, var(--course-tint) 24%, #12151b);
+    --color-border: color-mix(in srgb, var(--course-tint) 32%, #2a2f38);
+    --color-link: color-mix(in srgb, var(--course-tint) 45%, white);
+    --color-dark-panel: color-mix(in srgb, var(--course-tint) 14%, #0c0e13);
+    --color-dark-panel-raised: color-mix(in srgb, var(--course-tint) 20%, #12151b);
+    --color-on-dark-muted: color-mix(in srgb, var(--course-tint) 30%, #e5e9f0);
+    --shadow: 0 18px 44px rgba(0, 0, 0, .42);
+    --shadow-soft: 0 4px 25px rgba(0, 0, 0, .4);
+  }
+}
+/* Títulos de grupo (Aprender / Apoyo) y textos del menú con el tono del curso. */
+.course-focus .nav-group-label { color: color-mix(in srgb, var(--active-course-color, var(--color-primary)) 45%, var(--color-on-dark-muted)); }
+.course-focus .sidebar-footer { border-top-color: color-mix(in srgb, var(--active-course-color, var(--color-primary)) 35%, transparent); }
+.course-focus .sidebar-course-card { background: linear-gradient(145deg, color-mix(in srgb, var(--active-course-color, var(--color-primary-solid)) 38%, var(--color-dark-panel)), var(--color-dark-panel)); }
+.course-focus .logout-button { background: transparent; }
+.course-focus .logout-button:hover { background: color-mix(in srgb, var(--active-course-color, var(--color-primary)) 18%, transparent); }
