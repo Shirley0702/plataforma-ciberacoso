@@ -67,8 +67,10 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
     await expect(page.locator('.socket-zone .socket-piece.is-locked')).toHaveCount(3)
   } else {
     await expect(page.locator('.socket-tray .socket-piece')).toHaveCount(6)
-    await expect(page.getByRole('button', { name: 'Pedir una pista' })).toBeEnabled()
-    await expect(page.getByRole('button', { name: 'Comprobar' })).toBeDisabled()
+    // La única pista se abre después de fallar una comprobación.
+    await expect(page.getByRole('button', { name: 'Pista tras comprobar' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Comprobar', exact: true })).toBeDisabled()
+    await expect(page.getByText('Faltan 3 piezas')).toBeVisible()
   }
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(
