@@ -98,16 +98,20 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   const progressDetailButton = page.getByRole('button', { name: 'Ver detalle' })
   if (await progressDetailButton.isVisible()) await progressDetailButton.click()
   await expect(page.getByRole('navigation', { name: 'Cursos de la ruta personalizada' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Tu recorrido' })).toBeVisible()
-  await expect(page.locator('.learning-activity')).toHaveCount(0)
   await page.getByRole('button', { name: /Bienvenida al curso/ }).click()
+  await expect(page.getByRole('heading', { name: 'Tu recorrido' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Lo que lograrás' })).toBeVisible()
+  await expect(page.locator('.learning-activity')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Curso \d+.*Disponible/ })).toBeVisible()
   const blockedCourse = page.getByRole('button', { name: /Curso \d+.*Bloqueada/ }).first()
   if (await blockedCourse.isVisible()) await expect(blockedCourse).toBeDisabled()
   await expect(page.getByText(/Tu avance se guarda solo · Sin datos personales/)).toBeVisible()
-  await page.getByRole('button', { name: 'Empezar el curso' }).click()
+  // Otra prueba puede haber dejado avance con el mismo usuario demo: entonces continúa en lo pendiente.
+  await page.getByRole('button', { name: /^(Empezar|Continuar) el curso$/ }).click()
   await expect(page.locator('.learning-activity')).toHaveCount(1)
+  if (await page.locator('.video-frame').count() === 0) {
+    await page.getByRole('button', { name: '‹ Anterior' }).click()
+  }
   await expect(page.getByText('Video de aprendizaje')).toBeVisible()
   await expect(page.locator('.course-page')).toHaveClass(/course-theme-/)
   const courseVideo = page.locator('.video-frame video')
