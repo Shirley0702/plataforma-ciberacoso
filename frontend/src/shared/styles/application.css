@@ -1468,7 +1468,6 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
   /* Deshabilitado: gris legible en lugar de morado/verde apagado con opacidad. */
   .btn:disabled, .btn.disabled, .btn-primary:disabled, .course-page .btn-primary:disabled, .scenario-next:disabled { border-color: var(--color-border); background: var(--color-surface-subtle); color: color-mix(in srgb, var(--color-text-muted) 62%, var(--color-surface)); opacity: 1; box-shadow: none; }
   .btn-outline-primary:disabled, .btn-outline-secondary:disabled, .course-page .btn-outline-primary:disabled, .course-page .btn-outline-secondary:disabled { background: transparent; }
-  .home-hero .btn-primary:disabled, .panel-hero .btn-primary:disabled { border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .55); }
   /* Emergencia: anillo de foco visible sobre fondo oscuro (3:1). */
   .panel-call:focus-visible, .home-strip-emergency > a:focus-visible { outline-color: var(--color-panic-label); }
   .home-hero .btn-primary, .panel-hero .btn-primary { box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
@@ -1478,4 +1477,13 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 
   /* Piezas de puzzle: sombra que se ve sobre fondo oscuro. */
   .socket-piece[data-dragging="true"] { box-shadow: 0 14px 28px rgba(0, 0, 0, .55); }
+}
+/* CS-66 Sin botones blancos: sobre portadas oscuras el principal es cian (acento de la marca) y en emergencias rosa; mismo color en claro y oscuro. */
+.home-hero .btn-primary, .panel-hero .btn-primary, .certificate-card .btn-light { --btn-ring: #67e8f9; border-color: #22d3ee; background: #22d3ee; color: #0e0a16; box-shadow: 0 4px 14px rgba(14, 10, 22, .3); }
+.home-hero .btn-primary:hover, .home-hero .btn-primary:focus-visible, .panel-hero .btn-primary:hover, .panel-hero .btn-primary:focus-visible, .certificate-card .btn-light:hover, .certificate-card .btn-light:focus-visible { border-color: #67e8f9; background: #67e8f9; color: #0e0a16; box-shadow: 0 0 0 3px rgba(103, 232, 249, .3); }
+.emergency-banner .btn-light { --btn-ring: #fecdd3; border-color: #fecdd3; background: #fb7185; color: #3f0014; }
+.emergency-banner .btn-light:hover, .emergency-banner .btn-light:focus-visible { border-color: #ffe4e6; background: #fda4af; color: #3f0014; box-shadow: 0 0 0 3px rgba(254, 205, 211, .3); }
+.quick-exit-button { background: var(--color-panic-soft); }
+@media (prefers-color-scheme: dark) {
+  .home-hero .btn-primary:disabled, .panel-hero .btn-primary:disabled { border-color: rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .12); color: rgba(207, 250, 254, .6); }
 }
