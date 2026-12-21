@@ -44,6 +44,7 @@ export function VisualCaseLab(props: VisualCaseLabProps) {
       feedback={props.feedback}
       visual={visual}
       trayTitle="Decisiones"
+      holeLabel="Suelta una decisión"
       completedLabel="Laboratorio resuelto"
       rejectReason={(pieceId, zoneId) => {
         const match = options.find(({ card, option }) => pieceKey(card.id, option.id) === pieceId)

@@ -40,8 +40,10 @@ export function ClassificationPuzzle(props: ClassificationPuzzleProps) {
       feedback={props.feedback}
       visual={visual}
       trayTitle="Tarjetas"
+      holeLabel="Suelta una tarjeta"
       completedLabel="Tablero clasificado"
       rejectReason={(pieceId) => items.find((item) => item.id === pieceId)?.detail}
+      hintFor={categories.length < 3 ? (pieceId) => items.find((item) => item.id === pieceId)?.detail : undefined}
       onPlaced={(placements) => props.onChange(placements)}
       onSolved={(placements) => props.onCompletion(true, { classifications: placements })}
     />

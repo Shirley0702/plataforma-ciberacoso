@@ -49,30 +49,32 @@ export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
     <SocketPuzzle
       variant="paths"
       guide={{ icon: 'route', title: 'Repara cada camino y elige por dónde empezar', summary: props.prompt }}
+      stages={['Encaja la salida segura de cada camino', 'Elige el camino para empezar']}
       zones={[
         ...options.map((option, index) => ({
           id: pathZone(option.id),
           title: `Camino ${index + 1}: ${option.label}`,
           image: <PuzzlePieceImage visual={visual} pieceIndex={index} label={`Ilustración del camino ${index + 1}`} />,
         })),
-        { id: START_ZONE, title: 'Primer paso más seguro', detail: 'Coloca aquí la ficha del camino que conviene seguir.' },
+        { id: START_ZONE, title: 'Primer paso más seguro', stage: 1, holeLabel: 'Suelta un camino' },
       ]}
       pieces={[
         ...recoveries.map(({ option, recovery }) => ({ id: recoveryKey(option.id, recovery.id), label: recovery.label })),
-        ...options.map((option, index) => ({ id: tokenKey(option.id), label: `Ficha: camino ${index + 1}` })),
+        ...options.map((option, index) => ({ id: tokenKey(option.id), label: `Camino ${index + 1}`, detail: option.label, stage: 1 })),
       ]}
       solution={solution}
       completed={props.completed}
       saving={props.saving}
       feedback={props.feedback}
       visual={visual}
-      trayTitle="Salidas y fichas"
+      trayTitle="Piezas"
+      holeLabel="Suelta una salida"
       completedLabel="Simulación resuelta"
       rejectReason={(pieceId, zoneId) => {
         if (pieceId.startsWith('token|')) {
           return zoneId === START_ZONE
             ? options.find((option) => tokenKey(option.id) === pieceId)?.feedback ?? 'Ese camino no conserva tantas opciones.'
-            : 'Las fichas de camino van en «Primer paso más seguro».'
+            : 'Los caminos van en «Primer paso más seguro».'
         }
         const [, optionId, recoveryId] = pieceId.split('|')
         if (pathZone(optionId) !== zoneId) return 'Esa salida pertenece a otro camino.'

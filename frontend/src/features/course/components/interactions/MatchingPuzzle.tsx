@@ -39,6 +39,7 @@ export function MatchingPuzzle({ items, prompt, visual, completed, feedback, sav
       feedback={feedback}
       visual={visual}
       trayTitle="Explicaciones"
+      holeLabel="Suelta una explicación"
       completedLabel="Señales conectadas"
       rejectReason={(_pieceId, zoneId) => {
         const clue = items.find((item) => item.id === zoneId)

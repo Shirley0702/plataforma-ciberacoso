@@ -6,6 +6,9 @@ interface PuzzleScoreboardProps {
   checksLeft: number
   maxChecks: number
   hintsUsed: number
+  maxHints: number
+  /** La pista aún no se abre: primero hay que intentar una comprobación. */
+  hintLocked: boolean
   hintDisabled: boolean
   onHint: () => void
 }
@@ -16,6 +19,8 @@ export function PuzzleScoreboard({
   checksLeft,
   maxChecks,
   hintsUsed,
+  maxHints,
+  hintLocked,
   hintDisabled,
   onHint,
 }: PuzzleScoreboardProps) {
@@ -36,10 +41,11 @@ export function PuzzleScoreboard({
             ))}
           </dd>
         </div>
-        <div><dt>Pistas</dt><dd>{hintsUsed}</dd></div>
+        <div><dt>Pistas</dt><dd>{maxHints - hintsUsed}<span className="puzzle-scoreboard-of">/{maxHints}</span></dd></div>
       </dl>
       <button className="btn btn-outline-primary puzzle-hint-button" type="button" disabled={hintDisabled} onClick={onHint}>
-        <PuzzleIcon name="target" size={16} /> Pedir una pista
+        <PuzzleIcon name="target" size={16} />
+        {hintsUsed >= maxHints ? 'Pista usada' : hintLocked ? 'Pista tras comprobar' : 'Pedir una pista'}
       </button>
     </div>
   )

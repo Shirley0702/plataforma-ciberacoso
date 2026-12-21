@@ -42,6 +42,7 @@ export function ApplicationBuilderPuzzle(props: ApplicationBuilderPuzzleProps) {
       feedback={props.feedback}
       visual={visual}
       trayTitle="Frases"
+      holeLabel="Suelta una frase"
       completedLabel="Respuesta construida"
       rejectReason={(pieceId, zoneId) => {
         const match = options.find(({ slot, option }) => pieceKey(slot.id, option.id) === pieceId)

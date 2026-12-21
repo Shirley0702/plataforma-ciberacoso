@@ -77,7 +77,7 @@ describe('actividades interactivas del curso', () => {
     expect((await axe(container)).violations).toEqual([])
   })
 
-  it('repara cada camino y elige la ficha del primer paso más seguro', async () => {
+  it('repara cada camino en el paso 1 y elige por dónde empezar en el paso 2', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
     render(
@@ -103,12 +103,19 @@ describe('actividades interactivas del curso', () => {
       />,
     )
     expect(screen.queryByText('La presión sigue.')).not.toBeInTheDocument()
+    // Paso 1: solo se ven las salidas; el hueco del primer paso aún no aparece.
+    expect(screen.queryByText('Primer paso más seguro')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pieza: Camino 1' })).not.toBeInTheDocument()
+    expect(screen.getByText('Faltan 2 piezas')).toBeVisible()
     await place(user, 'Pedir apoyo', 'Camino 1: Ceder')
     await place(user, 'Definir un plan', 'Camino 2: Planear con apoyo')
-    await place(user, 'Ficha: camino 1', 'Primer paso más seguro')
+    await check(user)
+    expect(onCompletion).not.toHaveBeenCalled()
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Elige el camino para empezar')
+    await place(user, 'Camino 1', 'Primer paso más seguro')
     await check(user)
     expect(screen.getByText('La presión sigue.')).toBeVisible()
-    await place(user, 'Ficha: camino 2', 'Primer paso más seguro')
+    await place(user, 'Camino 2', 'Primer paso más seguro')
     await check(user)
     expect(onCompletion).toHaveBeenCalledWith(true, {
       selected_items: ['ceder', 'planear'],
@@ -149,7 +156,7 @@ describe('actividades interactivas del curso', () => {
     expect(screen.getByRole('img', { name: '1 de 3 estrellas' })).toBeVisible()
   })
 
-  it('lleva cada tarjeta a su grupo y la pista fija una pieza correcta', async () => {
+  it('da una sola pista, solo tras fallar una comprobación y sin colocar la respuesta', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
     const { container } = render(
@@ -171,14 +178,50 @@ describe('actividades interactivas del curso', () => {
         onCompletion={onCompletion}
       />,
     )
+    // Antes de intentarlo, la pista está cerrada.
+    expect(screen.getByRole('button', { name: 'Pista tras comprobar' })).toBeDisabled()
+    await place(user, 'Escuchar', 'Quita control')
+    await place(user, 'Reenviar', 'Devuelve control')
+    await check(user)
     await user.click(screen.getByRole('button', { name: 'Pedir una pista' }))
     expect(screen.getByText(/^Pista:/)).toBeVisible()
-    expect(screen.getByText('1 de 2 piezas correctas')).toBeVisible()
-    const pending = screen.queryByRole('button', { name: 'Pieza: Reenviar' }) ? 'Reenviar' : 'Escuchar'
-    await place(user, pending, pending === 'Reenviar' ? 'Quita control' : 'Devuelve control')
+    // La pista orienta, pero no coloca ni fija ninguna pieza.
+    expect(screen.getByText('0 de 2 piezas correctas')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Pieza: Escuchar' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Pista usada' })).toBeDisabled()
+    await place(user, 'Escuchar', 'Devuelve control')
+    await place(user, 'Reenviar', 'Quita control')
     await check(user)
-    expect(onCompletion).toHaveBeenCalledWith(true, { classifications: { reenviar: 'quita', escuchar: 'devuelve' } })
+    expect(onCompletion).toHaveBeenCalledWith(true, { classifications: { escuchar: 'devuelve', reenviar: 'quita' } })
+    expect(screen.getByRole('img', { name: '1 de 3 estrellas' })).toBeVisible()
     expect((await axe(container)).violations).toEqual([])
+  })
+
+  it('la pista descarta una pieza trampa en vez de dar la respuesta', async () => {
+    const user = userEvent.setup()
+    render(
+      <ToolkitPuzzle
+        items={[
+          { id: 'detener', label: 'Detener el reenvío', detail: 'Evita copias.', recommended: true },
+          { id: 'investigar', label: 'Pedir todos los detalles', detail: 'Convierte el apoyo en investigación.', recommended: false },
+          { id: 'exponer', label: 'Publicar capturas', detail: 'Expone más.', recommended: false },
+        ]}
+        selectedItemIds={[]}
+        prompt="Arma el kit:"
+        visual={visual}
+        completed={false}
+        saving={false}
+        onChange={vi.fn()}
+        onCompletion={vi.fn().mockResolvedValue(undefined)}
+      />,
+    )
+    await place(user, 'Pedir todos los detalles', 'Mochila')
+    await check(user)
+    await user.click(screen.getByRole('button', { name: 'Pedir una pista' }))
+    expect(screen.getByText(/no sirve aquí/)).toBeVisible()
+    expect(screen.getAllByRole('button', { name: /^Pieza:/ })).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Pieza: Detener el reenvío' })).toBeVisible()
+    expect(screen.getByText('0 de 1 piezas correctas')).toBeVisible()
   })
 
   it('permite devolver a la bandeja una pieza colocada antes de comprobar', async () => {
@@ -300,7 +343,7 @@ describe('actividades interactivas del curso', () => {
       />,
     )
     const piece = screen.getByRole('button', { name: 'Pieza: Puede acompañar' })
-    const socket = screen.getByRole('button', { name: 'Suelta aquí una pieza en «Red de apoyo»' })
+    const socket = screen.getByRole('button', { name: 'Suelta una explicación en «Red de apoyo»' })
     const original = document.elementsFromPoint
     document.elementsFromPoint = vi.fn(() => [piece, socket])
     if (!('PointerEvent' in window)) {

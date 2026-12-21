@@ -15,6 +15,10 @@ export interface SocketZone {
   image?: ReactNode
   /** Cuántas piezas caben en el hueco. Por defecto, las piezas correctas que le corresponden. */
   capacity?: number
+  /** Paso del puzzle en el que aparece el hueco (por defecto, el primero). */
+  stage?: number
+  /** Texto propio del hueco vacío; si falta, se usa el del puzzle. */
+  holeLabel?: string
 }
 
 export interface SocketPiece {
@@ -22,6 +26,8 @@ export interface SocketPiece {
   label: string
   detail?: string
   image?: ReactNode
+  /** Paso del puzzle en el que la pieza aparece en la bandeja (por defecto, el primero). */
+  stage?: number
 }
 
 interface SocketPuzzleProps {
@@ -35,16 +41,24 @@ interface SocketPuzzleProps {
   saving: boolean
   feedback?: string
   trayTitle: string
+  /** Texto del hueco vacío: dice qué tipo de pieza va ahí (p. ej. «Suelta una salida»). */
+  holeLabel?: string
+  /** Títulos de los pasos cuando el puzzle se resuelve por partes. */
+  stages?: string[]
   completedLabel: string
   /** Ilustración que acompaña la idea aprendida al terminar. */
   visual?: CoursePuzzleVisual
   before?: ReactNode
   rejectReason?: (pieceId: string, zoneId: string) => string | undefined
+  /** Pista conceptual para una pieza pendiente, sin decir dónde va. */
+  hintFor?: (pieceId: string) => string | undefined
   onPlaced?: (placements: Record<string, string>) => void
   onSolved: (placements: Record<string, string>) => void | Promise<void>
 }
 
 export const MAX_CHECKS = 3
+/** Una sola pista por puzzle: orienta, pero no resuelve. */
+export const MAX_HINTS = 1
 export const TRAY_ZONE = '__bandeja__'
 const REJECTION_MS = 900
 
@@ -63,10 +77,13 @@ export function SocketPuzzle({
   saving,
   feedback,
   trayTitle,
+  holeLabel = 'Suelta aquí una pieza',
+  stages,
   completedLabel,
   visual,
   before,
   rejectReason,
+  hintFor,
   onPlaced,
   onSolved,
 }: SocketPuzzleProps) {
@@ -79,6 +96,7 @@ export function SocketPuzzle({
   const [reasons, setReasons] = useState<string[]>([])
   const [note, setNote] = useState<string | null>(null)
   const [stars, setStars] = useState<number | null>(null)
+  const [discarded, setDiscarded] = useState<string[]>([])
 
   const requiredIds = Object.keys(solution)
   const visiblePlacements = completed ? solution : placements
@@ -87,14 +105,24 @@ export function SocketPuzzle({
   const solved = requiredIds.length > 0 && lockedCount === requiredIds.length
   const outOfChecks = !completed && !solved && checksLeft === 0
   const trayPieces = useMemo(() => shufflePieces(pieces), [pieces])
-  const loosePieces = trayPieces.filter((piece) => !visiblePlacements[piece.id])
+  const stageCount = stages?.length ?? 1
+  const pendingRequired = requiredIds.filter((pieceId) => !locked.includes(pieceId))
+  const stage = completed || !pendingRequired.length
+    ? stageCount - 1
+    : Math.min(...pendingRequired.map((pieceId) => pieces.find((piece) => piece.id === pieceId)?.stage ?? 0))
+  const stageZones = zones.filter((zone) => (zone.stage ?? 0) === stage)
+  const shownZones = completed ? zones : zones.filter((zone) => (zone.stage ?? 0) <= stage)
+  const loosePieces = trayPieces.filter((piece) =>
+    !visiblePlacements[piece.id] && (piece.stage ?? 0) === stage && !discarded.includes(piece.id))
   const pieceById = (pieceId: string) => pieces.find((piece) => piece.id === pieceId)
   const capacityOf = (zone: SocketZone) =>
     zone.capacity ?? Math.max(1, requiredIds.filter((pieceId) => solution[pieceId] === zone.id).length)
   const idsIn = (source: Record<string, string>, zoneId: string) =>
     Object.keys(source).filter((pieceId) => source[pieceId] === zoneId)
-  const totalCapacity = zones.reduce((sum, zone) => sum + capacityOf(zone), 0)
-  const boardFull = Object.keys(placements).length >= totalCapacity
+  const stageCapacity = stageZones.reduce((sum, zone) => sum + capacityOf(zone), 0)
+  const stagePlaced = Object.values(placements).filter((zoneId) => stageZones.some((zone) => zone.id === zoneId)).length
+  const missing = Math.max(0, stageCapacity - stagePlaced)
+  const boardFull = missing === 0
 
   useEffect(() => {
     if (!bounced.length) return undefined
@@ -159,9 +187,13 @@ export function SocketPuzzle({
     const nextLocked = Array.from(new Set([...locked, ...Object.keys(placements).filter((pieceId) => !wrong.includes(pieceId))]))
     setLocked(nextLocked)
     if (!wrong.length) {
-      setNote(null)
       setReasons([])
-      finish(placements, failedChecks, hintsUsed)
+      if (requiredIds.every((pieceId) => nextLocked.includes(pieceId))) {
+        setNote(null)
+        finish(placements, failedChecks, hintsUsed)
+      } else {
+        setNote(`¡Bien! Sigue con el paso ${stage + 2}.`)
+      }
       return
     }
     const kept = Object.fromEntries(Object.entries(placements).filter(([pieceId]) => !wrong.includes(pieceId)))
@@ -179,29 +211,49 @@ export function SocketPuzzle({
       : `${wrong.length} piezas no encajaban y volvieron a la bandeja.`)
   }
 
+  const hintsLeft = MAX_HINTS - hintsUsed
+  /** La pista solo se abre después de intentarlo y fallar una comprobación. */
+  const hintLocked = failedChecks === 0
+
   const giveHint = () => {
-    if (blocked) return
-    const pending = trayPieces.filter((piece) => solution[piece.id] && !locked.includes(piece.id))
+    if (blocked || hintLocked || hintsLeft <= 0) return
+    const applyHint = (message: string) => {
+      setHintsUsed((current) => current + 1)
+      setReasons([])
+      drag.setHeldId(null)
+      setNote(`Pista: ${message}`)
+    }
+    // 1) Si quedan piezas trampa, la pista descarta una: reduce opciones sin dar la respuesta.
+    const trap = loosePieces.find((piece) => !solution[piece.id])
+      ?? trayPieces.find((piece) => !solution[piece.id] && (piece.stage ?? 0) === stage
+        && placements[piece.id] && !discarded.includes(piece.id))
+    if (trap) {
+      setDiscarded((current) => [...current, trap.id])
+      setPlacements((current) => {
+        const next = { ...current }
+        delete next[trap.id]
+        return next
+      })
+      applyHint(`«${trap.label}» no sirve aquí. La quitamos de la bandeja.`)
+      return
+    }
+    const pending = trayPieces.filter((piece) => solution[piece.id] && !locked.includes(piece.id) && (piece.stage ?? 0) === stage)
     const piece = pending.find((candidate) => candidate.id === drag.heldId) ?? pending[0]
     if (!piece) return
-    const zoneId = solution[piece.id]
-    const zone = zones.find((candidate) => candidate.id === zoneId)
-    const next = { ...placements }
-    delete next[piece.id]
-    if (zone && idsIn(next, zoneId).length >= capacityOf(zone)) {
-      const movable = idsIn(next, zoneId).find((occupant) => !locked.includes(occupant))
-      if (movable) delete next[movable]
+    // 2) Si la actividad tiene una pista conceptual, se usa esa.
+    const clue = hintFor?.(piece.id)
+    if (clue) {
+      applyHint(`«${piece.label}»: ${clue}`)
+      return
     }
-    next[piece.id] = zoneId
-    const nextLocked = [...locked, piece.id]
-    const nextHints = hintsUsed + 1
-    setPlacements(next)
-    setLocked(nextLocked)
-    setHintsUsed(nextHints)
-    setReasons([])
-    drag.setHeldId(null)
-    setNote(`Pista: «${piece.label}» va en «${zone?.title ?? ''}».`)
-    if (requiredIds.every((pieceId) => nextLocked.includes(pieceId))) finish(next, failedChecks, nextHints)
+    // 3) Si no, descarta la mitad de los huecos donde NO va, sin señalar el correcto.
+    const openZones = stageZones.filter((zone) => zone.id !== solution[piece.id]
+      && idsIn(placements, zone.id).filter((occupant) => locked.includes(occupant)).length < capacityOf(zone))
+    const ruledOut = openZones.slice(0, Math.max(1, Math.ceil(openZones.length / 2)))
+    if (!ruledOut.length) return
+    const names = ruledOut.map((zone) => `«${zone.title}»`)
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} ni en ${names[names.length - 1]}` : names[0]
+    applyHint(`«${piece.label}» no va en ${list}.`)
   }
 
   const restart = () => {
@@ -249,15 +301,28 @@ export function SocketPuzzle({
           checksLeft={checksLeft}
           maxChecks={MAX_CHECKS}
           hintsUsed={hintsUsed}
-          hintDisabled={blocked}
+          maxHints={MAX_HINTS}
+          hintLocked={hintLocked}
+          hintDisabled={blocked || hintLocked || hintsLeft <= 0}
           onHint={giveHint}
         />
+      )}
+
+      {stages && stageCount > 1 && !completed && !solved && (
+        <ol className="puzzle-stages" aria-label="Pasos del puzzle">
+          {stages.map((title, index) => (
+            <li className={index === stage ? 'is-current' : index < stage ? 'is-done' : ''} aria-current={index === stage ? 'step' : undefined} key={title}>
+              <span aria-hidden="true">{index < stage ? <PuzzleIcon name="check" size={14} /> : index + 1}</span>
+              {title}
+            </li>
+          ))}
+        </ol>
       )}
 
       {before}
 
       <section className="socket-board" aria-label="Tablero">
-        {zones.map((zone) => {
+        {shownZones.map((zone) => {
           const placed = idsIn(visiblePlacements, zone.id).map(pieceById).filter((piece): piece is SocketPiece => Boolean(piece))
           const capacity = capacityOf(zone)
           const full = placed.length >= capacity
@@ -283,7 +348,7 @@ export function SocketPuzzle({
                     {...drag.zoneProps(zone.id)}
                   >
                     <PuzzleIcon name="puzzle" size={18} />
-                    <span>{heldPiece ? 'Pulsa para colocar aquí' : 'Suelta aquí una pieza'}</span>
+                    <span>{heldPiece ? 'Pulsa para colocar aquí' : zone.holeLabel ?? holeLabel}</span>
                     <span className="visually-hidden">
                       {heldPiece ? ` «${heldPiece.label}» en «${zone.title}»` : ` en «${zone.title}»`}
                     </span>
@@ -319,9 +384,14 @@ export function SocketPuzzle({
       )}
 
       {!completed && !solved && !outOfChecks && (
-        <button className="btn btn-primary puzzle-check-button" type="button" disabled={saving || !boardFull} onClick={check}>
-          <PuzzleIcon name="check" size={16} /> Comprobar
-        </button>
+        <div className="puzzle-check-row">
+          <button className="btn btn-primary puzzle-check-button" type="button" disabled={saving || !boardFull} onClick={check}>
+            <PuzzleIcon name="check" size={16} /> Comprobar
+          </button>
+          {!boardFull && (
+            <span className="puzzle-missing">{missing === 1 ? 'Falta 1 pieza' : `Faltan ${missing} piezas`}</span>
+          )}
+        </div>
       )}
       {outOfChecks && (
         <div className="puzzle-out-of-checks" role="status">
