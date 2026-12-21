@@ -74,7 +74,7 @@ export function VerifyEmailPage() {
             autoFocus
             required
           />
-          <button className="btn btn-primary btn-lg w-100 mt-3" disabled={submitting} type="submit">
+          <button className="btn btn-primary btn-lg mt-3" disabled={submitting} type="submit">
             {submitting ? 'Verificando…' : 'Verificar y activar cuenta'}
           </button>
         </form>

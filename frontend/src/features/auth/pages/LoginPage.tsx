@@ -96,7 +96,7 @@ export function LoginPage() {
               />
               {showErrors && fieldErrors.password && <div className="invalid-feedback d-block" id="login-password-error">{fieldErrors.password}</div>}
             </div>
-            <button className="btn btn-primary btn-lg w-100" disabled={submitting} type="submit">
+            <button className="btn btn-primary btn-lg" disabled={submitting} type="submit">
               {submitting ? 'Ingresando…' : 'Entrar a mi espacio'}
             </button>
           </form>
@@ -108,7 +108,7 @@ export function LoginPage() {
           <div className="admin-access">
             <span>Acceso separado por rol</span>
             <p>La cuenta demo utiliza este formulario. La cuenta admin gestiona el sistema desde su panel exclusivo.</p>
-            <a className="btn btn-outline-primary w-100" href={adminPanelUrl}>Ir al panel de administración</a>
+            <a className="btn btn-outline-primary" href={adminPanelUrl}>Ir al panel de administración</a>
           </div>
         </div>
       </section>

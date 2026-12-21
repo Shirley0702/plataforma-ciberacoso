@@ -1400,3 +1400,48 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 @container course-activity (max-width: 620px) {
   .puzzle-learned { grid-template-columns: 1fr; }
 }
+
+/* CS-65 Sistema de botones: píldoras compactas, colores sólidos, mismo alto y mismo hover que «Salir rápido». */
+.btn { --btn-ring: var(--color-link); display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding: .45rem 1.1rem; border-width: 1px; border-radius: 999px; font-size: var(--type-button); font-weight: 700; line-height: 1.15; box-shadow: none; transform: none; filter: none; transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.btn-lg { min-height: 40px; padding: .45rem 1.25rem; font-size: var(--type-button); }
+.btn svg { flex: 0 0 auto; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+.btn:hover svg, .btn:focus-visible svg { transform: translateX(2px); }
+.btn:focus-visible { outline: 3px solid var(--btn-ring); outline-offset: 2px; box-shadow: none; }
+.btn:disabled, .btn.disabled { opacity: .5; filter: none; box-shadow: none; transform: none; cursor: not-allowed; }
+.btn-primary, .btn-primary:hover, .btn-primary:focus-visible, .btn-primary:active { transform: none; filter: none; }
+.btn-primary { --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff; --bs-btn-disabled-color: #fff; border-color: var(--color-primary-solid); background: var(--color-primary-solid); color: #fff; box-shadow: 0 1px 2px rgba(45,35,66,.08), 0 4px 12px color-mix(in srgb, var(--color-primary-solid) 24%, transparent); }
+.btn-primary:hover, .btn-primary:focus-visible { border-color: color-mix(in srgb, var(--color-primary-solid) 82%, black); background: color-mix(in srgb, var(--color-primary-solid) 82%, black); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary-solid) 32%, transparent); }
+.btn-primary:active { background: color-mix(in srgb, var(--color-primary-solid) 70%, black); }
+.btn-primary:disabled { border-color: var(--color-primary-solid); background: var(--color-primary-solid); color: #fff; }
+.btn-outline-primary, .btn-outline-secondary, .feedback-edit { --bs-btn-color: var(--color-link); --bs-btn-hover-color: var(--color-link); --bs-btn-active-color: var(--color-link); border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); background: var(--color-surface); color: var(--color-link); box-shadow: 0 1px 2px rgba(45,35,66,.06); }
+.btn-outline-primary:hover, .btn-outline-primary:focus-visible, .btn-outline-secondary:hover, .btn-outline-secondary:focus-visible, .feedback-edit:hover, .feedback-edit:focus-visible { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-link); box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.btn-outline-light { --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --btn-ring: #fff; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.06); color: #fff; }
+.btn-outline-light:hover, .btn-outline-light:focus-visible { border-color: #fff; background: rgba(255,255,255,.16); color: #fff; }
+.btn-light { --btn-ring: #fff; border-color: #fff; background: #fff; color: var(--color-panic-strong); }
+.btn-light:hover, .btn-light:focus-visible { border-color: var(--color-panic-soft); background: var(--color-panic-soft); color: var(--color-panic-strong); }
+.btn-link { border: 0; border-radius: 999px; }
+/* Sobre fondos oscuros (portadas de Inicio y Panel) el principal se invierte: blanco con texto morado. */
+.home-hero .btn-primary, .panel-hero .btn-primary { --btn-ring: #fff; border-color: #fff; background: #fff; color: var(--color-primary-solid); box-shadow: 0 4px 14px rgba(14,10,22,.25); }
+.home-hero .btn-primary:hover, .home-hero .btn-primary:focus-visible, .panel-hero .btn-primary:hover, .panel-hero .btn-primary:focus-visible { border-color: #fff; background: #f0e9ff; color: #5b21b6; box-shadow: 0 6px 18px rgba(14,10,22,.32); }
+/* Botones dentro del curso: color sólido del curso. */
+.course-page .btn-primary { --btn-ring: var(--course-color); border-color: var(--course-color); background: var(--course-color); color: var(--course-on-color); box-shadow: 0 1px 2px rgba(45,35,66,.08), 0 4px 12px color-mix(in srgb, var(--course-color) 24%, transparent); }
+.course-page .btn-primary:hover, .course-page .btn-primary:focus-visible { border-color: color-mix(in srgb, var(--course-color) 82%, black); background: color-mix(in srgb, var(--course-color) 82%, black); color: var(--course-on-color); box-shadow: 0 6px 16px color-mix(in srgb, var(--course-color) 32%, transparent); }
+.course-page .btn-outline-primary, .course-page .btn-outline-secondary { --btn-ring: var(--course-color); border-color: var(--course-border); background: var(--color-surface); color: var(--course-accent-text); }
+.course-page .btn-outline-primary:hover, .course-page .btn-outline-primary:focus-visible, .course-page .btn-outline-secondary:hover, .course-page .btn-outline-secondary:focus-visible { border-color: var(--course-color); background: var(--course-soft); color: var(--course-accent-text); }
+/* Tamaños: un alto normal (40 px) y uno compacto (36 px) para tarjetas y puzzles. */
+.puzzle-check-button, .puzzle-hint-button, .socket-return, .assessment-navigation .btn, .course-player-controls .btn, .feedback-thanks-actions .btn, .feedback-submit, .account-save-bar .btn, .account-rules .btn { min-height: 36px; padding: .35rem .95rem; border-radius: 999px; font-size: var(--course-type-button, var(--type-button)); }
+.course-player-controls .btn.course-next-button { min-height: 44px; padding: .35rem 1.1rem; border-radius: 22px; }
+.assessment-review-list .btn { min-height: 30px; padding: .25rem .7rem; border-radius: 999px; }
+.panel-repeat, .panel-hero-action, .review-submit, .scenario-next, .home-hero-actions .btn { min-height: 40px; }
+.feedback-submit:hover:not(:disabled) { transform: none; }
+/* Emergencia: misma píldora, rojo sólido. */
+.panel-call, .home-strip-emergency > a { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: .35rem .95rem; border-radius: 999px; background: #be123c; color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(190,18,60,.22); transition: background-color .2s ease, box-shadow .2s ease; }
+.panel-call:hover, .panel-call:focus-visible, .home-strip-emergency > a:hover, .home-strip-emergency > a:focus-visible { background: #9f1239; color: #fff; box-shadow: 0 6px 16px rgba(190,18,60,.3); }
+.panel-call:focus-visible, .home-strip-emergency > a:focus-visible { outline: 3px solid #9f1239; outline-offset: 2px; }
+/* Menú lateral y navegación de la evaluación. */
+.sidebar-course-continue { min-height: 30px; padding: .25rem .6rem .25rem .8rem; border-radius: 999px; font-weight: 700; transition: filter .2s ease; }
+.sidebar-course-card:hover .sidebar-course-continue { filter: brightness(1.12); }
+.scenario-back { flex-basis: 40px; width: 40px; height: 40px; border-radius: 50%; background: var(--color-surface); transition: background-color .2s ease, border-color .2s ease; }
+.scenario-back:not(:disabled):hover { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.scenario-next:disabled { filter: none; opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .btn svg { transition: none; } }
