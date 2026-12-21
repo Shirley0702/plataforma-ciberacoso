@@ -21,7 +21,7 @@ def _video(
     title,
     summary,
     content,
-    duration=8,
+    duration=3,
 ):
     asset_root = "/assets/course-videos/narrative"
     return {
@@ -34,6 +34,7 @@ def _video(
         "interaction_config": {
             "video_url": f"{asset_root}/videos/{asset_slug}.mp4",
             "poster_url": f"{asset_root}/posters/{asset_slug}.jpg",
+            "captions_url": f"{asset_root}/captions/{asset_slug}.vtt",
             "video_title": title,
             "source_label": "Producción original CiberSegura",
             "source_country": "Ecuador",
@@ -191,7 +192,7 @@ COURSE_UNITS = (
         "slug": "acoso-vertical",
         "title": "Límites en Relaciones de Autoridad",
         "description": "Practica cómo reconocer límites, conservar hechos y pedir acompañamiento ante una relación de autoridad.",
-        "duration": 67,
+        "duration": 57,
         "learning_items": (
             _video(
                 "autoridad-limites-narrativo",
@@ -398,7 +399,7 @@ COURSE_UNITS = (
         "slug": "acoso-horizontal",
         "title": "Convivencia y Presión entre Pares",
         "description": "Practica límites, apoyo entre compañeros y respuestas seguras ante exclusión o presión grupal.",
-        "duration": 67,
+        "duration": 57,
         "learning_items": (
             _video(
                 "pares-presion-narrativo",
@@ -605,7 +606,7 @@ COURSE_UNITS = (
         "slug": "acoso-tecnologico",
         "title": "Bienestar y Seguridad Digital",
         "description": "Recupera control sobre contenido, cuentas y evidencia sin aumentar la difusión.",
-        "duration": 67,
+        "duration": 57,
         "learning_items": (
             _video(
                 "digital-consentimiento-narrativo",
@@ -812,7 +813,7 @@ COURSE_UNITS = (
         "slug": "acoso-vulnerabilidad",
         "title": "Respeto a la Diversidad e Identidad",
         "description": "Practica cómo responder a prejuicios, proteger la privacidad y buscar un trato digno.",
-        "duration": 67,
+        "duration": 57,
         "learning_items": (
             _video(
                 "diversidad-derechos-narrativo",
@@ -1019,7 +1020,7 @@ COURSE_UNITS = (
         "slug": "fundamentos-preventivos",
         "title": "Autocuidado y Prevención Digital",
         "description": "Reconoce intentos de engaño y fortalece privacidad, accesos y redes de apoyo antes de una situación difícil.",
-        "duration": 67,
+        "duration": 57,
         "learning_items": (
             _video(
                 "prevencion-phishing-narrativo",

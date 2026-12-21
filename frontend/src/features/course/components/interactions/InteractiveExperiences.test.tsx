@@ -386,6 +386,7 @@ describe('actividades interactivas del curso', () => {
         config={{
           video_url: '/assets/course-videos/narrative/videos/autoridad-limites-narrativo.mp4',
           poster_url: '/assets/course-videos/narrative/posters/autoridad-limites-narrativo.jpg',
+          captions_url: '/assets/course-videos/narrative/captions/autoridad-limites-narrativo.vtt',
           video_title: 'Cuando una corrección deja de enseñar',
           source_label: 'Producción original CiberSegura',
           source_country: 'Ecuador',
@@ -399,7 +400,10 @@ describe('actividades interactivas del curso', () => {
     const video = screen.getByTitle('Cuando una corrección deja de enseñar')
     expect(video.tagName).toBe('VIDEO')
     expect(video).toHaveAttribute('poster', '/assets/course-videos/narrative/posters/autoridad-limites-narrativo.jpg')
-    expect(container.querySelector('track')).not.toBeInTheDocument()
+    const captions = container.querySelector('track')
+    expect(captions).toHaveAttribute('kind', 'captions')
+    expect(captions).toHaveAttribute('src', '/assets/course-videos/narrative/captions/autoridad-limites-narrativo.vtt')
+    expect(captions).not.toHaveAttribute('default')
     expect(screen.getByText(/Producción original CiberSegura · Ecuador/)).toBeInTheDocument()
     fireEvent.ended(video)
     await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, { watched: true }))

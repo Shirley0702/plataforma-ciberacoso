@@ -50,7 +50,11 @@ export function VideoExperience({
           preload="metadata"
           onEnded={completeNativeVideo}
           onError={() => setTrackingError('No se pudo cargar el video. Comprueba tu conexión e inténtalo nuevamente.')}
-        />
+        >
+          {config.captions_url && (
+            <track kind="captions" src={config.captions_url} srcLang="es-EC" label="Español" />
+          )}
+        </video>
       </div>
       <div className="video-status-row">
         <p

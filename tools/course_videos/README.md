@@ -1,62 +1,63 @@
 # Videos narrativos originales de CiberSegura
 
-Este directorio contiene la fuente reproducible de diez videos educativos propios:
-dos para cada uno de los cinco módulos. Todos siguen el formato narrativo aprobado:
-historias ilustradas, personajes consistentes, escenarios universitarios ecuatorianos
-y voz neural de Ecuador.
+Fuente reproducible de los diez videos educativos: dos para cada uno de los cinco cursos.
+Cada video anima las ilustraciones originales del curso, dura entre 2 y 3 minutos y usa
+la voz neural de Ecuador.
 
-Los videos no contienen textos incrustados, tarjetas, contadores, barras de progreso,
-subtítulos ni movimientos continuos de cámara.
+## Diseño
 
-## Catálogo
-
-| Módulo | Videos | Duración total aproximada |
-| --- | ---: | ---: |
-| Relaciones de autoridad | 2 | 14,5 minutos |
-| Convivencia entre pares | 2 | 14,5 minutos |
-| Seguridad digital | 2 | 15 minutos |
-| Diversidad y respeto | 2 | 15 minutos |
-| Prevención digital | 2 | 15,5 minutos |
-
-Cada video contiene 16 escenas y dura entre 7 y 10 minutos. El catálogo completo
-suma aproximadamente 75 minutos.
+- **Personajes:** siempre los de los atlas originales, los mismos de las actividades. No se redibujan.
+- **Tipografía:** solo Inter, la de la plataforma, sin mayúsculas sostenidas, contornos ni emojis.
+- **Un único rótulo:** abajo a la izquierda, con el mismo tamaño y la misma entrada en todas las escenas.
+- **Color:** el acento de cada curso en su variante clara. Contraste mínimo WCAG AA sobre el velo oscuro.
+- **Ritmo:** una idea por escena, una tarjeta de capítulo y una de repaso por video.
+- **Encuadre:** `encaja` ajusta cada plano para no cortar las caras.
+- **Subtítulos:** no van incrustados. Se activan con el botón CC del reproductor.
+- **Audio:** la música queda unos 20 dB por debajo de la voz.
 
 ## Estructura
 
-- `scripts/`: contenido pedagógico base de los cinco módulos.
-- `narrative_scripts/`: guiones finales sincronizados con las 16 escenas.
-- `build_narrative_scripts.py`: construye los nueve guiones derivados.
-- `prepare_narrative_assets.py`: separa cada atlas 2×2 en cuatro escenas 16:9.
-- `narrate_narrative_videos.py`: genera la voz `es-EC-AndreaNeural`.
-- `render_narrative_videos.py`: compone video, audio y póster.
-- `frontend/public/assets/course-videos/narrative/`: recursos y resultados finales.
+| Archivo | Función |
+| --- | --- |
+| `narrative_scripts.py` | Guiones, rótulos, posición de las cabezas y encuadres |
+| `narrate.py` | Voz `es-EC-AndreaNeural` y tiempo de cada palabra |
+| `upscale_scenes.py` | Separa los atlas 2×2 y amplía cada escena a 2560 × 1440 |
+| `fix_illustration.py` | Retira la tercera mano de una ilustración |
+| `eyelids.py`, `eyelid_fixes.py` | Pinta los ojos cerrados para los parpadeos |
+| `timeline.py` | Une guiones y voz en la línea de tiempo |
+| `captions.py` | Subtítulos WebVTT |
+| `soundtrack.py` | Mezcla voz, efectos y música sintetizada |
+| `stage/` | Animación en canvas y WebGL, con la fuente Inter Display (licencia OFL) |
+| `render.cjs` | Dibuja los cuadros y compone el MP4 |
+
+Los archivos intermedios quedan en `.narrative-render/`, que git ignora. Los resultados van a
+`frontend/public/assets/course-videos/narrative/` (`videos/`, `captions/`, `posters/`).
 
 ## Regenerar
 
-Desde la raíz del repositorio:
+Requiere Python 3.11 o más nuevo, FFmpeg, Node y las dependencias de `frontend/` con Chromium de Playwright.
+`narrate.py` envía el texto de los guiones al servicio de voz de Microsoft y necesita internet.
 
 ```powershell
-py -3.11 -m pip install -r tools/course_videos/requirements.txt
-py -3.11 tools/course_videos/build_narrative_scripts.py
-py -3.11 tools/course_videos/prepare_narrative_assets.py
-py -3.11 tools/course_videos/narrate_narrative_videos.py
-py -3.11 tools/course_videos/render_narrative_videos.py
-py -3.11 tools/course_videos/render_narrative_videos.py --clean-audio
+cd tools/course_videos
+py -3.11 -m pip install -r requirements.txt
+py -3.11 narrate.py
+py -3.11 upscale_scenes.py
+py -3.11 fix_illustration.py
+py -3.11 eyelids.py
+py -3.11 timeline.py
+py -3.11 captions.py
+py -3.11 soundtrack.py
+node render.cjs autoridad-limites
 ```
 
-Para procesar únicamente un video:
-
-```powershell
-py -3.11 tools/course_videos/prepare_narrative_assets.py --only autoridad-limites-narrativo
-py -3.11 tools/course_videos/narrate_narrative_videos.py --only autoridad-limites-narrativo
-py -3.11 tools/course_videos/render_narrative_videos.py --only autoridad-limites-narrativo
-```
+`render.cjs` usa el Chromium de Playwright; para usar otro, indica su ruta en `CHROMIUM_PATH`.
+El último paso se repite con cada video: `autoridad-limites`, `autoridad-apoyo`, `pares-presion`,
+`pares-apoyo`, `digital-consentimiento`, `digital-control`, `diversidad-derechos`, `diversidad-apoyo`,
+`prevencion-phishing` y `prevencion-cuentas`.
 
 ## Especificación
 
-- Duración: entre 7 y 10 minutos por video.
-- Resolución: 1280 × 720, relación 16:9.
-- Video: H.264, MP4, 30 FPS y reproducción progresiva.
-- Audio: AAC, voz neural ecuatoriana y ritmo conversacional.
-- Visual: 16 escenas completas sin texto o interfaz incrustada.
-- Contenido: guiones, personajes e ilustraciones originales para CiberSegura.
+- 1280 × 720, 30 FPS, H.264 y AAC, con reproducción progresiva.
+- Si cambia un guion hay que borrar su voz en `.narrative-render/voice/` y repetir todos los pasos desde `narrate.py`.
+- La dirección de cada video no debe cambiar: `video_url` forma parte de lo que invalida el avance guardado.
