@@ -62,15 +62,15 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
 
   await expect(page.locator('.learning-activity')).toBeVisible()
   await expect(page.getByText('Laboratorio visual', { exact: true }).first()).toBeVisible()
-  await expect(page.locator('.socket-zone')).toHaveCount(3)
   if (await page.getByText('Laboratorio resuelto', { exact: true }).isVisible()) {
-    await expect(page.locator('.socket-zone .socket-piece.is-locked')).toHaveCount(3)
+    await expect(page.locator('.swipe-summary li')).toHaveCount(3)
   } else {
-    await expect(page.locator('.socket-tray .socket-piece')).toHaveCount(6)
-    // La única pista se abre después de fallar una comprobación.
-    await expect(page.getByRole('button', { name: 'Pista tras comprobar' })).toBeDisabled()
-    await expect(page.getByRole('button', { name: 'Comprobar', exact: true })).toBeDisabled()
-    await expect(page.getByText('Faltan 3 piezas')).toBeVisible()
+    // «Desliza la carta»: una situación a la vez, con dos respuestas a los lados.
+    await expect(page.locator('.swipe-card')).toHaveCount(1)
+    await expect(page.locator('.swipe-side')).toHaveCount(2)
+    await expect(page.getByText(/de 3 cartas/)).toBeVisible()
+    // La única pista se abre después del primer error.
+    await expect(page.getByRole('button', { name: 'Pista tras un error' })).toBeDisabled()
   }
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(
@@ -131,11 +131,11 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   const activityWidth = await page.locator('.interactive-activity').evaluate(
     (element) => element.getBoundingClientRect().width,
   )
-  const cardWidths = await page.locator('.visual-case-card').evaluateAll(
+  const cardWidths = await page.locator('.swipe-card').evaluateAll(
     (elements) => elements.map((element) => element.getBoundingClientRect().width),
   )
   if (activityWidth >= 860) {
-    expect(cardWidths.every((width) => width >= 240)).toBe(true)
+    expect(cardWidths.every((width) => width >= 220)).toBe(true)
   }
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

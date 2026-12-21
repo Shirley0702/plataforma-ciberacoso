@@ -762,42 +762,8 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
 .puzzle-live-note { margin: 0; padding: .55rem .7rem; border-left: 3px solid var(--course-color); border-radius: 8px; background: var(--course-soft); color: var(--color-text-main); font-size: var(--course-type-body); }
 
 
-.jigsaw-tray { display: grid; gap: .5rem; padding: .65rem; border-radius: 12px; background: var(--color-surface-subtle); }
-.jigsaw-tray h4 small { margin-left: auto; color: var(--color-text-muted); font-size: var(--course-type-label); font-weight: 600; }
-.jigsaw-tray h4 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0; color: var(--color-text-main); font-size: var(--course-type-meta); }
-.jigsaw-tray > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .55rem; }
 
 
-/* Tablero genérico de encaje para el resto de actividades. */
-.socket-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .6rem; }
-.socket-puzzle-kit .socket-board, .socket-puzzle-chat .socket-board { grid-template-columns: 1fr; }
-.socket-zone { display: grid; align-content: start; gap: .5rem; padding: .6rem; border: 2px solid var(--course-border); border-radius: 12px; background: var(--color-surface); }
-.socket-zone.is-full { border-color: var(--course-color); background: var(--course-soft); }
-.socket-zone > .puzzle-piece-image { border: 1px solid var(--course-border); }
-.socket-zone:has(> .puzzle-piece-image) { grid-template-columns: minmax(120px, 200px) 1fr; }
-.socket-puzzle-scenes .socket-zone, .socket-puzzle-paths .socket-zone, .socket-puzzle-chain .socket-zone, .socket-puzzle-signals .socket-zone { grid-template-columns: 1fr; }
-.socket-puzzle-signals .socket-zone-copy strong { font-size: var(--course-type-body); }
-.socket-zone-copy { align-self: center; }
-.socket-zone-slots { grid-column: 1 / -1; }
-.socket-zone-copy { display: grid; gap: .15rem; }
-.socket-zone-copy strong { color: var(--color-text-main); font-size: var(--course-type-section-title); line-height: 1.3; }
-.socket-zone-copy small { color: var(--color-text-muted); font-size: var(--course-type-body); line-height: 1.4; }
-.socket-zone-slots { display: grid; gap: .4rem; }
-.socket-puzzle-kit .socket-zone-slots { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-.socket-hole { display: flex; align-items: center; gap: .45rem; min-height: 58px; padding: .5rem .65rem; border: 2px dashed var(--course-border); border-radius: 10px; background: var(--color-surface-subtle); color: var(--color-text-muted); font-size: var(--course-type-body); text-align: left; }
-button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-color); background: var(--course-soft); color: var(--course-accent-text); }
-.socket-hole[data-drop-target="true"] { border-style: solid; border-color: var(--course-color); background: var(--course-soft-strong); }
-.socket-hole.is-hinted { animation: puzzle-hint 1s ease-in-out 3; }
-.socket-hole.is-rejected, .socket-piece.is-rejected { border-color: var(--color-panic); animation: puzzle-reject .45s ease; }
-.socket-piece { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: start; align-items: center; gap: .5rem; min-height: 58px; padding: .5rem .65rem; border: 2px solid var(--course-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; text-align: left; box-shadow: 0 3px 0 var(--course-border); touch-action: none; user-select: none; cursor: grab; transition: transform .15s ease, box-shadow .15s ease; }
-.socket-piece > .puzzle-piece-image { width: 92px; border: 1px solid var(--course-border); pointer-events: none; }
-.socket-piece-copy { display: grid; gap: .15rem; }
-.socket-piece-copy strong { font-size: var(--course-type-body); font-weight: 700; }
-.socket-piece:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--course-border); }
-.socket-piece.is-held { border-color: var(--course-color); background: var(--course-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 30%, transparent); }
-.socket-piece[data-dragging="true"] { cursor: grabbing; box-shadow: 0 14px 28px rgba(45, 35, 66, .22); transition: none; }
-.socket-piece.is-locked { box-shadow: none; border-color: var(--course-color); background: var(--color-surface); cursor: default; }
-.socket-piece.is-locked svg { color: var(--course-accent-text); }
 
 @keyframes puzzle-reject { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @keyframes puzzle-hint { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--course-color) 35%, transparent); } }
@@ -1391,10 +1357,6 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 .puzzle-stars { display: inline-flex; gap: .15rem; font-size: var(--course-type-section-title); line-height: 1; }
 .puzzle-stars > span { color: var(--course-border); }
 .puzzle-stars > span.is-earned { color: #f2b01e; }
-.socket-piece.is-placed { min-height: 48px; box-shadow: 0 2px 0 var(--course-border); }
-.socket-zone-slots[data-drop-target="true"] { outline: 2px solid var(--course-color); outline-offset: 3px; border-radius: 10px; }
-.socket-tray[data-drop-target="true"] { outline: 2px dashed var(--course-color); }
-.socket-return { justify-self: start; }
 
 
 @container course-activity (max-width: 620px) {
@@ -1429,7 +1391,7 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 .course-page .btn-outline-primary, .course-page .btn-outline-secondary { --btn-ring: var(--course-color); border-color: var(--course-border); background: var(--color-surface); color: var(--course-accent-text); }
 .course-page .btn-outline-primary:hover, .course-page .btn-outline-primary:focus-visible, .course-page .btn-outline-secondary:hover, .course-page .btn-outline-secondary:focus-visible { border-color: var(--course-color); background: var(--course-soft); color: var(--course-accent-text); }
 /* Tamaños: un alto normal (40 px) y uno compacto (36 px) para tarjetas y puzzles. */
-.puzzle-check-button, .puzzle-hint-button, .socket-return, .assessment-navigation .btn, .course-player-controls .btn, .feedback-thanks-actions .btn, .feedback-submit, .account-save-bar .btn, .account-rules .btn { min-height: 36px; padding: .35rem .95rem; border-radius: 999px; font-size: var(--course-type-button, var(--type-button)); }
+.puzzle-check-button, .puzzle-hint-button, .assessment-navigation .btn, .course-player-controls .btn, .feedback-thanks-actions .btn, .feedback-submit, .account-save-bar .btn, .account-rules .btn { min-height: 36px; padding: .35rem .95rem; border-radius: 999px; font-size: var(--course-type-button, var(--type-button)); }
 .course-player-controls .btn.course-next-button { min-height: 44px; padding: .35rem 1.1rem; border-radius: 22px; }
 .assessment-review-list .btn { min-height: 30px; padding: .25rem .7rem; border-radius: 999px; }
 .panel-repeat, .panel-hero-action, .review-submit, .scenario-next, .home-hero-actions .btn { min-height: 40px; }
@@ -1475,8 +1437,6 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
   .quick-exit-button { box-shadow: none; }
   .quick-exit-button:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-panic-label) 22%, transparent); }
 
-  /* Piezas de puzzle: sombra que se ve sobre fondo oscuro. */
-  .socket-piece[data-dragging="true"] { box-shadow: 0 14px 28px rgba(0, 0, 0, .55); }
 }
 /* CS-66 Sin botones blancos: sobre portadas oscuras el principal es cian (acento de la marca) y en emergencias rosa; mismo color en claro y oscuro. */
 .home-hero .btn-primary, .panel-hero .btn-primary, .certificate-card .btn-light { --btn-ring: #67e8f9; border-color: #22d3ee; background: #22d3ee; color: #0e0a16; box-shadow: 0 4px 14px rgba(14, 10, 22, .3); }
@@ -1541,8 +1501,203 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 .puzzle-hint-button:disabled { opacity: 1; border-color: var(--course-border); color: var(--color-text-muted); }
 @keyframes puzzle-stage-in { from { transform: translateY(4px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .puzzle-stages li.is-current { animation: none; } }
-/* CS-68: la bandeja es un montón mezclado, no columnas alineadas con las tarjetas de arriba */
-.socket-tray { margin-top: .35rem; border: 2px dashed var(--course-border); background: var(--course-soft); }
-.socket-tray > div { display: flex; flex-wrap: wrap; align-items: stretch; gap: .55rem; }
-.socket-tray .socket-piece { flex: 0 1 auto; max-width: min(100%, 330px); min-height: 48px; }
-.socket-tray .socket-piece:nth-child(3n + 2) { max-width: min(100%, 270px); }
+
+/* CS-69: cada tipo de puzzle con su propia mecánica (carta, mapa, memorama, chat, cinta, estante, frase y código). */
+.course-page { --puzzle-ok: #15803d; --puzzle-warn: #b45309; --puzzle-ok-soft: color-mix(in srgb, #16a34a 14%, var(--color-surface)); --puzzle-warn-soft: color-mix(in srgb, #f59e0b 18%, var(--color-surface)); }
+@media (prefers-color-scheme: dark) {
+  .course-page { --puzzle-ok: #4ade80; --puzzle-warn: #fbbf24; --puzzle-ok-soft: color-mix(in srgb, #22c55e 16%, var(--color-surface)); --puzzle-warn-soft: color-mix(in srgb, #f59e0b 16%, var(--color-surface)); }
+}
+.puzzle-game { display: grid; gap: .75rem; }
+.puzzle-hearts { display: inline-flex; gap: .1rem; letter-spacing: 0; }
+.puzzle-hearts > span[aria-hidden] { color: var(--course-border); font-size: 1rem; line-height: 1; }
+.puzzle-hearts > span.is-left { color: var(--color-panic-label); }
+.puzzle-game .is-rejected { animation: puzzle-reject .45s ease; }
+.swipe-help { margin: 0; color: var(--color-text-muted); font-size: var(--course-type-label); text-align: center; }
+
+/* 1 · Desliza la carta */
+.swipe-table { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) minmax(0, 1fr); align-items: center; gap: .9rem; padding: 1rem; border-radius: 14px; background: var(--course-soft); }
+.swipe-deck { position: relative; display: grid; min-height: 290px; }
+.swipe-card, .swipe-card-back { grid-area: 1 / 1; border: 1px solid var(--course-border); border-radius: 14px; background: var(--color-surface); }
+.swipe-card-back.is-back-1 { transform: rotate(-4deg) translateY(6px); opacity: .7; }
+.swipe-card-back.is-back-2 { transform: rotate(3.5deg) translateY(10px); opacity: .45; }
+.swipe-card { position: relative; z-index: 1; display: grid; align-content: start; gap: .45rem; padding: .7rem; box-shadow: 0 10px 24px color-mix(in srgb, var(--color-dark-panel) 18%, transparent); cursor: grab; touch-action: pan-y; user-select: none; transition: transform .2s ease; animation: swipe-in .35s ease both; }
+.swipe-card:active { cursor: grabbing; transition: none; }
+.swipe-card strong { color: var(--color-text-main); font-size: var(--course-type-section-title); line-height: 1.3; }
+.swipe-card p { margin: 0; color: var(--color-text-muted); font-size: var(--course-type-body); line-height: 1.45; }
+.swipe-card .puzzle-piece-image { border: 1px solid var(--course-border); pointer-events: none; }
+.swipe-card.is-flying-left { transform: translateX(-140%) rotate(-18deg); opacity: 0; transition: transform .38s ease, opacity .38s ease; }
+.swipe-card.is-flying-right { transform: translateX(140%) rotate(18deg); opacity: 0; transition: transform .38s ease, opacity .38s ease; }
+.swipe-side { display: flex; align-items: center; gap: .4rem; min-height: 44px; padding: .6rem .7rem; border: 2px solid var(--course-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); font-weight: 600; line-height: 1.35; text-align: left; transition: transform .15s ease, border-color .15s ease, background-color .15s ease; }
+.swipe-side svg { flex: none; color: var(--course-accent-text); }
+.swipe-side:not(:disabled):hover, .swipe-side.is-leaning { border-color: var(--course-color); background: var(--course-soft-strong); transform: scale(1.03); }
+.swipe-side.is-rejected, .swipe-side:disabled.is-rejected { border-color: var(--color-panic); color: var(--color-text-muted); text-decoration: line-through; opacity: 1; }
+.swipe-more { display: grid; gap: .5rem; grid-column: 1 / -1; }
+.swipe-table > .swipe-help { grid-column: 1 / -1; }
+.swipe-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.swipe-summary li { display: grid; gap: .4rem; padding: .55rem; border: 2px solid var(--course-color); border-radius: 12px; background: var(--color-surface); }
+.swipe-summary li > span { display: grid; gap: .15rem; color: var(--color-text-muted); font-size: var(--course-type-body); }
+.swipe-summary strong { color: var(--color-text-main); }
+@keyframes swipe-in { from { transform: translateY(14px) scale(.96); } to { transform: none; } }
+
+/* 2 · Mapa de caminos */
+.path-map { display: grid; justify-items: center; gap: .6rem; }
+.path-map-start { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--course-color); border-radius: 50%; background: var(--course-soft); color: var(--course-accent-text); }
+.path-map-branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .7rem; width: 100%; }
+.path-branch { position: relative; display: grid; align-content: start; gap: .45rem; padding: .65rem; border: 2px dashed var(--course-border); border-radius: 14px; background: var(--color-surface); transition: border-color .2s ease, background-color .2s ease; }
+.path-branch-line { position: absolute; top: -.7rem; left: 50%; width: 3px; height: .7rem; background: var(--course-border); }
+.path-branch strong { color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; }
+.path-branch .puzzle-piece-image { border: 1px solid var(--course-border); }
+.path-branch.is-open { border-style: solid; border-color: var(--course-color); background: var(--course-soft); }
+.path-branch.is-open .path-branch-line, .path-branch.is-repaired .path-branch-line { background: var(--course-color); }
+.path-branch.is-repaired { border-style: solid; border-color: var(--puzzle-ok); }
+.path-branch.is-chosen { box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 35%, transparent); }
+.path-branch.is-crossed { opacity: .6; }
+.path-branch-outcome { margin: 0; padding: .4rem .55rem; border-left: 3px solid var(--course-highlight); border-radius: 6px; background: var(--color-surface-subtle); color: var(--color-text-muted); font-size: var(--course-type-body); line-height: 1.4; animation: swipe-in .3s ease both; }
+.path-branch-exit { display: flex; gap: .35rem; align-items: start; margin: 0; padding: .4rem .55rem; border-radius: 8px; background: var(--puzzle-ok-soft); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.4; }
+.path-branch-exit svg { flex: none; margin-top: .15rem; color: var(--puzzle-ok); }
+.path-branch-button { justify-self: start; }
+.path-fork { display: grid; gap: .55rem; width: 100%; padding: .7rem; border: 2px solid var(--course-color); border-radius: 14px; background: var(--course-soft); animation: swipe-in .3s ease both; }
+.path-fork > strong { display: flex; align-items: center; gap: .4rem; color: var(--color-text-main); font-size: var(--course-type-body); }
+.path-fork > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5rem; }
+.path-exit { padding: .55rem .7rem; border: 2px solid var(--course-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.4; text-align: left; }
+.path-exit:not(:disabled):hover { border-color: var(--course-color); transform: translateY(-1px); }
+.path-exit:disabled.is-rejected { border-color: var(--color-panic); color: var(--color-text-muted); text-decoration: line-through; opacity: 1; }
+
+/* 3 · Memorama */
+.memory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; perspective: 900px; }
+.memory-card { min-height: 118px; padding: 0; border: 0; background: transparent; color: inherit; text-align: center; }
+.memory-card-inner { position: relative; display: grid; height: 100%; min-height: 118px; transform-style: preserve-3d; transition: transform .45s ease; }
+.memory-card.is-up .memory-card-inner { transform: rotateY(180deg); }
+.memory-card-back, .memory-card-face { grid-area: 1 / 1; display: grid; place-items: center; align-content: center; gap: .3rem; padding: .5rem; border-radius: 12px; backface-visibility: hidden; }
+.memory-card-back { border: 2px solid var(--course-highlight); background: linear-gradient(135deg, var(--course-color), var(--course-highlight)); color: var(--course-on-color); }
+.memory-card-face { transform: rotateY(180deg); border: 2px solid var(--course-color); background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); font-weight: 600; line-height: 1.35; }
+.memory-card-face small { color: var(--course-accent-text); font-size: var(--course-type-label); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.memory-card-face .puzzle-piece-image { width: 70%; border: 1px solid var(--course-border); }
+.memory-card.is-significado .memory-card-face { background: var(--course-soft); }
+.memory-card.is-matched .memory-card-face { border-color: var(--puzzle-ok); background: var(--puzzle-ok-soft); }
+.memory-card.is-matched .memory-card-face > svg { color: var(--puzzle-ok); }
+.memory-card:not(:disabled):hover .memory-card-back { transform: translateY(-3px); box-shadow: 0 6px 14px color-mix(in srgb, var(--course-color) 30%, transparent); }
+.memory-card:disabled { opacity: 1; cursor: default; }
+.memory-card:focus-visible { outline: 3px solid var(--course-color); outline-offset: 3px; border-radius: 12px; }
+
+/* 4 · Chat en vivo */
+.chat-phone { display: grid; gap: .5rem; width: min(100%, 460px); margin: 0 auto; padding: .7rem; border: 3px solid var(--color-text-main); border-radius: 26px; background: var(--color-surface); }
+.chat-phone-header { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: .55rem; padding-bottom: .5rem; border-bottom: 1px solid var(--color-border); }
+.chat-phone-header .puzzle-piece-image { aspect-ratio: 1; border-radius: 50%; }
+.chat-phone-header span { display: grid; line-height: 1.2; }
+.chat-phone-header strong { color: var(--color-text-main); font-size: var(--course-type-body); }
+.chat-phone-header small { color: var(--color-text-muted); }
+.chat-phone-log { display: grid; align-content: start; gap: .45rem; max-height: 340px; min-height: 160px; margin: 0; padding: .2rem; overflow-y: auto; list-style: none; }
+.chat-line { display: flex; gap: .35rem; align-items: start; max-width: 85%; padding: .5rem .7rem; border-radius: 16px; font-size: var(--course-type-body); line-height: 1.4; animation: swipe-in .3s ease both; }
+.chat-line.is-situacion { max-width: 100%; justify-self: center; border-radius: 10px; background: var(--color-surface-subtle); color: var(--color-text-muted); text-align: center; }
+.chat-line.is-yo { justify-self: end; border-bottom-right-radius: 4px; background: var(--course-color); color: var(--course-on-color); }
+.chat-line.is-yo.is-bad { background: var(--color-panic-soft); color: var(--color-text-main); border: 1px dashed var(--color-panic); }
+.chat-line.is-reaccion { justify-self: start; border-bottom-left-radius: 4px; background: var(--color-surface-subtle); color: var(--color-text-main); }
+.chat-line.is-reaccion.is-bad svg { flex: none; margin-top: .2rem; color: var(--color-panic-label); }
+.chat-line.is-reaccion.is-ok { background: var(--puzzle-ok-soft); }
+.chat-line.is-reaccion.is-ok svg { flex: none; margin-top: .2rem; color: var(--puzzle-ok); }
+.chat-typing { display: inline-flex; gap: .25rem; justify-self: start; padding: .55rem .75rem; border-radius: 16px; background: var(--color-surface-subtle); }
+.chat-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--color-text-muted); animation: chat-dot 1s ease-in-out infinite; }
+.chat-typing span:nth-child(2) { animation-delay: .15s; }
+.chat-typing span:nth-child(3) { animation-delay: .3s; }
+.chat-phone-replies { display: grid; gap: .4rem; padding-top: .5rem; border-top: 1px solid var(--color-border); }
+.chat-reply { display: flex; align-items: start; gap: .45rem; padding: .5rem .65rem; border: 2px solid var(--course-border); border-radius: 14px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.4; text-align: left; }
+.chat-reply svg { flex: none; margin-top: .15rem; color: var(--course-accent-text); }
+.chat-reply:not(:disabled):hover { border-color: var(--course-color); background: var(--course-soft); }
+@keyframes chat-dot { 50% { transform: translateY(-3px); opacity: .4; } }
+
+/* 5 · Cinta clasificadora */
+.conveyor { display: grid; gap: .75rem; padding: .9rem; border-radius: 14px; background: var(--course-soft); }
+.conveyor-lane { display: grid; justify-items: center; gap: .3rem; }
+.conveyor-card { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: .6rem; width: min(100%, 380px); padding: .55rem; border: 2px solid var(--course-color); border-radius: 12px; background: var(--color-surface); box-shadow: 0 6px 16px color-mix(in srgb, var(--color-dark-panel) 14%, transparent); animation: conveyor-in .45s ease both; }
+.conveyor-card strong { color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; }
+.conveyor-card .puzzle-piece-image { border: 1px solid var(--course-border); }
+.conveyor-card.is-dropping { transition: transform .4s ease, opacity .4s ease; opacity: 0; }
+.conveyor-card.is-dropping.is-to-0 { transform: translate(-45%, 90px) scale(.5); }
+.conveyor-card.is-dropping.is-to-1 { transform: translate(45%, 90px) scale(.5); }
+.conveyor-card.is-dropping.is-to-2 { transform: translate(0, 90px) scale(.5); }
+.conveyor-belt { width: min(100%, 420px); height: 14px; border-radius: 6px; background: repeating-linear-gradient(90deg, var(--course-border) 0 14px, transparent 14px 28px); background-size: 28px 100%; animation: conveyor-belt 1s linear infinite; }
+.conveyor-queue { color: var(--color-text-muted); font-size: var(--course-type-label); font-weight: 700; }
+.conveyor-bins { display: grid; gap: .6rem; }
+.conveyor-bin { display: grid; align-content: start; gap: .3rem; min-height: 120px; padding: .6rem; border: 2px solid var(--course-color); border-top-width: 8px; border-radius: 6px 6px 16px 16px; background: var(--color-surface); color: var(--color-text-main); text-align: center; transition: transform .15s ease, background-color .15s ease; }
+.conveyor-bin-title { display: inline-flex; justify-content: center; align-items: center; gap: .3rem; font-size: var(--course-type-body); font-weight: 800; }
+.conveyor-bin small { color: var(--color-text-muted); font-size: var(--course-type-label); }
+.conveyor-bin-items { display: grid; gap: .2rem; }
+.conveyor-bin-items > span { display: inline-flex; justify-content: center; align-items: center; gap: .25rem; padding: .15rem .4rem; border-radius: 6px; background: var(--puzzle-ok-soft); color: var(--color-text-main); font-size: var(--course-type-label); animation: swipe-in .3s ease both; }
+.conveyor-bin-items svg { color: var(--puzzle-ok); }
+.conveyor-bin:not(:disabled):hover, .conveyor-bin.is-receiving { background: var(--course-soft-strong); transform: translateY(-2px); }
+.conveyor-bin:disabled { opacity: 1; }
+.conveyor-bin.is-crossed { border-color: var(--course-border); color: var(--color-text-muted); text-decoration: line-through; }
+.conveyor-streak { color: var(--puzzle-warn); }
+@keyframes conveyor-in { from { transform: translateX(-60px); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes conveyor-belt { to { background-position: 28px 0; } }
+
+/* 6 · Estante y mochila */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .55rem; padding: .7rem; border-bottom: 6px solid var(--course-border); border-radius: 12px 12px 4px 4px; background: var(--color-surface-subtle); }
+.shelf-tool { position: relative; display: grid; align-content: start; gap: .35rem; padding: .45rem; border: 2px solid var(--course-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); font-weight: 600; line-height: 1.3; text-align: center; transition: transform .2s ease, border-color .15s ease; }
+.shelf-tool .puzzle-piece-image { border: 1px solid var(--course-border); }
+.shelf-tool:not(:disabled):hover { transform: translateY(-3px); border-color: var(--course-color); }
+.shelf-tool.is-packed { border-color: var(--course-color); background: var(--course-soft); transform: translateY(-4px); box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 25%, transparent); }
+.shelf-tool.is-kept { border-color: var(--puzzle-ok); background: var(--puzzle-ok-soft); box-shadow: none; transform: none; opacity: 1; }
+.shelf-tool.is-rejected { border-color: var(--color-panic); }
+.shelf-tool-badge { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--course-color); color: var(--course-on-color); }
+.shelf-tool.is-kept .shelf-tool-badge { background: var(--puzzle-ok); color: var(--color-surface); }
+.backpack { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .55rem .75rem; border: 2px solid var(--course-color); border-radius: 18px; background: var(--color-surface); }
+.backpack-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--course-soft-strong); color: var(--course-accent-text); }
+.backpack-slots { display: inline-flex; gap: .3rem; }
+.backpack-slots i { width: 24px; height: 24px; border: 2px dashed var(--course-border); border-radius: 7px; transition: background-color .2s ease; }
+.backpack-slots i.is-filled { border-style: solid; border-color: var(--course-color); background: var(--course-color); animation: backpack-pop .3s ease; }
+.backpack-slots i.is-kept { border-style: solid; border-color: var(--puzzle-ok); background: var(--puzzle-ok); }
+.backpack strong { color: var(--color-text-main); font-size: var(--course-type-body); }
+.backpack .puzzle-check-button { margin-left: auto; }
+@keyframes backpack-pop { 50% { transform: scale(1.25); } }
+
+/* 7 · Completa la frase */
+.cloze-letter { display: grid; grid-template-columns: minmax(110px, 180px) 1fr; align-items: start; gap: .8rem; padding: .8rem; border: 1px solid var(--course-border); border-radius: 14px; background: var(--color-surface); }
+.cloze-letter .puzzle-piece-image { border: 1px solid var(--course-border); }
+.cloze-letter ol { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.cloze-letter li { display: grid; gap: .2rem; }
+.cloze-letter li > small { color: var(--course-accent-text); font-size: var(--course-type-label); font-weight: 800; }
+.cloze-blank { display: inline-flex; align-items: center; gap: .3rem; width: fit-content; max-width: 100%; min-height: 38px; padding: .35rem .6rem; border: 0; border-bottom: 3px solid var(--course-color); border-radius: 8px 8px 2px 2px; background: var(--course-soft); color: var(--color-text-muted); font-size: var(--course-type-body); line-height: 1.4; text-align: left; }
+.cloze-blank.is-filled { color: var(--color-text-main); font-weight: 700; }
+.cloze-blank.is-active { background: var(--course-soft-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 30%, transparent); }
+.cloze-blank.is-locked { border-bottom-color: var(--puzzle-ok); background: var(--puzzle-ok-soft); color: var(--color-text-main); font-weight: 700; }
+.cloze-blank.is-locked svg { color: var(--puzzle-ok); }
+.cloze-blank.is-rejected { border-bottom-color: var(--color-panic); }
+.cloze-bank { display: grid; gap: .45rem; padding: .65rem; border: 2px dashed var(--course-border); border-radius: 12px; background: var(--course-soft); }
+.cloze-bank > strong { color: var(--color-text-main); font-size: var(--course-type-body); }
+.cloze-bank > div { display: flex; flex-wrap: wrap; gap: .45rem; }
+.cloze-chip { padding: .4rem .7rem; border: 2px solid var(--course-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; text-align: left; animation: swipe-in .3s ease both; }
+.cloze-chip:not(:disabled):hover { border-color: var(--course-color); transform: translateY(-1px); }
+.cloze-chip:disabled { opacity: .75; }
+
+/* 8 · Descifra el orden */
+.code-list { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.code-row { display: grid; grid-template-columns: 28px 84px 1fr auto; align-items: center; gap: .6rem; padding: .45rem .6rem; border: 2px solid var(--course-border); border-radius: 12px; background: var(--color-surface); transition: border-color .2s ease, background-color .2s ease; }
+.code-row .puzzle-piece-image { border: 1px solid var(--course-border); }
+.code-row-number { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--course-soft-strong); color: var(--color-text-main); font-size: var(--course-type-label); font-weight: 800; }
+.code-row-label { display: grid; gap: .1rem; }
+.code-row-label strong { color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; }
+.code-row-label small { color: var(--puzzle-warn); font-size: var(--course-type-label); font-weight: 800; }
+.code-row.is-ok { border-color: var(--puzzle-ok); background: var(--puzzle-ok-soft); }
+.code-row.is-ok .code-row-number { background: var(--puzzle-ok); color: var(--color-surface); }
+.code-row.is-off { border-color: var(--puzzle-warn); background: var(--puzzle-warn-soft); }
+.code-row.is-off .code-row-number { background: var(--puzzle-warn); color: var(--color-surface); }
+.code-row.is-moved { animation: swipe-in .25s ease; }
+.code-row-moves { display: inline-flex; gap: .25rem; }
+.code-move { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--course-border); border-radius: 9px; background: var(--color-surface); color: var(--course-accent-text); font-size: .7rem; }
+.code-move:not(:disabled):hover { border-color: var(--course-color); background: var(--course-soft); }
+.code-move:disabled { opacity: .35; }
+
+@container course-activity (max-width: 700px) {
+  .swipe-table { grid-template-columns: 1fr 1fr; }
+  .swipe-deck { grid-column: 1 / -1; grid-row: 1; min-height: 0; }
+  .memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cloze-letter { grid-template-columns: 1fr; }
+  .code-row { grid-template-columns: 28px 1fr auto; }
+  .code-row .puzzle-piece-image { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-game *, .puzzle-game *::before, .puzzle-game *::after { animation: none !important; transition: none !important; }
+}
+.puzzle-game .puzzle-hint-button { justify-self: start; }
