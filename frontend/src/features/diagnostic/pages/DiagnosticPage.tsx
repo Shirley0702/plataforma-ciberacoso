@@ -33,13 +33,6 @@ export function DiagnosticPage() {
     diagnosticDraftStorage.save({ answers, currentIndex })
   }, [answers, currentIndex])
 
-  useEffect(() => {
-    const handleQuickExit = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') quickExit()
-    }
-    window.addEventListener('keydown', handleQuickExit)
-    return () => window.removeEventListener('keydown', handleQuickExit)
-  }, [])
 
   const question = questions[currentIndex]
   const answered = questions.filter((item) => Boolean(answers[item.id])).length

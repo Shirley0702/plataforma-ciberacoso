@@ -3,14 +3,13 @@ type QuickExitButtonProps = {
   className?: string
 }
 
-/** Salida rápida: mismo aspecto, texto y atajo (Esc) en todas las vistas. */
+/** Salida rápida: mismo aspecto y texto en todas las vistas. */
 export function QuickExitButton({ onExit, className }: QuickExitButtonProps) {
   return (
     <button
       className={className ? `quick-exit-button ${className}` : 'quick-exit-button'}
       type="button"
-      aria-keyshortcuts="Escape"
-      title="Sale al instante y borra tu sesión (Esc)"
+      title="Sale al instante y borra tu sesión"
       onClick={onExit}
     >
       <span className="quick-exit-icon" aria-hidden="true">
@@ -19,7 +18,6 @@ export function QuickExitButton({ onExit, className }: QuickExitButtonProps) {
         </svg>
       </span>
       Salir rápido
-      <kbd aria-hidden="true">Esc</kbd>
     </button>
   )
 }

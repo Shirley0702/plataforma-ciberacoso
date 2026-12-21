@@ -52,13 +52,6 @@ export function TextReviewPage() {
       .finally(() => setLoadingLatest(false))
   }, [])
 
-  useEffect(() => {
-    const handleQuickExit = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') quickExit()
-    }
-    window.addEventListener('keydown', handleQuickExit)
-    return () => window.removeEventListener('keydown', handleQuickExit)
-  }, [])
 
   const quickExit = () => {
     setText('')
