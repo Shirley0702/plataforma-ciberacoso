@@ -1413,7 +1413,7 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 .btn-primary:hover, .btn-primary:focus-visible { border-color: color-mix(in srgb, var(--color-primary-solid) 82%, black); background: color-mix(in srgb, var(--color-primary-solid) 82%, black); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary-solid) 32%, transparent); }
 .btn-primary:active { background: color-mix(in srgb, var(--color-primary-solid) 70%, black); }
 .btn-primary:disabled { border-color: var(--color-primary-solid); background: var(--color-primary-solid); color: #fff; }
-.btn-outline-primary, .btn-outline-secondary, .feedback-edit { --bs-btn-color: var(--color-link); --bs-btn-hover-color: var(--color-link); --bs-btn-active-color: var(--color-link); border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); background: var(--color-surface); color: var(--color-link); box-shadow: 0 1px 2px rgba(45,35,66,.06); }
+.btn-outline-primary, .btn-outline-secondary, .feedback-edit { --bs-btn-color: var(--color-link); --bs-btn-hover-color: var(--color-link); --bs-btn-active-color: var(--color-link); --bs-btn-disabled-color: var(--color-link); --bs-btn-disabled-bg: var(--color-surface); --bs-btn-disabled-border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); background: var(--color-surface); color: var(--color-link); box-shadow: 0 1px 2px rgba(45,35,66,.06); }
 .btn-outline-primary:hover, .btn-outline-primary:focus-visible, .btn-outline-secondary:hover, .btn-outline-secondary:focus-visible, .feedback-edit:hover, .feedback-edit:focus-visible { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-link); box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 16%, transparent); }
 .btn-outline-light { --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --btn-ring: #fff; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.06); color: #fff; }
 .btn-outline-light:hover, .btn-outline-light:focus-visible { border-color: #fff; background: rgba(255,255,255,.16); color: #fff; }
@@ -1466,8 +1466,9 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
   .course-page .btn-primary:hover, .course-page .btn-primary:focus-visible { border-color: color-mix(in srgb, var(--course-color) 55%, white); background: var(--course-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 38%, transparent); }
   .btn-outline-primary, .btn-outline-secondary, .feedback-edit, .course-page .btn-outline-primary, .course-page .btn-outline-secondary { box-shadow: none; }
   /* Deshabilitado: gris legible en lugar de morado/verde apagado con opacidad. */
-  .btn:disabled, .btn.disabled, .btn-primary:disabled, .course-page .btn-primary:disabled, .scenario-next:disabled { border-color: var(--color-border); background: var(--color-surface-subtle); color: var(--color-text-muted); opacity: 1; box-shadow: none; }
-  .btn-outline-primary:disabled, .btn-outline-secondary:disabled, .course-page .btn-outline-primary:disabled { background: transparent; }
+  .btn:disabled, .btn.disabled, .btn-primary:disabled, .course-page .btn-primary:disabled, .scenario-next:disabled { border-color: var(--color-border); background: var(--color-surface-subtle); color: color-mix(in srgb, var(--color-text-muted) 62%, var(--color-surface)); opacity: 1; box-shadow: none; }
+  .btn-outline-primary:disabled, .btn-outline-secondary:disabled, .course-page .btn-outline-primary:disabled, .course-page .btn-outline-secondary:disabled { background: transparent; }
+  .home-hero .btn-primary:disabled, .panel-hero .btn-primary:disabled { border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .55); }
   /* Emergencia: anillo de foco visible sobre fondo oscuro (3:1). */
   .panel-call:focus-visible, .home-strip-emergency > a:focus-visible { outline-color: var(--color-panic-label); }
   .home-hero .btn-primary, .panel-hero .btn-primary { box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
