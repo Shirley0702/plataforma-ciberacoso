@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
+import { QuickExitButton } from '../../../shared/components/QuickExitButton'
 import type { TextReviewResult } from '../types'
 import { findPersonalData } from '../utils/privacyCheck'
 
@@ -103,7 +104,7 @@ export function TextReviewPage() {
       <header className="review-header">
         <h1>Orientación privada</h1>
         <span className="review-chip"><LockIcon size={14} />El texto no se guarda</span>
-        <button className="quick-exit-button review-exit" type="button" onClick={quickExit}>× Salir (Esc)</button>
+        <QuickExitButton className="review-exit" onExit={quickExit} />
       </header>
 
       <ol className="review-steps" aria-label="Pasos">

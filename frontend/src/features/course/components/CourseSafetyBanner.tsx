@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { tokenStorage } from '../../../shared/api/httpClient'
+import { QuickExitButton } from '../../../shared/components/QuickExitButton'
 
 function quickExit() {
   tokenStorage.clear()
@@ -17,8 +18,6 @@ export function CourseSafetyBanner() {
   }, [])
 
   return (
-    <button className="quick-exit-button course-quick-exit" type="button" onClick={quickExit}>
-      × Salir (Esc)
-    </button>
+    <QuickExitButton className="course-quick-exit" onExit={quickExit} />
   )
 }

@@ -20,6 +20,7 @@
   --color-panic-strong: #9f1239;
   --color-panic-label: #9f1239;
   --color-panic-soft: #ffe4e6;
+  --color-panic-border: #fecdd3;
   --color-dark-panel: #2d2342;
   --color-dark-panel-raised: #45345f;
   --color-on-dark: #f3e8ff;
@@ -59,6 +60,7 @@
     --color-panic-strong: #9f1239;
     --color-panic-label: #fb7185;
     --color-panic-soft: #4c0519;
+    --color-panic-border: #881337;
     --color-dark-panel: #0e0a16;
     --color-dark-panel-raised: #191224;
     --color-on-dark: #f3e8ff;

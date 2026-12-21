@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
+import { QuickExitButton } from '../../../shared/components/QuickExitButton'
 import type { DiagnosticQuestion } from '../types'
 import { diagnosticDraftStorage } from '../diagnosticDraftStorage'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
@@ -107,7 +108,7 @@ export function DiagnosticPage() {
           <PuzzleIcon name="lock" size={14} />
           Privada · orientativa · sin respuestas correctas
         </span>
-        <button className="quick-exit-button scenario-exit" type="button" onClick={quickExit}>× Salir rápido (Esc)</button>
+        <QuickExitButton className="scenario-exit" onExit={quickExit} />
       </header>
 
       {!loading && questions.length > 0 && (
