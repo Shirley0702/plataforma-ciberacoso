@@ -107,15 +107,12 @@ export function CoursePage() {
         ? 'Video'
         : `Actividad ${activePosition.activityNumber} de ${activitiesInModule}`
 
-  const nextHint = nextLesson
-    ? crossesModuleBoundary
-      ? `Siguiente · Módulo ${nextModule?.number}`
-      : `Siguiente actividad · ${nextPosition?.activityNumber ?? ''} de ${activitiesInModule}`
-    : 'Siguiente actividad'
+  const nextHint = nextLesson && !crossesModuleBoundary
+    ? `Siguiente · ${nextPosition?.activityNumber ?? ''} de ${activitiesInModule}`
+    : 'Siguiente'
   const nextTitle = nextLesson
-    ? crossesModuleBoundary ? `Continuar al módulo ${nextModule?.number}` : nextLesson.title
+    ? crossesModuleBoundary ? `Módulo ${nextModule?.number}` : nextLesson.title
     : 'Evaluación final'
-  const lockedTitle = crossesModuleBoundary ? `Siguiente: Módulo ${nextModule?.number}` : `Siguiente: ${nextTitle}`
   const lockedReason = activeLesson?.interaction_type === 'video'
     ? 'Mira el video hasta el final para seguir'
     : 'Completa el puzzle para seguir'
@@ -219,8 +216,11 @@ export function CoursePage() {
                     type="button"
                     onClick={() => selectUnit(activeUnitIndex + 1)}
                   >
-                    <small>Siguiente curso</small>
-                    <span>Continuar al curso {activeUnitIndex + 2} ›</span>
+                    <span className="course-next-copy">
+                      <small>Siguiente</small>
+                      <strong>Curso {activeUnitIndex + 2}</strong>
+                    </span>
+                    <span className="course-next-icon"><NextArrowIcon /></span>
                   </button>
                 ) : activeStep < lessons.length && (
                   <button
@@ -230,8 +230,20 @@ export function CoursePage() {
                     disabled={!canMoveForward}
                     onClick={() => goToStep(Math.min(lessons.length, activeStep + 1))}
                   >
-                    <small>{canMoveForward ? nextHint : lockedReason}</small>
-                    <span>{canMoveForward ? nextTitle : lockedTitle} ›</span>
+                    {canMoveForward ? (
+                      <>
+                        <span className="course-next-copy">
+                          <small>{nextHint}</small>
+                          <strong>{nextTitle}</strong>
+                        </span>
+                        <span className="course-next-icon"><NextArrowIcon /></span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="course-next-copy"><strong>{lockedReason}</strong></span>
+                        <span className="course-next-icon"><LockIcon /></span>
+                      </>
+                    )}
                   </button>
                 )}
               </footer>}
@@ -250,5 +262,22 @@ export function CoursePage() {
         </div>
       )}
     </div>
+  )
+}
+
+function NextArrowIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
   )
 }
