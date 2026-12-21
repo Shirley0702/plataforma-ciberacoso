@@ -1541,3 +1541,8 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 .puzzle-hint-button:disabled { opacity: 1; border-color: var(--course-border); color: var(--color-text-muted); }
 @keyframes puzzle-stage-in { from { transform: translateY(4px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .puzzle-stages li.is-current { animation: none; } }
+/* CS-68: la bandeja es un montón mezclado, no columnas alineadas con las tarjetas de arriba */
+.socket-tray { margin-top: .35rem; border: 2px dashed var(--course-border); background: var(--course-soft); }
+.socket-tray > div { display: flex; flex-wrap: wrap; align-items: stretch; gap: .55rem; }
+.socket-tray .socket-piece { flex: 0 1 auto; max-width: min(100%, 330px); min-height: 48px; }
+.socket-tray .socket-piece:nth-child(3n + 2) { max-width: min(100%, 270px); }

@@ -362,7 +362,7 @@ export function SocketPuzzle({
 
       {!completed && !solved && (
         <section className="jigsaw-tray socket-tray" aria-label={trayTitle} {...dropArea(TRAY_ZONE)}>
-          <h4><PuzzleIcon name="mosaic" size={18} /> {trayTitle} <small>Arrastra cada pieza a su hueco y pulsa «Comprobar»</small></h4>
+          <h4><PuzzleIcon name="mosaic" size={18} /> {trayTitle} <small>Mezcladas: no siguen el orden de arriba</small></h4>
           <div>
             {loosePieces.map((piece) => renderPiece(piece, false))}
             {heldIsPlaced && (
