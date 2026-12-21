@@ -1445,3 +1445,36 @@ button.socket-hole:not(:disabled) { cursor: pointer; border-color: var(--course-
 .scenario-back:not(:disabled):hover { border-color: var(--color-primary); background: var(--color-primary-soft); }
 .scenario-next:disabled { filter: none; opacity: .5; }
 @media (prefers-reduced-motion: reduce) { .btn svg { transition: none; } }
+/* CS-66 Modo oscuro: las vistas y botones rediseñados se adaptan al tema oscuro del sistema. */
+@media (prefers-color-scheme: dark) {
+  /* Menú lateral separado del fondo. */
+  .sidebar { border-right: 1px solid var(--color-border); }
+  /* Avisos de Bootstrap con colores del tema en lugar de su rosa/celeste claro. */
+  .alert-danger { border: 1px solid var(--color-panic-border); background: var(--color-panic-soft); color: #fecdd3; }
+  .alert-danger a { color: #fecdd3; }
+  .alert-success { border: 1px solid color-mix(in srgb, #10b981 45%, var(--color-border)); background: color-mix(in srgb, #10b981 14%, var(--color-surface)); color: #a7f3d0; }
+  .alert-warning { border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--color-border)); background: color-mix(in srgb, #f59e0b 12%, var(--color-surface)); color: #fde68a; }
+  .alert-info { border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); background: var(--color-accent-soft); color: #a5f3fc; }
+  .form-check-input { border-color: var(--color-text-muted); background-color: var(--color-surface-subtle); }
+  ::placeholder { color: var(--color-text-muted); opacity: .85; }
+
+  /* Botones: en oscuro el hover aclara (oscurecer hacia negro lo hacía desaparecer en el fondo). */
+  .btn-primary { border-color: color-mix(in srgb, var(--color-primary-solid) 72%, white); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+  .btn-primary:hover, .btn-primary:focus-visible { border-color: color-mix(in srgb, var(--color-primary-solid) 60%, white); background: color-mix(in srgb, var(--color-primary-solid) 88%, white); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 28%, transparent); }
+  .btn-primary:active { background: color-mix(in srgb, var(--color-primary-solid) 94%, white); }
+  .course-page .btn-primary { border-color: color-mix(in srgb, var(--course-color) 72%, white); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+  .course-page .btn-primary:hover, .course-page .btn-primary:focus-visible { border-color: color-mix(in srgb, var(--course-color) 55%, white); background: var(--course-color); box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 38%, transparent); }
+  .btn-outline-primary, .btn-outline-secondary, .feedback-edit, .course-page .btn-outline-primary, .course-page .btn-outline-secondary { box-shadow: none; }
+  /* Deshabilitado: gris legible en lugar de morado/verde apagado con opacidad. */
+  .btn:disabled, .btn.disabled, .btn-primary:disabled, .course-page .btn-primary:disabled, .scenario-next:disabled { border-color: var(--color-border); background: var(--color-surface-subtle); color: var(--color-text-muted); opacity: 1; box-shadow: none; }
+  .btn-outline-primary:disabled, .btn-outline-secondary:disabled, .course-page .btn-outline-primary:disabled { background: transparent; }
+  /* Emergencia: anillo de foco visible sobre fondo oscuro (3:1). */
+  .panel-call:focus-visible, .home-strip-emergency > a:focus-visible { outline-color: var(--color-panic-label); }
+  .home-hero .btn-primary, .panel-hero .btn-primary { box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+  .home-hero .btn-primary:hover, .home-hero .btn-primary:focus-visible, .panel-hero .btn-primary:hover, .panel-hero .btn-primary:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
+  .quick-exit-button { box-shadow: none; }
+  .quick-exit-button:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-panic-label) 22%, transparent); }
+
+  /* Piezas de puzzle: sombra que se ve sobre fondo oscuro. */
+  .socket-piece[data-dragging="true"] { box-shadow: 0 14px 28px rgba(0, 0, 0, .55); }
+}

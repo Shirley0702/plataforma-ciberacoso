@@ -48,7 +48,7 @@
     --color-surface-overlay: rgba(25, 18, 36, .96);
     --color-surface-translucent: rgba(25, 18, 36, .82);
     --color-text-main: #f3e8ff;
-    --color-text-muted: #a78bfa;
+    --color-text-muted: #b4a7c9;
     --color-primary: #c084fc;
     --color-primary-solid: #7e22ce;
     --color-primary-soft: #30203f;
@@ -61,7 +61,7 @@
     --color-panic-label: #fb7185;
     --color-panic-soft: #4c0519;
     --color-panic-border: #881337;
-    --color-dark-panel: #0e0a16;
+    --color-dark-panel: #140e1f;
     --color-dark-panel-raised: #191224;
     --color-on-dark: #f3e8ff;
     --color-on-dark-muted: #d8b4fe;
