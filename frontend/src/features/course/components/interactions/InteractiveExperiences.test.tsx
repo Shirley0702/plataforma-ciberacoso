@@ -20,27 +20,15 @@ const visual: CoursePuzzleVisual = {
   videoCue: 'Usa la idea central del video como pista.',
 }
 
-type User = ReturnType<typeof userEvent.setup>
-
-async function place(user: User, piece: string, zone: string) {
-  await user.click(screen.getByRole('button', { name: `Pieza: ${piece}` }))
-  await user.click(screen.getByRole('button', { name: `Pulsa para colocar aquí «${piece}» en «${zone}»` }))
-}
-
-const check = (user: User) => user.click(screen.getByRole('button', { name: 'Comprobar' }))
-
-const expectPuzzleImages = (count: number) => {
-  expect(screen.getAllByRole('img')).toHaveLength(count)
-}
 
 describe('actividades interactivas del curso', () => {
-  it('solo revela qué piezas son correctas al comprobar y devuelve las demás con su motivo', async () => {
+  it('desliza cada carta hacia la mejor respuesta; un error cuesta una vida', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
     const { container } = render(
       <VisualCaseLab
         cards={[
-          { id: 'a', title: 'Situación A', prompt: 'Caso A', body: '', options: [
+          { id: 'a', title: 'Situación A', prompt: 'Caso A', body: 'Busca la que conserva opciones.', options: [
             { id: 'a-ok', label: 'Proteger A', feedback: 'Bien', recommended: true },
             { id: 'a-no', label: 'Exponer A', feedback: 'Aumenta la exposición.' },
           ] },
@@ -58,32 +46,31 @@ describe('actividades interactivas del curso', () => {
         onCompletion={onCompletion}
       />,
     )
-    expectPuzzleImages(2)
-    expect(screen.getByRole('button', { name: 'Comprobar' })).toBeDisabled()
-    await place(user, 'Exponer A', 'Situación A')
-    expect(screen.queryByText('Aumenta la exposición.')).not.toBeInTheDocument()
-    await place(user, 'Proteger B', 'Situación B')
-    await check(user)
+    expect(screen.getByRole('group', { name: /Situación 1 de 2: Situación A/ })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Pista tras un error' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Exponer A' }))
     expect(screen.getByText('Aumenta la exposición.')).toBeVisible()
-    expect(screen.getByText('1 pieza no encajaba y volvió a la bandeja.')).toBeVisible()
     expect(screen.getByText('2 de 3')).toBeInTheDocument()
-    expect(screen.getByText('1 de 2 piezas correctas')).toBeVisible()
-    expect(onCompletion).not.toHaveBeenCalled()
-
-    await place(user, 'Proteger A', 'Situación A')
-    await check(user)
-    expect(onCompletion).toHaveBeenCalledWith(true, { classifications: { a: 'a-ok', b: 'b-ok' } })
-    expect(screen.getByRole('img', { name: '2 de 3 estrellas' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Exponer A' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Pedir una pista' }))
+    expect(screen.getByText('Pista: Busca la que conserva opciones.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Proteger A' }))
+    expect(await screen.findByRole('group', { name: /Situación 2 de 2/ })).toBeVisible()
+    screen.getByRole('group', { name: /Situación 2 de 2/ }).focus()
+    const right = screen.getAllByRole('button').find((button) => button.classList.contains('is-right'))
+    await user.keyboard(right?.textContent === 'Proteger B' ? '{ArrowRight}' : '{ArrowLeft}')
+    await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, { classifications: { a: 'a-ok', b: 'b-ok' } }))
+    expect(screen.getByRole('img', { name: '1 de 3 estrellas' })).toBeVisible()
     expect((await axe(container)).violations).toEqual([])
   })
 
-  it('repara cada camino en el paso 1 y elige por dónde empezar en el paso 2', async () => {
+  it('recorre cada camino, repara su salida y luego marca el mejor inicio', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
-    render(
+    const { container } = render(
       <DecisionMapPuzzle
         options={[
-          { id: 'ceder', label: 'Ceder', feedback: 'La presión sigue.', follow_up_options: [
+          { id: 'ceder', label: 'Ceder', feedback: 'La presión sigue.', follow_up_prompt: '¿Cómo sales?', follow_up_options: [
             { id: 'pedir-apoyo', label: 'Pedir apoyo', feedback: 'Bien', recommended: true },
             { id: 'aguantar', label: 'Aguantar', feedback: 'El impacto crece.' },
           ] },
@@ -103,72 +90,78 @@ describe('actividades interactivas del curso', () => {
       />,
     )
     expect(screen.queryByText('La presión sigue.')).not.toBeInTheDocument()
-    // Paso 1: solo se ven las salidas; el hueco del primer paso aún no aparece.
-    expect(screen.queryByText('Primer paso más seguro')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Pieza: Camino 1' })).not.toBeInTheDocument()
-    expect(screen.getByText('Faltan 2 piezas')).toBeVisible()
-    await place(user, 'Pedir apoyo', 'Camino 1: Ceder')
-    await place(user, 'Definir un plan', 'Camino 2: Planear con apoyo')
-    await check(user)
-    expect(onCompletion).not.toHaveBeenCalled()
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Elige el camino para empezar')
-    await place(user, 'Camino 1', 'Primer paso más seguro')
-    await check(user)
+    expect(screen.queryByRole('button', { name: /Empezar por aquí/ })).not.toBeInTheDocument()
+    const [firstPath] = screen.getAllByRole('button', { name: /Recorrer/ })
+    await user.click(firstPath)
     expect(screen.getByText('La presión sigue.')).toBeVisible()
-    await place(user, 'Camino 2', 'Primer paso más seguro')
-    await check(user)
+    await user.click(screen.getByRole('button', { name: 'Aguantar' }))
+    expect(screen.getByText('El impacto crece.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pedir apoyo' }))
+    await user.click(screen.getByRole('button', { name: /Recorrer/ }))
+    await user.click(screen.getByRole('button', { name: 'Definir un plan' }))
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Marca el mejor inicio')
+    const [startCeder, startPlan] = screen.getAllByRole('button', { name: /Empezar por aquí/ })
+    await user.click(startCeder)
+    expect(screen.getByText('1 de 3')).toBeInTheDocument()
+    await user.click(startPlan)
     expect(onCompletion).toHaveBeenCalledWith(true, {
       selected_items: ['ceder', 'planear'],
       chosen_option: 'planear',
       classifications: { ceder: 'pedir-apoyo', planear: 'plan' },
     })
+    expect((await axe(container)).violations).toEqual([])
   })
 
-  it('pide empezar de nuevo cuando se agotan las 3 comprobaciones', async () => {
+  it('en el chat, una respuesta que no protege complica la conversación y se agotan las vidas', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
-    render(
+    const { container } = render(
       <DialogueBuilderPuzzle
         options={[
           { id: 'ataque', label: 'Amenazar al grupo', feedback: 'El ataque aumenta la exposición.' },
-          { id: 'limite', label: 'No autorizo que lo compartan', feedback: 'Bien', recommended: true },
+          { id: 'ceder', label: 'Callarme', feedback: 'La presión sigue.' },
+          { id: 'otro', label: 'Insultar', feedback: 'Escala el conflicto.' },
+          { id: 'limite', label: 'No autorizo que lo compartan', feedback: 'Pone un límite claro.', recommended: true },
         ]}
         exploredOptionIds={[]}
         completed={false}
         saving={false}
-        prompt="¿Qué mensaje establece un límite?"
+        prompt="Alguien comparte tu foto sin permiso."
         visual={visual}
         onChange={vi.fn()}
         onCompletion={onCompletion}
       />,
     )
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      await place(user, 'Amenazar al grupo', 'Tu mensaje en el chat')
-      await check(user)
+    expect(screen.getByText('Alguien comparte tu foto sin permiso.')).toBeVisible()
+    for (const reply of ['Amenazar al grupo', 'Callarme', 'Insultar']) {
+      await user.click(screen.getByRole('button', { name: reply }))
+      await waitFor(() => expect(screen.queryByRole('button', { name: reply })).not.toBeInTheDocument(), { timeout: 2000 })
     }
-    expect(screen.getByText(/Se acabaron las comprobaciones/)).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Comprobar' })).not.toBeInTheDocument()
+    expect(screen.getByText('El ataque aumenta la exposición.')).toBeVisible()
+    expect(screen.getByText(/Se acabaron las vidas/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'No autorizo que lo compartan' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Empezar de nuevo' }))
-    expect(screen.getByText('3 de 3')).toBeInTheDocument()
-    await place(user, 'No autorizo que lo compartan', 'Tu mensaje en el chat')
-    await check(user)
-    expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['ataque', 'limite'], chosen_option: 'limite' })
-    expect(screen.getByRole('img', { name: '1 de 3 estrellas' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'No autorizo que lo compartan' }))
+    await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['ataque', 'ceder', 'otro', 'limite'], chosen_option: 'limite' }))
+    expect(screen.getByText('Pone un límite claro.')).toBeVisible()
+    expect((await axe(container)).violations).toEqual([])
   })
 
-  it('da una sola pista, solo tras fallar una comprobación y sin colocar la respuesta', async () => {
+  it('la cinta trae una tarjeta a la vez y cuenta la racha', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
+    const items = [
+      { id: 'escuchar', label: 'Escuchar', detail: 'La persona decide.', category: 'devuelve' },
+      { id: 'reenviar', label: 'Reenviar', detail: 'Amplía la exposición.', category: 'quita' },
+      { id: 'preguntar', label: 'Preguntar qué necesita', detail: 'Devuelve la decisión.', category: 'devuelve' },
+    ]
     const { container } = render(
       <ClassificationPuzzle
         categories={[
           { id: 'devuelve', label: 'Devuelve control', description: 'Respeta decisiones.' },
           { id: 'quita', label: 'Quita control', description: 'Decide por otra persona.' },
         ]}
-        items={[
-          { id: 'escuchar', label: 'Escuchar', detail: 'La persona decide.', category: 'devuelve' },
-          { id: 'reenviar', label: 'Reenviar', detail: 'Amplía la exposición.', category: 'quita' },
-        ]}
+        items={items}
         classifications={{}}
         prompt="Clasifica:"
         visual={visual}
@@ -178,56 +171,28 @@ describe('actividades interactivas del curso', () => {
         onCompletion={onCompletion}
       />,
     )
-    // Antes de intentarlo, la pista está cerrada.
-    expect(screen.getByRole('button', { name: 'Pista tras comprobar' })).toBeDisabled()
-    await place(user, 'Escuchar', 'Quita control')
-    await place(user, 'Reenviar', 'Devuelve control')
-    await check(user)
-    await user.click(screen.getByRole('button', { name: 'Pedir una pista' }))
-    expect(screen.getByText(/^Pista:/)).toBeVisible()
-    // La pista orienta, pero no coloca ni fija ninguna pieza.
-    expect(screen.getByText('0 de 2 piezas correctas')).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Pieza: Escuchar' })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Pista usada' })).toBeDisabled()
-    await place(user, 'Escuchar', 'Devuelve control')
-    await place(user, 'Reenviar', 'Quita control')
-    await check(user)
-    expect(onCompletion).toHaveBeenCalledWith(true, { classifications: { escuchar: 'devuelve', reenviar: 'quita' } })
-    expect(screen.getByRole('img', { name: '1 de 3 estrellas' })).toBeVisible()
+    for (let round = 0; round < items.length; round += 1) {
+      const card = await screen.findByLabelText(new RegExp(`^Tarjeta ${round + 1} de 3`))
+      const item = items.find((candidate) => card.getAttribute('aria-label')?.includes(`: ${candidate.label}.`))
+      if (!item) throw new Error('Tarjeta desconocida')
+      if (round === 0) {
+        const wrong = item.category === 'quita' ? 'Devuelve control' : 'Quita control'
+        await user.click(screen.getByRole('button', { name: `Mandar a «${wrong}»` }))
+        expect(screen.getByText(item.detail)).toBeVisible()
+      }
+      await user.click(screen.getByRole('button', { name: `Mandar a «${item.category === 'quita' ? 'Quita control' : 'Devuelve control'}»` }))
+    }
+    await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, {
+      classifications: { escuchar: 'devuelve', reenviar: 'quita', preguntar: 'devuelve' },
+    }))
+    expect(screen.getByRole('img', { name: '2 de 3 estrellas' })).toBeVisible()
     expect((await axe(container)).violations).toEqual([])
   })
 
-  it('la pista descarta una pieza trampa en vez de dar la respuesta', async () => {
-    const user = userEvent.setup()
-    render(
-      <ToolkitPuzzle
-        items={[
-          { id: 'detener', label: 'Detener el reenvío', detail: 'Evita copias.', recommended: true },
-          { id: 'investigar', label: 'Pedir todos los detalles', detail: 'Convierte el apoyo en investigación.', recommended: false },
-          { id: 'exponer', label: 'Publicar capturas', detail: 'Expone más.', recommended: false },
-        ]}
-        selectedItemIds={[]}
-        prompt="Arma el kit:"
-        visual={visual}
-        completed={false}
-        saving={false}
-        onChange={vi.fn()}
-        onCompletion={vi.fn().mockResolvedValue(undefined)}
-      />,
-    )
-    await place(user, 'Pedir todos los detalles', 'Mochila')
-    await check(user)
-    await user.click(screen.getByRole('button', { name: 'Pedir una pista' }))
-    expect(screen.getByText(/no sirve aquí/)).toBeVisible()
-    expect(screen.getAllByRole('button', { name: /^Pieza:/ })).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'Pieza: Detener el reenvío' })).toBeVisible()
-    expect(screen.getByText('0 de 1 piezas correctas')).toBeVisible()
-  })
-
-  it('permite devolver a la bandeja una pieza colocada antes de comprobar', async () => {
+  it('la mochila tiene cupo justo y lo que no sirve rebota al cerrarla', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
-    render(
+    const { container } = render(
       <ToolkitPuzzle
         items={[
           { id: 'detener', label: 'Detener el reenvío', detail: 'Evita copias.', recommended: true },
@@ -243,24 +208,29 @@ describe('actividades interactivas del curso', () => {
         onCompletion={onCompletion}
       />,
     )
-    expect(screen.getByText('Tiene 2 espacios: no cabe todo.')).toBeVisible()
-    await place(user, 'Pedir todos los detalles', 'Mochila')
-    const tray = screen.getByRole('region', { name: 'Herramientas' })
-    expect(within(tray).queryByRole('button', { name: 'Pieza: Pedir todos los detalles' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Pieza: Pedir todos los detalles' }))
-    await user.click(screen.getByRole('button', { name: 'Devolver a la bandeja' }))
-    expect(within(tray).getByRole('button', { name: 'Pieza: Pedir todos los detalles' })).toBeVisible()
-    await place(user, 'Preguntar qué apoyo desea', 'Mochila')
-    await place(user, 'Detener el reenvío', 'Mochila')
-    await check(user)
+    const close = screen.getByRole('button', { name: 'Cerrar la mochila' })
+    expect(close).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Pedir todos los detalles' }))
+    await user.click(screen.getByRole('button', { name: 'Detener el reenvío' }))
+    await user.click(screen.getByRole('button', { name: 'Preguntar qué apoyo desea' }))
+    expect(screen.getByText(/La mochila está llena/)).toBeVisible()
+    await user.click(close)
+    expect(screen.getByText('Convierte el apoyo en investigación.')).toBeVisible()
+    expect(screen.getByText('1 de 2 herramientas confirmadas')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Pedir una pista' }))
+    expect(screen.getByText(/no sirve aquí/)).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Pedir todos los detalles' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Preguntar qué apoyo desea' }))
+    await user.click(screen.getByRole('button', { name: 'Cerrar la mochila' }))
     expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['detener', 'preguntar'] })
-    expect(screen.getByRole('img', { name: '3 de 3 estrellas' })).toBeVisible()
+    expect(screen.getByRole('img', { name: '1 de 3 estrellas' })).toBeVisible()
+    expect((await axe(container)).violations).toEqual([])
   })
 
-  it('arma una respuesta colocando cada frase en su parte', async () => {
+  it('completa el mensaje eligiendo frases del banco común', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
-    render(
+    const { container } = render(
       <ApplicationBuilderPuzzle
         slots={[
           { id: 'observacion', label: 'Observación', prompt: 'Menciona lo que viste.', options: [
@@ -281,16 +251,21 @@ describe('actividades interactivas del curso', () => {
         onCompletion={onCompletion}
       />,
     )
-    await place(user, 'Sé lo que pasó', '1. Observación')
-    await place(user, 'Puedo acompañarte', '2. Apoyo')
-    await check(user)
-    expect(screen.getByText('No puedes conocerlo sin escuchar.')).toBeVisible()
-    await place(user, 'Noté algo', '1. Observación')
-    await check(user)
+    await user.click(screen.getByRole('button', { name: /^Espacio 1, Observación: vacío/ }))
+    await user.click(screen.getByRole('button', { name: 'Puedo acompañarte' }))
+    await user.click(screen.getByRole('button', { name: 'Sé lo que pasó' }))
+    await user.click(screen.getByRole('button', { name: 'Enviar' }))
+    expect(screen.getByText('«Puedo acompañarte» va en otra parte del mensaje.')).toBeVisible()
+    expect(screen.getByText('«Sé lo que pasó» va en otra parte del mensaje.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /^Espacio 1, Observación: vacío/ }))
+    await user.click(screen.getByRole('button', { name: 'Noté algo' }))
+    await user.click(screen.getByRole('button', { name: 'Puedo acompañarte' }))
+    await user.click(screen.getByRole('button', { name: 'Enviar' }))
     expect(onCompletion).toHaveBeenCalledWith(true, { selected_items: ['note', 'acompanar'] })
+    expect((await axe(container)).violations).toEqual([])
   })
 
-  it('encaja cada explicación junto a su señal', async () => {
+  it('el memorama empareja cada señal con su significado', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
 
@@ -314,66 +289,45 @@ describe('actividades interactivas del curso', () => {
     }
 
     const { container } = render(<StatefulMatchingPuzzle />)
-    expectPuzzleImages(2)
-    await place(user, 'Puede acompañar', 'Hecho observable')
-    await place(user, 'Puede describirse sin adivinar intenciones', 'Red de apoyo')
-    await check(user)
-    expect(screen.getByText('2 piezas no encajaban y volvieron a la bandeja.')).toBeVisible()
-    await place(user, 'Puede acompañar', 'Red de apoyo')
-    await place(user, 'Puede describirse sin adivinar intenciones', 'Hecho observable')
-    await check(user)
-    expect(onCompletion).toHaveBeenCalledWith(true, { apoyo: 'apoyo', hecho: 'hecho' })
+    const grid = screen.getByRole('region', { name: 'Cartas del memorama' })
+    const cards = () => within(grid).getAllByRole('button')
+    expect(cards()).toHaveLength(4)
+    expect(cards().every((card) => /boca abajo/.test(card.getAttribute('aria-label') ?? ''))).toBe(true)
+    // Voltea dos cartas que no forman pareja: se cuenta el intento.
+    await user.click(cards()[0])
+    const firstText = cards()[0].getAttribute('aria-label') ?? ''
+    const isPairOf = (label: string, other: string) => {
+      const pairs = [['Hecho observable', 'Puede describirse'], ['Red de apoyo', 'Puede acompañar']]
+      return pairs.some((pair) => pair.some((word) => label.includes(word)) && pair.some((word) => other.includes(word)))
+    }
+    // Busca por fuerza bruta: voltea cada otra carta hasta encontrar la pareja.
+    let found = false
+    for (let index = 1; index < 4 && !found; index += 1) {
+      if (index > 1) await user.click(cards()[0])
+      await user.click(cards()[index])
+      const second = cards()[index].getAttribute('aria-label') ?? ''
+      found = isPairOf(firstText, second) && !second.includes('boca abajo')
+      if (!found) await waitFor(() => expect(cards()[0].getAttribute('aria-label')).toMatch(/boca abajo/), { timeout: 2000 })
+    }
+    expect(screen.getByText('1 de 2 parejas')).toBeVisible()
+    const remaining = cards().filter((card) => !card.hasAttribute('disabled'))
+    await user.click(remaining[0])
+    await user.click(remaining[1])
+    await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, { hecho: 'hecho', apoyo: 'apoyo' }))
     expect((await axe(container)).violations).toEqual([])
   })
 
-  it('permite arrastrar una pieza con el puntero hasta su hueco', async () => {
-    render(
-      <MatchingPuzzle
-        items={[
-          { id: 'hecho', label: 'Hecho observable', detail: 'Puede describirse' },
-          { id: 'apoyo', label: 'Red de apoyo', detail: 'Puede acompañar' },
-        ]}
-        matches={{}}
-        prompt="Conecta las señales."
-        visual={visual}
-        completed={false}
-        saving={false}
-        onChange={vi.fn()}
-        onCompletion={vi.fn().mockResolvedValue(undefined)}
-      />,
-    )
-    const piece = screen.getByRole('button', { name: 'Pieza: Puede acompañar' })
-    const socket = screen.getByRole('button', { name: 'Suelta una explicación en «Red de apoyo»' })
-    const original = document.elementsFromPoint
-    document.elementsFromPoint = vi.fn(() => [piece, socket])
-    if (!('PointerEvent' in window)) {
-      // jsdom no implementa PointerEvent; MouseEvent conserva las coordenadas del puntero.
-      vi.stubGlobal('PointerEvent', class extends MouseEvent {})
-    }
-    try {
-      fireEvent.pointerDown(piece, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
-      fireEvent.pointerMove(piece, { clientX: 80, clientY: 60, pointerId: 1 })
-      expect(piece).toHaveAttribute('data-dragging', 'true')
-      fireEvent.pointerUp(piece, { clientX: 80, clientY: 60, pointerId: 1 })
-    } finally {
-      document.elementsFromPoint = original
-      vi.unstubAllGlobals()
-    }
-    const tray = screen.getByRole('region', { name: 'Explicaciones' })
-    expect(within(tray).queryByRole('button', { name: 'Pieza: Puede acompañar' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Suelta aquí una pieza en «Red de apoyo»' })).not.toBeInTheDocument()
-  })
-
-  it('arma la ruta y explica si una acción va antes o después', async () => {
+  it('descifra el orden: verde en su lugar, ámbar fuera de lugar', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
+    const items = [
+      { id: 'pausa', label: 'Hacer una pausa', detail: 'Recuperar calma', visual: 'pause' },
+      { id: 'apoyo', label: 'Buscar apoyo', detail: 'No quedarse a solas', visual: 'support' },
+      { id: 'registro', label: 'Guardar registro', detail: 'Conservar hechos', visual: 'document' },
+    ]
     const { container } = render(
       <OrderingPuzzle
-        items={[
-          { id: 'pausa', label: 'Hacer una pausa', detail: 'Recuperar calma', visual: 'pause' },
-          { id: 'apoyo', label: 'Buscar apoyo', detail: 'No quedarse a solas', visual: 'support' },
-          { id: 'registro', label: 'Guardar registro', detail: 'Conservar hechos', visual: 'document' },
-        ]}
+        items={items}
         orderedItemIds={[]}
         prompt="Ordena la ruta."
         visual={visual}
@@ -384,21 +338,24 @@ describe('actividades interactivas del curso', () => {
         onCompletion={onCompletion}
       />,
     )
-    expectPuzzleImages(3)
-    await place(user, 'Buscar apoyo', 'Paso 1')
-    await place(user, 'Hacer una pausa', 'Paso 2')
-    await place(user, 'Guardar registro', 'Paso 3')
-    await check(user)
-    expect(screen.getByText('«Buscar apoyo» va después en la ruta.')).toBeVisible()
-    expect(screen.getByText('«Hacer una pausa» va antes en la ruta.')).toBeVisible()
-    await place(user, 'Hacer una pausa', 'Paso 1')
-    await place(user, 'Buscar apoyo', 'Paso 2')
-    await check(user)
+    const list = screen.getByRole('list', { name: 'Pasos de la ruta' })
+    const currentOrder = () => within(list).getAllByRole('listitem').map((row) => row.querySelector('strong')?.textContent)
+    expect(currentOrder()).not.toEqual(items.map((item) => item.label))
+    await user.click(screen.getByRole('button', { name: 'Comprobar' }))
+    expect(screen.getByText(/fuera de lugar\./)).toBeVisible()
+    // Ordena moviendo hacia arriba cada paso hasta su posición.
+    for (const [target, item] of items.entries()) {
+      while (currentOrder().indexOf(item.label) > target) {
+        await user.click(screen.getByRole('button', { name: `Subir «${item.label}»` }))
+      }
+    }
+    expect(currentOrder()).toEqual(items.map((item) => item.label))
+    await user.click(screen.getByRole('button', { name: 'Comprobar' }))
     expect(onCompletion).toHaveBeenCalledWith(true, ['pausa', 'apoyo', 'registro'])
     expect((await axe(container)).violations).toEqual([])
   })
 
-  it('muestra la ruta completa sin piezas sueltas cuando la actividad ya fue superada', () => {
+  it('muestra la ruta completa sin controles cuando la actividad ya fue superada', () => {
     render(
       <OrderingPuzzle
         items={[
@@ -415,7 +372,7 @@ describe('actividades interactivas del curso', () => {
       />,
     )
     expect(screen.getByText('Segunda acción')).toBeVisible()
-    expect(screen.queryByRole('region', { name: 'Acciones' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Subir/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Comprobar' })).not.toBeInTheDocument()
     expect(screen.getByText('Ruta completa')).toBeVisible()
   })
