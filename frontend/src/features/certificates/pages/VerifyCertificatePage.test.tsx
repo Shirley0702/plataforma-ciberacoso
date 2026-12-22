@@ -21,7 +21,7 @@ const renderAt = (path: string) => render(
 )
 
 describe('VerifyCertificatePage', () => {
-  beforeEach(() => get.mockReset())
+  beforeEach(() => { get.mockReset() })
 
   it('al abrir el QR confirma a quién pertenece el certificado', async () => {
     get.mockResolvedValue({
