@@ -4,6 +4,7 @@ import { buildCourseModules, getActivityPosition, INTERACTION_SHORT_LABELS } fro
 export interface HomeCourseCard {
   id: number
   title: string
+  slug: string
   number: number
   poster?: string
   completed: number
@@ -50,6 +51,7 @@ export function summarizeHome(units: CourseUnit[]): HomeSummary {
     return {
       id: unit.id,
       title: unit.title,
+      slug: unit.slug,
       number: index + 1,
       poster: posterOf(unit),
       completed,

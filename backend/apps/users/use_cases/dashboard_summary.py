@@ -72,7 +72,11 @@ def _diagnostic_summary(result, recommended_units):
         ],
         "route_type": result.profile.get("route_type", "prioritized"),
         "dimension_profile": [
-            {**dimension, "title": dimension_units[dimension["unit_id"]].title}
+            {
+                **dimension,
+                "title": dimension_units[dimension["unit_id"]].title,
+                "slug": dimension_units[dimension["unit_id"]].slug,
+            }
             for dimension in dimensions
             if dimension.get("unit_id") in dimension_units
         ],

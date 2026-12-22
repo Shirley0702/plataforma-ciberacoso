@@ -4,6 +4,7 @@ import { api, getErrorMessage } from '../../../shared/api/httpClient'
 import { LoadErrorNotice } from '../../../shared/components/StateNotice'
 import { LoadingScreen } from '../../../shared/components/LoadingScreen'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
+import { getCourseMarkClass } from '../../course/config/courseThemes'
 import type { CourseUnit } from '../../course/types'
 import { summarizeHome } from '../../home/utils/homeSummary'
 import type { DashboardData } from '../types'
@@ -11,9 +12,9 @@ import type { DashboardData } from '../types'
 const dateFormatter = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium' })
 
 function priorityLabel(priority: number | null) {
-  if (priority === 1) return { label: 'Prioridad 1', tone: 'first' }
-  if (priority === 2) return { label: 'Prioridad 2', tone: 'second' }
-  return { label: 'Preventivo', tone: 'preventive' }
+  if (priority === 1) return 'Prioridad 1'
+  if (priority === 2) return 'Prioridad 2'
+  return 'Preventivo'
 }
 
 const delay = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties
@@ -113,21 +114,21 @@ export function DashboardPage() {
                   {dimensions.map((dimension, index) => {
                     const priority = priorityLabel(dimension.priority)
                     return (
-                      <li key={dimension.unit_id}>
+                      <li className={getCourseMarkClass(dimension.slug)} key={dimension.unit_id}>
                         <div className="panel-dimension-row">
                           <strong>{dimension.title}</strong>
-                          <span className={`panel-pill panel-pill-${priority.tone}`}>{priority.label}</span>
+                          <span className="panel-pill">{priority}</span>
                         </div>
                         <div
                           className="panel-track"
                           role="progressbar"
-                          aria-label={`${dimension.title}: ${priority.label}`}
+                          aria-label={`${dimension.title}: ${priority}`}
                           aria-valuemin={0}
                           aria-valuemax={100}
                           aria-valuenow={dimension.percentage}
                         >
                           <span
-                            className={`panel-fill panel-fill-${priority.tone}`}
+                            className="panel-fill"
                             style={{ width: `${dimension.percentage}%`, animationDelay: `${300 + index * 100}ms` }}
                           />
                         </div>
@@ -146,6 +147,7 @@ export function DashboardPage() {
                 {(summary.cards.length ? summary.cards : diagnostic.recommended_units.map((unit, index) => ({
                   id: -(index + 1),
                   title: unit.title,
+                  slug: unit.slug,
                   number: index + 1,
                   completed: 0,
                   total: 0,
@@ -156,7 +158,7 @@ export function DashboardPage() {
                   const current = summary.current?.id === card.id && !card.certified
                   const state = card.certified ? 'done' : current ? 'current' : card.unlocked ? 'open' : 'locked'
                   return (
-                    <li className={`panel-step panel-step-${state}`} key={card.id}>
+                    <li className={`panel-step panel-step-${state} ${getCourseMarkClass(card.slug)}`} key={card.id}>
                       <span className="panel-step-dot" aria-hidden="true">
                         {state === 'done' ? <PuzzleIcon name="check" size={14} />
                           : state === 'locked' ? <PuzzleIcon name="lock" size={13} />

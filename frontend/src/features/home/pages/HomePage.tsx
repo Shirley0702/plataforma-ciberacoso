@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/context/AuthContext'
 import type { DashboardData } from '../../dashboard/types'
 import type { CourseUnit } from '../../course/types'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
+import { getCourseMarkClass } from '../../course/config/courseThemes'
 import { useCountUp } from '../hooks/useCountUp'
 import { summarizeHome } from '../utils/homeSummary'
 
@@ -162,7 +163,7 @@ export function HomePage() {
           </div>
           <ul className="home-courses">
             {summary.cards.map((card) => (
-              <li className={`home-course ${card.unlocked ? '' : 'locked'}`} key={card.id}>
+              <li className={`home-course ${getCourseMarkClass(card.slug)} ${card.unlocked ? '' : 'locked'}`} key={card.id}>
                 <div className="home-course-image">
                   {card.poster && <img src={card.poster} alt="" loading="lazy" />}
                   <span className="home-course-tag">
