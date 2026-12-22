@@ -134,7 +134,7 @@ describe('actividades interactivas del curso', () => {
     expect(screen.getByText('Alguien comparte tu foto sin permiso.')).toBeVisible()
     for (const reply of ['Amenazar al grupo', 'Callarme', 'Insultar']) {
       await user.click(screen.getByRole('button', { name: reply }))
-      await waitFor(() => expect(screen.queryByRole('button', { name: reply })).not.toBeInTheDocument(), { timeout: 2000 })
+      await waitFor(() => expect(screen.queryByRole('button', { name: reply })).not.toBeInTheDocument())
     }
     expect(screen.getByText('El ataque aumenta la exposición.')).toBeVisible()
     expect(screen.getByText(/Se acabaron las vidas/)).toBeVisible()
@@ -306,7 +306,7 @@ describe('actividades interactivas del curso', () => {
       await user.click(cards()[index])
       const second = cards()[index].getAttribute('aria-label') ?? ''
       found = isPairOf(firstText, second) && !second.includes('boca abajo')
-      if (!found) await waitFor(() => expect(cards()[0].getAttribute('aria-label')).toMatch(/boca abajo/), { timeout: 2000 })
+      if (!found) await waitFor(() => expect(cards()[0].getAttribute('aria-label')).toMatch(/boca abajo/))
     }
     expect(screen.getByText('1 de 2 parejas')).toBeVisible()
     const remaining = cards().filter((card) => !card.hasAttribute('disabled'))
