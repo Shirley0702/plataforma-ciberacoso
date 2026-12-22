@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   updateCompletion: vi.fn(),
 }))
 
+vi.mock('../../auth/context/AuthContext', () => ({ useAuth: () => ({ user: { full_name: 'Ana Vera' } }) }))
 vi.mock('../hooks/useCourse', () => ({ useCourse: mocks.useCourse }))
 vi.mock('../components/CourseProgressPanel', () => ({ CourseProgressPanel: () => null }))
 vi.mock('../components/CourseSafetyBanner', () => ({ CourseSafetyBanner: () => null }))
@@ -82,7 +83,6 @@ describe('CoursePage', () => {
       interactionFeedback: {},
       quizAnswers: {},
       setQuizAnswers: vi.fn(),
-      quizResults: { 1: null },
       savingLessonId: null,
       submittingUnitId: null,
       updateCompletion: mocks.updateCompletion,

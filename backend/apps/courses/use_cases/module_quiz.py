@@ -27,17 +27,17 @@ class QuizRetryLimited(APIException):
     default_code = "quiz_retry_limited"
 
 
-def _require_retry_available(user, unit):
-    """Evita aprobar por ensayo y error limitando los intentos fallidos recientes."""
+def quiz_availability(user, unit_id):
+    """Intentos que quedan y, si se agotaron, cuándo se puede volver a intentar."""
     max_failed = settings.COURSE_QUIZ_MAX_FAILED_ATTEMPTS
     if max_failed <= 0:
-        return
+        return None, None
     window = timedelta(minutes=settings.COURSE_QUIZ_RETRY_MINUTES)
     now = timezone.now()
     recent_failures = list(
         ModuleQuizAttempt.objects.filter(
             user=user,
-            unit=unit,
+            unit_id=unit_id,
             passed=False,
             created_at__gt=now - window,
         )
@@ -45,9 +45,17 @@ def _require_retry_available(user, unit):
         .values_list("created_at", flat=True)[:max_failed]
     )
     if len(recent_failures) < max_failed:
+        return max_failed - len(recent_failures), None
+    return 0, recent_failures[-1] + window
+
+
+def _require_retry_available(user, unit):
+    """Evita aprobar por ensayo y error limitando los intentos fallidos recientes."""
+    _, retry_at = quiz_availability(user, unit.id)
+    if retry_at is None:
         return
-    available_at = recent_failures[-1] + window
-    minutes = max(1, math.ceil((available_at - now).total_seconds() / 60))
+    max_failed = settings.COURSE_QUIZ_MAX_FAILED_ATTEMPTS
+    minutes = max(1, math.ceil((retry_at - timezone.now()).total_seconds() / 60))
     raise QuizRetryLimited(
         f"Alcanzaste {max_failed} intentos sin aprobar. Repasa las actividades "
         f"y vuelve a intentarlo en {minutes} minuto{'s' if minutes != 1 else ''}."
@@ -81,7 +89,9 @@ def _validate_answer_map(raw_answers, questions):
 
 
 def _calculate_score(questions, answer_map):
+    """Devuelve la nota y los aciertos por módulo, sin revelar qué pregunta falló."""
     correct_count = 0
+    modules = {}
     for question in questions:
         options_by_id = {option.id: option for option in question.options.all()}
         option = options_by_id.get(answer_map[question.id])
@@ -90,7 +100,15 @@ def _calculate_score(questions, answer_map):
                 {"answers": ["Una opción seleccionada no pertenece a su pregunta."]}
             )
         correct_count += int(option.is_correct)
-    return round(correct_count / len(questions) * 100) if questions else 0
+        if question.module_number:
+            module = modules.setdefault(
+                question.module_number,
+                {"module": question.module_number, "correct": 0, "total": 0},
+            )
+            module["correct"] += int(option.is_correct)
+            module["total"] += 1
+    score = round(correct_count / len(questions) * 100) if questions else 0
+    return score, [modules[number] for number in sorted(modules)]
 
 
 def _new_certificate_code():
@@ -118,13 +136,14 @@ def submit_module_quiz(user, unit, raw_answers):
         )
     )
     answer_map = _validate_answer_map(raw_answers, questions)
-    score = _calculate_score(questions, answer_map)
+    score, module_scores = _calculate_score(questions, answer_map)
     passed = score >= PASSING_SCORE_PERCENT
     attempt = ModuleQuizAttempt.objects.create(
         user=user,
         unit=unit,
         score_percentage=score,
         passed=passed,
+        module_scores=module_scores,
     )
     certificate = None
     if passed:

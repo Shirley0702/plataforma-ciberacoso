@@ -356,6 +356,10 @@ class SeedInitialDataCommand(BaseCommand):
                 )
                 if question is not None:
                     kept_question_ids.append(question.id)
+                    # Solo se completa si está vacío: lo elegido en el panel se respeta.
+                    if question.module_number is None:
+                        question.module_number = item["module"]
+                        question.save(update_fields=["module_number"])
                 created = is_new and previous is None and not self.first_load
                 # Corregir la redacción conserva los intentos y certificados; solo se
                 # invalidan si cambia la respuesta correcta o el número de preguntas.
@@ -427,21 +431,21 @@ class SeedInitialDataCommand(BaseCommand):
         resources = [
             {
                 "name": "ECU 911",
-                "description": "Línea única de emergencias en Ecuador. Úsala ante peligro inmediato o una amenaza a la integridad.",
+                "description": "Emergencias, las 24 horas.",
                 "url": "https://www.ecu911.gob.ec/servicio-integrado-de-seguridad-ecu-911/",
                 "phone": "9-1-1",
                 "emergency": True,
             },
             {
                 "name": "Fiscalía General del Estado",
-                "description": "Información y formulario oficial para hechos de violencia basada en género; el sitio también orienta sobre atención presencial.",
+                "description": "Denuncias por violencia de género, en línea o presenciales.",
                 "url": "https://www.fiscalia.gob.ec/denuncia-en-linea-de-violencia-basada-en-genero/",
                 "phone": "1800-DELITO (335486)",
                 "emergency": False,
             },
             {
                 "name": "Ministerio de Educación - Protocolos de violencia",
-                "description": "Protocolos y rutas de actuación del sistema educativo ecuatoriano frente a situaciones de violencia y riesgo en entornos presenciales o digitales.",
+                "description": "Qué debe hacer un centro educativo ante la violencia, también en línea.",
                 "url": "https://educacion.gob.ec/wp-content/uploads/downloads/2022/10/Protocolos-situaciones-de-violencia.pdf",
                 "phone": "",
                 "emergency": False,

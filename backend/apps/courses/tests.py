@@ -374,6 +374,17 @@ class CourseContentSynchronizationTests(TestCase):
         self.assertFalse(Certificate.objects.filter(user=user, unit=unit).exists())
         self.assertEqual(unit.quiz_questions.filter(active=True).count(), 10)
 
+    def test_seed_links_questions_to_modules_and_respects_the_panel(self):
+        self._seed_catalog()
+        questions = ModuleQuizQuestion.objects.filter(active=True)
+        self.assertFalse(questions.filter(module_number__isnull=True).exists())
+        question = questions.filter(module_number=1).first()
+        question.module_number = 2
+        question.save()
+        self._seed_catalog()
+        question.refresh_from_db()
+        self.assertEqual(question.module_number, 2)
+
     def test_quiz_asks_about_the_topic_and_not_about_the_videos(self):
         for unit in COURSE_UNITS:
             for question in unit["quiz"]:
@@ -1041,6 +1052,34 @@ class CourseProgressTests(APITestCase):
         retry = self._submit_quiz(correct_answers=10)
         self.assertEqual(retry.status_code, 201)
         self.assertTrue(retry.data["passed"])
+
+    @override_settings(COURSE_QUIZ_MAX_FAILED_ATTEMPTS=2, COURSE_QUIZ_RETRY_MINUTES=30)
+    def test_failed_quiz_reports_modules_to_review_and_remaining_attempts(self):
+        self.client.post(f"/api/courses/lessons/{self.lesson.id}/complete/")
+        for index, (question, _, _) in enumerate(self.quiz_questions):
+            question.module_number = 1 if index < 5 else 2
+            question.save()
+
+        def latest_quiz():
+            units = self.client.get("/api/courses/units/").data
+            return next(u for u in units if u["id"] == self.assigned_unit.id)["latest_quiz"]
+
+        self._submit_quiz(correct_answers=6)
+        first = latest_quiz()
+        self.assertEqual(
+            first["module_scores"],
+            [
+                {"module": 1, "correct": 5, "total": 5},
+                {"module": 2, "correct": 1, "total": 5},
+            ],
+        )
+        self.assertEqual(first["attempts_left"], 1)
+        self.assertIsNone(first["retry_at"])
+
+        self._submit_quiz(correct_answers=6)
+        second = latest_quiz()
+        self.assertEqual(second["attempts_left"], 0)
+        self.assertGreater(second["retry_at"], timezone.now())
 
 
 class CourseRequiresDiagnosticTests(APITestCase):

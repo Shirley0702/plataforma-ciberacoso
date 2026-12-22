@@ -15,7 +15,6 @@ export function useCourse() {
   >({})
   const [interactionFeedback, setInteractionFeedback] = useState<Record<number, string>>({})
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({})
-  const [quizResults, setQuizResults] = useState<Record<number, QuizResult | null>>({})
   const [error, setError] = useState('')
   const [needsDiagnostic, setNeedsDiagnostic] = useState(false)
   const [savingLessonId, setSavingLessonId] = useState<number | null>(null)
@@ -26,9 +25,6 @@ export function useCourse() {
       const { data } = await api.get<CourseUnit[]>('/courses/units/')
       setNeedsDiagnostic(false)
       setUnits(data)
-      setQuizResults(Object.fromEntries(
-        data.map((unit) => [unit.id, unit.latest_quiz]),
-      ))
       const storedResponses = Object.fromEntries(
         data.flatMap((unit) => unit.lessons).map((lesson) => [
           lesson.id,
@@ -107,7 +103,6 @@ export function useCourse() {
           option_id: quizAnswers[question.id],
         })),
       })
-      setQuizResults((current) => ({ ...current, [unit.id]: data }))
       await loadCourse()
       document.getElementById(`resultado-cuestionario-${unit.id}`)?.scrollIntoView({
         behavior: 'smooth',
@@ -152,7 +147,6 @@ export function useCourse() {
     interactionFeedback,
     quizAnswers,
     setQuizAnswers,
-    quizResults,
     savingLessonId,
     submittingUnitId,
     updateCompletion,

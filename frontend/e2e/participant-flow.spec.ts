@@ -130,7 +130,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
 
   await followMainNavigation(page, 'Recursos')
   await expect(page).toHaveURL(/\/recursos$/)
-  await expect(page.getByRole('heading', { name: 'Recursos oficiales' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ayuda oficial en Ecuador' })).toBeVisible()
   await expect(page.locator('.sidebar')).not.toHaveClass(/sidebar-collapsed/)
   await expect.poll(
     () => page.locator('.sidebar').evaluate((element) => getComputedStyle(element).width),

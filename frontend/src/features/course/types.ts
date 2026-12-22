@@ -94,14 +94,20 @@ export interface ModuleQuizQuestion {
 }
 
 export interface QuizResult {
+  id?: number
   score_percentage: number
   passed: boolean
+  /** Aciertos por módulo; vacío en intentos anteriores a este dato. */
+  module_scores?: { module: number; correct: number; total: number }[]
+  attempts_left?: number | null
+  retry_at?: string | null
   certificate?: CertificateData | null
 }
 
 export interface CertificateData {
   verification_code: string
   download_url: string
+  issued_at?: string
 }
 
 export interface CourseUnit {

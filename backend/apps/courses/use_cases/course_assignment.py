@@ -5,6 +5,7 @@ from rest_framework.exceptions import PermissionDenied
 from apps.diagnostics.models import DiagnosticResult
 
 from ..models import Certificate, CourseProgress, CourseUnit, ModuleQuizAttempt
+from .module_quiz import quiz_availability
 
 
 def _latest_result(user):
@@ -68,6 +69,9 @@ def build_course_context(user, units):
         ),
         "latest_quizzes": {
             unit_id: attempt for unit_id, attempt in latest_quizzes.items()
+        },
+        "quiz_availability": {
+            unit_id: quiz_availability(user, unit_id) for unit_id in latest_quizzes
         },
         "certificates": {
             certificate.unit_id: certificate for certificate in certificates
