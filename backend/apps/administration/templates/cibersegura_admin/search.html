@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+
+{% block content_title %}<h1>{% if query %}Resultados de «{{ query }}»{% else %}Buscar{% endif %}</h1>{% endblock %}
+{% block content %}
+{% if groups %}
+<div class="search-groups">
+  {% for group in groups %}
+  <section class="panel-card">
+    <h2>{{ group.name }}</h2>
+    <ul>{% for result in group.results %}<li><a href="{{ result.url }}"><svg class="icon" aria-hidden="true"><use href="#i-{{ group.icon }}"/></svg><span><strong>{{ result.title }}</strong><small>{{ result.detail|truncatechars:110 }}</small></span></a></li>{% endfor %}</ul>
+  </section>
+  {% endfor %}
+</div>
+{% else %}<p class="panel-card empty">{% if query %}No encontramos nada con ese texto. Prueba con otra palabra.{% else %}Escribe el nombre de una persona, un curso o un recurso.{% endif %}</p>{% endif %}
+{% endblock %}

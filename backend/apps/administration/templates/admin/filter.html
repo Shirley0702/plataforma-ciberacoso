@@ -1,0 +1,6 @@
+<details class="filter dropdown">
+  <summary>{{ title|capfirst }}: {% for choice in choices %}{% if choice.selected %}<strong>{{ choice.display }}</strong>{% endif %}{% endfor %}</summary>
+  <ul class="dropdown-panel">
+    {% for choice in choices %}<li><a href="{{ choice.query_string|iriencode }}"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.display }}</a></li>{% endfor %}
+  </ul>
+</details>

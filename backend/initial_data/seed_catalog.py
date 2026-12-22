@@ -1,8 +1,12 @@
+import json
 import os
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import check_password
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
+from apps.administration.models import SeedRecord
 from apps.courses.models import (
     Certificate,
     CourseUnit,
@@ -47,15 +51,156 @@ def _answer_key(value):
     return value
 
 
-class SeedInitialDataCommand(BaseCommand):
-    help = "Crea usuarios y contenidos iniciales idempotentes para la demostración."
+def _as_json(value):
+    """Iguala el valor a como lo devuelve la base de datos para poder compararlo."""
+    return json.loads(json.dumps(value))
 
+
+def _reader(fields):
+    return lambda current: {field: getattr(current, field) for field in fields}
+
+
+_read_unit = _reader(
+    ("slug", "title", "description", "duration_minutes", "order", "active")
+)
+_read_lesson = _reader(
+    (
+        "title",
+        "summary",
+        "content",
+        "interaction_type",
+        "duration_minutes",
+        "interaction_prompt",
+        "interaction_config",
+        "order",
+    )
+)
+
+
+def _question_reader(fields, option_fields):
+    def read(question):
+        return {
+            **{field: getattr(question, field) for field in fields},
+            "options": list(
+                question.options.order_by("order", "id").values(*option_fields)
+            ),
+        }
+
+    return read
+
+
+_read_quiz_question = _question_reader(
+    ("text", "order", "active"), ("order", "label", "is_correct")
+)
+_read_diagnostic_question = _question_reader(
+    ("text", "primary_unit_id", "order", "active"),
+    ("order", "label", "destination_unit_id", "weight"),
+)
+
+
+def _writer(model, fields, **parents):
+    def write(current):
+        current = current or model(**parents)
+        for field, value in fields.items():
+            setattr(current, field, value)
+        current.save()
+        return current
+
+    return write
+
+
+def _question_writer(model, option_model, fields, options, **parents):
+    """Guarda la pregunta y conserva el identificador de sus respuestas por orden."""
+
+    def write(current):
+        question = _writer(model, fields, **parents)(current)
+        kept_option_ids = []
+        for option in options:
+            saved, _ = option_model.objects.update_or_create(
+                question=question,
+                order=option["order"],
+                defaults={key: value for key, value in option.items() if key != "order"},
+            )
+            kept_option_ids.append(saved.id)
+        question.options.exclude(id__in=kept_option_ids).delete()
+        return question
+
+    return write
+
+
+def _deactivate(current):
+    current.active = False
+    current.save(update_fields=["active"])
+
+
+class SeedInitialDataCommand(BaseCommand):
+    help = (
+        "Crea usuarios y contenidos iniciales. Actualiza los que siguen como los dejó "
+        "el catálogo y respeta los que se editaron en el panel de administración."
+    )
+
+    @transaction.atomic
     def handle(self, *args, **options):
+        self.records = {record.key: record for record in SeedRecord.objects.all()}
+        # Sin registros no se puede distinguir una edición de una versión anterior del
+        # catálogo, así que la primera carga deja los contenidos como en el catálogo.
+        self.first_load = not any(
+            key.startswith("curso/") for key in self.records
+        )
+        self.seen_keys = set()
         self._synchronize_access_accounts()
         self._seed_course()
         self._seed_questions()
         self._seed_resources()
         self.stdout.write(self.style.SUCCESS("Contenidos iniciales listos."))
+
+    # --- Registro de lo cargado ---
+
+    def _save_record(self, key, object_id, state):
+        self.records[key], _ = SeedRecord.objects.update_or_create(
+            key=key, defaults={"object_id": object_id, "state": state}
+        )
+
+    def _synchronize(self, key, queryset, lookup, read_state, state, write):
+        """Aplica el catálogo a un contenido, salvo que se haya editado en el panel.
+
+        Devuelve el objeto (None si se eliminó en el panel) y el estado que tenía,
+        o None si no cambió nada.
+        """
+        self.seen_keys.add(key)
+        record = self.records.get(key)
+        if record is None:
+            # Después de la primera carga, un contenido sin registro es del panel.
+            current = queryset.filter(**lookup).first() if self.first_load else None
+        else:
+            current = queryset.filter(pk=record.object_id).first()
+            if current is None:
+                return None, None
+        previous = _as_json(read_state(current)) if current else None
+        if record is not None and previous != record.state:
+            return current, None
+        state = _as_json(state)
+        if previous != state:
+            current = write(current)
+        if record is None or record.state != state:
+            self._save_record(key, current.pk, state)
+        return current, (previous if previous != state else None)
+
+    def _retire_missing(self, prefix, queryset, read_state, retire):
+        """Retira lo que salió del catálogo si nadie lo editó en el panel."""
+        retired = []
+        for key, record in list(self.records.items()):
+            if not key.startswith(prefix) or key in self.seen_keys:
+                continue
+            current = queryset.filter(pk=record.object_id).first()
+            if current is not None and _as_json(read_state(current)) == record.state:
+                retire(current)
+                retired.append(current)
+            record.delete()
+            del self.records[key]
+        return retired
+
+    # --- Cuentas ---
 
     def _synchronize_access_accounts(self):
         demo_password = os.getenv("DEMO_USER_PASSWORD")
@@ -64,181 +209,208 @@ class SeedInitialDataCommand(BaseCommand):
             raise CommandError(
                 "DEMO_USER_PASSWORD y DEMO_ADMIN_PASSWORD son obligatorias."
             )
+        demo = self._synchronize_account("demo", demo_password, is_admin=False)
+        if demo is not None:
+            UserProfile.objects.update_or_create(
+                user=demo, defaults={"full_name": "Usuario de demostración"}
+            )
+        self._synchronize_account("admin", admin_password, is_admin=True)
 
-        demo, _ = User.objects.get_or_create(
-            username="demo", defaults={"email": "demo@cibersegura.local"}
-        )
-        demo.email = "demo@cibersegura.local"
-        demo.is_staff = False
-        demo.is_superuser = False
-        demo.set_password(demo_password)
-        demo.is_active = True
-        demo.save()
-        demo.groups.clear()
-        demo.user_permissions.clear()
-        UserProfile.objects.update_or_create(
-            user=demo, defaults={"full_name": "Usuario de demostración"}
-        )
+    def _synchronize_account(self, username, password, is_admin):
+        """Restablece la cuenta solo la primera vez o si cambió su clave en el .env."""
+        key = f"cuenta/{username}"
+        record = self.records.get(key)
+        if record is not None and check_password(password, record.state["password"]):
+            return None
+        account, _ = User.objects.get_or_create(username=username)
+        account.email = f"{username}@cibersegura.local"
+        account.is_staff = is_admin
+        account.is_superuser = is_admin
+        account.is_active = True
+        account.set_password(password)
+        account.save()
+        account.groups.clear()
+        account.user_permissions.clear()
+        self._save_record(key, account.pk, {"password": account.password})
+        return account
 
-        admin, _ = User.objects.get_or_create(
-            username="admin",
-            defaults={
-                "email": "admin@cibersegura.local",
-                "is_staff": True,
-                "is_superuser": True,
-            },
-        )
-        admin.email = "admin@cibersegura.local"
-        admin.is_staff = True
-        admin.is_superuser = True
-        admin.is_active = True
-        admin.set_password(admin_password)
-        admin.save()
-        admin.groups.clear()
-        admin.user_permissions.clear()
+    # --- Cursos ---
 
     def _seed_course(self):
-        active_unit_orders = range(1, len(COURSE_UNITS) + 1)
+        self.units = {}
         for unit_order, unit_data in enumerate(COURSE_UNITS, start=1):
-            unit, _ = CourseUnit.objects.update_or_create(
-                order=unit_order,
-                defaults={
-                    "slug": unit_data["slug"],
-                    "title": unit_data["title"],
-                    "description": unit_data["description"],
-                    "duration_minutes": unit_data["duration"],
-                    "active": True,
-                },
+            unit_state = {
+                "slug": unit_data["slug"],
+                "title": unit_data["title"],
+                "description": unit_data["description"],
+                "duration_minutes": unit_data["duration"],
+                "order": unit_order,
+                "active": True,
+            }
+            unit, _ = self._synchronize(
+                f"curso/{unit_data['slug']}",
+                CourseUnit.objects.all(),
+                {"order": unit_order},
+                _reader(unit_state),
+                unit_state,
+                _writer(CourseUnit, unit_state),
             )
-            kept_lesson_ids = []
-            unit_content_changed = False
-            for lesson_order, item in enumerate(unit_data["learning_items"], start=1):
-                lesson_defaults = {
-                    "title": item["title"],
-                    "summary": item["summary"],
-                    "content": item["content"],
-                    "interaction_type": item["interaction_type"],
-                    "duration_minutes": item["duration"],
-                    "interaction_prompt": item["interaction_prompt"],
-                    "interaction_config": item["interaction_config"],
-                }
-                previous_lesson = Lesson.objects.filter(
-                    unit=unit,
-                    order=lesson_order,
-                ).first()
-                # Solo se invalida el progreso si cambia lo que se responde (tipo,
-                # piezas o respuestas correctas). Corregir la redacción no lo borra.
-                lesson_changed = previous_lesson is not None and (
-                    previous_lesson.interaction_type != item["interaction_type"]
-                    or _answer_key(previous_lesson.interaction_config)
-                    != _answer_key(item["interaction_config"])
-                )
-                lesson, _ = Lesson.objects.update_or_create(
-                    unit=unit,
-                    order=lesson_order,
-                    defaults=lesson_defaults,
-                )
-                if lesson_changed:
-                    lesson.progress.all().delete()
-                    unit_content_changed = True
-                kept_lesson_ids.append(lesson.id)
-            unit.lessons.exclude(id__in=kept_lesson_ids).delete()
-            if unit_content_changed:
-                ModuleQuizAttempt.objects.filter(unit=unit).delete()
-                Certificate.objects.filter(unit=unit).delete()
+            self.units[unit_data["slug"]] = unit
+            if unit is None:
+                continue
+            if self._seed_lessons(unit, unit_data):
+                self._invalidate_course_results(unit)
 
-        CourseUnit.objects.exclude(order__in=active_unit_orders).update(active=False)
+        if self.first_load:
+            CourseUnit.objects.exclude(
+                id__in=[unit.id for unit in self.units.values() if unit]
+            ).update(active=False)
+        self._retire_missing(
+            "curso/", CourseUnit.objects.all(), _read_unit, _deactivate
+        )
         self._seed_quizzes()
 
-    def _seed_quizzes(self):
-        units_by_slug = CourseUnit.objects.filter(active=True).in_bulk(
-            field_name="slug"
+    def _seed_lessons(self, unit, unit_data):
+        """Carga las actividades e indica si cambió algo de lo que se responde."""
+        prefix = f"actividad/{unit_data['slug']}/"
+        kept_lesson_ids = []
+        answers_changed = False
+        for lesson_order, item in enumerate(unit_data["learning_items"], start=1):
+            lesson_state = {
+                "title": item["title"],
+                "summary": item["summary"],
+                "content": item["content"],
+                "interaction_type": item["interaction_type"],
+                "duration_minutes": item["duration"],
+                "interaction_prompt": item["interaction_prompt"],
+                "interaction_config": item["interaction_config"],
+                "order": lesson_order,
+            }
+            lesson, previous = self._synchronize(
+                f"{prefix}{lesson_order}",
+                unit.lessons.all(),
+                {"order": lesson_order},
+                _reader(lesson_state),
+                lesson_state,
+                _writer(Lesson, lesson_state, unit=unit),
+            )
+            if lesson is None:
+                continue
+            kept_lesson_ids.append(lesson.id)
+            # Solo se invalida el progreso si cambia lo que se responde (tipo,
+            # piezas o respuestas correctas). Corregir la redacción no lo borra.
+            if previous is not None and (
+                previous["interaction_type"] != item["interaction_type"]
+                or _answer_key(previous["interaction_config"])
+                != _answer_key(_as_json(item["interaction_config"]))
+            ):
+                lesson.progress.all().delete()
+                answers_changed = True
+        if self.first_load:
+            unit.lessons.exclude(id__in=kept_lesson_ids).delete()
+        self._retire_missing(
+            prefix, unit.lessons.all(), _read_lesson, lambda lesson: lesson.delete()
         )
+        return answers_changed
+
+    @staticmethod
+    def _invalidate_course_results(unit):
+        ModuleQuizAttempt.objects.filter(unit=unit).delete()
+        Certificate.objects.filter(unit=unit).delete()
+
+    def _seed_quizzes(self):
         for unit_data in COURSE_UNITS:
-            unit = units_by_slug[unit_data["slug"]]
-            current_signature = tuple(
-                (
-                    question.order,
-                    question.text,
-                    tuple(
-                        (option.order, option.label, option.is_correct)
-                        for option in question.options.all().order_by("order")
-                    ),
-                )
-                for question in unit.quiz_questions.filter(active=True)
-                .prefetch_related("options")
-                .order_by("order")
-            )
-            expected_signature = tuple(
-                (
-                    question_order,
-                    item["text"],
-                    tuple(
-                        (
-                            option_order,
-                            label,
-                            option_order - 1 == item["correct_index"],
-                        )
-                        for option_order, label in enumerate(item["options"], start=1)
-                    ),
-                )
-                for question_order, item in enumerate(unit_data["quiz"], start=1)
-            )
-            quiz_changed = current_signature != expected_signature
+            unit = self.units[unit_data["slug"]]
+            if unit is None:
+                continue
+            prefix = f"cuestionario/{unit_data['slug']}/"
+            had_questions = unit.quiz_questions.exists()
             kept_question_ids = []
+            quiz_changed = False
             for question_order, item in enumerate(unit_data["quiz"], start=1):
-                question, _ = ModuleQuizQuestion.objects.update_or_create(
-                    unit=unit,
-                    order=question_order,
-                    defaults={"text": item["text"], "active": True},
+                key = f"{prefix}{question_order}"
+                is_new = key not in self.records
+                options = [
+                    {
+                        "order": option_order,
+                        "label": label,
+                        "is_correct": option_order - 1 == item["correct_index"],
+                    }
+                    for option_order, label in enumerate(item["options"], start=1)
+                ]
+                fields = {"text": item["text"], "order": question_order, "active": True}
+                question, previous = self._synchronize(
+                    key,
+                    unit.quiz_questions.all(),
+                    {"order": question_order},
+                    _read_quiz_question,
+                    {**fields, "options": options},
+                    _question_writer(
+                        ModuleQuizQuestion, ModuleQuizOption, fields, options, unit=unit
+                    ),
                 )
-                kept_question_ids.append(question.id)
-                kept_option_ids = []
-                for option_order, label in enumerate(item["options"], start=1):
-                    option, _ = ModuleQuizOption.objects.update_or_create(
-                        question=question,
-                        order=option_order,
-                        defaults={
-                            "label": label,
-                            "is_correct": option_order - 1 == item["correct_index"],
-                        },
-                    )
-                    kept_option_ids.append(option.id)
-                question.options.exclude(id__in=kept_option_ids).delete()
-            unit.quiz_questions.exclude(id__in=kept_question_ids).update(active=False)
-            if quiz_changed:
-                ModuleQuizAttempt.objects.filter(unit=unit).delete()
-                Certificate.objects.filter(unit=unit).delete()
+                if question is not None:
+                    kept_question_ids.append(question.id)
+                created = is_new and previous is None and not self.first_load
+                quiz_changed = quiz_changed or previous is not None or created
+            if self.first_load:
+                extra = unit.quiz_questions.filter(active=True).exclude(
+                    id__in=kept_question_ids
+                )
+                quiz_changed = bool(extra.update(active=False)) or quiz_changed
+            if self._retire_missing(
+                prefix, unit.quiz_questions.all(), _read_quiz_question, _deactivate
+            ):
+                quiz_changed = True
+            if quiz_changed and had_questions:
+                self._invalidate_course_results(unit)
+
+    # --- Evaluación inicial ---
 
     def _seed_questions(self):
-        units = {unit.slug: unit for unit in CourseUnit.objects.filter(active=True)}
-        active_orders = range(1, len(DIAGNOSTIC_SCENARIOS) + 1)
-        DiagnosticQuestion.objects.exclude(order__in=active_orders).update(active=False)
+        kept_question_ids = []
         for order, scenario in enumerate(DIAGNOSTIC_SCENARIOS, start=1):
-            unit = units[scenario["unit_slug"]]
-            question, _ = DiagnosticQuestion.objects.update_or_create(
-                order=order,
-                defaults={
-                    "text": scenario["text"],
-                    "primary_unit": unit,
-                    "active": True,
-                },
-            )
-            kept_option_ids = []
-            for option_order, (label, weight) in enumerate(
-                scenario["options"], start=1
-            ):
-                option, _ = DiagnosticOption.objects.update_or_create(
-                    question=question,
-                    order=option_order,
-                    defaults={
-                        "label": label,
-                        "destination_unit": unit,
-                        "weight": weight,
-                    },
+            unit = self.units[scenario["unit_slug"]]
+            unit_id = unit.id if unit else None
+            options = [
+                {
+                    "order": option_order,
+                    "label": label,
+                    "destination_unit_id": unit_id,
+                    "weight": weight,
+                }
+                for option_order, (label, weight) in enumerate(
+                    scenario["options"], start=1
                 )
-                kept_option_ids.append(option.id)
-            question.options.exclude(id__in=kept_option_ids).delete()
+            ]
+            fields = {
+                "text": scenario["text"],
+                "primary_unit_id": unit_id,
+                "order": order,
+                "active": True,
+            }
+            question, _ = self._synchronize(
+                f"evaluacion/{order}",
+                DiagnosticQuestion.objects.all(),
+                {"order": order},
+                _read_diagnostic_question,
+                {**fields, "options": options},
+                _question_writer(DiagnosticQuestion, DiagnosticOption, fields, options),
+            )
+            if question is not None:
+                kept_question_ids.append(question.id)
+        if self.first_load:
+            DiagnosticQuestion.objects.exclude(id__in=kept_question_ids).update(
+                active=False
+            )
+        self._retire_missing(
+            "evaluacion/",
+            DiagnosticQuestion.objects.all(),
+            _read_diagnostic_question,
+            _deactivate,
+        )
+
+    # --- Recursos de apoyo ---
 
     def _seed_resources(self):
         resources = [
@@ -265,7 +437,12 @@ class SeedInitialDataCommand(BaseCommand):
             },
         ]
         for order, item in enumerate(resources, start=1):
-            OrientationResource.objects.update_or_create(
-                name=item["name"],
-                defaults={**item, "order": order, "active": True, "country": "Ecuador"},
+            state = {**item, "order": order, "active": True, "country": "Ecuador"}
+            self._synchronize(
+                f"recurso/{item['name']}",
+                OrientationResource.objects.all(),
+                {"name": item["name"]},
+                _reader(state),
+                state,
+                _writer(OrientationResource, state),
             )

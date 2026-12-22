@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}Resumen de la plataforma{% endblock %}
+{% block content %}
+{% if dashboard %}
+<section class="panel-card journey" aria-labelledby="journey-title">
+  <h2 id="journey-title">Recorrido de los participantes</h2>
+  <ol class="stages">{% for stage in dashboard.journey %}<li><strong data-count="{{ stage.total }}">{{ stage.total }}</strong><span>{{ stage.name }}</span></li>{% endfor %}</ol>
+  {% with ribbon=dashboard.ribbon %}{% if ribbon %}
+  <svg class="ribbon" viewBox="0 0 {{ ribbon.width }} {{ ribbon.height }}" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="ribbon-color"><stop stop-color="#6d28d9"/><stop offset=".6" stop-color="#8b5cf6"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+      <linearGradient id="ribbon-shade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+    </defs>
+    <path d="{{ ribbon.body }}" fill="url(#ribbon-color)"/><path d="{{ ribbon.body }}" fill="url(#ribbon-shade)"/>
+    {% for current in ribbon.currents %}<path class="current" d="{{ current }}"/>{% endfor %}
+  </svg>
+  {% else %}<p class="empty">Aquí verás el recorrido cuando se registre el primer participante.</p>{% endif %}{% endwith %}
+</section>
+<div class="overview">
+  <section class="panel-card" aria-labelledby="courses-title">
+    <h2 id="courses-title">Certificados por curso</h2>
+    <ul class="course-meters">{% for course in dashboard.courses %}<li><p>{{ course.title }} <span>{{ course.certificates }} de {{ course.started }}</span></p><span class="meter"><i style="width: {{ course.percent }}%"></i></span></li>{% endfor %}</ul>
+  </section>
+  <section class="panel-card" aria-labelledby="pending-title">
+    <h2 id="pending-title">Por atender</h2>
+    {% if dashboard.pending %}<ul class="pending">{% for item in dashboard.pending %}<li><a href="{{ item.url }}"><span class="pending-total">{{ item.total }}</span>{{ item.name }}<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a></li>{% endfor %}</ul>
+    {% else %}<p class="all-clear"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Todo al día</p>{% endif %}
+  </section>
+  <section class="panel-card" aria-labelledby="ratings-title">
+    <h2 id="ratings-title">Opinión sobre la plataforma</h2>
+    {% if dashboard.ratings %}<ul class="course-meters">{% for rating in dashboard.ratings %}<li><p>{{ rating.name }} <span>{{ rating.average|floatformat:1 }} de 5</span></p><span class="meter"><i style="width: {{ rating.percent }}%"></i></span></li>{% endfor %}</ul>
+    {% else %}<p class="empty">Todavía nadie ha opinado.</p>{% endif %}
+  </section>
+</div>
+{% else %}<p class="panel-card empty">Elige una sección del menú.</p>{% endif %}
+{% endblock %}
+{% block sidebar %}{% endblock %}

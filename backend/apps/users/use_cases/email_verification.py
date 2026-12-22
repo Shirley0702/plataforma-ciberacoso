@@ -109,6 +109,10 @@ def resend_verification_code(email):
     if user is None:
         raise ValidationError({"email": ["No existe un registro pendiente para este correo."]})
     verification = EmailVerification.objects.filter(user=user).first()
+    # Una cuenta ya verificada solo está inactiva si la administración la desactivó:
+    # pedir otro código no debe volver a abrirla.
+    if verification and verification.verified_at is not None:
+        raise ValidationError({"email": ["No existe un registro pendiente para este correo."]})
     cooldown = timedelta(seconds=settings.EMAIL_VERIFICATION_RESEND_SECONDS)
     if verification and verification.sent_at + cooldown > timezone.now():
         raise VerificationRateLimited()

@@ -10,6 +10,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
+from apps.administration.models import SeedRecord
 from apps.diagnostics.models import DiagnosticAttempt, DiagnosticResult
 from initial_data.catalog.course_units import COURSE_UNITS
 
@@ -252,6 +253,11 @@ class CourseContentSynchronizationTests(TestCase):
         ):
             call_command("seed_initial_data", stdout=StringIO())
 
+    @staticmethod
+    def _forget_previous_load():
+        """Deja la base como si el contenido viniera de un catálogo anterior."""
+        SeedRecord.objects.all().delete()
+
     def test_seed_invalidates_progress_when_a_learning_activity_changes(self):
         user = get_user_model().objects.create_user(
             "participante-con-avance",
@@ -301,6 +307,7 @@ class CourseContentSynchronizationTests(TestCase):
         lesson.interaction_config = config
         lesson.save()
 
+        self._forget_previous_load()
         self._seed_catalog()
 
         lesson.refresh_from_db()
@@ -318,6 +325,7 @@ class CourseContentSynchronizationTests(TestCase):
         lesson.interaction_config = config
         lesson.save()
 
+        self._forget_previous_load()
         self._seed_catalog()
 
         self.assertFalse(CourseProgress.objects.filter(user=user, lesson=lesson).exists())
@@ -341,6 +349,7 @@ class CourseContentSynchronizationTests(TestCase):
         question.text = "Pregunta desactualizada"
         question.save(update_fields=["text"])
 
+        self._forget_previous_load()
         self._seed_catalog()
 
         self.assertFalse(ModuleQuizAttempt.objects.filter(user=user, unit=unit).exists())

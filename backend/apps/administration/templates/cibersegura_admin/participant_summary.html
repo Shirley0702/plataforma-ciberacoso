@@ -1,0 +1,18 @@
+<div class="person">
+  <span class="avatar" aria-hidden="true">{{ summary.initials }}</span>
+  <div><h2>{{ summary.name }}</h2><p>{{ summary.university|default:participant.email }}</p></div>
+</div>
+<ol class="steps">
+  <li{% if summary.status == "verified" %} class="is-done"{% endif %}><span class="step-dot" aria-hidden="true"></span><div><strong>{% if summary.status == "verified" %}Cuenta activa{% elif summary.status == "disabled" %}Cuenta desactivada{% else %}Cuenta sin verificar{% endif %}</strong><p>Creada el {{ participant.date_joined|date:"j \d\e F \d\e Y" }}</p></div></li>
+  <li{% if summary.evaluated_at %} class="is-done"{% endif %}><span class="step-dot" aria-hidden="true"></span><div><strong>Evaluación inicial</strong><p>{% if summary.evaluated_at %}Completada el {{ summary.evaluated_at|date:"j \d\e F \d\e Y" }}{% else %}Pendiente{% endif %}</p></div></li>
+  <li{% if summary.total and summary.done == summary.total %} class="is-done"{% endif %}><span class="step-dot" aria-hidden="true"></span><div><strong>Cursos</strong>
+    {% if summary.courses %}<ul class="course-meters">{% for course in summary.courses %}<li><p>{{ course.title }} <span>{{ course.done }} de {{ course.total }}</span></p><span class="meter"><i style="width: {{ course.percent }}%"></i></span></li>{% endfor %}</ul>{% else %}<p>Se asignan al completar la evaluación</p>{% endif %}
+  </div></li>
+  <li{% if summary.certificates %} class="is-done"{% endif %}><span class="step-dot" aria-hidden="true"></span><div><strong>Certificados</strong><p>{% if summary.certificates %}{{ summary.certificates }} obtenido{{ summary.certificates|pluralize }}{% else %}Ninguno todavía{% endif %}</p></div></li>
+</ol>
+{% if can_change_participant %}
+<div class="person-actions">
+  <a class="button-secondary" href="{% url "admin:users_participant_change" participant.pk %}">Editar datos</a>
+  <form method="post" action="{% url "admin:users_participant_toggle" participant.pk %}">{% csrf_token %}<input type="hidden" name="activar" value="{% if participant.is_active %}0{% else %}1{% endif %}"><button class="button-secondary" type="submit">{% if participant.is_active %}Desactivar{% else %}Activar{% endif %}</button></form>
+</div>
+{% endif %}

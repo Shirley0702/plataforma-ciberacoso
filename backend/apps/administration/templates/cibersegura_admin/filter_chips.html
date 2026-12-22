@@ -1,0 +1,3 @@
+<ul class="chips" aria-label="Filtrar por {{ title }}">
+  {% for choice in choices %}<li><a href="{{ choice.query_string|iriencode }}"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.display }} <span>{{ choice.count }}</span></a></li>{% endfor %}
+</ul>

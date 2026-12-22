@@ -1,11 +1,25 @@
 from django.contrib import admin
 from django.db.models import Avg
 
+from apps.administration.dashboard import RATINGS, low_rating_filter
+from apps.administration.options import PanelModelAdmin
+
 from .models import ParticipantFeedback, QualityAssessment
 
 
+class LowRatingFilter(admin.SimpleListFilter):
+    title = "nota"
+    parameter_name = "nota"
+
+    def lookups(self, request, model_admin):
+        return (("baja", "Con alguna nota de 1 o 2"),)
+
+    def queryset(self, request, queryset):
+        return queryset.filter(low_rating_filter()) if self.value() == "baja" else queryset
+
+
 @admin.register(ParticipantFeedback)
-class ParticipantFeedbackAdmin(admin.ModelAdmin):
+class ParticipantFeedbackAdmin(PanelModelAdmin):
     change_list_template = "admin/product_validation/participantfeedback/change_list.html"
     list_display = (
         "participant_code",
@@ -17,7 +31,7 @@ class ParticipantFeedbackAdmin(admin.ModelAdmin):
         "accessibility",
         "updated_at",
     )
-    list_filter = ("app_version", "submitted_at")
+    list_filter = (LowRatingFilter, "app_version", "submitted_at")
     readonly_fields = (
         "user",
         "app_version",
@@ -43,19 +57,16 @@ class ParticipantFeedbackAdmin(admin.ModelAdmin):
         return False
 
     def changelist_view(self, request, extra_context=None):
-        metrics = self.get_queryset(request).aggregate(
-            ease_of_use=Avg("ease_of_use"),
-            content_clarity=Avg("content_clarity"),
-            educational_usefulness=Avg("educational_usefulness"),
-            satisfaction=Avg("satisfaction"),
-            accessibility=Avg("accessibility"),
+        averages = self.get_queryset(request).aggregate(
+            **{field: Avg(field) for _, field in RATINGS}
         )
+        metrics = [{"name": name, "average": averages[field]} for name, field in RATINGS]
         extra_context = {**(extra_context or {}), "validation_metrics": metrics}
         return super().changelist_view(request, extra_context=extra_context)
 
 
 @admin.register(QualityAssessment)
-class QualityAssessmentAdmin(admin.ModelAdmin):
+class QualityAssessmentAdmin(PanelModelAdmin):
     list_display = (
         "app_version",
         "characteristic",

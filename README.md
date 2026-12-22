@@ -38,6 +38,12 @@ Requisitos: Docker Desktop con Docker Compose. El entorno de contenedores es la 
 
 La administración local está disponible en `http://localhost:8000/admin/`. El sistema sincroniza dos cuentas iniciales: `admin`, para el panel administrativo, y `demo`, como participante de prueba. Además, el registro público permite crear participantes normales sin privilegios administrativos. Las contraseñas iniciales deben definirse en `DEMO_ADMIN_PASSWORD` y `DEMO_USER_PASSWORD`; el proyecto no incluye contraseñas predecibles.
 
+Al arrancar, la carga inicial solo actualiza los contenidos que siguen como los dejó
+el catálogo: lo que se edite, añada o elimine en el panel se conserva. Las contraseñas
+de `admin` y `demo` se restablecen únicamente la primera vez o cuando cambia su valor
+en `.env`. La primera carga de una base anterior a este registro deja los contenidos
+como en el catálogo.
+
 El registro público contrasta el dominio contra un catálogo local de más de
 10.000 dominios de universidades de distintos países y admite sus subdominios.
 Esto incluye instituciones que usan `.edu`, `.edu.ec`, `.ac.uk` o dominios
