@@ -17,7 +17,6 @@ import { VideoExperience } from './VideoExperience'
 
 const visual: CoursePuzzleVisual = {
   src: '/assets/course-videos/narrative/atlases/autoridad-limites-narrativo/act-01.png',
-  videoCue: 'Usa la idea central del video como pista.',
 }
 
 
