@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls l10n static %}
+{% block extrahead %}{{ block.super }}{{ media }}<script src="{% static "admin/js/cancel.js" %}" async></script>{% endblock %}
+{% block bodyclass %}{{ block.super }} delete-confirmation{% endblock %}
+{% block breadcrumbs %}<a href="{% url opts|admin_urlname:"changelist" %}">{{ opts.verbose_name_plural|capfirst }}</a> › {{ object|truncatewords:12 }}{% endblock %}
+{% block content_title %}<h1>Eliminar</h1>{% endblock %}
+{% block content %}
+{% url opts|admin_urlname:"change" object.pk|admin_urlquote as back %}
+{% with object_label=object|truncatewords:18 %}{% with what="«"|add:object_label|add:"»" %}{% localize off %}{% include "cibersegura_admin/delete.html" %}{% endlocalize %}{% endwith %}{% endwith %}
+{% endblock %}

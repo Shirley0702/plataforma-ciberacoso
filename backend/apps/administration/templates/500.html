@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="es" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Algo salió mal | CiberSegura</title>
+  <script src="{% static "admin/js/theme.js" %}"></script>
+  <link rel="stylesheet" href="{% static "cibersegura_admin/panel.css" %}">
+</head>
+<body class="error-page">
+  {% include "cibersegura_admin/icons.html" %}
+  <div class="silk" aria-hidden="true"></div>
+  <main class="notice-card">
+    <span class="error-code" aria-hidden="true">500</span>
+    <h1>Algo salió mal</h1>
+    <p>El error quedó registrado. Inténtalo de nuevo en unos minutos.</p>
+    <div class="notice-actions"><a class="button-primary" href="{% url "admin:index" %}">Ir al inicio</a></div>
+  </main>
+</body>
+</html>

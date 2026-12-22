@@ -1,0 +1,34 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls %}
+{% block title %}Historial | {{ site_title }}{% endblock %}
+{% block breadcrumbs %}<a href="{% url opts|admin_urlname:"changelist" %}">{{ opts.verbose_name_plural|capfirst }}</a> › <a href="{% url opts|admin_urlname:"change" object.pk|admin_urlquote %}">{{ object|truncatewords:12 }}</a>{% endblock %}
+{% block content_title %}<h1>Historial</h1>{% endblock %}
+{% block content %}
+{% if action_list %}
+<section class="panel-card history">
+  <ol>
+    {% for action in action_list %}
+    <li>
+      <span class="tile" aria-hidden="true"><svg class="icon"><use href="#i-{% if action.is_addition %}check{% elif action.is_deletion %}trash{% else %}settings{% endif %}"/></svg></span>
+      <div>
+        <strong>{{ action.get_change_message|default:"Cambio guardado." }}</strong>
+        <small>{% firstof action.user.get_full_name action.user.get_username %} · <time datetime="{{ action.action_time|date:"c" }}">{{ action.action_time|date:"j \d\e F \d\e Y, H:i" }}</time></small>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if pagination_required %}
+  <nav class="paginator" aria-label="Páginas del historial">
+    {% for i in page_range %}{% if i == action_list.paginator.ELLIPSIS %}<span>{{ i }}</span>{% elif i == action_list.number %}<span class="this-page" aria-current="page">{{ i }}</span>{% else %}<a href="?{{ page_var }}={{ i }}">{{ i }}</a>{% endif %}{% endfor %}
+  </nav>
+  {% endif %}
+</section>
+{% else %}
+<div class="notice-card">
+  <span class="notice-icon" aria-hidden="true"><svg class="icon"><use href="#i-search"/></svg></span>
+  <h2>Sin cambios registrados</h2>
+  <p>Aquí aparecerá quién edita este contenido desde el panel y cuándo.</p>
+  <div class="notice-actions"><a class="button-secondary" href="{% url opts|admin_urlname:"change" object.pk|admin_urlquote %}">Volver</a></div>
+</div>
+{% endif %}
+{% endblock %}

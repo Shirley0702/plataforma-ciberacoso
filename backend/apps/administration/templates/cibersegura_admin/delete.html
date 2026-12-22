@@ -1,0 +1,32 @@
+{% comment %}Aviso de eliminación: qué se pierde, sin vuelta atrás, y dos salidas distintas.{% endcomment %}
+{% if perms_lacking or protected %}
+<div class="notice-card">
+  <span class="notice-icon is-danger" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span>
+  <h2>No se puede eliminar</h2>
+  <p>{% if protected %}Todavía hay datos que dependen de {{ what }}:{% else %}Tu cuenta no tiene permiso para eliminar también:{% endif %}</p>
+  <ul class="notice-list">{% if protected %}{{ protected|unordered_list }}{% else %}{{ perms_lacking|unordered_list }}{% endif %}</ul>
+  <div class="notice-actions"><a class="button-primary cancel-link" href="{{ back }}">Volver</a></div>
+</div>
+{% else %}
+<div class="notice-card">
+  <span class="notice-icon is-danger" aria-hidden="true"><svg class="icon"><use href="#i-trash"/></svg></span>
+  <h2>¿Eliminar {{ what }}?</h2>
+  <p>No se puede deshacer. Se eliminará:</p>
+  <ul class="notice-counts">{% for name, count in model_count %}<li>{{ name|capfirst }} <strong>{{ count }}</strong></li>{% endfor %}</ul>
+  <details>
+    <summary>Ver detalle</summary>
+    <ul class="notice-list">{% if deletable_objects %}{% for item in deletable_objects %}{{ item|unordered_list }}{% endfor %}{% else %}{{ deleted_objects|unordered_list }}{% endif %}</ul>
+  </details>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="post" value="yes">
+    {% for obj in queryset %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ obj.pk }}">{% endfor %}
+    {% if queryset %}<input type="hidden" name="action" value="delete_selected">{% endif %}
+    {% if is_popup %}<input type="hidden" name="{{ is_popup_var }}" value="1">{% endif %}
+    {% if to_field %}<input type="hidden" name="{{ to_field_var }}" value="{{ to_field }}">{% endif %}
+    <div class="notice-actions">
+      <a class="button-secondary cancel-link" href="{{ back }}">Cancelar</a>
+      <button class="button-danger" type="submit">Eliminar</button>
+    </div>
+  </form>
+</div>
+{% endif %}
