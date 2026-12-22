@@ -1,0 +1,7 @@
+{% if cl.search_fields %}
+<form id="changelist-search" class="list-search" method="get" role="search">
+  <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+  <input type="search" name="{{ search_var }}" value="{{ cl.query }}" id="searchbar" placeholder="Buscar en esta lista" aria-label="Buscar en esta lista">
+  {% for name, value in cl.params.items %}{% if name != search_var %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}{% endfor %}
+</form>
+{% endif %}

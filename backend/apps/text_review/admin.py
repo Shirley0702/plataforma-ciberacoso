@@ -1,18 +1,20 @@
 from django.contrib import admin
 
+from apps.administration.options import PanelModelAdmin
+
 from .models import TextReview
 
 
 @admin.register(TextReview)
-class TextReviewAdmin(admin.ModelAdmin):
+class TextReviewAdmin(PanelModelAdmin):
     list_display = (
-        "id",
         "user",
         "classification",
         "attention_level",
         "recommended_unit",
         "created_at",
     )
+    list_select_related = ("user", "recommended_unit")
     list_filter = ("classification", "attention_level", "created_at")
     search_fields = ("user__username", "user__email")
     readonly_fields = (

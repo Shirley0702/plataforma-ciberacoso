@@ -3,14 +3,16 @@ from django.db import models
 
 
 class CourseUnit(models.Model):
-    title = models.CharField(max_length=160)
-    slug = models.SlugField(max_length=80, unique=True)
-    description = models.TextField()
-    order = models.PositiveIntegerField(default=0)
-    duration_minutes = models.PositiveIntegerField(default=10)
-    active = models.BooleanField(default=True)
+    title = models.CharField(max_length=160, verbose_name="título")
+    slug = models.SlugField(max_length=80, unique=True, verbose_name="identificador")
+    description = models.TextField(verbose_name="descripción")
+    order = models.PositiveIntegerField(default=0, verbose_name="orden")
+    duration_minutes = models.PositiveIntegerField(default=10, verbose_name="duración en minutos")
+    active = models.BooleanField(default=True, verbose_name="visible para participantes")
 
     class Meta:
+        verbose_name = "curso"
+        verbose_name_plural = "cursos"
         ordering = ("order", "id")
 
     def __str__(self):
@@ -29,21 +31,32 @@ class Lesson(models.Model):
         COMPLETION = "completion", "Puzzle para completar"
         SAFETY_PLAN = "safety_plan", "Puzzle de secuencia segura"
 
-    unit = models.ForeignKey(CourseUnit, on_delete=models.CASCADE, related_name="lessons")
-    title = models.CharField(max_length=160)
-    summary = models.CharField(max_length=260)
-    content = models.TextField()
+    unit = models.ForeignKey(
+        CourseUnit,
+        on_delete=models.CASCADE,
+        related_name="lessons",
+        verbose_name="curso",
+    )
+    title = models.CharField(max_length=160, verbose_name="título")
+    summary = models.CharField(max_length=260, verbose_name="resumen")
+    content = models.TextField(verbose_name="contenido")
     interaction_type = models.CharField(
         max_length=30,
         choices=InteractionType.choices,
         default=InteractionType.GUIDED,
+        verbose_name="tipo",
     )
-    duration_minutes = models.PositiveIntegerField(default=5)
-    interaction_prompt = models.TextField(blank=True)
-    interaction_config = models.JSONField(default=dict, blank=True)
-    order = models.PositiveIntegerField(default=0)
+    duration_minutes = models.PositiveIntegerField(default=5, verbose_name="duración en minutos")
+    interaction_prompt = models.TextField(blank=True, verbose_name="instrucción")
+    interaction_config = models.JSONField(
+        default=dict, blank=True,
+        verbose_name="piezas y respuestas",
+    )
+    order = models.PositiveIntegerField(default=0, verbose_name="orden")
 
     class Meta:
+        verbose_name = "actividad"
+        verbose_name_plural = "actividades"
         ordering = ("order", "id")
 
     def __str__(self):
@@ -52,14 +65,24 @@ class Lesson(models.Model):
 
 class CourseProgress(models.Model):
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="course_progress"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="course_progress",
+        verbose_name="participante",
     )
-    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="progress")
-    completed = models.BooleanField(default=False)
-    completed_at = models.DateTimeField(null=True, blank=True)
-    interaction_response = models.JSONField(default=dict, blank=True)
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.CASCADE,
+        related_name="progress",
+        verbose_name="actividad",
+    )
+    completed = models.BooleanField(default=False, verbose_name="completada")
+    completed_at = models.DateTimeField(null=True, blank=True, verbose_name="fecha")
+    interaction_response = models.JSONField(default=dict, blank=True, verbose_name="respuesta")
 
     class Meta:
+        verbose_name = "actividad realizada"
+        verbose_name_plural = "actividades realizadas"
         constraints = [
             models.UniqueConstraint(
                 fields=("user", "lesson"), name="unique_progress_per_lesson"
@@ -72,13 +95,18 @@ class CourseProgress(models.Model):
 
 class ModuleQuizQuestion(models.Model):
     unit = models.ForeignKey(
-        CourseUnit, on_delete=models.CASCADE, related_name="quiz_questions"
+        CourseUnit,
+        on_delete=models.CASCADE,
+        related_name="quiz_questions",
+        verbose_name="curso",
     )
-    text = models.TextField()
-    order = models.PositiveIntegerField(default=0)
-    active = models.BooleanField(default=True)
+    text = models.TextField(verbose_name="pregunta")
+    order = models.PositiveIntegerField(default=0, verbose_name="orden")
+    active = models.BooleanField(default=True, verbose_name="en uso")
 
     class Meta:
+        verbose_name = "pregunta del cuestionario"
+        verbose_name_plural = "preguntas del cuestionario"
         ordering = ("order", "id")
 
     def __str__(self):
@@ -87,13 +115,18 @@ class ModuleQuizQuestion(models.Model):
 
 class ModuleQuizOption(models.Model):
     question = models.ForeignKey(
-        ModuleQuizQuestion, on_delete=models.CASCADE, related_name="options"
+        ModuleQuizQuestion,
+        on_delete=models.CASCADE,
+        related_name="options",
+        verbose_name="pregunta",
     )
-    label = models.TextField()
-    is_correct = models.BooleanField(default=False)
-    order = models.PositiveIntegerField(default=0)
+    label = models.TextField(verbose_name="texto")
+    is_correct = models.BooleanField(default=False, verbose_name="correcta")
+    order = models.PositiveIntegerField(default=0, verbose_name="orden")
 
     class Meta:
+        verbose_name = "respuesta"
+        verbose_name_plural = "respuestas"
         ordering = ("order", "id")
 
     def __str__(self):
@@ -102,30 +135,52 @@ class ModuleQuizOption(models.Model):
 
 class ModuleQuizAttempt(models.Model):
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="quiz_attempts"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="quiz_attempts",
+        verbose_name="participante",
     )
     unit = models.ForeignKey(
-        CourseUnit, on_delete=models.PROTECT, related_name="quiz_attempts"
+        CourseUnit,
+        on_delete=models.PROTECT,
+        related_name="quiz_attempts",
+        verbose_name="curso",
     )
-    score_percentage = models.PositiveSmallIntegerField()
-    passed = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
+    score_percentage = models.PositiveSmallIntegerField(verbose_name="nota (%)")
+    passed = models.BooleanField(default=False, verbose_name="aprobado")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="fecha")
 
     class Meta:
+        verbose_name = "intento de cuestionario"
+        verbose_name_plural = "intentos de cuestionario"
         ordering = ("-created_at", "-id")
+
+    def __str__(self):
+        return f"{self.user} - {self.unit}: {self.score_percentage} %"
 
 
 class Certificate(models.Model):
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="certificates"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="certificates",
+        verbose_name="participante",
     )
     unit = models.ForeignKey(
-        CourseUnit, on_delete=models.PROTECT, related_name="certificates"
+        CourseUnit,
+        on_delete=models.PROTECT,
+        related_name="certificates",
+        verbose_name="curso",
     )
-    verification_code = models.CharField(max_length=50, unique=True)
-    issued_at = models.DateTimeField(auto_now_add=True)
+    verification_code = models.CharField(
+        max_length=50, unique=True,
+        verbose_name="código de verificación",
+    )
+    issued_at = models.DateTimeField(auto_now_add=True, verbose_name="emitido")
 
     class Meta:
+        verbose_name = "certificado"
+        verbose_name_plural = "certificados"
         constraints = [
             models.UniqueConstraint(
                 fields=("user", "unit"), name="unique_certificate_per_user_unit"

@@ -1,0 +1,16 @@
+{% load i18n admin_urls %}
+{% url opts|admin_urlname:"changelist" as changelist_url %}
+<div class="submit-row">
+  {% if show_delete_link and original %}
+  {% url opts|admin_urlname:"delete" original.pk|admin_urlquote as delete_url %}
+  <a href="{% add_preserved_filters delete_url %}" class="deletelink">Eliminar {{ opts.verbose_name }}</a>
+  {% endif %}
+  {% if original and not is_popup %}
+  {% url opts|admin_urlname:"history" original.pk|admin_urlquote as history_url %}
+  <a href="{% add_preserved_filters history_url %}" class="historylink">Historial</a>
+  {% endif %}
+  <span class="save-status" role="status"></span>
+  {% if not is_popup %}<a href="{% add_preserved_filters changelist_url %}" class="button-secondary closelink">{% if show_save %}Cancelar{% else %}Volver{% endif %}</a>{% endif %}
+  {% if show_save_and_add_another and add %}<input type="submit" class="button-secondary" value="{% translate "Save and add another" %}" name="_addanother">{% endif %}
+  {% if show_save %}<input type="submit" value="Guardar" class="default" name="{% if stay_on_save and not add %}_continue{% else %}_save{% endif %}">{% endif %}
+</div>

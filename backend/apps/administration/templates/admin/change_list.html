@@ -1,0 +1,40 @@
+{% extends "admin/change_list.html" %}
+{% load i18n static admin_list admin_urls %}
+
+{% block extrastyle %}
+  {% if cl.formset or action_form %}<script src="{% url "admin:jsi18n" %}"></script>{% endif %}
+  {{ media.css }}
+{% endblock %}
+{# Sin filters.js: recordaba abiertos los menús de filtros. #}
+{% block extrahead %}{{ media.js }}{% endblock %}
+{% block breadcrumbs %}{{ panel_menu.current.group }}{% endblock %}
+
+{% block content %}
+{% block before_list %}{% endblock %}
+<div class="list-tools">
+  {% block search %}{% search_form cl %}{% endblock %}
+  {% block filters %}{% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}{% endblock %}
+  {% if cl.has_active_filters %}<a class="clear-filters" href="{{ cl.clear_all_filters_qs }}">Quitar filtros</a>{% endif %}
+  {% if has_add_permission %}
+  {% url cl.opts|admin_urlname:"add" as add_url %}
+  <a class="button-primary add-button" href="{% add_preserved_filters add_url is_popup to_field %}">Añadir {{ cl.opts.verbose_name }}</a>
+  {% endif %}
+</div>
+{% if cl.formset and cl.formset.errors %}
+<p class="errornote" role="alert">Revisa los campos marcados.</p>{{ cl.formset.non_form_errors }}
+{% endif %}
+<div class="list-layout">
+  <div class="panel-card" id="changelist">
+    <form id="changelist-form" method="post"{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>{% csrf_token %}
+      {% if cl.formset %}<div>{{ cl.formset.management_form }}</div>{% endif %}
+      {% block result_list %}
+      {% if action_form and cl.show_admin_actions and cl.result_count %}{% admin_actions %}{% endif %}
+      {% result_list cl %}
+      {% if not cl.result_count %}<p class="empty">{% if cl.query or cl.has_active_filters %}No hay resultados con esta búsqueda.{% else %}Todavía no hay datos aquí.{% endif %}</p>{% endif %}
+      {% endblock %}
+      {% block pagination %}{% pagination cl %}{% endblock %}
+    </form>
+  </div>
+  {% block list_aside %}{% endblock %}
+</div>
+{% endblock %}

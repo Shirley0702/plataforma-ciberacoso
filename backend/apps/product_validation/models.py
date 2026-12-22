@@ -11,19 +11,37 @@ class ParticipantFeedback(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="product_feedback",
+        verbose_name="participante",
     )
-    app_version = models.CharField(max_length=40)
-    ease_of_use = models.PositiveSmallIntegerField(validators=RATING_VALIDATORS)
-    content_clarity = models.PositiveSmallIntegerField(validators=RATING_VALIDATORS)
-    educational_usefulness = models.PositiveSmallIntegerField(validators=RATING_VALIDATORS)
-    satisfaction = models.PositiveSmallIntegerField(validators=RATING_VALIDATORS)
-    accessibility = models.PositiveSmallIntegerField(validators=RATING_VALIDATORS)
-    open_comment = models.TextField(blank=True, max_length=1000)
-    informed_consent = models.BooleanField(default=False)
-    submitted_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    app_version = models.CharField(max_length=40, verbose_name="versión")
+    ease_of_use = models.PositiveSmallIntegerField(
+        validators=RATING_VALIDATORS,
+        verbose_name="facilidad",
+    )
+    content_clarity = models.PositiveSmallIntegerField(
+        validators=RATING_VALIDATORS,
+        verbose_name="claridad",
+    )
+    educational_usefulness = models.PositiveSmallIntegerField(
+        validators=RATING_VALIDATORS,
+        verbose_name="utilidad",
+    )
+    satisfaction = models.PositiveSmallIntegerField(
+        validators=RATING_VALIDATORS,
+        verbose_name="satisfacción",
+    )
+    accessibility = models.PositiveSmallIntegerField(
+        validators=RATING_VALIDATORS,
+        verbose_name="accesibilidad",
+    )
+    open_comment = models.TextField(blank=True, max_length=1000, verbose_name="comentario")
+    informed_consent = models.BooleanField(default=False, verbose_name="consentimiento informado")
+    submitted_at = models.DateTimeField(auto_now_add=True, verbose_name="enviada")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="actualizada")
 
     class Meta:
+        verbose_name = "opinión"
+        verbose_name_plural = "opiniones"
         ordering = ("-updated_at", "-id")
         constraints = [
             models.UniqueConstraint(
@@ -54,21 +72,28 @@ class QualityAssessment(models.Model):
         FAILED = "failed", "No cumple"
         NOT_APPLICABLE = "not_applicable", "No aplica"
 
-    app_version = models.CharField(max_length=40)
-    characteristic = models.CharField(max_length=40, choices=Characteristic.choices)
-    criterion = models.CharField(max_length=240)
-    result = models.CharField(max_length=20, choices=Result.choices)
+    app_version = models.CharField(max_length=40, verbose_name="versión")
+    characteristic = models.CharField(
+        max_length=40, choices=Characteristic.choices,
+        verbose_name="característica",
+    )
+    criterion = models.CharField(max_length=240, verbose_name="criterio")
+    result = models.CharField(max_length=20, choices=Result.choices, verbose_name="resultado")
     evidence = models.TextField(
-        help_text="Referencia verificable: prueba, informe, captura, métrica o incidencia."
+        help_text="Referencia verificable: prueba, informe, captura, métrica o incidencia.",
+        verbose_name="evidencia",
     )
     evaluator = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name="quality_assessments",
+        verbose_name="evaluador",
     )
-    assessed_at = models.DateTimeField(auto_now_add=True)
+    assessed_at = models.DateTimeField(auto_now_add=True, verbose_name="fecha")
 
     class Meta:
+        verbose_name = "criterio de calidad"
+        verbose_name_plural = "criterios de calidad"
         ordering = ("app_version", "characteristic", "criterion")
         constraints = [
             models.UniqueConstraint(

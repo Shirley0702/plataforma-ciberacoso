@@ -1,0 +1,103 @@
+{% load i18n static %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE|default:"es" }}" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{% endblock %}</title>
+  {% block dark-mode-vars %}<script src="{% static "admin/js/theme.js" %}"></script>{% endblock %}
+  {% block responsive %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endblock %}
+  {% block blockbots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+  {% block extrastyle %}{% endblock %}
+  {% block extrahead %}{% endblock %}
+  {# Va al final para prevalecer sobre las hojas de estilo propias de Django. #}
+  {% block stylesheet %}<link rel="stylesheet" href="{% static "cibersegura_admin/panel.css" %}">{% endblock %}
+  <script src="{% static "cibersegura_admin/silk.js" %}" defer></script>
+  <script src="{% static "cibersegura_admin/panel.js" %}" defer></script>
+</head>
+<body class="{% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %}" data-admin-utc-offset="{% now "Z" %}">
+  {% include "cibersegura_admin/icons.html" %}
+  <a href="#content-start" class="skip-link">{% translate "Skip to main content" %}</a>
+  {% if not is_popup %}<canvas class="silk" aria-hidden="true"></canvas>{% endif %}
+
+  <div id="container" class="{% if is_popup %}is-popup{% elif not has_permission %}is-single{% endif %}">
+    {% if not is_popup and has_permission %}
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="{% url "admin:index" %}"><span class="brand-mark" aria-hidden="true">CS</span><span>CiberSegura<small>Administración</small></span></a>
+        <button class="round-button menu-toggle" type="button" aria-expanded="false" aria-controls="panel-menu" aria-label="Menú"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      </div>
+      <div class="sidebar-body" id="panel-menu">
+        <nav aria-label="Secciones del panel">
+          <a class="menu-link" href="{% url "admin:index" %}"{% if panel_menu.is_home %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Inicio</a>
+          {% for group in panel_menu.groups %}
+          <h2 id="menu-group-{{ forloop.counter }}">{{ group.name }}</h2>
+          <ul aria-labelledby="menu-group-{{ forloop.counter }}">
+            {% for section in group.sections %}
+            <li><a class="menu-link" href="{{ section.url }}"{% if section.current %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-{{ section.icon }}"/></svg>{{ section.name }}</a></li>
+            {% endfor %}
+          </ul>
+          {% endfor %}
+        </nav>
+        <div class="sidebar-foot">
+          {% if site_url %}<a class="menu-link" href="{{ site_url }}"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>Ver el sitio</a>{% endif %}
+          <button class="round-button motion-toggle" type="button" aria-label="Pausar animación" hidden><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        </div>
+      </div>
+    </aside>
+    {% endif %}
+
+    <div class="workspace">
+      {% if not is_popup %}
+      <header class="topbar">
+        <div class="heading">
+          {% block nav-breadcrumbs %}
+          <nav class="breadcrumbs" aria-label="{% translate "Breadcrumbs" %}">
+            {% block breadcrumbs %}
+            {% if panel_menu.current %}{{ panel_menu.current.group }}{% elif has_permission and not panel_menu.is_home %}<a href="{% url "admin:index" %}">Inicio</a>{% endif %}
+            {% endblock %}
+          </nav>
+          {% endblock %}
+          {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
+        </div>
+        {% if has_permission %}
+        <form class="global-search" action="{% url "admin:search" %}" role="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" name="q" value="{{ query }}" placeholder="Buscar persona, curso o recurso" aria-label="Buscar persona, curso o recurso">
+        </form>
+        {% include "admin/color_theme_toggle.html" %}
+        <details class="account dropdown">
+          <summary><span class="avatar-letter" aria-hidden="true">{{ user.get_username|first|upper }}</span>{% firstof user.get_short_name user.get_username %}</summary>
+          <div class="dropdown-panel">
+            {% if user.has_usable_password %}<a href="{% url "admin:password_change" %}">Cambiar contraseña</a>{% endif %}
+            <form id="logout-form" method="post" action="{% url "admin:logout" %}">{% csrf_token %}<button type="submit">Cerrar sesión</button></form>
+          </div>
+        </details>
+        {% endif %}
+      </header>
+      {% endif %}
+
+      <main id="content-start" tabindex="-1">
+        {% if panel_menu.current.tabs and not is_popup %}
+        <nav class="tabs" aria-label="{{ panel_menu.current.name }}">
+          {% for tab in panel_menu.current.tabs %}<a href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.name }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+        {% block messages %}
+        {% if messages %}
+        <ul class="messagelist" role="status">{% for message in messages %}<li class="{{ message.tags }}">{{ message|capfirst }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% endblock messages %}
+        <div id="content" class="{% block coltype %}{% endblock %}">
+          {% if is_popup and title %}<h1>{{ title }}</h1>{% endif %}
+          {% block pretitle %}{% endblock %}
+          {% block content_subtitle %}{% endblock %}
+          {% block content %}{% block object-tools %}{% endblock %}{{ content }}{% endblock %}
+          {% block sidebar %}{% endblock %}
+        </div>
+      </main>
+      {% block footer %}{% endblock %}
+    </div>
+  </div>
+  {% block extrabody %}{% endblock extrabody %}
+</body>
+</html>

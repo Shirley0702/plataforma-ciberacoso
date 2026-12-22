@@ -11,31 +11,37 @@ class TextReview(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="text_reviews",
+        verbose_name="participante",
     )
     diagnostic_result = models.ForeignKey(
         "diagnostics.DiagnosticResult",
         on_delete=models.SET_NULL,
         null=True,
         related_name="text_reviews",
+        verbose_name="evaluación",
     )
     recommended_unit = models.ForeignKey(
         "courses.CourseUnit",
         on_delete=models.SET_NULL,
         null=True,
         related_name="text_reviews",
+        verbose_name="curso recomendado",
     )
     classification = models.CharField(
         max_length=30,
         choices=Classification.choices,
+        verbose_name="clasificación",
     )
-    attention_score = models.FloatField()
-    attention_level = models.CharField(max_length=20)
-    model_version = models.CharField(max_length=80)
-    character_count = models.PositiveIntegerField()
-    context_signals = models.JSONField(default=list, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    attention_score = models.FloatField(verbose_name="puntaje de atención")
+    attention_level = models.CharField(max_length=20, verbose_name="nivel de atención")
+    model_version = models.CharField(max_length=80, verbose_name="versión del modelo")
+    character_count = models.PositiveIntegerField(verbose_name="caracteres")
+    context_signals = models.JSONField(default=list, blank=True, verbose_name="señales")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="fecha")
 
     class Meta:
+        verbose_name = "revisión de orientación privada"
+        verbose_name_plural = "revisiones de orientación privada"
         ordering = ("-created_at", "-id")
 
     def __str__(self):

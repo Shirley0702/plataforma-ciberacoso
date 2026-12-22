@@ -1,0 +1,6 @@
+{% extends "admin/change_list.html" %}
+
+{% block bodyclass %}{{ block.super }} participant-list{% endblock %}
+{% block list_aside %}
+{% if summary %}<aside class="panel-card participant-summary" aria-label="Participante seleccionado" aria-live="polite">{% include "cibersegura_admin/participant_summary.html" %}</aside>{% endif %}
+{% endblock %}
