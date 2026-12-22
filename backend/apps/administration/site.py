@@ -1,6 +1,7 @@
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import Q
+from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 
@@ -39,6 +40,17 @@ class PanelSite(admin.AdminSite):
         # Las cifras resumen datos de participantes: solo para quien puede verlos.
         dashboard = build_dashboard() if self._can_view(request, "users", "Participant") else None
         return super().index(request, {"dashboard": dashboard, **(extra_context or {})})
+
+    def password_change_done(self, request, extra_context=None):
+        messages.success(request, "Contraseña actualizada.")
+        return redirect("admin:index")
+
+    def logout(self, request, extra_context=None):
+        response = super().logout(request, extra_context)
+        if request.method != "POST":
+            return response
+        # Se vuelve al acceso, que confirma el cierre, en lugar de una página intermedia.
+        return redirect(f"{reverse('admin:login')}?salida=1")
 
     def _can_view(self, request, app_label, model_name):
         from django.apps import apps

@@ -363,3 +363,79 @@ class PanelTests(TestCase):
         self.assertContains(response, "Curso uno")
         self.assertContains(response, f"#actividad-{self.lesson.pk}")
         self.assertContains(self.client.get(reverse("admin:search"), {"q": "Pérez"}), "Ana Pérez")
+
+
+class PanelPagesTests(TestCase):
+    PASSWORD = "Clave-Panel-9842!"
+
+    def setUp(self):
+        self.admin = User.objects.create_superuser("jefa", password=self.PASSWORD)
+        self.client.force_login(self.admin)
+        self.resource = OrientationResource.objects.create(name="Línea 1", description="x")
+
+    def test_delete_page_asks_and_offers_a_way_out(self):
+        url = reverse("admin:resources_orientationresource_delete", args=[self.resource.pk])
+        page = self.client.get(url)
+        self.assertContains(page, "¿Eliminar «Línea 1»?")
+        self.assertContains(page, "Cancelar")
+        self.client.post(url, {"post": "yes"})
+        self.assertFalse(OrientationResource.objects.filter(pk=self.resource.pk).exists())
+
+    def test_selected_items_can_be_deleted(self):
+        other = OrientationResource.objects.create(name="Línea 2", description="x")
+        url = reverse("admin:resources_orientationresource_changelist")
+        data = {
+            "action": "delete_selected",
+            "_selected_action": [self.resource.pk, other.pk],
+        }
+        self.assertContains(self.client.post(url, data), "¿Eliminar lo seleccionado?")
+        self.client.post(url, {**data, "post": "yes"})
+        self.assertFalse(OrientationResource.objects.exists())
+
+    def test_history_shows_changes_or_explains_their_absence(self):
+        url = reverse("admin:resources_orientationresource_history", args=[self.resource.pk])
+        self.assertContains(self.client.get(url), "Sin cambios registrados")
+        self.client.post(
+            reverse("admin:resources_orientationresource_change", args=[self.resource.pk]),
+            {"name": "Línea 3", "description": "x", "country": "Ecuador", "order": 1},
+        )
+        self.assertContains(self.client.get(url), "jefa")
+
+    def test_password_pages_save_and_return(self):
+        new_password = "Otra-Clave-7315!"
+        response = self.client.post(
+            reverse("admin:password_change"),
+            {
+                "old_password": self.PASSWORD,
+                "new_password1": new_password,
+                "new_password2": new_password,
+            },
+            follow=True,
+        )
+        self.assertRedirects(response, reverse("admin:index"))
+        self.assertContains(response, "Contraseña actualizada.")
+
+        participant = User.objects.create_user("ana", password="Clave-Anterior-9842!")
+        change_page = reverse("admin:users_participant_change", args=[participant.pk])
+        url = change_page.replace("/change/", "/password/")
+        self.assertContains(self.client.get(url), "Repite la contraseña nueva")
+        self.client.post(
+            url,
+            {
+                "usable_password": "true",
+                "set-password": "",
+                "password1": new_password,
+                "password2": new_password,
+            },
+        )
+        participant.refresh_from_db()
+        self.assertTrue(participant.check_password(new_password))
+
+    def test_logout_returns_to_the_login_page(self):
+        response = self.client.post(reverse("admin:logout"), follow=True)
+        self.assertContains(response, "Cerraste sesión.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_unknown_page_uses_the_panel_design(self):
+        response = self.client.get("/admin/no-existe/")
+        self.assertContains(response, "Esta página no existe", status_code=404)

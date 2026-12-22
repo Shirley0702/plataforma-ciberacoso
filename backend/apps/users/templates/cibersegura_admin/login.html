@@ -100,6 +100,8 @@
       <p class="notice is-error" id="login-error" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Usuario o contraseña incorrectos, o cuenta sin permiso de administración.</span></p>
       {% elif user.is_authenticated %}
       <p class="notice" role="status"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Tu cuenta «{{ username }}» no tiene permiso para esta página. Entra con otra cuenta.</span></p>
+      {% elif request.GET.salida %}
+      <p class="notice" role="status"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Cerraste sesión.</span></p>
       {% endif %}
 
       <form action="{{ app_path }}" method="post" id="login-form">
