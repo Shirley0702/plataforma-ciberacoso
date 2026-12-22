@@ -134,7 +134,8 @@ class PanelEditsSurviveRestartTests(TestCase):
         self.assertEqual(first.title, "Título de la versión nueva")
         self.assertEqual(second.title, "Título del panel")
         self.assertEqual(first.quiz_questions.first().text, "Pregunta de la versión nueva")
-        self.assertFalse(Certificate.objects.filter(verification_code="PRIMERO").exists())
+        # Cambiar solo la redacción de una pregunta no borra lo que ya se aprobó.
+        self.assertTrue(Certificate.objects.filter(verification_code="PRIMERO").exists())
         self.assertTrue(Certificate.objects.filter(verification_code="SEGUNDO").exists())
 
     def test_contents_removed_from_the_catalog_are_retired(self):
