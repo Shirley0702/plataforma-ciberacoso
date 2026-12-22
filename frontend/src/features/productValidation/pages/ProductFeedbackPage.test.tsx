@@ -1,3 +1,4 @@
+import { AxiosError, type AxiosResponse } from 'axios'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -95,12 +96,23 @@ describe('ProductFeedbackPage', () => {
   })
 
   it('no muestra el formulario antes de completar el curso', async () => {
-    apiMock.get.mockRejectedValueOnce(new Error('forbidden'))
+    apiMock.get.mockRejectedValueOnce(new AxiosError('forbidden', undefined, undefined, undefined, { status: 403, data: {} } as AxiosResponse))
 
     render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No fue posible completar la solicitud.')
+    expect(await screen.findByRole('heading', { name: 'Primero termina un curso' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Guardar Evaluación' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Volver al curso' })).toHaveAttribute('href', '/curso')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir a mi curso' })).toHaveAttribute('href', '/curso')
+  })
+
+  it('permite reintentar cuando falla la conexión', async () => {
+    apiMock.get.mockRejectedValueOnce(new Error('offline'))
+    const user = userEvent.setup()
+    render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar esta página')
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByRole('button', { name: 'Guardar Evaluación' })).toBeInTheDocument()
   })
 })

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
+import { LoadErrorNotice } from '../../../shared/components/StateNotice'
 import { QuickExitButton } from '../../../shared/components/QuickExitButton'
 import type { DiagnosticQuestion } from '../types'
 import { diagnosticDraftStorage } from '../diagnosticDraftStorage'
@@ -19,7 +20,9 @@ export function DiagnosticPage() {
   const [submitting, setSubmitting] = useState(false)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('')
+    setLoading(true)
     api.get<DiagnosticQuestion[]>('/diagnostics/questions/')
       .then(({ data }) => {
         setQuestions(data)
@@ -28,6 +31,8 @@ export function DiagnosticPage() {
       .catch((requestError) => setError(getErrorMessage(requestError)))
       .finally(() => setLoading(false))
   }, [])
+
+  useEffect(load, [load])
 
   useEffect(() => {
     diagnosticDraftStorage.save({ answers, currentIndex })
@@ -99,7 +104,7 @@ export function DiagnosticPage() {
         <h1>Evaluación</h1>
         <span className="scenario-privacy">
           <PuzzleIcon name="lock" size={14} />
-          Privada · orientativa · sin respuestas correctas
+          Confidencial · orientativa · sin respuestas correctas
         </span>
         <QuickExitButton className="scenario-exit" onExit={quickExit} />
       </header>
@@ -135,8 +140,9 @@ export function DiagnosticPage() {
         </div>
       )}
 
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {loading && <div className="skeleton-block" aria-label="Cargando escenarios" />}
+      {error && !loading && !question && <LoadErrorNotice message={error} onRetry={load} />}
+      {error && question && <div className="alert alert-danger" role="alert">{error}</div>}
+      {loading && <div className="skeleton-block" role="status" aria-label="Cargando escenarios" />}
 
       {!loading && question && (
         <section

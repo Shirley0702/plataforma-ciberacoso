@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
+import { isForbidden } from '../../../shared/api/errorStatus'
+import { LoadErrorNotice, StateNotice } from '../../../shared/components/StateNotice'
 import { findPersonalData } from '../../textReview/utils/privacyCheck'
 import type { ProductFeedback, ProductFeedbackForm } from '../types'
 
@@ -79,6 +81,7 @@ export function ProductFeedbackPage() {
   const [version, setVersion] = useState('')
   const [loading, setLoading] = useState(true)
   const [canEvaluate, setCanEvaluate] = useState(false)
+  const [locked, setLocked] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [showMissing, setShowMissing] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -86,7 +89,9 @@ export function ProductFeedbackPage() {
   const [message, setMessage] = useState('')
   const thanksRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('')
+    setLoading(true)
     api.get<ProductFeedback | null>('/product-validation/feedback/')
       .then(({ data }) => {
         setCanEvaluate(true)
@@ -102,9 +107,14 @@ export function ProductFeedbackPage() {
           informed_consent: data.informed_consent,
         })
       })
-      .catch((requestError) => setError(getErrorMessage(requestError)))
+      .catch((requestError) => {
+        setLocked(isForbidden(requestError))
+        setError(getErrorMessage(requestError))
+      })
       .finally(() => setLoading(false))
   }, [])
+
+  useEffect(load, [load])
 
   useEffect(() => {
     if (saved) thanksRef.current?.focus()
@@ -179,9 +189,17 @@ export function ProductFeedbackPage() {
         )}
       </header>
 
-      {loading && <div className="skeleton-block" aria-label="Cargando encuesta" />}
-      {error && <div className="alert alert-danger feedback-alert" role="alert">{error}</div>}
-      {error && !canEvaluate && <p><Link to="/curso">Volver al curso</Link></p>}
+      {loading && <div className="skeleton-block" role="status" aria-label="Cargando encuesta" />}
+      {error && canEvaluate && <div className="alert alert-danger feedback-alert" role="alert">{error}</div>}
+      {error && !loading && !canEvaluate && (locked ? (
+        <StateNotice
+          icon="lock"
+          title="Primero termina un curso"
+          action={<Link className="btn btn-primary" to="/curso" state={{ resume: true }}>Ir a mi curso</Link>}
+        >
+          Al aprobarlo podrás contarnos qué te pareció.
+        </StateNotice>
+      ) : <LoadErrorNotice message={error} onRetry={load} />)}
 
       {!loading && canEvaluate && saved && (
         <section className="feedback-thanks" ref={thanksRef} tabIndex={-1} aria-labelledby="feedback-thanks-title">
@@ -309,7 +327,7 @@ export function ProductFeedbackPage() {
           <aside className="feedback-aside" aria-label="Privacidad">
             <div className="feedback-aside-card">
               <span className="feedback-aside-icon"><LockIcon /></span>
-              <h2>Tu respuesta es privada</h2>
+              <h2>Tu respuesta es confidencial</h2>
               <ul>
                 <li><CheckIcon /> Se analiza de forma agrupada</li>
                 <li><CheckIcon /> Solo sobre la plataforma</li>

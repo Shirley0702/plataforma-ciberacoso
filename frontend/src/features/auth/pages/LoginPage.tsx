@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { adminPanelUrl } from '../../../shared/config/runtime'
 import { getErrorMessage } from '../../../shared/api/httpClient'
+import { usePageTitle } from '../../../shared/hooks/usePageTitle'
 import { useAuth } from '../context/AuthContext'
 import { validateLogin, type LoginForm } from '../loginValidation'
 import { AuthTopbar } from '../components/AuthTopbar'
@@ -9,14 +10,14 @@ import { LoginShield } from '../components/LoginShield'
 import { PasswordInput } from '../components/PasswordInput'
 
 export function LoginPage() {
+  usePageTitle('Iniciar sesión')
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [touched, setTouched] = useState({ identifier: false, password: false })
   const [capsLock, setCapsLock] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const { login } = useAuth()
-  const navigate = useNavigate()
+  const { login, sessionExpired } = useAuth()
   const identifierRef = useRef<HTMLInputElement>(null)
   const fieldErrors = useMemo(
     () => validateLogin({ identifier, password }),
@@ -35,7 +36,6 @@ export function LoginPage() {
     setSubmitting(true)
     try {
       await login(identifier.trim().toLowerCase(), password)
-      navigate('/inicio', { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError))
     } finally {
@@ -75,6 +75,9 @@ export function LoginPage() {
         <h2 id="login-title">Inicia sesión</h2>
         <p>Sigue donde lo dejaste.</p>
 
+        {sessionExpired && !error && (
+          <div className="alert alert-success login-notice" role="status">Tu sesión venció por seguridad. Vuelve a entrar.</div>
+        )}
         {error && <div className="alert alert-danger login-alert" role="alert">{error}</div>}
 
         <form onSubmit={handleSubmit} noValidate>
@@ -150,7 +153,7 @@ export function LoginPage() {
         <footer className="login-footer">
           <span>
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3 20 6v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6Z" /></svg>
-            Tu resultado es privado
+            Tu resultado es confidencial
           </span>
           <a href={adminPanelUrl}>Administración</a>
         </footer>

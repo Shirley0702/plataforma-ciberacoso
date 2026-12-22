@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
+import { isForbidden } from '../../../shared/api/errorStatus'
 import type {
   CourseUnit,
   InteractionResponse,
@@ -16,12 +17,14 @@ export function useCourse() {
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({})
   const [quizResults, setQuizResults] = useState<Record<number, QuizResult | null>>({})
   const [error, setError] = useState('')
+  const [needsDiagnostic, setNeedsDiagnostic] = useState(false)
   const [savingLessonId, setSavingLessonId] = useState<number | null>(null)
   const [submittingUnitId, setSubmittingUnitId] = useState<number | null>(null)
 
   const loadCourse = useCallback(async () => {
     try {
       const { data } = await api.get<CourseUnit[]>('/courses/units/')
+      setNeedsDiagnostic(false)
       setUnits(data)
       setQuizResults(Object.fromEntries(
         data.map((unit) => [unit.id, unit.latest_quiz]),
@@ -34,6 +37,7 @@ export function useCourse() {
       )
       setInteractionResponses((current) => ({ ...storedResponses, ...current }))
     } catch (requestError) {
+      setNeedsDiagnostic(isForbidden(requestError))
       setError(getErrorMessage(requestError))
     }
   }, [])
@@ -132,8 +136,15 @@ export function useCourse() {
     }
   }
 
+  const retry = () => {
+    setError('')
+    void loadCourse()
+  }
+
   return {
     units,
+    needsDiagnostic,
+    retry,
     progressPercentage,
     error,
     interactionResponses,

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
+import { StateNotice } from '../../../shared/components/StateNotice'
 import { QuickExitButton } from '../../../shared/components/QuickExitButton'
+import type { DashboardData } from '../../dashboard/types'
 import type { TextReviewResult } from '../types'
 import { findPersonalData } from '../utils/privacyCheck'
 
@@ -39,6 +41,7 @@ export function TextReviewPage() {
   const [loadingLatest, setLoadingLatest] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [justReceived, setJustReceived] = useState(false)
+  const [needsDiagnostic, setNeedsDiagnostic] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const length = text.trim().length
   const ready = length >= MIN_LENGTH
@@ -50,6 +53,10 @@ export function TextReviewPage() {
       .then(({ data }) => setResult(data))
       .catch((requestError) => setError(getErrorMessage(requestError)))
       .finally(() => setLoadingLatest(false))
+    // La orientación parte de la evaluación: se avisa antes de que la persona escriba.
+    api.get<DashboardData>('/users/dashboard/')
+      .then(({ data }) => setNeedsDiagnostic(data?.diagnostic === null))
+      .catch(() => undefined)
   }, [])
 
 
@@ -100,6 +107,15 @@ export function TextReviewPage() {
         <QuickExitButton className="review-exit" onExit={quickExit} />
       </header>
 
+      {needsDiagnostic ? (
+        <StateNotice
+          icon="start"
+          title="Primero haz tu evaluación"
+          action={<Link className="btn btn-primary" to="/evaluacion">Ir a la evaluación</Link>}
+        >
+          Son 16 situaciones. Con ellas adaptamos la orientación a ti.
+        </StateNotice>
+      ) : <>
       <ol className="review-steps" aria-label="Pasos">
         <li className={justReceived ? 'is-done' : 'is-current'} aria-current={justReceived ? undefined : 'step'}>
           <span className="review-step-number">{justReceived ? '✓' : '1'}</span>Cuenta qué pasó
@@ -253,6 +269,7 @@ export function TextReviewPage() {
           <p className="review-privacy"><LockIcon size={13} />{result.privacy_notice} Esta orientación no reemplaza a un profesional.</p>
         </section>
       )}
+      </>}
     </div>
   )
 }

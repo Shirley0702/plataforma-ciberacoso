@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../features/auth/context/AuthContext'
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute'
+import { PublicRoute } from '../features/auth/components/PublicRoute'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { RegisterPage } from '../features/auth/pages/RegisterPage'
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage'
@@ -21,8 +22,11 @@ export function AppRouter() {
       <AuthProvider>
         <Routes>
           <Route path="/" element={<Navigate to="/acceso" replace />} />
-          <Route path="/acceso" element={<LoginPage />} />
-          <Route path="/registro" element={<RegisterPage />} />
+          <Route element={<PublicRoute />}>
+            <Route path="/acceso" element={<LoginPage />} />
+            <Route path="/registro" element={<RegisterPage />} />
+          </Route>
+          {/* Fuera de PublicRoute: abre la sesión y termina su animación antes de ir al inicio. */}
           <Route path="/verificar-correo" element={<VerifyEmailPage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>

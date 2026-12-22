@@ -14,6 +14,8 @@ interface RegisterPayload {
 interface AuthValue {
   user: User | null
   loading: boolean
+  /** La sesión se cerró sola: el acceso lo explica en lugar de aparecer sin motivo. */
+  sessionExpired: boolean
   login: (identifier: string, password: string) => Promise<void>
   register: (payload: RegisterPayload) => Promise<string>
   verifyEmail: (email: string, code: string) => Promise<void>
@@ -27,6 +29,7 @@ const AuthContext = createContext<AuthValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [sessionExpired, setSessionExpired] = useState(false)
 
   useEffect(() => {
     tokenStorage.clearLegacy()
@@ -44,10 +47,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false)
       }
     }
-    void restore()
-
-    const expire = () => setUser(null)
+    const expire = () => {
+      setUser(null)
+      setSessionExpired(true)
+    }
     window.addEventListener('auth-expired', expire)
+    void restore()
     return () => window.removeEventListener('auth-expired', expire)
   }, [])
 
@@ -55,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       loading,
+      sessionExpired,
       login: async (identifier, password) => {
         const { data } = await api.post<{ access: string; refresh: string }>('/auth/token/', {
           identifier,
@@ -62,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
         tokenStorage.save(data.access, data.refresh)
         const profile = await api.get<User>('/users/me/')
+        setSessionExpired(false)
         setUser(profile.data)
       },
       register: async (payload) => {
@@ -92,11 +99,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (refresh) await api.post('/auth/logout/', { refresh })
         } finally {
           tokenStorage.clear()
+          setSessionExpired(false)
           setUser(null)
         }
       },
     }),
-    [loading, user],
+    [loading, sessionExpired, user],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

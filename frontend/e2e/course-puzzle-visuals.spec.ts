@@ -13,7 +13,7 @@ function nextActivityButton(page: Page) {
 
 async function ensurePersonalizedRoute(page: Page) {
   await page.goto('/curso')
-  const evaluationLink = page.getByRole('link', { name: 'Volver a la evaluación' })
+  const evaluationLink = page.getByRole('link', { name: 'Empezar la evaluación' })
   await expect(
     evaluationLink.or(courseEntryButton(page)).or(nextActivityButton(page)).first(),
   ).toBeVisible()

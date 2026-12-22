@@ -1,6 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
+import { LoadErrorNotice } from '../../../shared/components/StateNotice'
 import { LoadingScreen } from '../../../shared/components/LoadingScreen'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
 import type { CourseUnit } from '../../course/types'
@@ -22,11 +23,14 @@ export function DashboardPage() {
   const [units, setUnits] = useState<CourseUnit[]>([])
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('')
     api.get<DashboardData>('/users/dashboard/')
       .then((response) => setData(response.data))
       .catch((requestError) => setError(getErrorMessage(requestError)))
   }, [])
+
+  useEffect(load, [load])
 
   useEffect(() => {
     if (!data?.diagnostic) return
@@ -45,6 +49,7 @@ export function DashboardPage() {
   const multiplePriorities = !preventive && mainPriorities.length > 1
   const dimensions = [...(diagnostic?.dimension_profile ?? [])]
     .sort((first, second) => second.percentage - first.percentage)
+  const finished = summary.cards.length > 0 && summary.cards.every((card) => card.certified)
   const started = summary.cards.some((card) => card.completed > 0)
   const routeCount = diagnostic?.recommended_units.length ?? 0
 
@@ -55,10 +60,10 @@ export function DashboardPage() {
         {diagnostic && (
           <span className="panel-date">Evaluación del {dateFormatter.format(new Date(diagnostic.created_at))}</span>
         )}
-        <Link className="btn btn-outline-primary panel-repeat" to="/evaluacion">Repetir evaluación</Link>
+        {diagnostic && <Link className="btn btn-outline-primary panel-repeat" to="/evaluacion">Repetir evaluación</Link>}
       </header>
 
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {error && !data && <LoadErrorNotice message={error} onRetry={load} />}
 
       {data && diagnostic && (
         <>
@@ -66,10 +71,10 @@ export function DashboardPage() {
             <div>
               <span className="panel-hero-tag">
                 <PuzzleIcon name="spark" size={14} />
-                {preventive ? 'Tu ruta' : multiplePriorities ? 'Tus prioridades' : 'Tu primera prioridad'}
+                {finished || preventive ? 'Tu ruta' : multiplePriorities ? 'Tus prioridades' : 'Tu primera prioridad'}
               </span>
               <h2 id="next-step-title">
-                {preventive ? 'Tu ruta preventiva está lista' : (
+                {finished ? '¡Completaste tu ruta!' : preventive ? 'Tu ruta preventiva está lista' : (
                   <>
                     <span className="visually-hidden">
                       {multiplePriorities ? 'Prioridades principales: ' : 'Primera prioridad: '}
@@ -81,12 +86,14 @@ export function DashboardPage() {
                 )}
               </h2>
               <p>
-                {preventive
+                {finished
+                  ? 'Repasa los cursos o descarga tus certificados cuando quieras.'
+                  : preventive
                   ? 'Un curso preventivo de convivencia, límites y autocuidado.'
-                  : `Tu evaluación ordenó ${routeCount} ${routeCount === 1 ? 'curso' : 'cursos'} para ti. Empieza por este.`}
+                  : `Tu evaluación ordenó ${routeCount} ${routeCount === 1 ? 'curso' : 'cursos'} para ti. ${multiplePriorities ? 'Empieza por el primero.' : 'Empieza por este.'}`}
               </p>
               <Link className="btn btn-primary panel-hero-action" to="/curso" state={{ resume: true }}>
-                {started ? 'Continuar mi ruta' : 'Comenzar mi ruta'} <PuzzleIcon name="chevron-right" size={16} />
+                {finished ? 'Ver mis certificados' : started ? 'Continuar mi ruta' : 'Comenzar mi ruta'} <PuzzleIcon name="chevron-right" size={16} />
               </Link>
             </div>
             {summary.current && (
