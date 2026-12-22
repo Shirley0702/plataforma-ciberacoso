@@ -108,7 +108,7 @@ export function ToolkitPuzzle(props: ToolkitPuzzleProps) {
       <section className="shelf" aria-label="Estante de herramientas">
         {items.filter((item) => !discarded.includes(item.id)).map((item) => {
           const isIn = inBag.includes(item.id)
-          const isKept = completed || kept.includes(item.id)
+          const isKept = completed ? isIn : kept.includes(item.id)
           return (
             <button
               type="button"

@@ -226,6 +226,28 @@ describe('actividades interactivas del curso', () => {
     expect((await axe(container)).violations).toEqual([])
   })
 
+  it('al volver a una mochila resuelta, solo marca como correcto lo que sirve', () => {
+    render(
+      <ToolkitPuzzle
+        items={[
+          { id: 'detener', label: 'Detener el reenvío', detail: 'Evita copias.', recommended: true },
+          { id: 'investigar', label: 'Pedir todos los detalles', detail: 'Convierte el apoyo en investigación.', recommended: false },
+        ]}
+        selectedItemIds={['detener']}
+        prompt="Arma el kit:"
+        visual={visual}
+        completed
+        saving={false}
+        onChange={vi.fn()}
+        onCompletion={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Detener el reenvío' })).toHaveClass('is-kept')
+    const trap = screen.getByRole('button', { name: 'Pedir todos los detalles' })
+    expect(trap).not.toHaveClass('is-kept')
+    expect(trap).toBeDisabled()
+  })
+
   it('completa el mensaje eligiendo frases del banco común', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
