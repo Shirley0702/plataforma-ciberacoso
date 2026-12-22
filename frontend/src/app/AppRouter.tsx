@@ -25,8 +25,9 @@ export function AppRouter() {
           <Route element={<PublicRoute />}>
             <Route path="/acceso" element={<LoginPage />} />
             <Route path="/registro" element={<RegisterPage />} />
-            <Route path="/verificar-correo" element={<VerifyEmailPage />} />
           </Route>
+          {/* Fuera de PublicRoute: abre la sesión y termina su animación antes de ir al inicio. */}
+          <Route path="/verificar-correo" element={<VerifyEmailPage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
               <Route path="/inicio" element={<HomePage />} />
