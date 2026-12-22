@@ -169,7 +169,7 @@ export function VisualCaseLab(props: VisualCaseLabProps) {
               onKeyDown={onKeyDown}
               key={card.id}
             >
-              <PuzzlePieceImage visual={visual} pieceIndex={cardIndex} label={`Ilustración: ${card.title}`} />
+              <PuzzlePieceImage src={visual.pieces[cardIndex]} label={`Ilustración: ${card.title}`} />
               <strong>{card.title}</strong>
               <p>{card.prompt}</p>
             </div>
@@ -191,7 +191,7 @@ export function VisualCaseLab(props: VisualCaseLabProps) {
         <ul className="swipe-summary">
           {cards.map((done, index) => (
             <li key={done.id}>
-              <PuzzlePieceImage visual={visual} pieceIndex={index} label={`Ilustración: ${done.title}`} />
+              <PuzzlePieceImage src={visual.pieces[index]} label={`Ilustración: ${done.title}`} />
               <span><strong>{done.title}</strong>{done.options.find((option) => option.recommended)?.label}</span>
             </li>
           ))}

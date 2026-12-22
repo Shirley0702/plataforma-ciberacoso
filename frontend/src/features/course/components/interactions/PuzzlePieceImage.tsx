@@ -1,31 +1,17 @@
-import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
-
 interface PuzzlePieceImageProps {
-  visual: CoursePuzzleVisual
-  pieceIndex: number
+  src: string
   label: string
 }
 
-export function PuzzlePieceImage({
-  visual,
-  pieceIndex,
-  label,
-}: PuzzlePieceImageProps) {
-  const quadrant = pieceIndex % 4
-
+export function PuzzlePieceImage({ src, label }: PuzzlePieceImageProps) {
   return (
     <span
-      className={`puzzle-piece-image puzzle-piece-image-${quadrant}`}
+      className="puzzle-piece-image"
       role={label ? 'img' : undefined}
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
     >
-      <img
-        className="puzzle-piece-image-artwork"
-        src={visual.src}
-        alt=""
-        aria-hidden="true"
-      />
+      <img className="puzzle-piece-image-artwork" src={src} alt="" aria-hidden="true" />
     </span>
   )
 }

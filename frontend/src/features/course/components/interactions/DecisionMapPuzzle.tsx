@@ -159,7 +159,7 @@ export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
                 key={option.id}
               >
                 <span className="path-branch-line" aria-hidden="true" />
-                <PuzzlePieceImage visual={visual} pieceIndex={index} label={`Ilustración del camino ${index + 1}`} />
+                <PuzzlePieceImage src={visual.pieces[index]} label={`Ilustración del camino ${index + 1}`} />
                 <strong>Camino {index + 1}: {option.label}</strong>
                 {(visited.includes(option.id) || repaired) && <p className="path-branch-outcome">{option.feedback}</p>}
                 {repaired && exit && (

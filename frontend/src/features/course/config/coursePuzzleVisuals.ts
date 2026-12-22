@@ -3,52 +3,46 @@ import type { InteractionType } from '../types'
 export type PuzzleKind = Exclude<InteractionType, 'video'>
 
 export interface CoursePuzzleVisual {
-  src: string
+  /** Una imagen por pieza, en el mismo orden que el contenido de la actividad. */
+  pieces: string[]
+  /** Imagen que acompaña el mensaje final. */
+  closing: string
 }
 
-interface CourseVisualIdentity {
-  moduleAssets: [string, string]
+const FALLBACK_COURSE = 'prevencion'
+
+const PIECE_FOLDER_BY_SLUG: Record<string, string> = {
+  'acoso-vertical': 'autoridad',
+  'acoso-horizontal': 'pares',
+  'acoso-tecnologico': 'digital',
+  'acoso-vulnerabilidad': 'diversidad',
+  'fundamentos-preventivos': FALLBACK_COURSE,
 }
 
-const COURSE_VISUAL_IDENTITIES: Record<string, CourseVisualIdentity> = {
-  'acoso-vertical': {
-    moduleAssets: ['autoridad-limites-narrativo', 'autoridad-apoyo-narrativo'],
-  },
-  'acoso-horizontal': {
-    moduleAssets: ['pares-presion-narrativo', 'pares-apoyo-narrativo'],
-  },
-  'acoso-tecnologico': {
-    moduleAssets: ['digital-consentimiento-narrativo', 'digital-control-narrativo'],
-  },
-  'acoso-vulnerabilidad': {
-    moduleAssets: ['diversidad-derechos-narrativo', 'diversidad-apoyo-narrativo'],
-  },
-  'fundamentos-preventivos': {
-    moduleAssets: ['prevencion-phishing-narrativo', 'prevencion-cuentas-narrativo'],
-  },
+// `closing` evita cerrar la actividad con la imagen de una pieza trampa.
+const PIECES_BY_KIND: Record<PuzzleKind, { count: number; closing: number }> = {
+  guided: { count: 4, closing: 4 },
+  decision: { count: 4, closing: 4 },
+  matching: { count: 4, closing: 4 },
+  practice: { count: 2, closing: 2 },
+  classification: { count: 4, closing: 1 },
+  toolkit: { count: 5, closing: 4 },
+  completion: { count: 2, closing: 2 },
+  safety_plan: { count: 4, closing: 4 },
 }
-
-const PUZZLE_ASSET_BY_KIND: Record<PuzzleKind, { moduleIndex: 0 | 1; activityNumber: number }> = {
-  guided: { moduleIndex: 0, activityNumber: 1 },
-  decision: { moduleIndex: 0, activityNumber: 2 },
-  matching: { moduleIndex: 0, activityNumber: 3 },
-  practice: { moduleIndex: 0, activityNumber: 4 },
-  classification: { moduleIndex: 1, activityNumber: 1 },
-  toolkit: { moduleIndex: 1, activityNumber: 2 },
-  completion: { moduleIndex: 1, activityNumber: 3 },
-  safety_plan: { moduleIndex: 1, activityNumber: 4 },
-}
-
-const FALLBACK_IDENTITY = COURSE_VISUAL_IDENTITIES['fundamentos-preventivos']
 
 export function getCoursePuzzleVisual(
   unitSlug: string,
   kind: PuzzleKind,
 ): CoursePuzzleVisual {
-  const identity = COURSE_VISUAL_IDENTITIES[unitSlug] ?? FALLBACK_IDENTITY
-  const asset = PUZZLE_ASSET_BY_KIND[kind]
-  const moduleAsset = identity.moduleAssets[asset.moduleIndex]
-  const fileName = `/assets/course-videos/narrative/atlases/${moduleAsset}/act-${String(asset.activityNumber).padStart(2, '0')}.png`
+  const folder = PIECE_FOLDER_BY_SLUG[unitSlug] ?? FALLBACK_COURSE
+  const { count, closing } = PIECES_BY_KIND[kind]
+  const piece = (number: number) => (
+    `/assets/course-videos/narrative/pieces/${folder}/${kind}-${number}.webp`
+  )
 
-  return { src: fileName }
+  return {
+    pieces: Array.from({ length: count }, (_, index) => piece(index + 1)),
+    closing: piece(closing),
+  }
 }

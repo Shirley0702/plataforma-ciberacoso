@@ -126,7 +126,7 @@ export function ClassificationPuzzle(props: ClassificationPuzzleProps) {
               aria-label={`Tarjeta ${doneCount + 1} de ${items.length}: ${current.label}. Elige un contenedor.`}
               key={current.id}
             >
-              <PuzzlePieceImage visual={visual} pieceIndex={items.indexOf(current)} label={`Ilustración: ${current.label}`} />
+              <PuzzlePieceImage src={visual.pieces[props.items.indexOf(current)]} label={`Ilustración: ${current.label}`} />
               <strong>{current.label}</strong>
             </div>
             <span className="conveyor-belt" aria-hidden="true" />

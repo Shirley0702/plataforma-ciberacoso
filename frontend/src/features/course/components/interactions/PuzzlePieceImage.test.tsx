@@ -2,24 +2,19 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
 
-const visual = {
-  src: '/assets/course-videos/narrative/atlases/autoridad-limites-narrativo/act-01.png',
-}
+const src = '/assets/course-videos/narrative/pieces/autoridad/guided-1.webp'
 
 describe('PuzzlePieceImage', () => {
-  it('convierte el atlas en piezas ilustradas accesibles dentro del puzzle', () => {
-    const { container } = render(
-      <>
-        <PuzzlePieceImage visual={visual} pieceIndex={0} label="Primera escena" />
-        <PuzzlePieceImage visual={visual} pieceIndex={3} label="Cuarta escena" />
-      </>,
-    )
+  it('describe la imagen cuando aporta información', () => {
+    const { container } = render(<PuzzlePieceImage src={src} label="Primera escena" />)
 
-    expect(screen.getByRole('img', { name: 'Primera escena' }))
-      .toHaveClass('puzzle-piece-image-0')
-    expect(screen.getByRole('img', { name: 'Cuarta escena' }))
-      .toHaveClass('puzzle-piece-image-3')
-    expect(container.querySelectorAll('img')).toHaveLength(2)
-    expect(container.querySelectorAll('img')[0]).toHaveAttribute('src', visual.src)
+    expect(screen.getByRole('img', { name: 'Primera escena' })).toBeVisible()
+    expect(container.querySelector('img')).toHaveAttribute('src', src)
+  })
+
+  it('la oculta a los lectores de pantalla cuando el texto ya la explica', () => {
+    render(<PuzzlePieceImage src={src} label="" />)
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 })

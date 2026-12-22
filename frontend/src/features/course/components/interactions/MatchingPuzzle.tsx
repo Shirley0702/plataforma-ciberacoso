@@ -151,7 +151,7 @@ export function MatchingPuzzle({ items, prompt, visual, completed, feedback, sav
               <span className="memory-card-inner" aria-hidden="true">
                 <span className="memory-card-back"><PuzzleIcon name="help" size={26} /></span>
                 <span className="memory-card-face">
-                  {card.kind === 'senal' && <PuzzlePieceImage visual={visual} pieceIndex={card.index} label="" />}
+                  {card.kind === 'senal' && <PuzzlePieceImage src={visual.pieces[card.index]} label="" />}
                   <small>{card.kind === 'senal' ? 'Señal' : 'Significado'}</small>
                   <span>{card.text}</span>
                   {isMatched && <PuzzleIcon name="check" size={16} />}

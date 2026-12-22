@@ -128,7 +128,7 @@ export function OrderingPuzzle({ items, prompt, visual, completed, feedback, pri
               key={itemId}
             >
               <span className="code-row-number" aria-hidden="true">{mark === 'ok' ? <PuzzleIcon name="check" size={14} /> : index + 1}</span>
-              <PuzzlePieceImage visual={visual} pieceIndex={items.indexOf(item)} label="" />
+              <PuzzlePieceImage src={visual.pieces[items.indexOf(item)]} label="" />
               <span className="code-row-label">
                 <strong>{item.label}</strong>
                 {mark && <small className="visually-hidden">{mark === 'ok' ? 'En su lugar' : 'Fuera de lugar'}</small>}

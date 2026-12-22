@@ -121,7 +121,7 @@ export function DialogueBuilderPuzzle(props: DialogueBuilderPuzzleProps) {
     >
       <section className="chat-phone" aria-label="Conversación simulada">
         <header className="chat-phone-header">
-          <PuzzlePieceImage visual={visual} pieceIndex={0} label="Ilustración de la conversación" />
+          <PuzzlePieceImage src={visual.pieces[0]} label="Ilustración de la conversación" />
           <span><strong>Conversación</strong><small>Simulada</small></span>
         </header>
         <ol className="chat-phone-log" ref={logRef} aria-live="polite">
