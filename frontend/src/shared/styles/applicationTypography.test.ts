@@ -31,8 +31,8 @@ describe('escala tipográfica global', () => {
 
   it('adapta las cuadrículas al ancho real de cada actividad', () => {
     expect(applicationStyles).toContain('container: course-activity / inline-size;')
-    expect(applicationStyles).toContain('@container course-activity (max-width: 820px)')
-    expect(applicationStyles).toContain('@container course-activity (max-width: 560px)')
+    expect(applicationStyles).toContain('@container course-activity (max-width: 700px)')
+    expect(applicationStyles).toContain('@container course-activity (max-width: 620px)')
   })
 
   it('acopla el progreso al lado derecho sin recortar los textos', () => {

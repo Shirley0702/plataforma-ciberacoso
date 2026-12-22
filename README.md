@@ -120,6 +120,8 @@ Los resultados del clasificador de revisión de texto (comparación de algoritmo
 - `POST /api/auth/register/`
 - `POST /api/auth/verify-email/`
 - `POST /api/auth/resend-verification/`
+- `POST /api/auth/password/forgot/`
+- `POST /api/auth/password/reset/`
 - `POST /api/auth/token/`
 - `POST /api/auth/token/refresh/`
 - `POST /api/auth/logout/`

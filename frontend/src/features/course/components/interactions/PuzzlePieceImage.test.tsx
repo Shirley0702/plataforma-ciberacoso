@@ -4,7 +4,6 @@ import { PuzzlePieceImage } from './PuzzlePieceImage'
 
 const visual = {
   src: '/assets/course-videos/narrative/atlases/autoridad-limites-narrativo/act-01.png',
-  videoCue: 'Pista educativa.',
 }
 
 describe('PuzzlePieceImage', () => {
