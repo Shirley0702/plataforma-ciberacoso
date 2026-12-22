@@ -41,6 +41,10 @@ def grupos(W):
     return out
 
 
+# pausa entre escenas, en segundos (1.0 si no se indica)
+PAUSA = {"diversidad-derechos": 1.1}
+
+
 def arma(sl):
     ks = [k for k in VOZ if k.startswith(sl + "-")]
     CL = [x["clave"] for x in SCRIPTS[sl]]
@@ -79,7 +83,7 @@ def arma(sl):
             else:
                 P.append(W[j])
                 j += 1
-        b = round(P[-1]["b"] + (2.4 if i == len(ks) - 1 else 0.8), 2)
+        b = round(P[-1]["b"] + (2.4 if i == len(ks) - 1 else PAUSA.get(sl, 1.0)), 2)
         gs = grupos(P)
         for j, g in enumerate(gs):
             TX.append(dict(w=g, a=g[0]["a"], b=round(gs[j + 1][0]["a"] - 0.1 if j + 1 < len(gs) else b - 0.1, 3)))

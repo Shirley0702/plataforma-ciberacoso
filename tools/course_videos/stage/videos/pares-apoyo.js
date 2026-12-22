@@ -42,6 +42,37 @@ V['pares-apoyo'] = [
     })
   },
   () => {
+    const e = p('enseguida.'),
+      n = p('no'),
+      pr = p('privacidad'),
+      s = p('seguridad.')
+    L.patio()
+    cam(() => {
+      const k = ent(e - 0.6, 0.5) * (1 - sua(n - 0.3, 0.5))
+      per('mateo', lerp(520, 760, k), 480, 1.08, {
+        paso: k > 0.05 && k < 0.95,
+        boca: T < n ? 'h' : 's',
+        cej: T < n ? -0.4 : 0.2,
+        mira: 0.7,
+        pose: T < n ? 'para' : 'piensa',
+      })
+      if (T < pr - 0.5) {
+        if (T > n - 0.3)
+          con(
+            () => {
+              F(circ(0, 0, 96), '#33428a')
+              R(circ(0, 0, 96), '#ffd27a', 7)
+              for (const z of [-1, 1]) F(caja(z * 30 - 14, -44, 28, 88, 8), '#fff')
+            },
+            { x: 1250, y: 470, s: pp(n - 0.3, 'golpe') },
+          )
+      } else {
+        ficha(1080, 560, 1.15 * pp(pr - 0.3), 'candado', 'Privacidad', { c: '#2a7a9c', luz: 0.3 })
+        ficha(1500, 560, 1.15 * pp(s - 0.3), 'escudo', 'Seguridad', { c: '#1f8a66', luz: 0.3 })
+      }
+    })
+  },
+  () => {
     L.patio()
     const n = p('noté'),
       e = p('estoy'),
@@ -66,6 +97,39 @@ V['pares-apoyo'] = [
         })
         luz(1050, 560, 560, '255,190,110', 0.35 * q)
       }
+    })
+  },
+  () => {
+    const I = [
+        ['Sí', p('sí,'), '#1f8a66'],
+        ['Después', p('después,'), '#c77a24'],
+        ['Ahora no', p('no'), '#7a4aa0'],
+      ],
+      t2 = p('tres')
+    L.patio()
+    cam(() => {
+      osc(0.2)
+      per('lia', 420, 490, 1.06, { boca: 's', mira: 0.7, pose: 'piensa' })
+      I.forEach(([x, a, k], j) => {
+        const g = pp(a - 0.1)
+        if (g > 0)
+          con(
+            () => {
+              F(caja(-170, -120, 340, 240, [40, 40, 40, 8]), k)
+              letra(x, 0, -8, 60)
+              if (T > t2 + j * 0.25) ic('check', 0, 74, 0.8, '#fff')
+            },
+            { x: 850 + j * 400, y: 540, s: g },
+          )
+        son('clic', t2 + j * 0.25)
+      })
+      if (T > t2)
+        cartel(1250, 860, 1.2 * pp(t2 + 0.6), 'Todas están bien', {
+          i: 'corazon',
+          c1: '#1f8a66',
+          c2: '#125a48',
+          ki: '#fff',
+        })
     })
   },
   () => {
@@ -147,6 +211,27 @@ V['pares-apoyo'] = [
           { x: 1660, y: 420, s: k },
         )
         rayon(1605, 365, 1715, 475, i2 + 0.3)
+      }
+    })
+  },
+  () => {
+    const a = p('gracias'),
+      b = p('pasó'),
+      d = p('sola.')
+    L.patio({ k: 0.8 })
+    cam(() => {
+      per('mateo', 480, 480, 1.08, { boca: hablan(a - 0.1, d + 0.3), mira: 0.7, pose: T > d - 1 ? 'pecho' : 'dice' })
+      per('lia', 1440, 480, 1.08, {
+        boca: T > d - 0.3 ? 'r' : 's',
+        cej: T > d - 0.3 ? 0 : 0.6,
+        mira: -0.7,
+        pose: 'pecho',
+      })
+      const t2 = T < b - 0.4 ? 'Gracias por contármelo' : T < d - 1.5 ? 'Merece atención' : 'No estás sola'
+      globo(860, 330, 1.2 * pp(a - 0.1), t2, { d: -1 })
+      for (let i = 0; i < 3; i++) {
+        const g = [a, b, d - 1][i]
+        if (T > g) corz(860 + i * 100, 760, 0.32 * pp(g + 0.3, 'nota'))
       }
     })
   },
@@ -239,6 +324,79 @@ V['pares-apoyo'] = [
       if (m && T > A + 0.4) {
         luz(960, 600, 420, '255,130,140', 0.3)
       }
+    })
+  },
+  () => {
+    const pa = p('pasillos.'),
+      r = p('rumores.'),
+      n = p('Su'),
+      f = p('grupo.')
+    L.pasillo()
+    cam(() => {
+      if (T < n - 0.2) {
+        const P = [330, 740, 1180, 1590]
+        ;['vale', 'teo', 'noa', 'luis'].forEach((q, i) =>
+          per(q, P[i], 510, 0.98, {
+            boca: T > r - 1.2 + i * 0.2 ? 'h' : 's',
+            mira: i % 2 ? -0.7 : 0.7,
+            pose: 'dice',
+            b: 0,
+          }),
+        )
+        for (let i = 0; i < 3; i++) {
+          const g = pp(r - 1 + i * 0.3)
+          globo((P[i] + P[i + 1]) / 2, 330, g, ['¿Supiste?', 'Dicen que…', '¡No puede ser!'][i], {
+            c: '#ffd9df',
+            d: i % 2 ? 1 : -1,
+          })
+        }
+        if (T > r) cartel(960, 960, 1.3 * pp(r), 'Rumor', { i: 'mega', c1: '#a5344a', c2: '#6a1f38' })
+      } else {
+        per('lia', 620, 490, 1.08, { boca: 's', mira: 0.5, pose: 'pecho' })
+        con(
+          () => {
+            F(caja(-200, -140, 400, 280, 18), '#c77a24')
+            F(caja(-190, -130, 190, 260, 10), '#fff6e2')
+            F(caja(0, -130, 190, 260, 10), '#fdeedd')
+            letra('Su', -95, -10, 54, { c: '#2a2350' })
+            letra('historia', 95, -10, 44, { c: '#2a2350' })
+          },
+          { x: 1220, y: 580, s: 1.2 * pp(n) },
+        )
+        cand(1220, 850, 0.5 * pp(n + 0.6), sua(n + 0.9, 0.3), { c: '#2aa5b4' })
+      }
+    })
+  },
+  () => {
+    const s = p('sola'),
+      pr = p('privada'),
+      f = p('fecha.'),
+      n = p('No')
+    L.cuarto()
+    cam(() => {
+      per('mateo', 330, 500, 1.05, { boca: 's', mira: 0.7, pose: 'apuntaD' })
+      if (T < n - 0.2) {
+        hoja(1040, 590, 1.25 * pp(s - 0.3), {
+          t: 'Prueba',
+          tt: 48,
+          n: 0,
+          w: 320,
+          h: 400,
+          fn: () => {
+            for (let i = 0; i < 3; i++)
+              F(caja(i % 2 ? -110 : -140, -90 + i * 72, 220, 50, 14), i % 2 ? '#ff9aa8' : '#ff6b7d')
+          },
+        })
+        if (T > pr - 0.2) cand(1260, 830, 0.62 * pp(pr - 0.2), sua(pr + 0.1, 0.3), { c: '#2aa5b4' })
+        if (T > f - 0.3) cal(1480, 470, 0.8 * pp(f - 0.3), 'MAY', '6', { r: 0.05 })
+      } else
+        for (let i = 0; i < 6; i++) {
+          const x = 760 + i * 200
+          telf(x, 600, 0.62 * pp(n - 0.2 + i * 0.08, i % 2 ? 0 : 'pop'), () => {
+            F(caja(-80, -120, 160, 150, 12), '#ff8a9a')
+          })
+          if (T > n + 0.7 + i * 0.1) malo(x + 50, 460, n + 0.7 + i * 0.1, 0.6)
+        }
     })
   },
   () => {
@@ -339,6 +497,33 @@ V['pares-apoyo'] = [
     })
   },
   () => {
+    const s = p('sorpresa'),
+      r = p('represalias,'),
+      pe = p('pruebas.'),
+      d = p('decide')
+    L.pasillo({ k: 0.7 })
+    cam(() => {
+      if (T < d - 0.5) {
+        per('mateo', 430, 490, 1.06, { boca: 't', cej: -0.4, mira: 0.7, pose: 'apuntaD' })
+        silueta(1520, 470, 1.2, { k: '#17142e' })
+        if (T < r - 0.5) malo(970, 560, s, 1.6)
+        else {
+          ficha(850, 520, 0.95 * pp(r - 0.4), 'alerta', 'Represalias', {
+            c: '#a5344a',
+            luz: 0.3,
+            lz: '255,80,100',
+            tt: 36,
+          })
+          ficha(1190, 520, 0.95 * pp(pe - 0.6), 'hoja', 'Se pierden', { c: '#5a6596', tt: 36 })
+        }
+      } else {
+        per('mateo', 620, 490, 1.08, { boca: 's', mira: 0.7, pose: 'ofrece' })
+        per('lia', 1300, 490, 1.08, { boca: 'h', mira: -0.7, pose: 'dice' })
+        cartel(960, 930, 1.3 * pp(d), 'Se decide con ella', { i: 'grupo', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+      }
+    })
+  },
+  () => {
     L.aula()
     const v = p('vuelven'),
       n = p('no')
@@ -402,6 +587,34 @@ V['pares-apoyo'] = [
       }
       if (T > h)
         cartel(960, 480, 1.15 * pp(h), 'Nombrar lo que pasa', { i: 'check', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+    })
+  },
+  () => {
+    const c0 = p('cuenta'),
+      s = p('siente.'),
+      d = p('Defender')
+    L.cuarto()
+    cam(() => {
+      per('mateo', 360, 500, 1.06, { boca: T > d ? 'r' : 's', mira: 0.7, pose: 'tel' })
+      telf(1080, 620, 1.6, () => {
+        F(caja(-98, -203, 196, 50, 0), '#141a3c')
+        letra('Grupo', 0, -166, 22)
+        if (T < d - 0.2) {
+          F(caja(-88, -60, 176, 96, 18), '#e8607a')
+          letra(T < s - 0.5 ? 'Hablé con ella y…' : 'Se siente muy…', 0, -12, 19, { w: 600 })
+          if (T > c0) R(`M-80,-12H${lerp(-80, 80, cl(T, s, s + 0.4))}`, '#fff', 6)
+        } else
+          con(
+            () => {
+              F(caja(-88, -60, 176, 96, 18), '#1f8a66')
+              letra('No compartan fotos', 0, -28, 18)
+              letra('sin permiso', 0, 2, 18)
+            },
+            { s: pp(d - 0.2) },
+          )
+      })
+      if (T > s && T < d - 0.2) malo(1300, 560, s + 0.2, 1.2)
+      if (T > d + 0.3) escd(1510, 600, 0.8 * pp(d + 0.3), { i: 'candado', c: '#2a8ab0', lz: '120,200,255' })
     })
   },
   () => {
@@ -471,6 +684,39 @@ V['pares-apoyo'] = [
     })
   },
   () => {
+    const n = p('no'),
+      a = p('adivina:'),
+      q = p('pregunta,'),
+      ac = p('acepta')
+    L.sala()
+    cam(() => {
+      per('mateo', 400, 490, 1.05, { boca: hablan(q - 0.2, ac), mira: 0.7, pose: T < q ? 'piensa' : 'ofrece' })
+      per('lia', 1560, 490, 1.05, { boca: hablan(ac - 0.4, ac + 0.8), mira: -0.7, pose: 'dice' })
+      const I = [
+        ['globo', '#c77a24'],
+        ['grupo', '#1f8a66'],
+        ['libro', '#2a7a9c'],
+        ['nube', '#7a4aa0'],
+      ]
+      if (T < q - 0.2)
+        I.forEach(([i, k], j) =>
+          con(
+            () => {
+              F(circ(0, 0, 88), k)
+              ic(i, 0, 0, 1.1, '#ffe9c0', k)
+            },
+            { x: 800 + (j % 2) * 330, y: 430 + (j >> 1) * 250 + sin(T * 2 + j) * 8, s: pp(A + 0.4 + j * 0.2) },
+          ),
+        )
+      else {
+        globo(740, 330, pp(q - 0.2), '¿Qué necesitas?', { d: -1 })
+        if (T > ac - 0.4) globo(1240, 440, pp(ac - 0.4), 'Hoy, espacio')
+        if (T > ac + 0.5)
+          cartel(980, 900, 1.25 * pp(ac + 0.4), 'Y está bien', { i: 'check', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+      }
+    })
+  },
+  () => {
     const o = p('orientación.'),
       h = p('pero'),
       an = p('Antes')
@@ -490,6 +736,95 @@ V['pares-apoyo'] = [
       }
     })
   },
+  () => {
+    const n = p('notas'),
+      h = p('hacerle'),
+      l = p('lugar.')
+    L.oficina()
+    cam(() => {
+      per('mateo', 330, 490, 1.02, { boca: 's', mira: 0.7, pose: 'mesa' })
+      per('lia', 800, 480, 1.05, { boca: hablan(h - 0.3, 99), mira: 0.7, pose: 'dice' })
+      per('rosa', 1530, 480, 1.05, { boca: 's', mira: -0.7, pose: 'mesa' })
+      mesa(880)
+      hoja(330, 900, 0.42 * pp(n - 0.3), { t: 'Notas', tt: 60, n: 4, gr: 16, w: 380, h: 300 })
+      if (T > n && T < h) lapiz(360 + sin(T * 9) * 40, 880, 0.8)
+      son('lapiz', n)
+      if (T > h) globo(1100, 320, pp(h), 'Yo lo cuento', { d: -1 })
+      if (T > l - 0.4)
+        cartel(960, 990, 1.1 * pp(l - 0.4), 'Ella habla, él acompaña', {
+          i: 'corazon',
+          c1: '#1f8a66',
+          c2: '#125a48',
+          ki: '#fff',
+        })
+    })
+  },
+  () => {
+    const h = p('hora'),
+      s = p('sumar'),
+      pe = p('pesa')
+    L.sala()
+    cam(() => {
+      if (T < s - 0.4) {
+        per('mateo', 560, 490, 1.08, { boca: hablan(h - 0.6, h + 1), mira: 0.7, pose: 'dice' })
+        reloj(1250, 560, 2 * pp(h - 0.4), 3)
+        cartel(1250, 880, 1.15 * pp(h), 'De 5 a 7 puedo', { i: 'reloj' })
+      } else {
+        const y = lerp(520, 450, sua(pe - 0.3, 0.7)),
+          N = ['mateo', 'vale', 'noa', 'luis']
+        N.forEach((n, i) => {
+          const a = i ? s - 0.2 + i * 0.3 : s - 1
+          per(n, [420, 780, 1140, 1500][i], lerp(1300, 540, ent(a, 0.6)), 0.95, {
+            boca: T > pe ? 'r' : 's',
+            pose: 'alto',
+            b: 0,
+          })
+        })
+        con(
+          () => {
+            F(caja(-660, -52, 1320, 104, 40), lg(0, -52, 0, 52, '#7a5ab8', '#4a3080'))
+            letra('Apoyo', 0, 3, 60)
+          },
+          { x: 960, y: y - 100 + (1 - ent(s + 0.6, 0.5)) * 30, s: pp(s - 0.3) },
+        )
+      }
+    })
+  },
+  () => {
+    const e = p('escribe:'),
+      q = p('¿quieres'),
+      n = p('No'),
+      s = p('Solo')
+    L.cuarto()
+    cam(() => {
+      per('lia', 430, 500, 1.08, { boca: T > s - 0.5 ? 'r' : 's', mira: 0.6, pose: 'tel' })
+      telf(430, 800, 0.4, () => corz(0, 0, 0.6))
+      telf(1150, 620, 1.65, () => {
+        F(caja(-98, -203, 196, 50, 0), '#141a3c')
+        letra('Mateo', 0, -166, 22)
+        con(
+          () => {
+            F(caja(-88, -34, 176, 68, 18), '#e8a24a')
+            letra('Pensé en ti', 0, 2, 26, { c: '#2a2350' })
+          },
+          { y: -90, s: pp(e + 0.2) },
+        )
+        con(
+          () => {
+            F(caja(-88, -46, 176, 92, 18), '#e8a24a')
+            letra('¿Compañía', 0, -16, 24, { c: '#2a2350' })
+            letra('o espacio?', 0, 16, 24, { c: '#2a2350' })
+          },
+          { y: 10, s: pp(q) },
+        )
+      })
+      if (T > n && T < s) cartel(1560, 560, 1.1 * pp(n), 'Sin exigir novedades', { i: 'silencio' })
+      if (T > s) {
+        luz(1150, 600, 520, '255,200,130', 0.4)
+        corz(1540, 560, 0.95 * pp(s, 'nota') * (1 + 0.05 * sin(T * 4)))
+      }
+    })
+  },
   () => nueveuno('mateo', 'lia', p('nueve,'), p('avisa'), 'Avisa a la universidad'),
   () =>
     repaso('mateo', [
@@ -497,6 +832,46 @@ V['pares-apoyo'] = [
       ['globo', 'Escucha', p('escucha')],
       ['grupo', 'Ofrece opciones', p('ofrece')],
     ]),
+  () => {
+    const a = p('amenaza'),
+      v = p('salvo.'),
+      h = p('Ahí'),
+      e = p('explica')
+    L.noche('#1a1238', '#4a1c3a', '#6a2038', '255,80,90', 0.35)
+    cam(() => {
+      const z = (sin(T * 9) + 1) / 2
+      if (T < h - 0.3) {
+        luz(960, 560, 900, '255,60,70', 0.35 * z)
+        ficha(660, 560, 1.3 * pp(a - 0.4), 'alerta', 'Amenaza creíble', {
+          c: '#a5344a',
+          luz: 0.4,
+          lz: '255,80,100',
+          tt: 34,
+          w: 340,
+        })
+        ficha(1260, 560, 1.3 * pp(v - 1.2), 'persona', 'No está a salvo', {
+          c: '#7a2f5a',
+          luz: 0.4,
+          lz: '255,80,100',
+          tt: 34,
+          w: 340,
+        })
+      } else {
+        per('mateo', 480, 490, 1.08, { boca: 'h', cej: 0.4, mira: 0.7, pose: 'tel' })
+        telf(480, 790, 0.4, () => letra('9-1-1', 0, 0, 60))
+        per('lia', 1420, 490, 1.08, { boca: 's', cej: 0.5, mira: -0.7, pose: 'pecho' })
+        if (T > h)
+          con(
+            () => {
+              F(caja(-180, -90, 360, 180, 36), '#d63a58')
+              letra('9-1-1', 0, 4, 100)
+            },
+            { x: 950, y: 560, s: pp(h) },
+          )
+        if (T > e) globo(820, 320, pp(e), ['Llamo porque', 'me importas'], { d: -1 })
+      }
+    })
+  },
   () => {
     const s = p('solo.')
     L.cielo(sua(A + 0.2, 2.6))

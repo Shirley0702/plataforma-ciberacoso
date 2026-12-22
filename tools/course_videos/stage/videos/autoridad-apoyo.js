@@ -33,6 +33,34 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
+    const n = p('nota.'),
+      t2 = p('teme'),
+      k0 = p('cuesta')
+    L.pasillo()
+    osc(0.25)
+    cam(() => {
+      per('ana', 760, 500, 1.1, { boca: T > k0 ? 't' : 's', cej: 1, mira: 0.7, pose: T > k0 ? 'pecho' : 'abajo' })
+      const g = pp(n - 0.5)
+      if (g > 0)
+        con(
+          () => {
+            hoja(0, 0, 1, {
+              t: 'Nota',
+              tt: 56,
+              n: 0,
+              w: 300,
+              h: 320,
+              fn: () => letra('?', 0, 50, 190, { c: '#c22f50' }),
+            })
+            R('M0,-190V-900', '#c9d0ea', 6)
+          },
+          { x: 1360, y: 560, s: g, r: sin(T * 1.7) * 0.05 },
+        )
+      if (T > t2) con(() => ic('duda', 0, 0, 1.3, '#ffd27a'), { x: 560, y: 330 + sin(T * 2) * 8, s: pp(t2) })
+      if (T > k0) globo(1010, 360, pp(k0), '', { w: 220, h: 120, d: -1, fn: () => puntos('#a5344a', 0.4) })
+    })
+  },
+  () => {
     const t2 = p('todo'),
       b = p('Basta'),
       d = p('dudas.')
@@ -66,6 +94,49 @@ V['autoridad-apoyo'] = [
         globo(1120, 390, pp(b), 'Esto fue lo que pasó', { d: -1 })
         if (T > d - 0.8) globo(1160, 580, pp(d - 0.8), 'Tengo dudas', { d: -1 })
         if (T > d) listo(1500, 480, d + 0.2)
+      }
+    })
+  },
+  () => {
+    const g0 = p('crecer'),
+      p1 = p('Pero'),
+      o = p('obliga'),
+      s = p('siguiente')
+    L.noche('#12122e', '#2e1a44', '#4a2a5a', '190,130,255', 0.3)
+    cam(() => {
+      const u = ent(g0 - 0.3, 1),
+        v = sua(p1 - 0.2, 0.8)
+      per('ana', 480, 500, 1.08, {
+        boca: T > p1 ? 's' : 't',
+        cej: T > p1 ? 0.2 : 1,
+        mira: 0.7,
+        pose: T > p1 ? 'dice' : 'pecho',
+      })
+      if (v < 1)
+        con(
+          () => {
+            const r = lerp(90, 300, u)
+            F(circ(0, 0, r), rg(0, 0, r, '#8a4aa0', '#3a1c58'))
+            for (let i = 0; i < 8; i++)
+              F(circ(Math.cos(i * 0.785 + T * 0.3) * r * 0.8, sin(i * 0.785 + T * 0.3) * r * 0.8, r * 0.42), '#5a2f7a')
+            letra('Problema', 0, 0, 30 + u * 46)
+          },
+          { x: 1290, y: 600, a: 1 - v, s: 1 - 0.6 * v },
+        )
+      if (v > 0) {
+        for (let i = 0; i < 4; i++) {
+          const x = 900 + i * 230,
+            on = i == 0
+          con(
+            () => {
+              F(caja(-120, -40, 240, 80, 18), on ? '#1f8a66' : '#4a4a78')
+              letra(['Contar', 'Paso 2', 'Paso 3', 'Paso 4'][i], 0, 2, 46, { w: 600 })
+            },
+            { x, y: 880 - i * 120, s: pp(p1 + i * 0.15, i ? 0 : 'pop') },
+          )
+        }
+        if (T > o)
+          cartel(1130, 360, 1.2 * pp(o), 'Tú pones el ritmo', { i: 'mano', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
       }
     })
   },
@@ -114,6 +185,78 @@ V['autoridad-apoyo'] = [
           )
       })
     }
+  },
+  () => {
+    const c0 = p('cinco'),
+      e = p('Ese'),
+      pr = p('presente.')
+    L.sala()
+    const I = [
+      ['reloj', '#2a7a9c'],
+      ['libro', '#c77a24'],
+      ['casa', '#7a4aa0'],
+      ['hoja', '#1f8a66'],
+      ['nota', '#a5344a'],
+    ]
+    cam(() => {
+      osc(0.35 * (1 - sua(pr - 0.8, 1)))
+      per('ana', 960, 560, 1.12, {
+        boca: T > pr ? 'r' : 's',
+        ojos: T < c0 - 0.4 ? 'c' : 0,
+        mira: T > c0 && T < e ? sin((T - c0) * 2.2) : 0,
+        pose: 'pecho',
+      })
+      I.forEach(([i, k], j) => {
+        const a = c0 - 0.1 + j * 0.42,
+          an = -PI + (j * PI) / 4,
+          x = 960 + Math.cos(an) * 600,
+          y = 700 + sin(an) * 330,
+          g = pp(a)
+        if (g > 0)
+          con(
+            () => {
+              luz(0, 0, 150, '255,200,130', 0.4)
+              F(circ(0, 0, 80), k)
+              ic(i, 0, 0, 1, '#ffe9c0', k)
+              F(circ(58, -58, 28), '#fff6e2')
+              letra(String(j + 1), 58, -56, 34, { c: '#2a2350' })
+            },
+            { x, y, s: g },
+          )
+      })
+      if (T > pr - 0.4) luz(960, 620, 600, '255,200,130', 0.35)
+    })
+  },
+  () => {
+    const m = p('mensajes'),
+      e = p('enojo'),
+      c0 = p('Primero'),
+      r = p('respuesta.')
+    L.cuarto()
+    cam(() => {
+      const f = sua(c0 - 0.2, 0.9)
+      luz(1180, 600, 620, `${f < 0.5 ? '255,90,70' : '120,200,255'}`, 0.4)
+      per('ana', 460, 500, 1.08, { boca: f > 0.5 ? 's' : 't', cej: 1 - f, mira: 0.7, pose: f > 0.5 ? 'pecho' : 'tel' })
+      telf(1180, 610, 1.4, () => {
+        F(caja(-90, -130, 180, 130, 18), mez('#e8435e', '#2a8ab0', f))
+        letra(f < 0.5 ? '¡¡YA BASTA' : 'Lo respondo', 0, -82, 25)
+        letra(f < 0.5 ? 'DE ESTO!!' : 'más tarde', 0, -46, 25)
+        F(caja(-90, 150, 180, 44, 22), f < 0.5 ? '#c22f50' : '#3a4060')
+        letra('Enviar', 0, 173, 24)
+      })
+      if (f < 0.6)
+        for (let i = 0; i < 7; i++) {
+          const q = (T * 1.1 + i * 0.37) % 1
+          con(() => F('M0,30C-34,10 -20,-24 0,-52C20,-24 34,10 0,30Z', i % 2 ? '#ff9a3a' : '#ffd257'), {
+            x: 1040 + i * 47,
+            y: 330 - q * 50,
+            s: (1 - q) * (1 - f),
+            a: 1 - q,
+          })
+        }
+      if (T > e && f < 0.3) malo(1290, 770, e, 1.1)
+      if (T > r - 0.2) reloj(1580, 560, 1.15 * pp(r - 0.2), T * 0.8)
+    })
   },
   () => {
     L.cuarto()
@@ -196,6 +339,44 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
+    const n = p('publica,'),
+      v = p('varios'),
+      m = p('Mientras'),
+      c0 = p('control')
+    L.noche('#141840', '#2c2458', '#5a2a48', '255,130,140', 0.3)
+    cam(() => {
+      const n0 = T < v - 0.2 ? 1 : T < m ? 4 : 12
+      per('ana', 330, 510, 1.04, { boca: 't', cej: 0.6, mira: 0.7, pose: 'dice' })
+      for (let i = 0; i < 12; i++) {
+        const a = i < 1 ? A + 0.3 : i < 4 ? v - 0.2 + i * 0.12 : m + (i - 4) * 0.13,
+          x = 760 + (i % 4) * 320,
+          y = 420 + ((i / 4) | 0) * 200
+        if (T > a) {
+          if (i)
+            R(`M${760 + ((i - 1) % 4) * 320},${420 + (((i - 1) / 4) | 0) * 200}L${x},${y}`, 'rgba(255,154,168,.45)', 5)
+          con(
+            () => {
+              F(caja(-70, -84, 140, 168, 14), i ? '#a5344a' : '#1f8a66')
+              ic('hoja', 0, -6, 0.95, '#ffe9e0', i ? '#a5344a' : '#1f8a66')
+            },
+            { x, y, s: pp(a, i % 3 ? 0 : 'pop') },
+          )
+        }
+      }
+      if (T > c0 - 0.4) {
+        const u = 1 - sua(c0 - 0.4, 1.2) * 0.8
+        con(
+          () => {
+            letra('Control', 0, -38, 36)
+            F(caja(-210, -8, 420, 36, 18), '#23264a')
+            F(caja(-210, -8, 420 * u, 36, 18), mez('#e8435e', '#1f8a66', cl(u, 0.3, 1)))
+          },
+          { x: 1240, y: 985 },
+        )
+      }
+    })
+  },
+  () => {
     L.patio()
     const e = p('escuchar.'),
       n = p('necesito'),
@@ -214,6 +395,36 @@ V['autoridad-apoyo'] = [
         globo(860, 310, pp(n), T > t2 ? ['Todavía no sé', 'qué quiero hacer'] : ['Necesito', 'ordenar esto'], { d: -1 })
         if (T > t2 + 0.6) corz(1180, 560, 0.4 * pp(t2 + 0.6, 'nota'))
       }
+    })
+  },
+  () => {
+    const a = p('aclara'),
+      I = [
+        ['grupo', 'Compañía', p('compañía,'), '#c77a24'],
+        ['libro', 'Información', p('información,'), '#2a7a9c'],
+        ['globo', 'Que me escuchen', p('escuchen.'), '#7a4aa0'],
+      ],
+      s = p('sabe')
+    L.oficina()
+    cam(() => {
+      per('ana', 420, 480, 1.06, { boca: hablan(a, s), mira: 0.7, pose: 'dice' })
+      per('vale', 1600, 480, 1.06, { boca: T > s ? 'r' : 's', mira: -0.7, pose: T > s ? 'pecho' : 'mesa' })
+      mesa(880)
+      I.forEach(([i, t2, b, k], j) => {
+        const g = pp(b - 0.15),
+          el = T > s && j == 2
+        if (g > 0)
+          con(
+            () => {
+              if (el) luz(0, 0, 340, '255,210,130', 0.5)
+              F(caja(-260, -62, 520, 124, 26), k)
+              ic(i, -190, 0, 0.85, '#ffe9c0', k)
+              letra(t2, -120, 3, 40, { al: 'left' })
+              if (el) ic('check', 215, -44, 0.7, '#6ee7b7')
+            },
+            { x: 1010, y: 370 + j * 150, s: g * (el ? 1.08 : 1) },
+          )
+      })
     })
   },
   () => {
@@ -237,6 +448,49 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
+    const c0 = p('casos'),
+      t2 = p('tendría'),
+      l = p('límite'),
+      s = p('sorpresas.')
+    L.oficina()
+    cam(() => {
+      per('ana', 500, 480, 1.08, { boca: hablan(A + 0.3, t2 + 1.4), mira: 0.7, pose: 'dice' })
+      per('rosa', 1440, 480, 1.08, {
+        boca: hablan(l - 0.6, s + 0.3, 's'),
+        mira: -0.7,
+        pose: T > l - 0.6 ? 'ofrece' : 'mesa',
+      })
+      mesa(880)
+      if (T < l - 0.6) globo(820, 320, pp(c0 - 0.4), ['¿Cuándo avisarían', 'a alguien más?'], { d: -1 })
+      else
+        hoja(970, 600, 1.05 * pp(l - 0.6), {
+          t: 'Confidencialidad',
+          tt: 36,
+          n: 0,
+          w: 420,
+          h: 400,
+          fn: () => {
+            ;[
+              ['Queda aquí', 'candado', '#1f8a66'],
+              ['Si hay peligro, se avisa', 'alerta', '#c77a24'],
+            ].forEach(([x, i, k], j) => {
+              const g = pp(l - 0.2 + j * 0.5, 'lapiz')
+              if (g > 0)
+                con(
+                  () => {
+                    F(circ(0, 0, 28), k)
+                    ic(i, 0, 0, 0.45, '#fff', k)
+                    letra(x, 42, 2, 28, { al: 'left', w: 600, c: '#2a2350' })
+                  },
+                  { x: -160, y: -50 + j * 100, s: g },
+                )
+            })
+          },
+        })
+      if (T > s - 0.3) cartel(970, 970, 1.15 * pp(s - 0.3), 'Mejor saberlo antes', { i: 'ojo' })
+    })
+  },
+  () => {
     L.pasillo({ sin: [0, 1, 2, 3, 4] })
     const it = [
         ['Compañía', p('acompañamiento,'), '#2a6a8c'],
@@ -257,6 +511,31 @@ V['autoridad-apoyo'] = [
       })
       if (T > n)
         cartel(935, 990, 1.15 * pp(n + 0.2), 'Tú eliges', { i: 'mano', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+    })
+  },
+  () => {
+    const d = p('derechos'),
+      r = p('procedimiento,'),
+      o = p('otro')
+    L.biblio()
+    cam(() => {
+      per('ana', 400, 500, 1.06, { boca: T > o ? 'r' : 's', mira: 0.7, pose: T > o ? 'pecho' : 'dice' })
+      const k = sua(o - 0.4, 0.7)
+      con(
+        () => {
+          ;[
+            ['Mis derechos', '#2a7a9c', 'escudo', d],
+            ['Cómo funciona', '#c77a24', 'libro', r],
+          ].forEach(([t2, k1, i, a], j) =>
+            ficha((j ? 1 : -1) * 220, 0, 1.2 * pp(a - 0.2), i, t2, { c: k1, luz: 0.3, tt: 36 }),
+          )
+        },
+        { x: 1200, y: lerp(600, 520, k), s: 1 - 0.25 * k },
+      )
+      if (T > o - 0.3) {
+        cal(1200, 820, 0.75 * pp(o - 0.3), 'OTRO', 'DÍA', {})
+        cartel(1550, 820, 1.1 * pp(o + 0.1), 'Sin prisa', { i: 'reloj', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+      }
     })
   },
   () => {
@@ -366,6 +645,45 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
+    const a = p('amenaza,'),
+      t2 = p('termina,'),
+      c0 = p('correo.'),
+      r = p('rendirse.')
+    L.oficina()
+    cam(
+      () => {
+        const k = eio(cl(T, t2, t2 + 1.6))
+        if (T < c0 - 0.4) {
+          per('profe', 1450, 470, 1.1, { boca: hablan(a - 0.4, t2, 's'), cej: -0.5, mira: -0.7, pose: 'apuntaI' })
+          puerta(150, 940, sua(t2, 0.6) * 0.9, { w: 260, h: 560 })
+          per('ana', lerp(720, 290, k), 480, 1.08, {
+            paso: k > 0 && k < 1,
+            boca: 't',
+            cej: T > t2 ? 0.2 : 1,
+            mira: k > 0 ? -0.7 : 0.7,
+            pose: T < t2 ? 'para' : 'abajo',
+          })
+          if (T > a - 0.2 && T < t2) con(() => ic('alerta', 0, 0, 1.5, '#ff6b7d'), { x: 1130, y: 380, s: pp(a - 0.2) })
+          if (T > t2 && k < 0.9) globo(lerp(960, 560, k), 320, pp(t2), 'Terminamos aquí', { d: -1 })
+        } else {
+          per('ana', 460, 490, 1.08, { boca: T > r - 0.4 ? 'r' : 's', mira: 0.7, pose: T > r - 0.4 ? 'pecho' : 'mesa' })
+          mesa(890)
+          laptop(1000, 930, 1.25, () => {
+            sobre(0, 0, 0.8, 0, { sello: '#1f8a66', si: 'check' })
+          })
+          if (T > r - 0.6)
+            cartel(1000, 360, 1.3 * pp(r - 0.6), 'Salir también es cuidarse', {
+              i: 'escudo',
+              c1: '#1f8a66',
+              c2: '#125a48',
+              ki: '#fff',
+            })
+        }
+      },
+      { x: 960 + temb(a, 7) },
+    )
+  },
+  () => {
     L.cuarto()
     const c1 = p('criterios.'),
       x2 = p('cambio'),
@@ -400,6 +718,34 @@ V['autoridad-apoyo'] = [
         })
       if (T > x2) ic('alerta', 1640, 400, 1.4 * pp(x2), '#ffb03a')
       if (T > r) (cal(1640, 700, 0.85 * pp(r), 'JUN', '15'), listo(1730, 590, r + 0.4, 0.7))
+    })
+  },
+  () => {
+    const r = p('represalia.'),
+      f = p('fecha,'),
+      e = p('expliquen')
+    L.cuarto()
+    cam(() => {
+      per('ana', 360, 500, 1.06, {
+        boca: T > e - 0.4 ? 'h' : 's',
+        mira: 0.7,
+        cej: T < f - 0.6 ? 0.6 : 0,
+        pose: T < f - 0.6 ? 'piensa' : 'dice',
+      })
+      if (T < f - 0.8) {
+        con(
+          () => {
+            F(caja(-330, -150, 660, 300, 30), '#fff6e2')
+            letra('Reunión cambiada', 0, -60, 54, { c: '#2a2350' })
+            letra('de lunes a jueves', 0, 14, 42, { w: 600, c: '#6a5f80' })
+          },
+          { x: 1180, y: 560, s: pp(A + 0.3) },
+        )
+        con(() => ic('duda', 0, 0, 1.5, '#c77a24'), { x: 1480, y: 400, s: pp(r - 0.3) })
+      } else {
+        cal(960, 600, 1.25 * pp(f - 0.4), 'ABR', '9', { r: -0.04 })
+        if (T > e - 0.5) globo(1360, 470, 1.35 * pp(e - 0.5), ['¿Cuál fue', 'el criterio?'], { d: -1 })
+      }
     })
   },
   () => {
@@ -449,6 +795,69 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
+    const b = p('borra'),
+      g = p('guarda,'),
+      c0 = p('cierra'),
+      co = p('comparte')
+    L.cuarto()
+    cam(() => {
+      per('ana', 340, 500, 1.05, {
+        boca: T < g ? 't' : 's',
+        cej: T < g ? 0.8 : 0.1,
+        mira: 0.7,
+        pose: T < g ? 'pecho' : 'apuntaD',
+      })
+      const ci = sua(g + 0.9, 0.4)
+      if (T < c0 - 0.3) {
+        for (let i = 0; i < 3; i++) {
+          const u = eio(cl(T, g - 0.2 + i * 0.25, g + 0.5 + i * 0.25))
+          if (u < 1)
+            con(
+              () => {
+                F(caja(-150, -60, 300, 120, 22), '#ff8a9a')
+                F(caja(-120, -26, 220, 16, 8), '#fff')
+                F(caja(-120, 8, 150, 16, 8), '#fff')
+              },
+              {
+                x: lerp(860 + i * 60, 1360, u),
+                y: lerp(420 + i * 150, 760, u) - sin(u * PI) * 160,
+                s: pp(A + 0.3 + i * 0.15) * (1 - 0.5 * u),
+              },
+            )
+        }
+        if (T > b && T < g - 0.3)
+          con(
+            () => {
+              F(circ(0, 0, 70), '#5a6596')
+              ic('equis', 0, 0, 0.9, '#fff')
+            },
+            { x: 1500, y: 480, s: pp(b) },
+          )
+        if (T > b && T < g - 0.3) rayon(1430, 410, 1570, 550, b + 0.3)
+        if (T > g - 0.6) caj(1380, 960, 1.1 * pp(g - 0.6), 'Guardado', ci, { c: '#c77a24' })
+        if (ci >= 1) listo(1620, 690, g + 1.4)
+      } else {
+        laptop(1160, 900, 1.6, () => {
+          const f = sua(c0 + 0.3, 0.5)
+          if (f < 1)
+            con(
+              () => {
+                for (let i = 0; i < 4; i++)
+                  F(caja(i % 2 ? -60 : -200, -110 + i * 56, 240, 42, 12), i % 2 ? '#ff6b7d' : '#ff9aa8')
+              },
+              { a: 1 - f },
+            )
+          if (f > 0.6) {
+            ic('candado', 0, -30, 1.3, '#ffd27a')
+            letra('Sesión cerrada', 0, 70, 40)
+          }
+        })
+        son('clic', c0 + 0.3)
+        if (T > co - 0.2) cartel(1160, 980, 1.1 * pp(co - 0.2), 'Equipo compartido', { i: 'grupo' })
+      }
+    })
+  },
+  () => {
     L.patio()
     const e = p('Escucha,'),
       c1 = p('cree'),
@@ -471,6 +880,27 @@ V['autoridad-apoyo'] = [
         llave(lerp(780, 1180, sua(n + 0.8, 0.8)), 620 - sin(sua(n + 0.8, 0.8) * PI) * 80, 1.1 * pp(n + 0.4), 1.57)
       }
     })
+  },
+  () => {
+    const s = p('señalada,'),
+      h = p('historia'),
+      n = p('nueve,')
+    if (T < n - 1.3) {
+      L.pasillo()
+      cam(() => {
+        per('vale', 620, 490, 1.08, { boca: 's', cej: 0.4, mira: 0.7, pose: T > h ? 'para' : 'abajo' })
+        if (T < h - 0.4) {
+          silueta(1400, 470, 1.2, { k: '#17142e' })
+          R('M820,700H1130M1090,660L1130,700L1090,740', '#ffd27a', 14)
+          malo(980, 560, s, 1.4)
+        } else {
+          globo(960, 350, 1.15 * pp(h - 0.3), 'Te cuento lo de Ana…', { d: -1, c: '#ffd9df' })
+          rayon(730, 350, 1190, 350, h + 0.4)
+          if (T > p('permiso.') - 0.3)
+            cartel(1330, 640, 1.3 * pp(p('permiso.') - 0.3), 'Primero, su permiso', { i: 'candado' })
+        }
+      })
+    } else nueveuno('ana', 'vale', n, 0, '')
   },
   () => {
     const it = [
@@ -498,6 +928,52 @@ V['autoridad-apoyo'] = [
       },
       { y: 560 },
     )
+  },
+  () => {
+    const h = p('Hoy'),
+      s = p('semana'),
+      r = p('repite,')
+    L.cielo(0.3)
+    cam(() => {
+      per('ana', 300, 500, 1.02, { boca: 's', mira: 0.7, pose: 'apuntaD', som: 0.3 })
+      ;[
+        [
+          'Hoy',
+          [
+            ['carpeta', 'Guardar'],
+            ['tel', 'Llamar'],
+          ],
+          h,
+          '#1f8a66',
+        ],
+        ['Esta semana', [['lupa', 'Conocer el servicio']], s - 0.3, '#2a7a9c'],
+        [
+          'Si se repite',
+          [
+            ['casa', 'Salir'],
+            ['campana', 'Avisar'],
+          ],
+          r - 0.4,
+          '#a5344a',
+        ],
+      ].forEach(([t2, L2, a, k], j) => {
+        const g = pp(a)
+        if (g > 0)
+          con(
+            () => {
+              F(caja(-205, -280, 410, 560, 30), k)
+              letra(t2, 0, -215, 48)
+              F(caja(-150, -170, 300, 4, 2), 'rgba(255,255,255,.4)')
+              L2.forEach(([i, x], q) => {
+                const y = L2.length > 1 ? -70 + q * 190 : 20
+                ic(i, 0, y, 1.15, '#ffe9c0', k)
+                letra(x, 0, y + 82, L2.length > 1 ? 38 : 33, { w: 600 })
+              })
+            },
+            { x: 760 + j * 440, y: 650, s: g * 0.98 },
+          )
+      })
+    })
   },
   () =>
     repaso('ana', [

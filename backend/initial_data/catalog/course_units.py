@@ -21,7 +21,7 @@ def _video(
     title,
     summary,
     content,
-    duration=3,
+    duration=4,
 ):
     asset_root = "/assets/course-videos/narrative"
     return {
@@ -192,7 +192,7 @@ COURSE_UNITS = (
         "slug": "acoso-vertical",
         "title": "Límites en Relaciones de Autoridad",
         "description": "Practica cómo reconocer límites, conservar hechos y pedir acompañamiento ante una relación de autoridad.",
-        "duration": 57,
+        "duration": 59,
         "learning_items": (
             _video(
                 "autoridad-limites-narrativo",
@@ -399,7 +399,7 @@ COURSE_UNITS = (
         "slug": "acoso-horizontal",
         "title": "Convivencia y Presión entre Pares",
         "description": "Practica límites, apoyo entre compañeros y respuestas seguras ante exclusión o presión grupal.",
-        "duration": 57,
+        "duration": 59,
         "learning_items": (
             _video(
                 "pares-presion-narrativo",
@@ -606,7 +606,7 @@ COURSE_UNITS = (
         "slug": "acoso-tecnologico",
         "title": "Bienestar y Seguridad Digital",
         "description": "Recupera control sobre contenido, cuentas y evidencia sin aumentar la difusión.",
-        "duration": 57,
+        "duration": 59,
         "learning_items": (
             _video(
                 "digital-consentimiento-narrativo",
@@ -813,7 +813,7 @@ COURSE_UNITS = (
         "slug": "acoso-vulnerabilidad",
         "title": "Respeto a la Diversidad e Identidad",
         "description": "Practica cómo responder a prejuicios, proteger la privacidad y buscar un trato digno.",
-        "duration": 57,
+        "duration": 59,
         "learning_items": (
             _video(
                 "diversidad-derechos-narrativo",
@@ -1020,7 +1020,7 @@ COURSE_UNITS = (
         "slug": "fundamentos-preventivos",
         "title": "Autocuidado y Prevención Digital",
         "description": "Reconoce intentos de engaño y fortalece privacidad, accesos y redes de apoyo antes de una situación difícil.",
-        "duration": 57,
+        "duration": 59,
         "learning_items": (
             _video(
                 "prevencion-phishing-narrativo",

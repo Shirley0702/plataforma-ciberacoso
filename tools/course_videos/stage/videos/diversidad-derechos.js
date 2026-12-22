@@ -145,6 +145,63 @@ V['diversidad-derechos'] = [
     })
   },
   () => {
+    const s = p('ascensor.'),
+      d = p('decisiones'),
+      t2 = p('transcripción.'),
+      f = p('fuera.')
+    L.pasillo({ k: 0.7 })
+    cam(() => {
+      if (T < d - 0.3) {
+        for (let i = 0; i < 7; i++)
+          F(caja(900 + i * 130, 900 - i * 85, 1000, 90 + i * 85, 0), mez2('#5a4a80', i * 0.02))
+        con(
+          () => {
+            F(caja(-150, -70, 300, 140, 20), '#c77a24')
+            letra('Piso 2', 0, 3, 56)
+          },
+          { x: 1650, y: 270, s: pp(A + 0.3) },
+        )
+        per('diego', 520, 520, 1.05, { boca: 't', cej: 0.8, mira: 0.7, pose: 'abajo' })
+        if (T > s - 0.3) {
+          con(
+            () => {
+              F(caja(-85, -100, 170, 200, 16), '#33428a')
+              R('M0,-80V80', '#aab2d0', 6)
+              R('M-40,-10L-40,-50M-56,-34L-40,-52L-24,-34M40,10V50M24,34L40,52L56,34', '#ffd27a', 8)
+            },
+            { x: 800, y: 420, s: pp(s - 0.3) },
+          )
+          malo(880, 340, s, 1)
+        }
+      } else {
+        per('luis', 430, 510, 1.05, { boca: 't', cej: 0.7, mira: 0.7, pose: 'piensa' })
+        for (let j = 0; j < 3; j++) {
+          const g = pp(d + j * 0.25)
+          if (g > 0)
+            con(
+              () => {
+                F(caja(-380, -62, 760, 124, 62), '#2a7a9c')
+                F(circ(-310, 0, 42), '#fff')
+                F('M-322,-20L-292,0L-322,20Z', '#2a7a9c')
+                for (let i = 0; i < 22; i++) {
+                  const h = 12 + 34 * Math.abs(sin(i * 1.7 + j + T * 4))
+                  F(caja(-240 + i * 26, -h / 2, 12, h, 6), '#d8f0f8')
+                }
+              },
+              { x: 1190, y: 390 + j * 160, s: g },
+            )
+        }
+        if (T > t2 - 0.3)
+          cartel(1190, 900, 1.25 * pp(t2 - 0.3), 'Sin texto para leer', {
+            i: 'cruz',
+            c1: '#a5344a',
+            c2: '#6a1f38',
+            ki: '#fff',
+          })
+      }
+    })
+  },
+  () => {
     const e = p('Es', 1),
       v = p('verdad.')
     L.noche('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
@@ -188,6 +245,157 @@ V['diversidad-derechos'] = [
     )
   },
   () => {
+    const l = p('lector'),
+      im = p('imagen,'),
+      n = p('no'),
+      a = p('accesible'),
+      r = p('resuelve.')
+    L.aula({ k: 0.7 })
+    cam(() => {
+      const ok = T > a - 0.2
+      per('lia', 400, 490, 1.08, {
+        boca: T > r - 0.2 ? 'r' : ok ? 's' : 't',
+        cej: ok ? 0 : 0.8,
+        mira: 0.7,
+        pose: T > r - 0.2 ? 'altoD' : 'dice',
+      })
+      per('sam', 1680, 510, 0.95, { boca: 's', mira: -0.7, pose: ok ? 'ofrece' : 'abajo' })
+      laptop(1040, 900, 1.6, () => {
+        F(caja(-232, -145, 464, 290, 0), ok ? '#e4f5ec' : '#f4eee2')
+        if (!ok) {
+          F(caja(-150, -110, 300, 200, 10), '#b9b2c6')
+          F('M-140,80L-50,-30L20,40L70,-10L140,80Z', '#8a83a0')
+          F(circ(80, -60, 24), '#d8d2e2')
+          letra('Texto en imagen', 0, 118, 26, { w: 600, c: '#5a5270' })
+        } else {
+          letra('Tema 1', -190, -100, 40, { al: 'left', c: '#2a2350' })
+          for (let i = 0; i < 4; i++) {
+            const q = cl(T, a + i * 0.3, a + 0.3 + i * 0.3)
+            F(caja(-190, -60 + i * 44, 380, 24, 8), '#c6d8cf')
+            F(caja(-190, -60 + i * 44, 380 * q + 0.1, 24, 8), '#1f8a66')
+          }
+        }
+      })
+      if (T > l - 0.2)
+        con(
+          () => {
+            F(circ(0, 0, 86), ok ? '#1f8a66' : '#8a2f4a')
+            F('M-44,-18H-20L10,-44V44L-20,18H-44Z', '#fff')
+            if (ok)
+              for (let i = 0; i < 2; i++)
+                con(() => R(`M26,${-18 - i * 14}A${24 + i * 18},${24 + i * 18} 0 0 1 26,${18 + i * 14}`, '#fff', 8), {
+                  a: 0.5 + 0.5 * sin(T * 8 - i),
+                })
+            else {
+              R('M28,-20L62,20M62,-20L28,20', '#fff', 9)
+            }
+          },
+          { x: 640, y: 420, s: pp(l - 0.2) },
+        )
+      if (T > im && !ok) malo(1330, 450, im, 1)
+      if (T > a)
+        cartel(1040, 330, 1.15 * pp(a), 'Archivo accesible', { i: 'check', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+    })
+  },
+  () => {
+    const s = p('subtítulos'),
+      e = p('estudia'),
+      l = p('Lo')
+    L.ciudad()
+    cam(() => {
+      osc(0.25)
+      F(caja(-300, 260, W + 600, 900, 0), 'rgba(30,26,66,.92)')
+      for (let i = 0; i < 4; i++) {
+        const q = caja(120 + i * 460, 300, 390, 330, 40)
+        F(q, '#0f1638')
+        c.save()
+        c.clip(q)
+        for (let j = 0; j < 4; j++) {
+          const x = (((j * 260 - T * 420) % 1040) + 1040) % 1040
+          F(caja(120 + i * 460 - 200 + x * 0.8, 440 + (j % 2) * 50, 110, 260, 6), '#28356e')
+          F(caja(120 + i * 460 - 170 + x * 0.8, 470 + (j % 2) * 50, 26, 30, 3), '#ffd27a')
+        }
+        c.restore()
+        R(q, '#5a4a90', 12)
+      }
+      per('lia', 420, 620 + sin(T * 9) * 3, 1, { boca: 's', mira: 0.7, pose: 'pecho' })
+      per('teo', 1560, 620 + sin(T * 9 + 1) * 3, 1, { boca: 'r', mira: -0.7, pose: 'tel' })
+      con(
+        () => {
+          F(caja(-340, -220, 680, 440, 30), '#0a0b14')
+          F(caja(-318, -198, 636, 396, 18), lg(0, -198, 0, 198, '#3a5aa0', '#24346a'))
+          ic('play', 0, -50, 1.8, '#fff', '#2c4688')
+          if (T > s - 0.2) {
+            F(caja(-290, 90, 580, 80, 14), '#000')
+            const x = 'La clase empieza a las ocho'
+            const n = Math.floor(x.length * (((T - s + 0.2) * 0.35) % 1.15))
+            letra(x.slice(0, n), -265, 132, 42, { al: 'left', w: 600 })
+          }
+        },
+        { x: 990, y: 660, s: pp(A + 0.1) },
+      )
+      if (T > p('ruido.') - 0.8 && T < l)
+        for (let i = 0; i < 3; i++)
+          con(() => ic('mega', 0, 0, 1, '#ffb03a'), {
+            x: 1330 + i * 150,
+            y: 330,
+            r: sin(T * 14 + i) * 0.15,
+            s: pp(p('ruido.') - 0.8 + i * 0.12),
+          })
+      if (T > l)
+        cartel(990, 970, 1.25 * pp(l), 'Le sirve a todo el mundo', {
+          i: 'grupo',
+          c1: '#1f8a66',
+          c2: '#125a48',
+          ki: '#fff',
+        })
+    })
+  },
+  () => {
+    const n = p('no'),
+      o = p('obstáculo'),
+      a = p('aprender.')
+    L.cielo(0.35)
+    cam(() => {
+      F(caja(-300, 880, W + 600, 400, 0), lg(0, 880, 0, 1200, '#5a4a80', '#2c2450'))
+      const k = sua(o + 0.5, 0.8),
+        w = eio(cl(T, o + 1, a + 0.6))
+      con(
+        () => {
+          F('M0,-260V120', '#fff')
+          R('M0,120V-260', '#f0d9a8', 12)
+          F('M6,-260L150,-215L6,-165Z', '#1f8a66')
+        },
+        { x: 1690, y: 760 },
+      )
+      letra('Aprender', 1690, 440, 46)
+      con(
+        () => {
+          F('M-150,120L-120,-70L-30,-130L80,-110L150,-10L160,120Z', lg(0, -130, 0, 120, '#7a6a90', '#40365c'))
+          letra('Barrera', 0, 30, 48)
+        },
+        { x: 1080 + k * 120, y: 760 + k * 520, r: k * 0.7, s: pp(A + 0.2) },
+      )
+      per('sam', lerp(420, 1340, w), 440, 0.95, {
+        paso: w > 0 && w < 1,
+        boca: w >= 1 ? 'r' : T < o ? 't' : 's',
+        cej: T < o ? 0.6 : 0,
+        mira: 0.7,
+        pose: w >= 1 ? 'alto' : T < o ? 'piensa' : 'abajo',
+      })
+      if (T < o) {
+        con(
+          () => {
+            F(caja(-140, -90, 280, 180, 18), '#fff6e2')
+            letra('Nota gratis', 0, 2, 46, { c: '#2a2350' })
+          },
+          { x: 900, y: 400, s: pp(A + 0.5) },
+        )
+        if (T > n) rayon(760, 310, 1040, 490, n + 0.1)
+      }
+    })
+  },
+  () => {
     L.oficina()
     const q = p('¿cómo'),
       pr = p('Preguntar')
@@ -229,6 +437,33 @@ V['diversidad-derechos'] = [
       if (T > r && m) corz(1130, 930, 0.0001)
       if (!m) {
         globo(1430, 330, pp(d - 0.8), 'Perdón, Samay', { d: -1 })
+      }
+    })
+  },
+  () => {
+    const n = p('nombre'),
+      d = p('detalles'),
+      q = p('no.'),
+      l = p('límites.')
+    L.patio()
+    cam(() => {
+      per('teo', 500, 480, 1.08, { boca: hablan(A + 0.3, q), mira: 0.7, pose: T > q ? 'pecho' : 'dice' })
+      per('sam', 1420, 480, 1.08, {
+        boca: T > q ? 's' : T < d ? 'r' : 't',
+        cej: T > d && T < q ? 0.7 : 0,
+        mira: -0.7,
+        pose: T > q - 0.3 ? 'para' : 'abajo',
+      })
+      if (T < d - 0.4) {
+        globo(860, 330, 1.1 * pp(n - 0.4), '¿Cómo te llamas?', { d: -1 })
+        listo(1110, 260, n + 0.4, 1)
+      } else {
+        globo(860, 330, 1.1 * pp(d - 0.4), '¿Y tu cuerpo? ¿Tu salud?', { d: -1, c: '#ffd9df' })
+        if (T > q - 0.1) malo(1170, 260, q - 0.1, 1.2)
+        if (T > l - 0.6) {
+          con(() => F(caja(950, 1000 - 560 * ent(l - 0.6, 0.5), 16, 560, 8), '#ffd27a'))
+          cartel(960, 960, 1.2 * pp(l - 0.3), 'Hasta aquí', { i: 'mano' })
+        }
       }
     })
   },
@@ -280,6 +515,87 @@ V['diversidad-derechos'] = [
     })
   },
   () => {
+    const s = p('supone'),
+      m = p('Mejor'),
+      I = [p('gusta?,'), p('hacer?,'), p('tienes?')]
+    L.aula()
+    cam(() => {
+      per('teo', 400, 490, 1.05, {
+        boca: hablan(s, m, hablan(m + 0.3, 99)),
+        mira: 0.7,
+        pose: T < m ? 'apuntaD' : 'dice',
+      })
+      per('sam', 1500, 490, 1.05, {
+        boca: T < m ? 't' : 'r',
+        cej: T < m ? 0.6 : 0,
+        mira: -0.7,
+        pose: T < m ? 'abajo' : 'pecho',
+      })
+      if (T < m - 0.2) {
+        con(
+          () => {
+            F(caja(-210, -70, 420, 140, 24), '#a5344a')
+            letra('Diseño', 0, 4, 66)
+          },
+          { x: 1500, y: lerp(-200, 330, ent(s - 0.2, 0.5)), r: -0.05 },
+        )
+        if (T > s + 0.8) con(() => ic('duda', 0, 0, 1.5, '#ffd27a'), { x: 1200, y: 400, s: pp(s + 0.8) })
+      } else
+        [
+          ['corazon', '¿Qué te gusta?', '#a5344a'],
+          ['libro', '¿Qué sabes hacer?', '#2a7a9c'],
+          ['reloj', '¿Qué tiempo tienes?', '#1f8a66'],
+        ].forEach(([i, t2, k], j) => {
+          const g = pp(I[j] - 0.5)
+          if (g > 0)
+            con(
+              () => {
+                F(caja(-290, -58, 580, 116, 58), k)
+                ic(i, -225, 0, 0.75, '#ffe9c0', k)
+                letra(t2, -165, 3, 38, { al: 'left' })
+              },
+              { x: 950, y: 380 + j * 145, s: g },
+            )
+        })
+    })
+  },
+  () => {
+    const c0 = p('comunidad.'),
+      u = p('Una', 0),
+      n = p('no')
+    L.noche('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
+    cam(() => {
+      const v = p('persona'),
+        k = sua(v - 0.5, 0.8)
+      if (k < 1)
+        con(
+          () => {
+            for (let i = 0; i < 13; i++)
+              silueta(960 + (i - 6) * 150, 520 + (i % 2) * 60, 0.62, { k: ['#4a5a9a', '#7a4a8a', '#3a7a7a'][i % 3] })
+          },
+          { a: 0.75 * (1 - k) },
+        )
+      per('sam', 960, 560, lerp(0.95, 1.12, k), {
+        boca: k > 0.5 ? hablan(v, 99) : 't',
+        cej: 0.6 * (1 - k),
+        pose: k > 0.5 ? 'pecho' : 'abajo',
+      })
+      if (k < 0.5) {
+        con(
+          () => {
+            F(caja(-330, -65, 660, 130, 24), '#4a4468')
+            letra('Habla por todos', 0, 3, 60)
+          },
+          { x: 960, y: 330, s: pp(c0 - 0.7) },
+        )
+        if (T > c0) rayon(640, 300, 1280, 360, c0 + 0.1)
+      } else {
+        luz(960, 600, 560, '255,200,130', 0.4)
+        globo(1330, 370, 1.15 * pp(v), 'Esta es la mía', { d: -1 })
+      }
+    })
+  },
+  () => {
     const m = p('mejora.')
     L.noche('#161a44', '#33305e', '#6a4056', '255,190,120', 0.35)
     cam(() => {
@@ -311,6 +627,51 @@ V['diversidad-derechos'] = [
         luz(960, 540, 480, '255,220,140', 0.7)
         chispa(960, 540, m, 30)
         cartel(960, 790, 1.25 * pp(m), 'Mejor trabajo', { i: 'check', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+      }
+    })
+  },
+  () => {
+    const i0 = p('interrumpen'),
+      d = p('devuelven'),
+      o = p('otra'),
+      re = p('recuerdan'),
+      pr = p('primero.')
+    L.oficina()
+    cam(() => {
+      const A2 = T > o
+      per('lia', 430, 480, 1.05, {
+        boca: T < i0 ? 'h' : T < d ? 't' : T < o ? 'h' : T > pr - 0.4 ? 'r' : 's',
+        cej: T > i0 && T < d ? 0.8 : 0,
+        mira: 0.7,
+        pose: T > pr - 0.4 ? 'pecho' : 'dice',
+      })
+      per('teo', 1490, 480, 1.05, {
+        boca: T > i0 && T < d ? 'h' : T > o && T < re ? 'h' : 's',
+        mira: -0.7,
+        pose: (T > i0 && T < d) || (T > o && T < re) ? 'dice' : 'mesa',
+      })
+      per('sam', 960, 460, 1, {
+        boca: hablan(d - 0.3, o - 0.1, hablan(re, pr + 0.3)),
+        mira: A2 ? -0.5 : -0.6,
+        pose: T > d - 0.3 ? 'ofrece' : 'mesa',
+      })
+      mesa(880)
+      if (T < d) globo(690, 310, pp(A + 0.2), 'Mi idea es…', { d: -1 })
+      if (T > i0 && T < d) globo(1240, 310, pp(i0), '¡No, mejor…!', { c: '#ffd9df' })
+      if (T > d - 0.1 && T < o)
+        cartel(960, 980, 1.2 * pp(d), 'Es su turno', { i: 'mano', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+      if (A2) {
+        const u = eio(cl(T, re, re + 0.8)),
+          x0 = 1490,
+          x1 = 430
+        con(() => bomb(0, 0, 62, 1, () => {}), { x: lerp(x0, x1, u), y: 270 - sin(u * PI) * 50, s: pp(o) })
+        if (T > pr - 0.3)
+          cartel(430, 980, 1.15 * pp(pr - 0.3), 'La idea fue suya', {
+            i: 'corazon',
+            c1: '#1f8a66',
+            c2: '#125a48',
+            ki: '#fff',
+          })
       }
     })
   },
@@ -348,6 +709,50 @@ V['diversidad-derechos'] = [
     })
   },
   () => {
+    const b = p('broma'),
+      e = p('efecto.'),
+      pi = p('pide'),
+      z = p('para.')
+    L.patio({ k: 0.75 })
+    cam(() => {
+      const ok = T > z - 0.2
+      per('vale', 430, 480, 1.05, { boca: ok ? 's' : T < e ? 'r' : 's', mira: 0.7, pose: ok ? 'pecho' : 'dice' })
+      per('sam', 1460, 480, 1.08, {
+        boca: T > pi ? (ok ? 's' : 'h') : 't',
+        cej: ok ? 0 : 0.9,
+        mira: -0.7,
+        pose: T > pi - 0.3 ? 'para' : 'pecho',
+      })
+      if (T < pi - 0.3) {
+        globo(800, 330, 1.1 * pp(b - 0.5), '¡Era broma!', { d: -1, c: '#ffd9df' })
+        if (T > e - 0.9)
+          con(
+            () => {
+              F('M0,-90L26,-34L88,-28L42,14L56,76L0,44L-56,76L-42,14L-88,-28L-26,-34Z', '#e8435e')
+              ic('corazon', 0, 0, 0.5, '#fff')
+            },
+            { x: 1180, y: 560, s: 1.3 * pp(e - 0.9, 'golpe'), r: sin(T * 2) * 0.06 },
+          )
+      } else {
+        globo(1150, 330, 1.1 * pp(pi - 0.3), 'Paren, por favor')
+        if (ok)
+          con(
+            () => {
+              const q = []
+              for (let i = 0; i < 8; i++) {
+                const a = PI / 8 + (i * PI) / 4
+                q.push(`${Math.cos(a) * 140},${sin(a) * 140}`)
+              }
+              F('M' + q.join('L') + 'Z', '#d63a58')
+              R('M' + q.join('L') + 'Z', '#fff', 9)
+              letra('Se para', 0, 4, 56)
+            },
+            { x: 950, y: 680, s: pp(z - 0.2, 'golpe') },
+          )
+      }
+    })
+  },
+  () => {
     L.aula()
     const e = p('ese'),
       v = p('volvamos'),
@@ -364,6 +769,36 @@ V['diversidad-derechos'] = [
         cartel(1060, 450, 1.1 * pp(p('ataca')), 'La persona', { c1: '#6a3a58', c2: '#42243e' })
         rayon(950, 450, 1170, 450, p('nadie.'))
       }
+    })
+  },
+  () => {
+    const i0 = p('interrumpieron'),
+      a = p('acceso.'),
+      q = p('cambiar,'),
+      v = p('comprobar.')
+    L.oficina()
+    cam(() => {
+      per('sam', 400, 480, 1.06, { boca: hablan(A + 0.5, a + 0.3), mira: 0.7, pose: 'dice' })
+      mesa(890)
+      ;[
+        ['globo', 'Me interrumpieron 3 veces', i0 - 0.5, 'Turnos para hablar', q],
+        ['casa', 'El lugar no tiene acceso', a - 1, 'Cambiar de lugar', q + 0.5],
+      ].forEach(([i, t2, b, t3, d], j) => {
+        const g = pp(b),
+          f = ent(d - 0.2, 0.4)
+        if (g > 0)
+          con(
+            () => {
+              const k = mez('#7a3050', '#1f8a66', f)
+              F(caja(-460, -84, 920, 168, 30), k)
+              ic(f > 0.5 ? 'check' : i, -385, 0, 1, '#ffe9c0', k)
+              letra(f > 0.5 ? t3 : t2, -305, 4, 50, { al: 'left' })
+            },
+            { x: 1230, y: 430 + j * 210, s: g * (1 + 0.05 * sin(cl(T, d, d + 0.4) * PI)) },
+          )
+        son('clic', d)
+      })
+      if (T > v - 0.4) cartel(1230, 960, 1.15 * pp(v - 0.4), 'Se puede comprobar', { i: 'lupa' })
     })
   },
   () => {
@@ -452,6 +887,57 @@ V['diversidad-derechos'] = [
       per('rosa', 1660, 770, 0.9, { boca: hablan(A, q), mira: -0.7, pose: 'diceI' })
       if (T > q && T < c1 - 1) globo(560, 760, 0.9 * pp(q), '¿Qué cubre?', { d: -1 })
       if (n > 0) listo(1100, 340, c1 - 0.6, 0.8)
+    })
+  },
+  () => {
+    const e = p('escucha'),
+      c0 = p('corrige'),
+      r = p('repita.'),
+      d = p('demuestra')
+    L.sala()
+    cam(() => {
+      ;['vale', 'teo', 'noa'].forEach((n, i) =>
+        per(n, [300, 620, 1620][i], 500, 0.98, {
+          boca: T > d ? 'r' : 's',
+          mira: i < 2 ? 0.6 : -0.6,
+          pose: T > d ? 'pecho' : 'mesa',
+          b: 0,
+        }),
+      )
+      const I = [
+        ['globo', 'Escuchar', e, '#2a7a9c'],
+        ['lapiz', 'Corregir', c0, '#c77a24'],
+        ['recarga', 'No repetir', r - 0.5, '#7a4aa0'],
+      ]
+      if (T < d - 1)
+        I.forEach(([i, t2, a, k], j) => {
+          const g = pp(a - 0.2)
+          if (g > 0)
+            con(
+              () => {
+                F(caja(-270, -62, 540, 124, 28), k)
+                if (i == 'lapiz') lapiz(-215, 30, 0.6)
+                else ic(i, -200, 0, 0.85, '#ffe9c0', k)
+                letra(t2, -125, 3, 46, { al: 'left' })
+              },
+              { x: 1120, y: 420 + j * 155, s: g },
+            )
+        })
+      else {
+        const g = pp(d - 1)
+        con(
+          () => {
+            for (let i = 0; i < 4; i++)
+              F(
+                caja(-300 + i * 160, 40 - i * 50, 150, 160 + i * 50, 10),
+                ['#7a4aa0', '#2a7a9c', '#c77a24', '#1f8a66'][i],
+              )
+          },
+          { x: 1120, y: 700, s: g },
+        )
+        corz(1120 + 240, 560 - 70, 0.6 * pp(d, 'nota'))
+        cartel(1120, 340, 1.2 * pp(d), 'Con hechos', { i: 'check', c1: '#1f8a66', c2: '#125a48', ki: '#fff' })
+      }
     })
   },
   () => {

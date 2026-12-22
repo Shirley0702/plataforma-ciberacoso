@@ -1,7 +1,7 @@
 # Videos animados de CiberSegura
 
 Fuente reproducible de los diez videos educativos: dos para cada uno de los cinco cursos.
-Son animaciones propias dibujadas por código, duran entre 2 y 3 minutos y las narra una voz joven en español.
+Son animaciones propias dibujadas por código, duran entre 4 y 5 minutos y las narra una voz joven en español.
 
 ## Diseño
 

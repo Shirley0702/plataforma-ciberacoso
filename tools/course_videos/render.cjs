@@ -15,13 +15,13 @@ const FPS = 30,
 // Escena que mejor presenta cada video y en qué punto de ella se toma la portada
 const PORTADA = {
   'autoridad-limites': [1, 0.9],
-  'autoridad-apoyo': [7, 0.92],
-  'pares-presion': [2, 0.45],
-  'pares-apoyo': [3, 0.6],
+  'autoridad-apoyo': [14, 0.92],
+  'pares-presion': [3, 0.45],
+  'pares-apoyo': [5, 0.6],
   'digital-consentimiento': [1, 0.95],
-  'digital-control': [2, 0.45],
+  'digital-control': [3, 0.4],
   'diversidad-derechos': [0, 0.93],
-  'diversidad-apoyo': [6, 0.93],
+  'diversidad-apoyo': [8, 0.93],
   'prevencion-phishing': [1, 0.95],
   'prevencion-cuentas': [2, 0.95],
 }
