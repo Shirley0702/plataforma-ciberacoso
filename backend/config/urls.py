@@ -5,6 +5,8 @@ from django.urls import include, path
 from apps.users.authentication import ParticipantTokenRefreshView, ParticipantTokenView
 from apps.users.views import (
     LogoutView,
+    PasswordResetRequestView,
+    PasswordResetView,
     RegisterView,
     ResendEmailVerificationView,
     VerifyEmailView,
@@ -21,6 +23,16 @@ urlpatterns = [
         "api/auth/resend-verification/",
         ResendEmailVerificationView.as_view(),
         name="resend_verification",
+    ),
+    path(
+        "api/auth/password/forgot/",
+        PasswordResetRequestView.as_view(),
+        name="password_reset_request",
+    ),
+    path(
+        "api/auth/password/reset/",
+        PasswordResetView.as_view(),
+        name="password_reset",
     ),
     path("api/auth/token/", ParticipantTokenView.as_view(), name="token_obtain_pair"),
     path(

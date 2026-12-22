@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -94,6 +95,15 @@ class SubmitModuleQuizView(APIView):
         )
 
 
+def _public_verification_url(request, certificate):
+    """Página que abre el QR; necesita una dirección completa para escanearse."""
+    path = f"verificar-certificado/{certificate.verification_code}"
+    base = settings.FRONTEND_URL
+    if not base.startswith(("http://", "https://")):
+        base = request.build_absolute_uri("/")
+    return f"{base.rstrip('/')}/{path}"
+
+
 class CertificateDownloadView(APIView):
     permission_classes = [IsLearningParticipant]
 
@@ -104,7 +114,9 @@ class CertificateDownloadView(APIView):
             user=request.user,
         )
         response = HttpResponse(
-            build_certificate_pdf(certificate),
+            build_certificate_pdf(
+                certificate, _public_verification_url(request, certificate)
+            ),
             content_type="application/pdf",
         )
         response["Content-Disposition"] = (

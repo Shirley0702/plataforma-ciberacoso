@@ -1,5 +1,6 @@
 from io import BytesIO
 
+from django.utils import timezone
 from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
@@ -168,7 +169,7 @@ def _draw_seal(pdf, x, y, primary):
     pdf.restoreState()
 
 
-def build_certificate_pdf(certificate):
+def build_certificate_pdf(certificate, verification_url):
     buffer = BytesIO()
     page_width, page_height = A4
     pdf = canvas.Canvas(buffer, pagesize=(page_width, page_height))
@@ -292,7 +293,7 @@ def build_certificate_pdf(certificate):
     pdf.drawString(
         content_x,
         info_y - 12,
-        certificate.issued_at.strftime("%d/%m/%Y"),
+        timezone.localtime(certificate.issued_at).strftime("%d/%m/%Y"),
     )
     pdf.drawString(content_x + 142, info_y - 12, "Virtual · Autogestionada")
     pdf.setFillColor(primary)
@@ -313,7 +314,7 @@ def build_certificate_pdf(certificate):
     qr_y = seal_y - 29
     _draw_verification_qr(
         pdf,
-        f"CIBERSEGURA|{certificate.verification_code}|{certificate.unit.slug}",
+        verification_url,
         qr_x,
         qr_y,
         qr_size,
@@ -321,7 +322,7 @@ def build_certificate_pdf(certificate):
     )
     pdf.setFillColor(muted)
     pdf.setFont("Helvetica", 6.5)
-    pdf.drawRightString(content_x + content_width, qr_y - 10, "Escanea o ingresa el código en la plataforma")
+    pdf.drawRightString(content_x + content_width, qr_y - 10, "Escanea para verificarlo en la plataforma")
 
     pdf.setStrokeColor(border)
     pdf.line(content_x, 103, content_x + content_width, 103)

@@ -109,6 +109,28 @@ class ResendVerificationSerializer(serializers.Serializer):
         return value.strip().lower()
 
 
+class PasswordResetRequestSerializer(ResendVerificationSerializer):
+    """Correo al que se envía el código para elegir otra contraseña."""
+
+
+class PasswordResetSerializer(VerifyEmailSerializer):
+    new_password = serializers.CharField(min_length=10, max_length=128, write_only=True)
+    confirm_password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        if attrs["new_password"] != attrs.pop("confirm_password"):
+            raise serializers.ValidationError(
+                {"confirm_password": ["Las contraseñas no coinciden."]}
+            )
+        try:
+            validate_strong_password(
+                attrs["new_password"], user=User(email=attrs["email"])
+            )
+        except serializers.ValidationError as error:
+            raise serializers.ValidationError({"new_password": error.detail}) from error
+        return attrs
+
+
 class UserSerializer(serializers.Serializer):
     username = serializers.CharField(read_only=True)
     email = serializers.EmailField(read_only=True)

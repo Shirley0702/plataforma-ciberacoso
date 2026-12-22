@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { adminPanelUrl } from '../../../shared/config/runtime'
 import { getErrorMessage } from '../../../shared/api/httpClient'
 import { usePageTitle } from '../../../shared/hooks/usePageTitle'
@@ -11,7 +11,8 @@ import { PasswordInput } from '../components/PasswordInput'
 
 export function LoginPage() {
   usePageTitle('Iniciar sesión')
-  const [identifier, setIdentifier] = useState('')
+  const recoveredEmail = (useLocation().state as { recoveredEmail?: string } | null)?.recoveredEmail
+  const [identifier, setIdentifier] = useState(recoveredEmail ?? '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [touched, setTouched] = useState({ identifier: false, password: false })
@@ -75,7 +76,10 @@ export function LoginPage() {
         <h2 id="login-title">Inicia sesión</h2>
         <p>Sigue donde lo dejaste.</p>
 
-        {sessionExpired && !error && (
+        {recoveredEmail && !error && (
+          <div className="alert alert-success login-notice" role="status">Contraseña actualizada. Ya puedes entrar.</div>
+        )}
+        {sessionExpired && !recoveredEmail && !error && (
           <div className="alert alert-success login-notice" role="status">Tu sesión venció por seguridad. Vuelve a entrar.</div>
         )}
         {error && <div className="alert alert-danger login-alert" role="alert">{error}</div>}
@@ -136,6 +140,7 @@ export function LoginPage() {
             </div>
             {passwordError && <div className="login-error" id="login-password-error">{passwordError}</div>}
             {capsLock && <div className="login-caps" id="login-caps" role="status">Bloq Mayús está activado</div>}
+            <Link className="login-forgot" to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
           </div>
 
           <button className="btn btn-primary login-submit" disabled={submitting} type="submit">
@@ -151,10 +156,7 @@ export function LoginPage() {
         </p>
 
         <footer className="login-footer">
-          <span>
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3 20 6v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6Z" /></svg>
-            Tu resultado es confidencial
-          </span>
+          <Link to="/verificar-certificado">Verificar certificado</Link>
           <a href={adminPanelUrl}>Administración</a>
         </footer>
       </section>

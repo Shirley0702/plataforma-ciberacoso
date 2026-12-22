@@ -3,12 +3,12 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '../../../shared/api/httpClient'
 import { usePageTitle } from '../../../shared/hooks/usePageTitle'
 import { AuthTopbar } from '../components/AuthTopbar'
+import { CODE_LENGTH, CodeField } from '../components/CodeField'
 import { RegistrationSteps } from '../components/RegistrationSteps'
 import { ALL_SHIELD_PIECES, ShieldBuilder } from '../components/ShieldBuilder'
 import { useAuth } from '../context/AuthContext'
 import { verificationStorage } from '../verificationStorage'
 
-const CODE_LENGTH = 6
 /** El servidor exige un minuto entre un código y el siguiente. */
 const RESEND_SECONDS = 60
 const CELEBRATION_MS = 1400
@@ -99,35 +99,18 @@ export function VerifyEmailPage() {
 
         <form onSubmit={handleSubmit} noValidate>
           <label className="form-label" htmlFor="verification-code">Código de verificación</label>
-          {/* Un solo campo real: permite pegar y autocompletar el código; las casillas solo lo muestran. */}
-          <div className={`code-field${error ? ' has-error' : ''}`}>
-            <input
-              id="verification-code"
-              ref={inputRef}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={CODE_LENGTH}
-              value={code}
-              onChange={(event) => {
-                setCode(event.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH))
-                setError('')
-              }}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? 'code-error' : undefined}
-              autoFocus
-              required
-            />
-            <div className="code-cells" aria-hidden="true">
-              {Array.from({ length: CODE_LENGTH }, (_, index) => (
-                <span
-                  className={`${code[index] ? 'is-filled' : ''}${index === Math.min(code.length, CODE_LENGTH - 1) ? ' is-next' : ''}`}
-                  key={index}
-                >
-                  {code[index]}
-                </span>
-              ))}
-            </div>
-          </div>
+          <CodeField
+            id="verification-code"
+            inputRef={inputRef}
+            value={code}
+            onChange={(value) => {
+              setCode(value)
+              setError('')
+            }}
+            hasError={Boolean(error)}
+            errorId="code-error"
+            autoFocus
+          />
           <button className="btn btn-primary login-submit" disabled={submitting || verified} type="submit">
             {submitting ? 'Verificando…' : 'Activar cuenta'}
             {submitting
