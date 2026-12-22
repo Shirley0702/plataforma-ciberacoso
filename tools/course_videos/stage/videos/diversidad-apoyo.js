@@ -672,7 +672,7 @@ V['diversidad-apoyo'] = [
       l = p('siento,'),
       n = p('repetir.'),
       q = p('cúmplelo.')
-    L.cuarto()
+    L.sala()
     cam(() => {
       con(
         () => {
@@ -926,7 +926,7 @@ V['diversidad-apoyo'] = [
     const a = p('avisar'),
       m = p('mes'),
       f = p('funcionan.')
-    L.sala({ k: 0.8 })
+    L.cafe({ k: 0.8 })
     cam(() => {
       if (T < m - 0.7) {
         per('noa', 430, 500, 1.06, { boca: 's', mira: 0.7, pose: 'ofrece' })
