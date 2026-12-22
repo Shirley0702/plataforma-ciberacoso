@@ -671,7 +671,7 @@
         k = p('código'),
         n = p('no'),
         r = p('real')
-      L.cuarto()
+      L.sala()
       cam(() => {
         per('diego', 430, 500, 1.08, {
           boca: T > r ? 's' : 't',
@@ -814,7 +814,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.lab()
       const cl1 = p('clic?'),
         t2 = p('todo'),
         cb = p('Cambia'),
@@ -870,7 +870,7 @@
         x = p('desconecta'),
         i0 = p('internet,'),
         a = p('ayuda')
-      L.cuarto()
+      L.lab()
       cam(() => {
         per('diego', 330, 500, 1.05, {
           boca: T > a ? 's' : 't',
@@ -916,7 +916,7 @@
       })
     },
     () => {
-      L.sala()
+      L.lab()
       const c1 = p('cierra'),
         s = p('segundo'),
         av = p('avisa'),
@@ -1098,7 +1098,7 @@
           ['llave', '¿Qué me pide?', p('pide?'), '#7a4aa0'],
         ],
         d = p('diez')
-      L.cuarto()
+      L.biblio()
       cam(() => {
         per('diego', 310, 500, 1.03, { boca: T > I[3][2] ? 'r' : 's', mira: 0.7, pose: 'apuntaD' })
         I.forEach(([i, t2, a, k], j) => {

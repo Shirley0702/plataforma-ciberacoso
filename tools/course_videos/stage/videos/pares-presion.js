@@ -678,7 +678,7 @@ V['pares-presion'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.sala()
     const s = p('silencia'),
       g = p('guarda'),
       pu = p('publicarlas.'),
@@ -727,7 +727,7 @@ V['pares-presion'] = [
       ['lupa', '¿Qué quiero lograr?', p('lograr?,'), '#c77a24'],
       ['grupo', '¿Quién me apoya?', p('apoyar?'), '#1f8a66'],
     ]
-    L.cuarto()
+    L.biblio()
     cam(() => {
       per('mateo', 360, 500, 1.08, { boca: 's', mira: 0.7, pose: 'piensa' })
       I.forEach(([i, t2, a, k], j) => {
@@ -752,7 +752,7 @@ V['pares-presion'] = [
       l = p('enlaces,'),
       s = p('sin'),
       o = p('orden.')
-    L.cuarto()
+    L.lab()
     cam(() => {
       per('mateo', 320, 510, 1.03, { boca: 's', mira: 0.7, pose: 'apuntaD' })
       con(

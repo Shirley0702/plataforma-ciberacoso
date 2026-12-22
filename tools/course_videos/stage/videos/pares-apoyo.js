@@ -278,7 +278,7 @@ V['pares-apoyo'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.cafe()
     const n = p('reenvía,'),
       g = p('Cada'),
       d = p('daño.')
@@ -372,7 +372,7 @@ V['pares-apoyo'] = [
       pr = p('privada'),
       f = p('fecha.'),
       n = p('No')
-    L.cuarto()
+    L.lab()
     cam(() => {
       per('mateo', 330, 500, 1.05, { boca: 's', mira: 0.7, pose: 'apuntaD' })
       if (T < n - 0.2) {
@@ -431,7 +431,7 @@ V['pares-apoyo'] = [
   () => {
     const b = p('bien.'),
       e = p('escribirle')
-    L.cuarto()
+    L.biblio()
     cam(() => {
       per('lia', 620, 520, 1.12, { boca: T > b ? 's' : 't', cej: T > b ? 0 : 0.8, mira: 0.5, pose: 'piensa' })
       const a = ent(p('tiempo'), 0.6)
@@ -593,7 +593,7 @@ V['pares-apoyo'] = [
     const c0 = p('cuenta'),
       s = p('siente.'),
       d = p('Defender')
-    L.cuarto()
+    L.sala()
     cam(() => {
       per('mateo', 360, 500, 1.06, { boca: T > d ? 'r' : 's', mira: 0.7, pose: 'tel' })
       telf(1080, 620, 1.6, () => {
@@ -688,7 +688,7 @@ V['pares-apoyo'] = [
       a = p('adivina:'),
       q = p('pregunta,'),
       ac = p('acepta')
-    L.sala()
+    L.cafe()
     cam(() => {
       per('mateo', 400, 490, 1.05, { boca: hablan(q - 0.2, ac), mira: 0.7, pose: T < q ? 'piensa' : 'ofrece' })
       per('lia', 1560, 490, 1.05, { boca: hablan(ac - 0.4, ac + 0.8), mira: -0.7, pose: 'dice' })

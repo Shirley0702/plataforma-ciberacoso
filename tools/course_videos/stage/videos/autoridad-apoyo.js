@@ -190,7 +190,7 @@ V['autoridad-apoyo'] = [
     const c0 = p('cinco'),
       e = p('Ese'),
       pr = p('presente.')
-    L.sala()
+    L.cafe()
     const I = [
       ['reloj', '#2a7a9c'],
       ['libro', '#c77a24'],
@@ -259,7 +259,7 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.biblio()
     const a = [p('ocurrió,'), p('sintió'), p('aclarar.')],
       e = p('Escribe'),
       s = p('sin')
@@ -311,7 +311,7 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.lab()
     const f = p('fecha,'),
       pr = p('privado.'),
       u = p('Pueden')
@@ -577,7 +577,7 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.sala()
     const q = p('preguntas'),
       h = p('horario'),
       l = p('lugar')
@@ -684,7 +684,7 @@ V['autoridad-apoyo'] = [
     )
   },
   () => {
-    L.cuarto()
+    L.biblio()
     const c1 = p('criterios.'),
       x2 = p('cambio'),
       r = p('registra.')
@@ -724,7 +724,7 @@ V['autoridad-apoyo'] = [
     const r = p('represalia.'),
       f = p('fecha,'),
       e = p('expliquen')
-    L.cuarto()
+    L.biblio()
     cam(() => {
       per('ana', 360, 500, 1.06, {
         boca: T > e - 0.4 ? 'h' : 's',
@@ -749,7 +749,7 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
-    L.sala()
+    L.lab()
     const s = p('sesiones'),
       k2 = p('claves'),
       n = p('nadie')
@@ -799,7 +799,7 @@ V['autoridad-apoyo'] = [
       g = p('guarda,'),
       c0 = p('cierra'),
       co = p('comparte')
-    L.cuarto()
+    L.lab()
     cam(() => {
       per('ana', 340, 500, 1.05, {
         boca: T < g ? 't' : 's',
