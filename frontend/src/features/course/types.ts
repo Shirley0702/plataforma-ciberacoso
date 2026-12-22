@@ -60,6 +60,7 @@ export interface InteractionConfig {
   privacy_note?: string
   video_url?: string
   poster_url?: string
+  captions_url?: string
   video_title?: string
   source_label?: string
   source_country?: string

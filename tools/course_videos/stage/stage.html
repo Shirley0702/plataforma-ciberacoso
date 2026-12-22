@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: ID;
+    font-weight: 600;
+    src: url(fonts/InterDisplay-SemiBold.otf);
+  }
+  @font-face {
+    font-family: ID;
+    font-weight: 700;
+    src: url(fonts/InterDisplay-Bold.otf);
+  }
+  body {
+    margin: 0;
+    background: #000;
+  }
+</style>
+<canvas id="v"></canvas>
+<script src="engine.js"></script>
+<script src="toolkit.js"></script>
+<script>
+  const VIDEOS = [
+    'autoridad-limites',
+    'autoridad-apoyo',
+    'pares-presion',
+    'pares-apoyo',
+    'digital-consentimiento',
+    'digital-control',
+    'diversidad-derechos',
+    'diversidad-apoyo',
+    'prevencion-phishing',
+    'prevencion-cuentas',
+  ]
+  for (const slug of VIDEOS) document.write(`<script src="videos/${slug}.js"><\/script>`)
+</script>
