@@ -177,7 +177,7 @@ export function PuzzleFrame({
 
       {finished && (
         <div className="puzzle-learned" role="status">
-          {visual && <PuzzlePieceImage visual={visual} pieceIndex={3} label="Ilustración del tema" />}
+          {visual && <PuzzlePieceImage src={visual.closing} label="Ilustración del tema" />}
           <div>
             <strong><PuzzleIcon name="check" size={16} /> {completedLabel}</strong>
             {run.stars !== null && <PuzzleStars stars={run.stars} />}

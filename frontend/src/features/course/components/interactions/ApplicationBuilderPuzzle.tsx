@@ -143,7 +143,7 @@ export function ApplicationBuilderPuzzle(props: ApplicationBuilderPuzzleProps) {
       onSave={() => void props.onCompletion(true, { selected_items: toIds(filled) })}
     >
       <section className="cloze-letter" aria-label="Mensaje con espacios">
-        <PuzzlePieceImage visual={visual} pieceIndex={0} label="Ilustración del mensaje" />
+        <PuzzlePieceImage src={visual.pieces[0]} label="Ilustración del mensaje" />
         <ol>
           {slots.map((slot, index) => {
             const phrase = phrases.find((candidate) => candidate.key === shown[slot.id])

@@ -75,7 +75,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(
     'src',
-    /\/assets\/course-videos\/narrative\/atlases\/.+\/act-0[1-4]\.png$/,
+    /\/assets\/course-videos\/narrative\/pieces\/.+\/guided-[1-4]\.webp$/,
   )
   const progressPanelLayout = await page.getByRole('complementary', {
     name: 'Panel de progreso del curso',

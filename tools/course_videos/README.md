@@ -26,13 +26,15 @@ Son animaciones propias dibujadas por código, duran entre 4 y 5 minutos y las n
 | `stage/engine.js` | Pinceles, luces, textura, cámara y personajes |
 | `stage/toolkit.js` | Lugares, objetos, iconos, poses y tiempos |
 | `stage/videos/` | Las escenas de cada video, una función por frase |
+| `stage/pieces.js` | Las 145 imágenes de las actividades: un dibujo por pieza, con el mismo estilo |
+| `pieces.cjs` | Guarda esas imágenes en `pieces/`, en WebP |
 | `preview.cjs` | Hoja de contactos para revisar sin renderizar |
 | `effects.cjs` | Lista de efectos de sonido que piden las escenas |
 | `soundtrack.py` | Mezcla voz, efectos y música sintetizada |
 | `render.cjs` | Dibuja los cuadros y compone los MP4 y las portadas |
 
 Los archivos intermedios quedan en `.narrative-render/`, que git ignora. Los resultados van a
-`frontend/public/assets/course-videos/narrative/` (`videos/`, `captions/`, `posters/`).
+`frontend/public/assets/course-videos/narrative/` (`videos/`, `captions/`, `posters/`, `pieces/`).
 La fuente es Inter Display (licencia OFL).
 
 ## Regenerar
@@ -54,6 +56,10 @@ node render.cjs
 
 `timeline.py`, `effects.cjs`, `soundtrack.py` y `render.cjs` aceptan nombres de video para no repetir los diez:
 `node render.cjs prevencion-phishing`. Para usar otro Chromium, indica su ruta en `CHROMIUM_PATH`.
+
+Las imágenes de las actividades no dependen de la voz ni de los tiempos y tardan segundos:
+`node pieces.cjs`, o `node pieces.cjs pares/toolkit` para una sola actividad. El número de cada una es la
+posición de su tarjeta en `course_units.py`; las que sobran cierran la actividad.
 
 ## Especificación
 

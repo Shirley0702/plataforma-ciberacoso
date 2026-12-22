@@ -118,7 +118,7 @@ export function ToolkitPuzzle(props: ToolkitPuzzleProps) {
               onClick={() => toggle(item.id)}
               key={item.id}
             >
-              <PuzzlePieceImage visual={visual} pieceIndex={props.items.indexOf(item)} label="" />
+              <PuzzlePieceImage src={visual.pieces[props.items.indexOf(item)]} label="" />
               <span>{item.label}</span>
               {isIn && <span className="shelf-tool-badge" aria-hidden="true"><PuzzleIcon name={isKept ? 'check' : 'shield'} size={14} /></span>}
             </button>

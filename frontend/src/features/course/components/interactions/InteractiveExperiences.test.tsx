@@ -16,7 +16,8 @@ import { ToolkitPuzzle } from './ToolkitPuzzle'
 import { VideoExperience } from './VideoExperience'
 
 const visual: CoursePuzzleVisual = {
-  src: '/assets/course-videos/narrative/atlases/autoridad-limites-narrativo/act-01.png',
+  pieces: [1, 2, 3, 4, 5].map((piece) => `/pieza-${piece}.webp`),
+  closing: '/cierre.webp',
 }
 
 
@@ -174,6 +175,8 @@ describe('actividades interactivas del curso', () => {
       const card = await screen.findByLabelText(new RegExp(`^Tarjeta ${round + 1} de 3`))
       const item = items.find((candidate) => card.getAttribute('aria-label')?.includes(`: ${candidate.label}.`))
       if (!item) throw new Error('Tarjeta desconocida')
+      // La imagen es la de su tarjeta aunque la cinta las traiga mezcladas.
+      expect(card.querySelector('img')).toHaveAttribute('src', visual.pieces[items.indexOf(item)])
       if (round === 0) {
         const wrong = item.category === 'quita' ? 'Devuelve control' : 'Quita control'
         await user.click(screen.getByRole('button', { name: `Mandar a «${wrong}»` }))

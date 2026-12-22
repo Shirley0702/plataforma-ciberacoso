@@ -1,41 +1,48 @@
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { getCoursePuzzleVisual } from './coursePuzzleVisuals'
 
-describe('recursos visuales de los puzzles', () => {
-  it('asigna un atlas ilustrado diferente a cada actividad de los dos módulos', () => {
-    const kinds = [
-      'guided',
-      'decision',
-      'matching',
-      'practice',
-      'classification',
-      'toolkit',
-      'completion',
-      'safety_plan',
-    ] as const
-    const sources = kinds.map((kind) => getCoursePuzzleVisual('acoso-vertical', kind).src)
+const slugs = [
+  'acoso-vertical',
+  'acoso-horizontal',
+  'acoso-tecnologico',
+  'acoso-vulnerabilidad',
+  'fundamentos-preventivos',
+]
+const kinds = [
+  'guided',
+  'decision',
+  'matching',
+  'practice',
+  'classification',
+  'toolkit',
+  'completion',
+  'safety_plan',
+] as const
+const visuals = slugs.flatMap((slug) => kinds.map((kind) => getCoursePuzzleVisual(slug, kind)))
 
-    expect(new Set(sources)).toHaveLength(8)
-    expect(sources).toEqual(expect.arrayContaining([
-      '/assets/course-videos/narrative/atlases/autoridad-limites-narrativo/act-01.png',
-      '/assets/course-videos/narrative/atlases/autoridad-apoyo-narrativo/act-04.png',
-    ]))
-    expect(sources.every((source) => /\/act-0[1-4]\.png$/.test(source))).toBe(true)
+describe('recursos visuales de los puzzles', () => {
+  it('da a cada pieza de los cinco cursos una imagen propia', () => {
+    const sources = visuals.flatMap((visual) => visual.pieces)
+
+    expect(sources).toHaveLength(145)
+    expect(new Set(sources)).toHaveLength(145)
   })
 
-  it('mantiene atlas propios para las cinco rutas personalizadas', () => {
-    const slugs = [
-      'acoso-vertical',
-      'acoso-horizontal',
-      'acoso-tecnologico',
-      'acoso-vulnerabilidad',
-      'fundamentos-preventivos',
-    ]
-    const sources = slugs.flatMap((slug) => [
-      getCoursePuzzleVisual(slug, 'guided').src,
-      getCoursePuzzleVisual(slug, 'classification').src,
-    ])
+  it('solo usa imágenes que existen', () => {
+    const missing = visuals
+      .flatMap((visual) => [...visual.pieces, visual.closing])
+      .filter((source) => !existsSync(resolve('public', `.${source}`)))
 
-    expect(new Set(sources)).toHaveLength(10)
+    expect(missing).toEqual([])
+  })
+
+  it('no cierra la mochila ni la cinta con la imagen de una trampa', () => {
+    const toolkit = getCoursePuzzleVisual('acoso-vertical', 'toolkit')
+    const classification = getCoursePuzzleVisual('acoso-vertical', 'classification')
+
+    expect(toolkit.closing).toBe(toolkit.pieces[3])
+    expect(classification.closing).toBe(classification.pieces[0])
   })
 })
