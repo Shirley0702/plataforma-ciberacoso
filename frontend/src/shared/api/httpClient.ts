@@ -83,3 +83,13 @@ export function getErrorMessage(error: unknown): string {
   if (error.code === 'ECONNABORTED') return 'La solicitud tardó demasiado. Revisa tu conexión.'
   return 'No fue posible conectar con el servicio. Inténtalo nuevamente.'
 }
+
+/** Errores por campo que devuelve el servidor (`{ campo: ["mensaje"] }`), para mostrarlos junto a cada uno. */
+export function getFieldErrors(error: unknown): Record<string, string> {
+  if (!axios.isAxiosError(error) || error.response?.status !== 400) return {}
+  return Object.fromEntries(
+    Object.entries((error.response.data ?? {}) as Record<string, unknown>)
+      .map(([field, value]) => [field, Array.isArray(value) ? value[0] : value])
+      .filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+  )
+}

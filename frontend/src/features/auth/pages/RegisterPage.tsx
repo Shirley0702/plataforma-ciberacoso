@@ -1,17 +1,23 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { getErrorMessage } from '../../../shared/api/httpClient'
+import { getErrorMessage, getFieldErrors } from '../../../shared/api/httpClient'
+import { getPasswordRules } from '../../account/utils/accountSummary'
+import { AuthTopbar } from '../components/AuthTopbar'
+import { PasswordInput } from '../components/PasswordInput'
+import { RegistrationSteps } from '../components/RegistrationSteps'
+import { FIELD_ICONS, ShieldBuilder } from '../components/ShieldBuilder'
 import { useAuth } from '../context/AuthContext'
 import {
   sanitizeFullName,
   EARLIEST_BIRTH_DATE,
   TODAY_DATE,
   validateRegistration,
+  type RegistrationErrors,
   type RegistrationForm,
 } from '../registrationValidation'
 import { verificationStorage } from '../verificationStorage'
-import { PasswordInput } from '../components/PasswordInput'
 
+type Field = keyof RegistrationForm
 
 const initialForm: RegistrationForm = {
   full_name: '',
@@ -21,29 +27,75 @@ const initialForm: RegistrationForm = {
   confirm_password: '',
   accepted_terms: false,
 }
-
+const STEP_FIELDS: Record<1 | 2, Field[]> = {
+  1: ['full_name', 'birth_date', 'email'],
+  2: ['password', 'confirm_password', 'accepted_terms'],
+}
+const FIELD_IDS: Record<Field, string> = {
+  full_name: 'full-name',
+  birth_date: 'birth-date',
+  email: 'email',
+  password: 'register-password',
+  confirm_password: 'confirm-password',
+  accepted_terms: 'terms',
+}
 
 export function RegisterPage() {
   const [form, setForm] = useState(initialForm)
-  const [showErrors, setShowErrors] = useState(false)
+  const [step, setStep] = useState<1 | 2>(1)
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
+  const [active, setActive] = useState<Field | null>(null)
+  const [serverErrors, setServerErrors] = useState<RegistrationErrors>({})
   const [requestError, setRequestError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const pendingFocus = useRef<Field | null>(null)
   const { user, register } = useAuth()
   const navigate = useNavigate()
-  const errors = useMemo(() => validateRegistration(form), [form])
+  const errors = useMemo<RegistrationErrors>(
+    () => ({ ...serverErrors, ...validateRegistration(form) }),
+    [form, serverErrors],
+  )
+
+  // El campo que debe recibir el foco puede pertenecer a un paso que aún no está en pantalla.
+  useEffect(() => {
+    if (!pendingFocus.current) return
+    document.getElementById(FIELD_IDS[pendingFocus.current])?.focus()
+    pendingFocus.current = null
+  })
 
   if (user) return <Navigate to="/inicio" replace />
 
-  const update = (field: keyof RegistrationForm, value: string | boolean) => {
+  const isReady = (field: Field) => Boolean(form[field]) && !errors[field]
+  const showError = (field: Field) => (touched[field] ? errors[field] : undefined)
+  const touch = (fields: Field[]) => setTouched((current) => ({
+    ...current,
+    ...Object.fromEntries(fields.map((field) => [field, true])),
+  }))
+
+  const update = (field: Field, value: string | boolean) => {
     setForm((current) => ({ ...current, [field]: value }))
+    setServerErrors((current) => ({ ...current, [field]: undefined }))
     setRequestError('')
+  }
+
+  const goTo = (nextStep: 1 | 2, focus: Field) => {
+    pendingFocus.current = focus
+    setStep(nextStep)
   }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    setShowErrors(true)
     setRequestError('')
-    if (Object.keys(errors).length) return
+    touch(STEP_FIELDS[step])
+    const invalid = STEP_FIELDS[step].find((field) => errors[field])
+    if (invalid) {
+      document.getElementById(FIELD_IDS[invalid])?.focus()
+      return
+    }
+    if (step === 1) {
+      goTo(2, 'password')
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -55,108 +107,166 @@ export function RegisterPage() {
       verificationStorage.save(email)
       navigate('/verificar-correo', { replace: true })
     } catch (error) {
-      setRequestError(getErrorMessage(error))
+      const fieldErrors = getFieldErrors(error) as RegistrationErrors
+      const rejected = [...STEP_FIELDS[1], ...STEP_FIELDS[2]].find((field) => fieldErrors[field])
+      if (rejected) {
+        setServerErrors(fieldErrors)
+        touch(Object.keys(fieldErrors) as Field[])
+        goTo(STEP_FIELDS[1].includes(rejected) ? 1 : 2, rejected)
+      } else {
+        setRequestError(getErrorMessage(error))
+      }
     } finally {
       setSubmitting(false)
     }
   }
 
-  const fieldError = (field: keyof RegistrationForm) => (
-    showErrors && errors[field]
-      ? <div className="invalid-feedback d-block" id={`${field}-error`}>{errors[field]}</div>
-      : null
+  const inputProps = (field: Field, helpId?: string) => ({
+    id: FIELD_IDS[field],
+    className: `form-control ${showError(field) ? 'is-invalid' : ''}`,
+    onFocus: () => setActive(field),
+    onBlur: () => {
+      setActive(null)
+      if (form[field]) touch([field])
+    },
+    'aria-invalid': Boolean(showError(field)),
+    'aria-describedby': [showError(field) && `${field}-error`, helpId].filter(Boolean).join(' ') || undefined,
+    required: true,
+  })
+
+  const renderField = (field: Exclude<Field, 'accepted_terms'>, label: string, input: ReactNode, help?: ReactNode) => (
+    <div className={`login-field${showError(field) ? ' has-error' : ''}`}>
+      <label className="form-label" htmlFor={FIELD_IDS[field]}>{label}</label>
+      <div className={`login-control is-${field.replace('_', '-')}`}>
+        <svg className="login-control-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d={FIELD_ICONS[field]} />
+        </svg>
+        {input}
+        {isReady(field) && (
+          <svg className="login-control-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+        )}
+      </div>
+      {showError(field) && <div className="login-error" id={`${field}-error`}>{showError(field)}</div>}
+      {help}
+    </div>
   )
 
-  const describedBy = (field: keyof RegistrationForm, helpId?: string) => {
-    const references = [showErrors && errors[field] ? `${field}-error` : '', helpId ?? ''].filter(Boolean)
-    return references.length ? references.join(' ') : undefined
-  }
-
   return (
-    <main className="auth-page register-page">
-      <section className="auth-story" aria-labelledby="register-story-title">
-        <div>
-          <div className="brand auth-brand">
-            <span className="brand-mark" aria-hidden="true">CS</span>
-            <span>CiberSegura</span>
-          </div>
-          <p className="eyebrow light">Comunidad universitaria</p>
-          <h1 id="register-story-title">Construye tu ruta de protección.</h1>
-          <p className="auth-lead">El registro está disponible para correos institucionales de universidades reconocidas de distintos países.</p>
-        </div>
-        <ol className="mini-steps">
-          <li><span>1</span> Completa y valida todos tus datos.</li>
-          <li><span>2</span> Recibe un código en tu correo universitario.</li>
-          <li><span>3</span> Confirma el código y comienza la evaluación.</li>
-        </ol>
-      </section>
+    <main className="auth-page login-page register-page">
+      <AuthTopbar />
 
-      <section className="auth-form-panel" aria-labelledby="register-title">
-        <div className="auth-form-wrap auth-form-wide">
-          <span className="eyebrow">Registro institucional</span>
-          <h2 id="register-title">Crea tu cuenta</h2>
-          <p>La cuenta no se activará hasta comprobar el código enviado a tu correo.</p>
+      <ShieldBuilder placed={[...STEP_FIELDS[1], ...STEP_FIELDS[2]].filter(isReady)} active={active} />
 
-          {requestError && <div className="alert alert-danger" role="alert">{requestError}</div>}
+      <section className="login-panel" aria-labelledby="register-title">
+        <h1 id="register-title">Crea tu cuenta</h1>
+        <p>Cada dato correcto suma una pieza a tu escudo.</p>
+        <RegistrationSteps current={step} />
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="row g-3">
-              <div className="col-12">
-                <label className="form-label" htmlFor="full-name">Nombre Completo</label>
-                <input
-                  className={`form-control ${showErrors && errors.full_name ? 'is-invalid' : ''}`}
-                  id="full-name"
-                  type="text"
-                  autoComplete="name"
-                  inputMode="text"
-                  maxLength={120}
-                  pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñÀÈÌÒÙàèìòù' -]+"
-                  title="Escribe únicamente letras, espacios, apóstrofes o guiones."
-                  value={form.full_name}
-                  onChange={(event) => update('full_name', sanitizeFullName(event.target.value))}
-                  aria-invalid={showErrors && Boolean(errors.full_name)}
-                  aria-describedby={describedBy('full_name')}
-                  required
-                />
-                {fieldError('full_name')}
-              </div>
-              <div className="col-12">
-                <label className="form-label" htmlFor="birth-date">Fecha de Nacimiento</label>
-                <input className={`form-control ${showErrors && errors.birth_date ? 'is-invalid' : ''}`} id="birth-date" type="date" min={EARLIEST_BIRTH_DATE} max={TODAY_DATE} value={form.birth_date} onChange={(event) => update('birth_date', event.target.value)} aria-invalid={showErrors && Boolean(errors.birth_date)} aria-describedby={describedBy('birth_date')} required />
-                {fieldError('birth_date')}
-              </div>
-              <div className="col-12">
-                <label className="form-label" htmlFor="email">Correo Institucional</label>
-                <input className={`form-control ${showErrors && errors.email ? 'is-invalid' : ''}`} id="email" type="email" autoComplete="email" placeholder="usuario@universidad.edu" value={form.email} onChange={(event) => update('email', event.target.value)} aria-invalid={showErrors && Boolean(errors.email)} aria-describedby={describedBy('email')} required />
-                {fieldError('email')}
-              </div>
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="register-password">Contraseña</label>
-                <PasswordInput className={`form-control ${showErrors && errors.password ? 'is-invalid' : ''}`} id="register-password" autoComplete="new-password" minLength={10} maxLength={128} value={form.password} onChange={(event) => update('password', event.target.value)} required aria-invalid={showErrors && Boolean(errors.password)} aria-describedby={describedBy('password', 'password-help')} />
-                {fieldError('password')}
-              </div>
-              <div className="col-12 col-md-6">
-                <label className="form-label" htmlFor="confirm-password">Confirmar Contraseña</label>
-                <PasswordInput className={`form-control ${showErrors && errors.confirm_password ? 'is-invalid' : ''}`} id="confirm-password" autoComplete="new-password" value={form.confirm_password} onChange={(event) => update('confirm_password', event.target.value)} required aria-invalid={showErrors && Boolean(errors.confirm_password)} aria-describedby={describedBy('confirm_password')} />
-                {fieldError('confirm_password')}
-              </div>
-              <div className="col-12">
-                <div className="form-text" id="password-help">Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo.</div>
-              </div>
-              <div className="col-12">
-                <div className="form-check consent-check">
-                  <input className={`form-check-input ${showErrors && errors.accepted_terms ? 'is-invalid' : ''}`} id="terms" type="checkbox" checked={form.accepted_terms} onChange={(event) => update('accepted_terms', event.target.checked)} aria-invalid={showErrors && Boolean(errors.accepted_terms)} aria-describedby={describedBy('accepted_terms')} required />
-                  <label className="form-check-label" htmlFor="terms">Comprendo que las evaluaciones son orientativas y no reemplazan ayuda profesional o una denuncia.</label>
-                  {fieldError('accepted_terms')}
+        {requestError && <div className="alert alert-danger login-alert" role="alert">{requestError}</div>}
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div className={`register-step is-step-${step}`} key={step}>
+            {step === 1 ? (
+              <>
+                {renderField('full_name', 'Nombre completo', (
+                  <input
+                    {...inputProps('full_name')}
+                    type="text"
+                    autoComplete="name"
+                    maxLength={120}
+                    placeholder="Nombre y apellido"
+                    value={form.full_name}
+                    onChange={(event) => update('full_name', sanitizeFullName(event.target.value))}
+                  />
+                ))}
+                {renderField('birth_date', 'Fecha de nacimiento', (
+                  <input
+                    {...inputProps('birth_date')}
+                    type="date"
+                    autoComplete="bday"
+                    min={EARLIEST_BIRTH_DATE}
+                    max={TODAY_DATE}
+                    value={form.birth_date}
+                    onChange={(event) => update('birth_date', event.target.value)}
+                  />
+                ))}
+                {renderField('email', 'Correo institucional', (
+                  <input
+                    {...inputProps('email', showError('email') ? undefined : 'email-help')}
+                    type="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    placeholder="usuario@universidad.edu"
+                    value={form.email}
+                    onChange={(event) => update('email', event.target.value)}
+                  />
+                ), !showError('email') && <div className="form-text" id="email-help">Usa el correo de tu universidad.</div>)}
+              </>
+            ) : (
+              <>
+                {/* Permite que el gestor de contraseñas asocie la clave con el correo del paso anterior. */}
+                <input type="email" autoComplete="username" value={form.email} readOnly hidden />
+                {renderField('password', 'Contraseña', (
+                  <PasswordInput
+                    {...inputProps('password', 'password-help')}
+                    autoComplete="new-password"
+                    maxLength={128}
+                    value={form.password}
+                    onChange={(event) => update('password', event.target.value)}
+                  />
+                ), (
+                  <ul className={`register-rules${showError('password') ? ' has-error' : ''}`} id="password-help">
+                    {getPasswordRules(form.password).rules.map((rule) => (
+                      <li className={rule.ok ? 'is-ok' : ''} key={rule.label}>
+                        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                          <path d={rule.ok ? 'm5 12.5 4.5 4.5L19 7.5' : 'M12 11.900v.2'} />
+                        </svg>
+                        {rule.label}
+                        <span className="visually-hidden">{rule.ok ? ': cumplido' : ': pendiente'}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+                {renderField('confirm_password', 'Confirmar contraseña', (
+                  <PasswordInput
+                    {...inputProps('confirm_password')}
+                    autoComplete="new-password"
+                    maxLength={128}
+                    value={form.confirm_password}
+                    onChange={(event) => update('confirm_password', event.target.value)}
+                  />
+                ))}
+                <div className={`register-consent${showError('accepted_terms') ? ' has-error' : ''}`}>
+                  <input
+                    {...inputProps('accepted_terms')}
+                    className="form-check-input"
+                    type="checkbox"
+                    checked={form.accepted_terms}
+                    onChange={(event) => update('accepted_terms', event.target.checked)}
+                  />
+                  <label htmlFor="terms">Entiendo que esta plataforma orienta, pero no reemplaza ayuda profesional ni una denuncia.</label>
                 </div>
-              </div>
-            </div>
-            <button className="btn btn-primary btn-lg mt-4" disabled={submitting} type="submit">
-              {submitting ? 'Enviando código…' : 'Validar correo y continuar'}
+                {showError('accepted_terms') && <div className="login-error" id="accepted_terms-error">{showError('accepted_terms')}</div>}
+              </>
+            )}
+          </div>
+
+          <div className="register-actions">
+            {step === 2 && (
+              <button className="btn btn-outline-primary" disabled={submitting} type="button" onClick={() => goTo(1, 'full_name')}>Atrás</button>
+            )}
+            <button className="btn btn-primary login-submit" disabled={submitting} type="submit">
+              {step === 1 ? 'Continuar' : submitting ? 'Enviando código…' : 'Enviar código'}
+              {submitting
+                ? <span className="login-spinner" aria-hidden="true" />
+                : <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" /></svg>}
             </button>
-          </form>
-          <p className="auth-switch">¿Ya tienes cuenta? <Link to="/acceso">Iniciar sesión</Link></p>
-        </div>
+          </div>
+        </form>
+        <p className="login-switch">¿Ya tienes cuenta? <Link to="/acceso">Iniciar sesión</Link></p>
       </section>
     </main>
   )
