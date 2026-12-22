@@ -148,6 +148,9 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
+# Dirección de la plataforma educativa, para volver a ella desde la administración.
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173/" if DEBUG else "/")
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",

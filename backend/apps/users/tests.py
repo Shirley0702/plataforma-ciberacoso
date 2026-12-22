@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from io import BytesIO, StringIO
 from unittest.mock import patch
 
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
@@ -101,6 +102,45 @@ class RoleAccessTests(APITestCase):
         self.client.logout()
         self.assertTrue(self.client.login(username="demo", password="DemoSegura2026!"))
         self.assertEqual(self.client.get("/admin/").status_code, status.HTTP_302_FOUND)
+
+    def test_admin_login_uses_its_own_screen_and_links_back_to_the_platform(self):
+        response = self.client.get("/admin/login/?next=/admin/courses/")
+
+        self.assertTemplateUsed(response, "cibersegura_admin/login.html")
+        self.assertContains(response, "Volver al sitio")
+        self.assertContains(response, f'href="{admin.site.site_url}"')
+        self.assertContains(response, 'name="next" value="/admin/courses/"')
+        self.assertNotContains(response, 'role="alert"')
+
+    def test_admin_login_explains_wrong_credentials_and_keeps_the_username(self):
+        for username, password in (
+            ("admin", "clave-incorrecta"),
+            ("demo", "DemoSegura2026!"),
+        ):
+            with self.subTest(username=username):
+                response = self.client.post(
+                    "/admin/login/", {"username": username, "password": password}
+                )
+                self.assertContains(response, 'role="alert"')
+                self.assertContains(response, "Usuario o contraseña incorrectos")
+                self.assertContains(response, f'value="{username}"')
+                self.assertNotContains(response, password)
+
+    def test_admin_login_opens_the_requested_page(self):
+        response = self.client.post(
+            "/admin/login/",
+            {
+                "username": "admin",
+                "password": "AdminSegura2026!",
+                "next": "/admin/courses/",
+            },
+        )
+        self.assertRedirects(response, "/admin/courses/")
+
+    def test_admin_login_warns_an_authenticated_participant(self):
+        self.client.force_login(self.demo)
+        response = self.client.get("/admin/login/")
+        self.assertContains(response, "no tiene permiso para esta página")
 
     def test_registration_creates_a_non_administrative_participant(self):
         with patch(

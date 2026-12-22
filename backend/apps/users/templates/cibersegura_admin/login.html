@@ -1,0 +1,134 @@
+{% load static %}<!doctype html>
+<html lang="es" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% if form.errors %}Error: {% endif %}Administración | {{ site_title }}</title>
+  {# Respeta el tema claro, oscuro o automático elegido dentro del panel. #}
+  <script src="{% static "admin/js/theme.js" %}"></script>
+  <link rel="stylesheet" href="{% static "cibersegura_admin/login.css" %}">
+  <script src="{% static "cibersegura_admin/login.js" %}" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 3 16 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H6M11 6.5 5.5 12l5.5 5.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V13M12 16.5v.01"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-courses" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4ZM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6Z"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.5-4 3-6 6-6s5.5 2 6 6M16 5a3.5 3.5 0 0 1 0 6.5M17.5 14.5c2 .8 3.2 2.7 3.5 5.5"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><path d="M9 5h10M9 12h10M9 19h10M4 5l1 1 1.5-2M4 12l1 1 1.5-2M4 19l1 1 1.5-2"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11Z"/></symbol>
+    <symbol id="i-opinion" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4Z"/><path d="M8 9h8M8 12h5"/></symbol>
+  </svg>
+  <canvas class="silk" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <span class="brand"><span class="brand-mark" aria-hidden="true">CS</span>CiberSegura</span>
+    {% if site_url %}<a class="back-link" href="{{ site_url }}"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Volver al sitio</a>{% endif %}
+  </header>
+
+  <main class="window">
+    {# Vista decorativa de las áreas del panel: formas de ejemplo, sin datos de la plataforma. #}
+    <div class="deck" aria-hidden="true">
+      <article class="card" style="--tone: #6d28d9">
+        <h2><span class="tile"><svg class="icon"><use href="#i-courses"/></svg></span>Cursos</h2>
+        <ul class="courses">
+          <li style="--tone: #c2410c">Límites en Relaciones de Autoridad</li>
+          <li style="--tone: #047857">Convivencia y Presión entre Pares</li>
+          <li style="--tone: #0369a1">Bienestar y Seguridad Digital</li>
+          <li style="--tone: #7c3aed">Respeto a la Diversidad e Identidad</li>
+          <li style="--tone: #be185d">Autocuidado y Prevención Digital</li>
+        </ul>
+      </article>
+      <article class="card" style="--tone: #0369a1">
+        <h2><span class="tile"><svg class="icon"><use href="#i-people"/></svg></span>Participantes</h2>
+        <ul class="people">
+          <li style="--tone: #0369a1; --w: 46%"><span class="tile"><svg class="icon"><use href="#i-user"/></svg></span><i class="line"></i><i class="meter"></i></li>
+          <li style="--tone: #7c3aed; --w: 36%"><span class="tile"><svg class="icon"><use href="#i-user"/></svg></span><i class="line"></i><i class="meter"></i></li>
+          <li style="--tone: #be185d; --w: 52%"><span class="tile"><svg class="icon"><use href="#i-user"/></svg></span><i class="line"></i><i class="meter"></i></li>
+          <li style="--tone: #047857; --w: 40%"><span class="tile"><svg class="icon"><use href="#i-user"/></svg></span><i class="line"></i><i class="meter"></i></li>
+        </ul>
+      </article>
+      <article class="card" style="--tone: #047857">
+        <h2><span class="tile"><svg class="icon"><use href="#i-quiz"/></svg></span>Evaluación</h2>
+        <svg class="radar" viewBox="-122 -76 244 144">
+          <g class="radar-grid"><polygon points="0,-58 55.2,-17.9 34.1,46.9 -34.1,46.9 -55.2,-17.9"/><polygon points="0,-38.3 36.4,-11.8 22.5,31 -22.5,31 -36.4,-11.8"/><polygon points="0,-19.1 18.2,-5.9 11.3,15.5 -11.3,15.5 -18.2,-5.9"/></g>
+          <polygon class="radar-shape" points="0,-44 38,-12.3 26,35.7 -20,27.5 -45,-14.6"/>
+          <text y="-64" text-anchor="middle">Autoridad</text><text x="62" y="-17">Pares</text><text x="38" y="57">Digital</text><text x="-38" y="57" text-anchor="end">Diversidad</text><text x="-62" y="-17" text-anchor="end">Prevención</text>
+        </svg>
+      </article>
+      <article class="card" style="--tone: #b45309">
+        <h2><span class="tile"><svg class="icon"><use href="#i-award"/></svg></span>Certificados</h2>
+        <div class="certificate">
+          <strong>Certificado</strong><i class="line" style="--w: 58%"></i><i class="line" style="--w: 40%"></i>
+          <svg class="waves" viewBox="0 0 320 70" preserveAspectRatio="none">{% for line in "12345678" %}<path/>{% endfor %}</svg>
+          <svg class="seal" viewBox="-24 -24 48 48"><circle class="seal-edge" r="19.5"/><circle class="seal-ring" r="14.5"/><path class="seal-check" pathLength="1" d="m-7 0 5 5 9-10"/></svg>
+        </div>
+      </article>
+      <article class="card" style="--tone: #be185d">
+        <h2><span class="tile"><svg class="icon"><use href="#i-heart"/></svg></span>Recursos de apoyo</h2>
+        <ul class="resources">
+          <li><i class="line" style="--w: 58%"></i><i class="switch"></i></li>
+          <li><i class="line" style="--w: 44%"></i><i class="switch"></i></li>
+          <li><i class="line" style="--w: 62%"></i><i class="switch"></i></li>
+          <li><i class="line" style="--w: 38%"></i><i class="switch"></i></li>
+        </ul>
+      </article>
+      <article class="card" style="--tone: #0e7490">
+        <h2><span class="tile"><svg class="icon"><use href="#i-opinion"/></svg></span>Opiniones</h2>
+        <div class="scale"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+        <i class="line" style="--w: 80%"></i><i class="line" style="--w: 64%"></i><i class="line" style="--w: 46%"></i>
+      </article>
+      <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <section class="access" aria-labelledby="access-title">
+      <div class="rise">
+        <h1 id="access-title">Administración</h1>
+        <p class="lead">Inicia sesión con tu cuenta autorizada.</p>
+      </div>
+      {% if form.non_field_errors %}
+      <p class="notice is-error" id="login-error" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Usuario o contraseña incorrectos, o cuenta sin permiso de administración.</span></p>
+      {% elif user.is_authenticated %}
+      <p class="notice" role="status"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Tu cuenta «{{ username }}» no tiene permiso para esta página. Entra con otra cuenta.</span></p>
+      {% endif %}
+
+      <form action="{{ app_path }}" method="post" id="login-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="field rise">
+          <label for="id_username">Nombre de usuario</label>
+          <div class="control">
+            <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+            <input type="text" name="username" id="id_username" value="{{ form.username.value|default_if_none:"" }}" maxlength="150" autocomplete="username" autocapitalize="none" spellcheck="false" required{% if not form.errors %} autofocus{% endif %}{% if form.username.errors or form.non_field_errors %} aria-invalid="true"{% endif %} aria-describedby="username-error">
+            <svg class="icon ready" aria-hidden="true"><use href="#i-check"/></svg>
+          </div>
+          <p class="field-error" id="username-error">{% if form.username.errors %}Escribe tu nombre de usuario.{% endif %}</p>
+        </div>
+        <div class="field rise">
+          <label for="id_password">Contraseña</label>
+          <div class="control">
+            <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+            <input type="password" name="password" id="id_password" autocomplete="current-password" required{% if form.errors %} autofocus{% endif %}{% if form.password.errors or form.non_field_errors %} aria-invalid="true"{% endif %} aria-describedby="password-error caps-lock">
+            <button class="reveal" type="button" aria-label="Mostrar contraseña" aria-pressed="false" hidden><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </div>
+          <p class="field-error" id="password-error">{% if form.password.errors %}Escribe tu contraseña.{% endif %}</p>
+          <p class="caps-lock" id="caps-lock" role="status"></p>
+        </div>
+        <button class="submit rise" type="submit"><span class="submit-text">Entrar al panel</span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </form>
+      <p class="audit rise"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>Tus cambios en el panel quedan registrados.</p>
+    </section>
+  </main>
+
+  <button class="pause" type="button" aria-label="Pausar animación" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-bars" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="pause-play" d="M8 5v14l11-7z"/></svg></button>
+</body>
+</html>
