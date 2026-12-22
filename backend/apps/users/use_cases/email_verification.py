@@ -30,19 +30,15 @@ class VerificationRateLimited(APIException):
     default_code = "verification_rate_limited"
 
 
-def _new_code():
+def new_code():
     return f"{secrets.randbelow(1_000_000):06d}"
 
 
-def _deliver_code(user, code):
+def deliver_email(user, subject, message):
     try:
         send_mail(
-            subject="Código de verificación de CiberSegura",
-            message=(
-                f"Hola,\n\nTu código de verificación es: {code}\n\n"
-                f"Caduca en {settings.EMAIL_VERIFICATION_MINUTES} minutos. "
-                "Si no solicitaste esta cuenta, ignora este mensaje."
-            ),
+            subject=subject,
+            message=message,
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],
             fail_silently=False,
@@ -52,7 +48,7 @@ def _deliver_code(user, code):
 
 
 def issue_verification_code(user):
-    code = _new_code()
+    code = new_code()
     expires_at = timezone.now() + timedelta(
         minutes=settings.EMAIL_VERIFICATION_MINUTES
     )
@@ -65,7 +61,13 @@ def issue_verification_code(user):
             "verified_at": None,
         },
     )
-    _deliver_code(user, code)
+    deliver_email(
+        user,
+        "Código de verificación de CiberSegura",
+        f"Hola,\n\nTu código de verificación es: {code}\n\n"
+        f"Caduca en {settings.EMAIL_VERIFICATION_MINUTES} minutos. "
+        "Si no solicitaste esta cuenta, ignora este mensaje.",
+    )
 
 
 def verify_email_code(email, code):

@@ -3,16 +3,14 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
-from rest_framework_simplejwt.token_blacklist.models import (
-    BlacklistedToken,
-    OutstandingToken,
-)
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 from .permissions import IsLearningParticipant
 from .serializers import (
     RegisterSerializer,
     PasswordChangeSerializer,
+    PasswordResetRequestSerializer,
+    PasswordResetSerializer,
     ProfileUpdateSerializer,
     ResendVerificationSerializer,
     UserSerializer,
@@ -20,7 +18,10 @@ from .serializers import (
 )
 from .use_cases import (
     build_dashboard_summary,
+    close_all_sessions,
+    request_password_reset,
     resend_verification_code,
+    reset_password,
     verify_email_code,
 )
 
@@ -72,6 +73,32 @@ class ResendEmailVerificationView(APIView):
         serializer.is_valid(raise_exception=True)
         resend_verification_code(serializer.validated_data["email"])
         return Response({"detail": "Enviamos un código nuevo."})
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "password_reset_request"
+
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        request_password_reset(serializer.validated_data["email"])
+        return Response(
+            {"detail": "Si el correo tiene una cuenta, enviamos un código."}
+        )
+
+
+class PasswordResetView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "password_reset"
+
+    def post(self, request):
+        serializer = PasswordResetSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        reset_password(**serializer.validated_data)
+        return Response({"detail": "Contraseña actualizada. Ya puedes iniciar sesión."})
 
 
 class LogoutView(APIView):
@@ -129,8 +156,7 @@ class PasswordChangeView(APIView):
         user = serializer.save()
         # Cierra las demás sesiones: invalida todos los tokens de renovación
         # emitidos antes del cambio y entrega uno nuevo a la sesión actual.
-        for token in OutstandingToken.objects.filter(user=user):
-            BlacklistedToken.objects.get_or_create(token=token)
+        close_all_sessions(user)
         refresh = RefreshToken.for_user(user)
         return Response(
             {

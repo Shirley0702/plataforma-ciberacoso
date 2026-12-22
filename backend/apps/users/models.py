@@ -61,6 +61,29 @@ class EmailVerification(models.Model):
         return f"Verificación de {self.user.email}"
 
 
+class PasswordReset(models.Model):
+    """Código de un solo uso para elegir una contraseña nueva."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="password_reset",
+        verbose_name="cuenta",
+    )
+    code_digest = models.CharField(max_length=128, verbose_name="código cifrado")
+    expires_at = models.DateTimeField(verbose_name="vence")
+    attempts = models.PositiveSmallIntegerField(default=0, verbose_name="intentos")
+    sent_at = models.DateTimeField(verbose_name="enviado")
+    used_at = models.DateTimeField(null=True, blank=True, verbose_name="usado")
+
+    class Meta:
+        verbose_name = "recuperación de contraseña"
+        verbose_name_plural = "recuperaciones de contraseña"
+
+    def __str__(self):
+        return f"Recuperación de {self.user.email}"
+
+
 class ParticipantManager(UserManager):
     def get_queryset(self):
         return super().get_queryset().filter(is_staff=False)

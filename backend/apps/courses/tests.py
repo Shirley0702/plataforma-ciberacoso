@@ -8,6 +8,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
+from reportlab.graphics.barcode.qr import QrCodeWidget
 from rest_framework.test import APITestCase
 
 from apps.administration.models import SeedRecord
@@ -992,7 +993,13 @@ class CourseProgressTests(APITestCase):
         code = response.data["certificate"]["verification_code"]
         self.assertTrue(Certificate.objects.filter(verification_code=code).exists())
 
-        download = self.client.get(f"/api/courses/certificates/{code}/download/")
+        with patch(
+            "apps.courses.documents.certificate.QrCodeWidget", wraps=QrCodeWidget
+        ) as qr_code, override_settings(FRONTEND_URL="https://cibersegura.example/"):
+            download = self.client.get(f"/api/courses/certificates/{code}/download/")
+        qr_code.assert_called_once_with(
+            f"https://cibersegura.example/verificar-certificado/{code}"
+        )
         self.assertEqual(download.status_code, 200)
         self.assertEqual(download["Content-Type"], "application/pdf")
         self.assertTrue(download.content.startswith(b"%PDF"))

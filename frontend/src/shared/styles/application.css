@@ -1616,8 +1616,6 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
 .login-spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: login-spin .7s linear infinite; }
 .login-switch { margin: 1.1rem 0 0; }
 .login-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-top: 1.6rem; color: var(--color-text-muted); font-size: var(--type-small); }
-.login-footer span { display: inline-flex; align-items: center; gap: .35rem; }
-.login-footer svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 
 .login-orbit { position: absolute; top: 50%; right: -20px; width: var(--orbit); height: var(--orbit); margin-top: calc(var(--orbit) / -2); }
 .login-glow { position: absolute; inset: 20.5%; border-radius: 50%; background: radial-gradient(circle, #8b5cf655, #22d3ee33 55%, transparent 70%); animation: login-pulse 4s ease-in-out infinite; }
@@ -1912,3 +1910,17 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
 @media (prefers-reduced-motion: reduce) {
   .exam *, .exam *::before, .exam *::after, .resources-page *, .resources-page *::before { animation: none; }
 }
+
+/* CS-80 Recuperar contraseña y verificar certificados. */
+.login-forgot { display: inline-block; margin-top: .45rem; font-size: var(--type-small); }
+.recover-code { margin-bottom: 1rem; }
+.certificate-code { letter-spacing: .06em; text-transform: uppercase; }
+.certificate-check { display: flex; gap: .9rem; margin-top: 1.2rem; padding: 1rem; border: 1px solid var(--color-accent-strong); border-radius: var(--radius-lg); background: var(--color-surface); animation: state-notice-in .4s cubic-bezier(.2,.8,.2,1) both; }
+.certificate-check-mark { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.certificate-check-mark svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.certificate-check h2 { margin: 0 0 .5rem; font-size: var(--type-card-title); }
+.certificate-check dl { display: grid; gap: .4rem; margin: 0; }
+.certificate-check dt { color: var(--color-text-muted); font-size: var(--type-small); font-weight: 400; }
+.certificate-check dd { margin: 0; font-weight: 650; }
+.certificate-alert { margin: 1.2rem 0 0; }
+@media (prefers-reduced-motion: reduce) { .certificate-check { animation: none; } }

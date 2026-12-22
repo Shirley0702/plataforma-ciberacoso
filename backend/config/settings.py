@@ -170,6 +170,8 @@ REST_FRAMEWORK = {
         "registration": "5/hour",
         "email_verification": "10/minute",
         "email_verification_resend": "3/hour",
+        "password_reset_request": "10/hour",
+        "password_reset": "10/minute",
         "text_review": "30/hour",
     },
 }

@@ -5,6 +5,8 @@ import { PublicRoute } from '../features/auth/components/PublicRoute'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { RegisterPage } from '../features/auth/pages/RegisterPage'
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage'
+import { RecoverPasswordPage } from '../features/auth/pages/RecoverPasswordPage'
+import { VerifyCertificatePage } from '../features/certificates/pages/VerifyCertificatePage'
 import { CoursePage } from '../features/course/pages/CoursePage'
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage'
 import { DiagnosticPage } from '../features/diagnostic/pages/DiagnosticPage'
@@ -25,9 +27,11 @@ export function AppRouter() {
           <Route element={<PublicRoute />}>
             <Route path="/acceso" element={<LoginPage />} />
             <Route path="/registro" element={<RegisterPage />} />
+            <Route path="/recuperar-contrasena" element={<RecoverPasswordPage />} />
           </Route>
           {/* Fuera de PublicRoute: abre la sesión y termina su animación antes de ir al inicio. */}
           <Route path="/verificar-correo" element={<VerifyEmailPage />} />
+          <Route path="/verificar-certificado/:code?" element={<VerifyCertificatePage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
               <Route path="/inicio" element={<HomePage />} />

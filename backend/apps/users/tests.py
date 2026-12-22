@@ -12,12 +12,13 @@ from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 from PIL import Image
 
-from .models import EmailVerification, UserProfile
+from .models import EmailVerification, PasswordReset, UserProfile
 
 
 User = get_user_model()
@@ -562,3 +563,100 @@ class ParticipantAccountTests(APITestCase):
             format="json",
         )
         self.assertEqual(new_session.status_code, status.HTTP_200_OK)
+
+
+class PasswordResetTests(APITestCase):
+    EMAIL = "ana@espe.edu.ec"
+    NEW_PASSWORD = "Otra-Clave-7315!"
+
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            username="ana", email=self.EMAIL, password="Clave-Anterior-9842!"
+        )
+
+    def _request(self, email=EMAIL):
+        with patch(
+            "apps.users.use_cases.email_verification.secrets.randbelow", return_value=42381
+        ):
+            return self.client.post(
+                reverse("password_reset_request"), {"email": email}, format="json"
+            )
+
+    def _reset(self, code="042381", **changes):
+        return self.client.post(
+            reverse("password_reset"),
+            {
+                "email": self.EMAIL,
+                "code": code,
+                "new_password": self.NEW_PASSWORD,
+                "confirm_password": self.NEW_PASSWORD,
+                **changes,
+            },
+            format="json",
+        )
+
+    def _login(self, password):
+        return self.client.post(
+            reverse("token_obtain_pair"),
+            {"identifier": self.EMAIL, "password": password},
+            format="json",
+        )
+
+    def test_code_changes_the_password_once_and_closes_other_sessions(self):
+        session = self._login("Clave-Anterior-9842!").data
+        self.assertEqual(self._request().status_code, status.HTTP_200_OK)
+        self.assertIn("042381", mail.outbox[0].body)
+        self.assertEqual(self._reset().status_code, status.HTTP_200_OK)
+
+        self.assertEqual(self._login(self.NEW_PASSWORD).status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            self._login("Clave-Anterior-9842!").status_code, status.HTTP_401_UNAUTHORIZED
+        )
+        old_session = self.client.post(
+            reverse("token_refresh"), {"refresh": session["refresh"]}, format="json"
+        )
+        self.assertEqual(old_session.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(self._reset().status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_request_does_not_reveal_which_accounts_exist(self):
+        User.objects.create_user(
+            username="jefa", email="jefa@espe.edu.ec", password="x", is_staff=True
+        )
+        User.objects.create_user(
+            username="baja", email="baja@espe.edu.ec", password="x", is_active=False
+        )
+        known = self._request()
+        sent = len(mail.outbox)
+        for email in ("nadie@espe.edu.ec", "jefa@espe.edu.ec", "baja@espe.edu.ec"):
+            response = self._request(email)
+            self.assertEqual(response.status_code, known.status_code)
+            self.assertEqual(response.data, known.data)
+        self.assertEqual(len(mail.outbox), sent)
+        unknown = self._reset(email="nadie@espe.edu.ec")
+        self.assertEqual(unknown.data, self._reset(code="111111").data)
+
+    def test_code_expires_and_blocks_after_too_many_attempts(self):
+        self._request()
+        for _ in range(5):
+            self._reset(code="111111")
+        self.assertEqual(self._reset().status_code, status.HTTP_400_BAD_REQUEST)
+
+        PasswordReset.objects.update(sent_at=timezone.now() - timedelta(minutes=2))
+        self._request()
+        PasswordReset.objects.update(expires_at=timezone.now())
+        self.assertEqual(self._reset().status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(
+            User.objects.get(pk=self.user.pk).check_password("Clave-Anterior-9842!")
+        )
+
+    def test_a_second_request_within_a_minute_keeps_the_first_code(self):
+        self._request()
+        self._request()
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_weak_password_is_rejected_without_using_the_code(self):
+        self._request()
+        weak = self._reset(new_password="corta", confirm_password="corta")
+        self.assertIn("new_password", weak.data)
+        self.assertEqual(self._reset().status_code, status.HTTP_200_OK)

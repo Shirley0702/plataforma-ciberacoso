@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { getErrorMessage, getFieldErrors } from '../../../shared/api/httpClient'
-import { getPasswordRules } from '../../account/utils/accountSummary'
 import { usePageTitle } from '../../../shared/hooks/usePageTitle'
 import { AuthTopbar } from '../components/AuthTopbar'
 import { PasswordInput } from '../components/PasswordInput'
+import { PasswordRules } from '../components/PasswordRules'
 import { RegistrationSteps } from '../components/RegistrationSteps'
 import { FIELD_ICONS, ShieldBuilder } from '../components/ShieldBuilder'
 import { useAuth } from '../context/AuthContext'
@@ -220,17 +220,7 @@ export function RegisterPage() {
                     onChange={(event) => update('password', event.target.value)}
                   />
                 ), (
-                  <ul className={`register-rules${showError('password') ? ' has-error' : ''}`} id="password-help">
-                    {getPasswordRules(form.password).rules.map((rule) => (
-                      <li className={rule.ok ? 'is-ok' : ''} key={rule.label}>
-                        <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-                          <path d={rule.ok ? 'm5 12.5 4.5 4.5L19 7.5' : 'M12 11.900v.2'} />
-                        </svg>
-                        {rule.label}
-                        <span className="visually-hidden">{rule.ok ? ': cumplido' : ': pendiente'}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <PasswordRules id="password-help" password={form.password} hasError={Boolean(showError('password'))} />
                 ))}
                 {renderField('confirm_password', 'Confirmar contraseña', (
                   <PasswordInput
