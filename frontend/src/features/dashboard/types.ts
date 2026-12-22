@@ -10,6 +10,7 @@ export interface DashboardData {
     dimension_profile: {
       unit_id: number
       title: string
+      slug: string
       score: number
       maximum: number
       percentage: number

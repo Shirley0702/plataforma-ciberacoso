@@ -77,7 +77,7 @@ export function ResourcesPage() {
               <div className="help-actions">
                 {resource.phone && (
                   <a
-                    className="btn btn-primary"
+                    className={`btn btn-primary ${resource.emergency ? 'help-emergency-call' : ''}`}
                     href={`tel:${dialNumber(resource.phone)}`}
                     aria-label={`Llamar a ${resource.name}: ${shortPhone(resource.phone)}`}
                   >

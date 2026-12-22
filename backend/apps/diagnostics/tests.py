@@ -140,6 +140,19 @@ class DiagnosticTests(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_dashboard_identifies_each_dimension_course_by_slug(self):
+        self.submit(self.weighted_options)
+
+        response = self.client.get("/api/users/dashboard/")
+
+        self.assertEqual(
+            {
+                dimension["unit_id"]: dimension["slug"]
+                for dimension in response.data["diagnostic"]["dimension_profile"]
+            },
+            {unit.id: unit.slug for unit in self.units[:4]},
+        )
+
     def test_question_api_does_not_reveal_dimensions_or_weights(self):
         response = self.client.get("/api/diagnostics/questions/")
 

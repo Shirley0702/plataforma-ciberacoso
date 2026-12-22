@@ -12,10 +12,10 @@ from reportlab.pdfgen import canvas
 
 COURSE_CERTIFICATE_THEMES = {
     "acoso-vertical": ("#C2410C", "#9A3412", "AUTORIDAD"),
-    "acoso-horizontal": ("#047857", "#0F766E", "CONVIVENCIA"),
-    "acoso-tecnologico": ("#0369A1", "#0E7490", "SEGURIDAD DIGITAL"),
-    "acoso-vulnerabilidad": ("#7C3AED", "#6D28D9", "DIVERSIDAD"),
-    "fundamentos-preventivos": ("#BE185D", "#BE123C", "PREVENCIÓN"),
+    "acoso-horizontal": ("#047857", "#065F46", "CONVIVENCIA"),
+    "acoso-tecnologico": ("#0369A1", "#075985", "SEGURIDAD DIGITAL"),
+    "acoso-vulnerabilidad": ("#BB1586", "#9D0F86", "DIVERSIDAD"),
+    "fundamentos-preventivos": ("#0A747F", "#0B6169", "PREVENCIÓN"),
 }
 DEFAULT_CERTIFICATE_THEME = ("#6D28D9", "#0E7490", "FORMACIÓN")
 
