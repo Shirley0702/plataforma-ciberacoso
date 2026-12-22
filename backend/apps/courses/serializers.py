@@ -54,7 +54,7 @@ class ModuleQuizQuestionSerializer(serializers.ModelSerializer):
 class ModuleQuizAttemptSerializer(serializers.ModelSerializer):
     class Meta:
         model = ModuleQuizAttempt
-        fields = ("id", "score_percentage", "passed", "created_at")
+        fields = ("id", "score_percentage", "passed", "module_scores", "created_at")
 
 
 class CertificateSerializer(serializers.ModelSerializer):
@@ -123,7 +123,16 @@ class CourseUnitSerializer(serializers.ModelSerializer):
 
     def get_latest_quiz(self, obj):
         attempt = self.context.get("latest_quizzes", {}).get(obj.id)
-        return ModuleQuizAttemptSerializer(attempt).data if attempt else None
+        if not attempt:
+            return None
+        attempts_left, retry_at = self.context.get("quiz_availability", {}).get(
+            obj.id, (None, None)
+        )
+        return {
+            **ModuleQuizAttemptSerializer(attempt).data,
+            "attempts_left": attempts_left,
+            "retry_at": retry_at,
+        }
 
     def get_certificate(self, obj):
         certificate = self.context.get("certificates", {}).get(obj.id)

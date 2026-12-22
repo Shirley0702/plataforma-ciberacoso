@@ -103,6 +103,13 @@ class ModuleQuizQuestion(models.Model):
     text = models.TextField(verbose_name="pregunta")
     order = models.PositiveIntegerField(default=0, verbose_name="orden")
     active = models.BooleanField(default=True, verbose_name="en uso")
+    module_number = models.PositiveSmallIntegerField(
+        choices=((1, "Módulo 1"), (2, "Módulo 2")),
+        null=True,
+        blank=True,
+        verbose_name="módulo que evalúa",
+        help_text="Indica a quien no aprueba qué módulo le conviene repasar.",
+    )
 
     class Meta:
         verbose_name = "pregunta del cuestionario"
@@ -148,6 +155,9 @@ class ModuleQuizAttempt(models.Model):
     )
     score_percentage = models.PositiveSmallIntegerField(verbose_name="nota (%)")
     passed = models.BooleanField(default=False, verbose_name="aprobado")
+    module_scores = models.JSONField(
+        default=list, blank=True, verbose_name="aciertos por módulo"
+    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="fecha")
 
     class Meta:

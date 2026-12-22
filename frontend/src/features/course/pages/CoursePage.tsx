@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LoadErrorNotice, StateNotice } from '../../../shared/components/StateNotice'
+import { useAuth } from '../../auth/context/AuthContext'
 import { getCourseThemeClass } from '../config/courseThemes'
 import { CourseProgressPanel } from '../components/CourseProgressPanel'
 import { CourseSafetyBanner } from '../components/CourseSafetyBanner'
@@ -25,6 +26,7 @@ const revealError = (element: HTMLElement | null) => element?.scrollIntoView?.({
 
 export function CoursePage() {
   const course = useCourse()
+  const { user } = useAuth()
   const location = useLocation()
   const resumeRequested = Boolean((location.state as { resume?: boolean } | null)?.resume)
   const [activeUnitIndex, setActiveUnitIndex] = useState(0)
@@ -201,12 +203,17 @@ export function CoursePage() {
                 ) : (
                   <CourseAssessment
                     unit={activeUnit}
+                    studentName={user?.full_name ?? ''}
                     answers={course.quizAnswers}
                     setAnswers={course.setQuizAnswers}
-                    result={course.quizResults[activeUnit.id] ?? null}
                     submitting={course.submittingUnitId === activeUnit.id}
+                    nextCourseNumber={nextUnitAvailable ? activeUnitIndex + 2 : null}
                     onSubmit={course.submitQuiz}
                     onDownload={course.downloadCertificate}
+                    onNextCourse={() => selectUnit(activeUnitIndex + 1)}
+                    onReviewModule={(moduleNumber) => selectActivity(
+                      modules.find((module) => module.number === moduleNumber)?.items[0]?.lessonIndex ?? 0,
+                    )}
                   />
                 )}
               </div>
@@ -214,7 +221,8 @@ export function CoursePage() {
               {/* Junto al botón que se acaba de pulsar: arriba quedaba fuera de la pantalla. */}
               {course.error && <div ref={revealError} className="alert alert-danger course-action-error" role="alert">{course.error}</div>}
 
-              {!showOverview && <footer className="course-player-controls">
+              {/* La evaluación final trae sus propios botones. */}
+              {!showOverview && activeLesson && <footer className="course-player-controls">
                 <button
                   className="btn btn-outline-primary course-prev-button"
                   type="button"

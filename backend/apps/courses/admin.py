@@ -120,12 +120,12 @@ class CourseProgressAdmin(ConsultOnlyAdmin):
 
 @admin.register(ModuleQuizQuestion)
 class ModuleQuizQuestionAdmin(PanelModelAdmin):
-    list_display = ("text", "unit", "order", "active")
+    list_display = ("text", "unit", "module_number", "order", "active")
     list_filter = ("unit", "active")
     list_select_related = ("unit",)
     search_fields = ("text",)
     ordering = ("unit__order", "order", "id")
-    fields = ("text", "unit", ("order", "active"))
+    fields = ("text", "unit", ("module_number", "order", "active"))
     inlines = (QuizOptionInline,)
 
 
