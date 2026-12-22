@@ -51,6 +51,11 @@ def _answer_key(value):
     return value
 
 
+def _correct_answers(question):
+    """Qué respuesta es la correcta, sin los textos."""
+    return [(option["order"], option["is_correct"]) for option in question["options"]]
+
+
 def _as_json(value):
     """Iguala el valor a como lo devuelve la base de datos para poder compararlo."""
     return json.loads(json.dumps(value))
@@ -352,7 +357,13 @@ class SeedInitialDataCommand(BaseCommand):
                 if question is not None:
                     kept_question_ids.append(question.id)
                 created = is_new and previous is None and not self.first_load
-                quiz_changed = quiz_changed or previous is not None or created
+                # Corregir la redacción conserva los intentos y certificados; solo se
+                # invalidan si cambia la respuesta correcta o el número de preguntas.
+                answer_changed = previous is not None and (
+                    not previous["active"]
+                    or _correct_answers(previous) != _correct_answers({"options": options})
+                )
+                quiz_changed = quiz_changed or answer_changed or created
             if self.first_load:
                 extra = unit.quiz_questions.filter(active=True).exclude(
                     id__in=kept_question_ids

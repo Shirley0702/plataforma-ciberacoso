@@ -330,24 +330,42 @@ class CourseContentSynchronizationTests(TestCase):
 
         self.assertFalse(CourseProgress.objects.filter(user=user, lesson=lesson).exists())
 
-    def test_seed_invalidates_attempts_when_the_quiz_bank_changes(self):
-        self._seed_catalog()
+    def _approve_course(self):
         user = get_user_model().objects.get(username="demo")
         unit = CourseUnit.objects.get(slug="acoso-vertical")
         ModuleQuizAttempt.objects.create(
-            user=user,
-            unit=unit,
-            score_percentage=100,
-            passed=True,
+            user=user, unit=unit, score_percentage=100, passed=True
         )
         Certificate.objects.create(
-            user=user,
-            unit=unit,
-            verification_code="BANCO-ANTERIOR",
+            user=user, unit=unit, verification_code="BANCO-ANTERIOR"
         )
+        return user, unit
+
+    def test_seed_keeps_attempts_when_only_the_quiz_wording_changes(self):
+        self._seed_catalog()
+        user, unit = self._approve_course()
         question = unit.quiz_questions.filter(active=True).order_by("order").first()
-        question.text = "Pregunta desactualizada"
+        question.text = "Redacción anterior"
         question.save(update_fields=["text"])
+        option = question.options.first()
+        option.label = "Respuesta con la redacción anterior"
+        option.save(update_fields=["label"])
+
+        self._forget_previous_load()
+        self._seed_catalog()
+
+        question.refresh_from_db()
+        self.assertNotEqual(question.text, "Redacción anterior")
+        self.assertTrue(ModuleQuizAttempt.objects.filter(user=user, unit=unit).exists())
+        self.assertTrue(Certificate.objects.filter(user=user, unit=unit).exists())
+
+    def test_seed_invalidates_attempts_when_a_correct_answer_changes(self):
+        self._seed_catalog()
+        user, unit = self._approve_course()
+        question = unit.quiz_questions.filter(active=True).order_by("order").first()
+        for option in question.options.all():
+            option.is_correct = not option.is_correct
+            option.save(update_fields=["is_correct"])
 
         self._forget_previous_load()
         self._seed_catalog()
@@ -355,6 +373,14 @@ class CourseContentSynchronizationTests(TestCase):
         self.assertFalse(ModuleQuizAttempt.objects.filter(user=user, unit=unit).exists())
         self.assertFalse(Certificate.objects.filter(user=user, unit=unit).exists())
         self.assertEqual(unit.quiz_questions.filter(active=True).count(), 10)
+
+    def test_quiz_asks_about_the_topic_and_not_about_the_videos(self):
+        for unit in COURSE_UNITS:
+            for question in unit["quiz"]:
+                self.assertNotRegex(
+                    " ".join((question["text"], *question["options"])),
+                    r"\b([Vv]ideos?|Ana|Mateo|Killa|Sam|Diego)\b",
+                )
 
 
 class CourseProgressTests(APITestCase):
