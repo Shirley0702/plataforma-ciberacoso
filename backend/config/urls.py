@@ -40,6 +40,8 @@ urlpatterns = [
 admin.site.site_header = "CiberSegura - Administración"
 admin.site.site_title = "CiberSegura"
 admin.site.index_title = "Gestión de contenidos"
+admin.site.site_url = settings.FRONTEND_URL
+admin.site.login_template = "cibersegura_admin/login.html"
 
 if settings.DEBUG:
     urlpatterns += staticfiles_urlpatterns()
