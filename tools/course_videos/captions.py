@@ -1,13 +1,12 @@
-# subtítulos opcionales (.vtt) con el tiempo real de cada palabra
+"""Subtítulos opcionales (.vtt) con el tiempo real de cada palabra."""
+
 import json, re
-from paths import *
-from narrative_scripts import V
+from paths import PUBLIC_DIRECTORY, SCRIPTS, TIMELINE_DIRECTORY
 
 CAPTIONS = PUBLIC_DIRECTORY / "captions"
 CAPTIONS.mkdir(exist_ok=True)
 
 
-# line:64% deja los subtítulos justo encima del rótulo, sin taparlo
 def ts(t):
     return "%02d:%02d:%06.3f" % (t // 3600, t // 60 % 60, t % 60)
 
@@ -58,34 +57,20 @@ def linea(s):
 
 
 def main():
-    for sl, (ac, L) in V.items():
-        D = json.load(open(TIMELINE_DIRECTORY / f"{sl}.json", encoding="utf-8"))
+    for sl in SCRIPTS:
+        D = json.loads((TIMELINE_DIRECTORY / f"{sl}.json").read_text(encoding="utf-8"))
         cues = []
-        for i, (e, x) in enumerate(zip(L, D["esc"])):
-            b = json.load(open(VOICE_DIRECTORY / f"{sl}-{i:02d}.json", encoding="utf-8"))
-            toks = e["t"].split()
-            off = x["voz"] - x["corte"][0]
-            tk = []
-            j = 0
-            for w in toks:
-                n = 3 if "9-1-1" in w else 1
-                g = b[j : j + n]
-                j += n
-                if not g:
-                    raise SystemExit((sl, i, w, "sin tiempo"))
-                tk.append((g[0][0] + off, g[-1][0] + g[-1][1] + off, w))
-            if j != len(b):
-                print("desfase", sl, i, len(b), j, [w[2] for w in b])
-            cues += trozos(tk)
+        for escena in D["E"]:
+            cues += trozos([(w["a"], w["b"], w["t"]) for w in escena["w"]])
         o = ["WEBVTT", ""]
         for q, c in enumerate(cues):
-            a = c[0][0] - 0.05
+            a = max(0, c[0][0] - 0.05)
             b = c[-1][1] + 0.35
             if q + 1 < len(cues):
                 b = min(b, cues[q + 1][0][0] - 0.08)
-            o += [f"{ts(a)} --> {ts(b)} line:64%", linea(" ".join(x[2] for x in c)), ""]
-        open(CAPTIONS / f"{sl}-narrativo.vtt", "w", encoding="utf-8").write("\n".join(o))
-        print(sl, len(cues), max(len(x) for l in o for x in l.split("\n") if "-->" not in x))
+            o += [f"{ts(a)} --> {ts(b)}", linea(" ".join(x[2] for x in c)), ""]
+        (CAPTIONS / f"{sl}-narrativo.vtt").write_text("\n".join(o), encoding="utf-8", newline="\n")
+        print(sl, len(cues), "subtítulos")
 
 
 main()

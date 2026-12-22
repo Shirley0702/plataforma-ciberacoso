@@ -1,63 +1,63 @@
-# Videos narrativos originales de CiberSegura
+# Videos animados de CiberSegura
 
 Fuente reproducible de los diez videos educativos: dos para cada uno de los cinco cursos.
-Cada video anima las ilustraciones originales del curso, dura entre 2 y 3 minutos y usa
-la voz neural de Ecuador.
+Son animaciones propias dibujadas por código, duran entre 2 y 3 minutos y las narra una voz joven en español.
 
 ## Diseño
 
-- **Personajes:** siempre los de los atlas originales, los mismos de las actividades. No se redibujan.
-- **Tipografía:** solo Inter, la de la plataforma, sin mayúsculas sostenidas, contornos ni emojis.
-- **Un único rótulo:** abajo a la izquierda, con el mismo tamaño y la misma entrada en todas las escenas.
-- **Color:** el acento de cada curso en su variante clara. Contraste mínimo WCAG AA sobre el velo oscuro.
-- **Ritmo:** una idea por escena, una tarjeta de capítulo y una de repaso por video.
-- **Encuadre:** `encaja` ajusta cada plano para no cortar las caras.
+- **Una frase, una imagen:** cada frase del guion tiene su propia escena animada, casi siempre una metáfora
+  (una caja fuerte para el gestor de contraseñas, un anzuelo para el correo falso).
+- **Texto:** las palabras aparecen arriba al ritmo de la voz. Solo la palabra clave va en el recuadro azul.
+- **Personajes:** Killa, Mateo, Ana, Sam y Diego conservan su aspecto y su ropa en todos los videos.
+- **Fondos:** nocturnos, con textura y luz cálida. El amanecer se reserva para el cierre.
+- **Sonido:** cada objeto pide su efecto. La música es tensa hasta que el personaje actúa y después se aclara.
 - **Subtítulos:** no van incrustados. Se activan con el botón CC del reproductor.
-- **Audio:** la música queda unos 20 dB por debajo de la voz.
 
 ## Estructura
 
 | Archivo | Función |
 | --- | --- |
-| `narrative_scripts.py` | Guiones, rótulos, posición de las cabezas y encuadres |
-| `narrate.py` | Voz `es-EC-AndreaNeural` y tiempo de cada palabra |
-| `upscale_scenes.py` | Separa los atlas 2×2 y amplía cada escena a 2560 × 1440 |
-| `fix_illustration.py` | Retira la tercera mano de una ilustración |
-| `eyelids.py`, `eyelid_fixes.py` | Pinta los ojos cerrados para los parpadeos |
-| `timeline.py` | Une guiones y voz en la línea de tiempo |
+| `scripts.json` | Guion de cada escena y la palabra que se resalta |
+| `voice/referencia.wav` | Voz sintética de referencia, creada para el proyecto. No es la de una persona real |
+| `narrate.py` | Graba cada frase con esa voz (Qwen3-TTS, licencia Apache 2.0) |
+| `align.py` | Escucha cada frase, avisa si no coincide con el guion y guarda el tiempo de cada palabra |
+| `timeline.py` | Une guion y voz en la línea de tiempo |
 | `captions.py` | Subtítulos WebVTT |
+| `stage/engine.js` | Pinceles, luces, textura, cámara y personajes |
+| `stage/toolkit.js` | Lugares, objetos, iconos, poses y tiempos |
+| `stage/videos/` | Las escenas de cada video, una función por frase |
+| `preview.cjs` | Hoja de contactos para revisar sin renderizar |
+| `effects.cjs` | Lista de efectos de sonido que piden las escenas |
 | `soundtrack.py` | Mezcla voz, efectos y música sintetizada |
-| `stage/` | Animación en canvas y WebGL, con la fuente Inter Display (licencia OFL) |
-| `render.cjs` | Dibuja los cuadros y compone el MP4 |
+| `render.cjs` | Dibuja los cuadros y compone los MP4 y las portadas |
 
 Los archivos intermedios quedan en `.narrative-render/`, que git ignora. Los resultados van a
 `frontend/public/assets/course-videos/narrative/` (`videos/`, `captions/`, `posters/`).
+La fuente es Inter Display (licencia OFL).
 
 ## Regenerar
 
 Requiere Python 3.11 o más nuevo, FFmpeg, Node y las dependencias de `frontend/` con Chromium de Playwright.
-`narrate.py` envía el texto de los guiones al servicio de voz de Microsoft y necesita internet.
+La primera vez, `narrate.py` y `align.py` descargan sus modelos de Hugging Face. Todo lo demás funciona sin internet.
 
 ```powershell
 cd tools/course_videos
 py -3.11 -m pip install -r requirements.txt
 py -3.11 narrate.py
-py -3.11 upscale_scenes.py
-py -3.11 fix_illustration.py
-py -3.11 eyelids.py
+py -3.11 align.py
 py -3.11 timeline.py
 py -3.11 captions.py
+node effects.cjs
 py -3.11 soundtrack.py
-node render.cjs autoridad-limites
+node render.cjs
 ```
 
-`render.cjs` usa el Chromium de Playwright; para usar otro, indica su ruta en `CHROMIUM_PATH`.
-El último paso se repite con cada video: `autoridad-limites`, `autoridad-apoyo`, `pares-presion`,
-`pares-apoyo`, `digital-consentimiento`, `digital-control`, `diversidad-derechos`, `diversidad-apoyo`,
-`prevencion-phishing` y `prevencion-cuentas`.
+`timeline.py`, `effects.cjs`, `soundtrack.py` y `render.cjs` aceptan nombres de video para no repetir los diez:
+`node render.cjs prevencion-phishing`. Para usar otro Chromium, indica su ruta en `CHROMIUM_PATH`.
 
 ## Especificación
 
 - 1280 × 720, 30 FPS, H.264 y AAC, con reproducción progresiva.
-- Si cambia un guion hay que borrar su voz en `.narrative-render/voice/` y repetir todos los pasos desde `narrate.py`.
+- Si cambia un guion hay que borrar su voz en `.narrative-render/voice/` y sus tramos en
+  `.narrative-render/segments/`, y repetir todos los pasos.
 - La dirección de cada video no debe cambiar: `video_url` forma parte de lo que invalida el avance guardado.

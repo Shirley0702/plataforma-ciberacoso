@@ -1,0 +1,714 @@
+{
+  "autoridad-limites": [
+    {
+      "texto": "Ana va a su tutoría con algo de nervios. Entregó un proyecto importante y quiere saber qué funciona y qué debe mejorar.",
+      "clave": "proyecto"
+    },
+    {
+      "texto": "El profesor le pregunta por sus decisiones y escucha toda la respuesta. Es exigente, pero habla del trabajo.",
+      "clave": "trabajo."
+    },
+    {
+      "texto": "Usa la rúbrica, muestra un ejemplo y acepta preguntas. Una corrección sana se puede explicar.",
+      "clave": "explicar."
+    },
+    {
+      "texto": "Ana sale con tres cambios anotados. No todo fue cómodo, pero sabe qué hacer. Eso es exigencia con respeto.",
+      "clave": "respeto."
+    },
+    {
+      "texto": "Días después, en clase, algo cambia. El profesor señala un error y empieza a hablar de ella, no del proyecto.",
+      "clave": "ella,"
+    },
+    {
+      "texto": "Se ríe, exagera y la expone frente a todos. Eso ya no enseña: humilla.",
+      "clave": "humilla."
+    },
+    {
+      "texto": "Ana duda. ¿Estará exagerando? Cuando alguien decide tu nota, no siempre es fácil responder. Es normal sentir confusión.",
+      "clave": "confusión."
+    },
+    {
+      "texto": "Entonces compara las dos escenas. En una hubo criterio, escucha y respeto. En la otra, burla y miedo.",
+      "clave": "miedo."
+    },
+    {
+      "texto": "La diferencia no está en la voz seria. Está en si te ayuda a aprender o te hace callar.",
+      "clave": "callar."
+    },
+    {
+      "texto": "Ana deja de adivinar intenciones y anota hechos: la fecha, el lugar, las palabras y quién estaba.",
+      "clave": "hechos:"
+    },
+    {
+      "texto": "Guarda los correos completos en un lugar seguro, sin publicarlos. Conservar una prueba no es exponerla.",
+      "clave": "prueba"
+    },
+    {
+      "texto": "Habla con una amiga de confianza, que escucha y pregunta sin decidir por ella.",
+      "clave": "confianza,"
+    },
+    {
+      "texto": "Con más calma, le pide al profesor los criterios por escrito. No es una acusación: es volver al trabajo.",
+      "clave": "criterios"
+    },
+    {
+      "texto": "También visita orientación estudiantil. Primero pregunta si la conversación es confidencial.",
+      "clave": "confidencial."
+    },
+    {
+      "texto": "Informarse no la obliga a denunciar. Puede pedir una revisión, compañía, o solo preparar la siguiente reunión.",
+      "clave": "obliga"
+    },
+    {
+      "texto": "Anotar, guardar y pedir apoyo le devuelve el control.",
+      "clave": "control."
+    },
+    {
+      "texto": "Ana llega acompañada a la siguiente reunión, con sus preguntas claras. Sabe qué quiere preguntar, y que puede pedir una pausa.",
+      "clave": "pausa."
+    },
+    {
+      "texto": "Una autoridad puede exigir y señalar errores. Nunca necesita humillar.",
+      "clave": "humillar."
+    }
+  ],
+  "autoridad-apoyo": [
+    {
+      "texto": "Ana sale de una reunión con un nudo en el estómago. Algo no estuvo bien, y no sabe cómo llamarlo. Le pasa a muchas personas.",
+      "clave": "nudo"
+    },
+    {
+      "texto": "Para pedir ayuda no necesitas tenerlo todo claro. Basta con contar lo que pasó y decir que tienes dudas.",
+      "clave": "dudas."
+    },
+    {
+      "texto": "Primero, Ana se aleja de la presión. Busca un lugar tranquilo y respira antes de responder. No tiene que contestar en ese momento.",
+      "clave": "respira"
+    },
+    {
+      "texto": "Luego divide una hoja en tres: qué ocurrió, qué sintió y qué necesita aclarar. Escribe solo lo que vio y escuchó, sin adivinar intenciones.",
+      "clave": "tres:"
+    },
+    {
+      "texto": "Guarda correos y documentos completos, con fecha, en un espacio privado. Pueden servirle más adelante.",
+      "clave": "privado."
+    },
+    {
+      "texto": "Habla con alguien que sepa escuchar. Le dice: necesito ordenar esto, y todavía no sé qué quiero hacer.",
+      "clave": "escuchar."
+    },
+    {
+      "texto": "En orientación, pregunta antes de contar detalles. ¿Es confidencial? ¿Queda registrado? ¿Quién decide?",
+      "clave": "confidencial?"
+    },
+    {
+      "texto": "Allí conoce varios caminos: acompañamiento, protección, diálogo o una queja formal. Ninguno es obligatorio.",
+      "clave": "obligatorio."
+    },
+    {
+      "texto": "Buscar apoyo no es perder el control. Es decidir con más información.",
+      "clave": "información."
+    },
+    {
+      "texto": "Si debe volver a reunirse, se prepara. Escribe sus preguntas y elige un horario y un lugar seguros.",
+      "clave": "preguntas"
+    },
+    {
+      "texto": "Y no va sola. Una persona de confianza entra con ella. Puede tomar notas, o pedir una pausa.",
+      "clave": "sola."
+    },
+    {
+      "texto": "Después compara lo que le dicen con los criterios. Si aparece un cambio sin explicación, lo registra.",
+      "clave": "cambio"
+    },
+    {
+      "texto": "También revisa sus cuentas: cierra sesiones desconocidas y cambia las claves si hace falta. Así nadie más entra a su información.",
+      "clave": "claves"
+    },
+    {
+      "texto": "¿Y si una amiga te cuenta algo así? Escucha, cree y pregunta qué necesita. No decidas por ella.",
+      "clave": "Escucha,"
+    },
+    {
+      "texto": "Un buen plan tiene tres momentos: qué hago hoy, qué hago esta semana y qué hago si vuelve a ocurrir.",
+      "clave": "hoy,"
+    },
+    {
+      "texto": "Calma, hechos y compañía. Con eso, el siguiente paso se ve más claro.",
+      "clave": "Calma,"
+    },
+    {
+      "texto": "Ana no tiene que resolverlo todo hoy. La decisión sigue siendo suya.",
+      "clave": "suya."
+    }
+  ],
+  "digital-consentimiento": [
+    {
+      "texto": "Killa comparte mucho con una persona muy cercana: planes, risas y fotos. Se siente bien tener a alguien así.",
+      "clave": "fotos."
+    },
+    {
+      "texto": "Un día recibe un mensaje: si confías en mí, dame tu contraseña. El mensaje suena dulce, pero le deja una duda.",
+      "clave": "contraseña."
+    },
+    {
+      "texto": "Parece un gesto de cariño. Pero, ¿la confianza obliga a entregar el acceso a todo?",
+      "clave": "confianza"
+    },
+    {
+      "texto": "Killa lo piensa con calma. Querer a alguien y cuidar su privacidad pueden ir juntos.",
+      "clave": "calma."
+    },
+    {
+      "texto": "Con las fotos pasa algo parecido. Aceptar que te tomen una no significa aceptar que se publique. Son dos permisos distintos.",
+      "clave": "publique."
+    },
+    {
+      "texto": "Si algo no le gusta, puede decir que no. Y si antes dijo que sí, puede cambiar de opinión. Cambiar de idea no la convierte en mala persona.",
+      "clave": "opinión."
+    },
+    {
+      "texto": "Un sí verdadero es libre, claro, y se puede retirar en cualquier momento.",
+      "clave": "libre,"
+    },
+    {
+      "texto": "También decide quién ve su ubicación. La apaga cuando no hace falta compartirla.",
+      "clave": "ubicación."
+    },
+    {
+      "texto": "Una relación sana recibe un límite sin castigos. Lo escucha y lo respeta.",
+      "clave": "límite"
+    },
+    {
+      "texto": "Pero a veces el no recibe insistencia: muchos mensajes, culpa o enojo. Quien te quiere bien puede esperar una respuesta.",
+      "clave": "no"
+    },
+    {
+      "texto": "Aceptar por miedo no es elegir. Si hay presión, no hay consentimiento. Una respuesta dada para evitar una pelea no cuenta como un sí.",
+      "clave": "miedo"
+    },
+    {
+      "texto": "Killa cambia sus contraseñas y revisa quién tiene acceso a sus cuentas. Cierra la sesión en los equipos que ya no usa.",
+      "clave": "sesión"
+    },
+    {
+      "texto": "Guarda una copia privada de los mensajes, con fecha, por si necesita mostrarlos.",
+      "clave": "copia"
+    },
+    {
+      "texto": "Habla con una amiga. Contarlo no es traicionar a nadie: es buscar apoyo. Una mirada de afuera ayuda a ordenar lo que sientes.",
+      "clave": "apoyo."
+    },
+    {
+      "texto": "Contraseñas, fotos y ubicación son decisiones distintas. Cada una necesita su propio permiso.",
+      "clave": "permiso."
+    },
+    {
+      "texto": "Y protege sus cuentas con un segundo paso, además de la clave. Así, aunque alguien sepa la clave, no puede entrar.",
+      "clave": "segundo"
+    },
+    {
+      "texto": "Antes de compartir, hazte tres preguntas: ¿tengo permiso?, ¿para quién?, ¿se puede retirar?",
+      "clave": "permiso?,"
+    },
+    {
+      "texto": "Poner un límite digital no es ocultar algo. Es cuidarte.",
+      "clave": "cuidarte."
+    }
+  ],
+  "digital-control": [
+    {
+      "texto": "Killa estudia con sus amistades. Su teléfono no deja de sonar: ¿dónde estás?, ¿con quién?, ¿por qué no contestas? Contesta una vez, y llegan tres mensajes más.",
+      "clave": "teléfono"
+    },
+    {
+      "texto": "Al principio parecían mensajes de preocupación. Ahora son exigencias. Si tarda unos minutos, tiene que dar explicaciones.",
+      "clave": "exigencias."
+    },
+    {
+      "texto": "Un día descubre que alguien sigue su ubicación sin que ella lo sepa. Nadie le preguntó si estaba de acuerdo.",
+      "clave": "ubicación"
+    },
+    {
+      "texto": "Recuerda los buenos momentos, y también los enojos cuando no responde. Por eso le cuesta verlo.",
+      "clave": "enojos"
+    },
+    {
+      "texto": "Después nota otras señales. Le revisa el teléfono sin permiso. Le dice que, si no esconde nada, no debería molestarle.",
+      "clave": "permiso."
+    },
+    {
+      "texto": "Se enoja cuando ella pone un límite. Un límite no debería provocar amenazas ni castigos.",
+      "clave": "límite."
+    },
+    {
+      "texto": "Y consigue que falte a clases o se aleje de sus amistades. Cada vez le cuesta más decir que sí a un plan.",
+      "clave": "amistades."
+    },
+    {
+      "texto": "Killa se siente culpable y cansada. Pero la culpa no es suya. Nadie provoca que le controlen.",
+      "clave": "culpa"
+    },
+    {
+      "texto": "Cuando algo se repite, controla y da miedo, no es cariño. Es control.",
+      "clave": "control."
+    },
+    {
+      "texto": "Killa le pone nombre a lo que vive. Verlo por escrito ayuda.",
+      "clave": "nombre"
+    },
+    {
+      "texto": "Se lo cuenta a una amiga, que la escucha sin juzgar. No necesita tener pruebas para pedir ayuda.",
+      "clave": "amiga,"
+    },
+    {
+      "texto": "Juntas revisan los permisos: ubicación, cámara y micrófono. Desactivan lo que no hace falta compartir.",
+      "clave": "permisos:"
+    },
+    {
+      "texto": "Antes de cambiar nada, guarda los mensajes completos en una carpeta segura. Anota también las fechas.",
+      "clave": "mensajes"
+    },
+    {
+      "texto": "Luego, desde un equipo de confianza, cambia sus claves. Primero la del correo, porque abre las demás.",
+      "clave": "correo,"
+    },
+    {
+      "texto": "También avisa a su familia. Así no enfrenta esto sola. Contarlo en casa le quita un peso de encima.",
+      "clave": "familia."
+    },
+    {
+      "texto": "En orientación arma un plan. Quitar un acceso puede provocar enojo, y conviene tener compañía. Si hay peligro, llama al nueve, uno, uno.",
+      "clave": "plan."
+    },
+    {
+      "texto": "Contarlo, guardar evidencia y proteger tus cuentas. Paso a paso, el control vuelve a ti.",
+      "clave": "control"
+    },
+    {
+      "texto": "Nadie tiene que estar disponible todo el tiempo. Tu tiempo y tu privacidad son tuyos.",
+      "clave": "tuyos."
+    }
+  ],
+  "diversidad-apoyo": [
+    {
+      "texto": "Una compañera le cuenta a Sam que la dejaron fuera de un grupo. Le pide que no lo diga todavía. No es fácil contar algo así.",
+      "clave": "fuera"
+    },
+    {
+      "texto": "Sam quiere ayudar, pero teme equivocarse. Entonces hace lo más útil: escuchar. No interrumpe, ni busca una solución inmediata.",
+      "clave": "escuchar."
+    },
+    {
+      "texto": "No pregunta por qué no reaccionó. Pregunta: ¿qué necesitas?, ¿quieres compañía o prefieres espacio?",
+      "clave": "necesitas?,"
+    },
+    {
+      "texto": "Preguntar devuelve el control. La decisión es de quien lo vivió. Ayudar no es tomar el mando.",
+      "clave": "control."
+    },
+    {
+      "texto": "Cuidado con los detalles personales. Contarlos sin permiso, incluso para defender a alguien, también expone.",
+      "clave": "permiso,"
+    },
+    {
+      "texto": "Otro día, en clase, alguien se burla de otra persona. Sam interviene sin gritar: ese comentario no ayuda. Habla de lo que se dijo, no ataca a quien lo dijo.",
+      "clave": "burla"
+    },
+    {
+      "texto": "Y devuelve la palabra: no había terminado, escuchemos su idea. Son pocas palabras, y cambian el momento.",
+      "clave": "palabra:"
+    },
+    {
+      "texto": "Después se acerca en privado. Así el apoyo no se convierte en un espectáculo. Le pregunta cómo está, y si quiere hablar.",
+      "clave": "privado."
+    },
+    {
+      "texto": "Apoyar no es hablar por otra persona. Es abrir espacio para que hable.",
+      "clave": "hable."
+    },
+    {
+      "texto": "Sam averigua qué recursos existen: grupos de apoyo, bienestar y protección. Así puede ofrecer información clara, sin prometer resultados.",
+      "clave": "recursos"
+    },
+    {
+      "texto": "Su compañera decide ir a orientación. Sam va con ella, pero ella elige cuándo entrar. Ir con alguien hace más corto el camino.",
+      "clave": "elige"
+    },
+    {
+      "texto": "En la reunión, habla ella. Sam está a su lado. Si le preguntan algo a Sam, primero mira a su compañera.",
+      "clave": "ella."
+    },
+    {
+      "texto": "Si hay peligro inmediato, la respuesta cambia: se busca ayuda urgente. En Ecuador, llama al nueve, uno, uno.",
+      "clave": "nueve,"
+    },
+    {
+      "texto": "El grupo también aprende. Reparar es devolver el crédito, el acceso y el lugar en la conversación.",
+      "clave": "Reparar"
+    },
+    {
+      "texto": "Acuerdan reglas simples: turnos para hablar, respeto y cuidado de la información personal. Una disculpa sirve cuando también cambia lo que se hace.",
+      "clave": "reglas"
+    },
+    {
+      "texto": "Escucha, pregunta y acompaña. Tres gestos que cambian mucho.",
+      "clave": "Tres"
+    },
+    {
+      "texto": "Así, nadie tiene que enfrentar un estereotipo en soledad.",
+      "clave": "soledad."
+    }
+  ],
+  "diversidad-derechos": [
+    {
+      "texto": "Sam llega a una actividad universitaria con ganas de participar. Es su primera vez en este espacio.",
+      "clave": "participar."
+    },
+    {
+      "texto": "En el registro, el formulario no tiene lugar para su nombre, y el gafete viene mal. Parece un detalle, pero le dice que nadie pensó en su llegada.",
+      "clave": "nombre,"
+    },
+    {
+      "texto": "Cuando lo explica, le responden: siempre lo hicimos así, ve con ese otro grupo. La costumbre no es una razón para dejar a alguien afuera.",
+      "clave": "costumbre"
+    },
+    {
+      "texto": "Nadie dijo que no podía estar. Pero Sam se queda fuera. La barrera estaba en la forma de organizarse.",
+      "clave": "fuera."
+    },
+    {
+      "texto": "Tener los mismos derechos no es recibir todos lo mismo. Es poder participar de verdad.",
+      "clave": "derechos"
+    },
+    {
+      "texto": "Otra persona del equipo lo hace distinto. Pregunta: ¿cómo quieres que te llame? Preguntar toma un segundo, y evita suponer.",
+      "clave": "¿cómo"
+    },
+    {
+      "texto": "Corrige el gafete y continúa, sin drama. Reconocer un nombre es respeto básico. Si te equivocas, basta con una disculpa corta.",
+      "clave": "disculpa"
+    },
+    {
+      "texto": "En clase, el grupo reparte tareas según lo que cada quien sabe, no según su apariencia. Nadie tiene que representar a todo un grupo.",
+      "clave": "sabe,"
+    },
+    {
+      "texto": "Cuando todas las voces cuentan, el trabajo mejora.",
+      "clave": "voces"
+    },
+    {
+      "texto": "Pero aparecen risas por lo bajo. Una broma sobre el origen o la identidad también deja fuera.",
+      "clave": "broma"
+    },
+    {
+      "texto": "Sam habla de la conducta: ese comentario molesta, volvamos al tema. No ataca a nadie. Hablar de lo que se hizo abre la puerta a cambiarlo.",
+      "clave": "conducta:"
+    },
+    {
+      "texto": "Luego anota qué pasó, cuándo, y qué barrera encontró. Un registro claro ayuda a pedir un ajuste.",
+      "clave": "barrera"
+    },
+    {
+      "texto": "Sus amistades preguntan antes de ayudar, y no cuentan su vida privada. Esa parte solo la cuenta Sam, si quiere.",
+      "clave": "privada."
+    },
+    {
+      "texto": "En orientación le muestran opciones: acompañamiento, bienestar y apoyo académico. Puede preguntar qué cubre cada una, y elegir con calma.",
+      "clave": "opciones:"
+    },
+    {
+      "texto": "El grupo revisa quién falta y por qué. Donde solo había escaleras, ahora habrá una rampa.",
+      "clave": "rampa."
+    },
+    {
+      "texto": "Pregunta, corrige y quita barreras. Así se construye un trato justo.",
+      "clave": "justo."
+    },
+    {
+      "texto": "La diversidad no es un problema que resolver. Es una forma de aprender mejor.",
+      "clave": "aprender"
+    }
+  ],
+  "pares-apoyo": [
+    {
+      "texto": "Mateo nota que una compañera se sienta sola y ya no participa. Antes conversaba con todos. Ahora llega tarde y se va primero.",
+      "clave": "sola"
+    },
+    {
+      "texto": "Se acerca con calma: noté algo y me preocupó. No tienes que contarme nada, pero estoy aquí. Lo dice a solas, sin público.",
+      "clave": "aquí."
+    },
+    {
+      "texto": "No la interroga, ni le pregunta por qué no reaccionó. Esas preguntas suenan a culpa, aunque no sea la intención.",
+      "clave": "culpa,"
+    },
+    {
+      "texto": "Cuando ella habla, él escucha. A veces, eso es lo que más ayuda. No la interrumpe, ni compara lo que vive con otra historia.",
+      "clave": "escucha."
+    },
+    {
+      "texto": "Ella le cuenta que circula una imagen para burlarse de ella. Le da vergüenza, y no sabe quién más la vio.",
+      "clave": "imagen"
+    },
+    {
+      "texto": "Mateo también la recibe. No la reenvía, ni siquiera para preguntar qué pasó. Cada persona que la reenvía hace más grande el daño.",
+      "clave": "reenvía,"
+    },
+    {
+      "texto": "Tampoco promete que todo se va a arreglar. Le pregunta qué quiere hacer. Quizá quiere guardar pruebas, hablar con alguien, o solo descansar.",
+      "clave": "hacer."
+    },
+    {
+      "texto": "Ella necesita tiempo para pensar. Y está bien. Mateo le dice que puede escribirle cuando lo necesite.",
+      "clave": "tiempo"
+    },
+    {
+      "texto": "Acompañar no es decidir por ella. Es devolverle opciones.",
+      "clave": "opciones."
+    },
+    {
+      "texto": "Un día, en el grupo, vuelven las risas. Esta vez, Mateo no se queda callado.",
+      "clave": "callado."
+    },
+    {
+      "texto": "Con el permiso de ella, Mateo pone un límite: no compartamos imágenes sin autorización. No insulta a nadie. Habla de lo que está pasando.",
+      "clave": "límite:"
+    },
+    {
+      "texto": "El grupo escucha, borra la imagen y se disculpa. Pedir disculpas es el comienzo. No repetirlo es lo que repara.",
+      "clave": "borra"
+    },
+    {
+      "texto": "Después le muestra opciones: una amistad, bienestar, soporte digital o apoyo académico. Ella puede elegir una, varias o ninguna por ahora.",
+      "clave": "opciones:"
+    },
+    {
+      "texto": "Ella elige ir a orientación. Mateo la acompaña, pero habla ella. Antes de entrar, acuerdan qué quiere contar.",
+      "clave": "ella."
+    },
+    {
+      "texto": "Si hay peligro inmediato, no se espera: se llama al nueve, uno, uno y se avisa al personal de la universidad.",
+      "clave": "nueve,"
+    },
+    {
+      "texto": "Acércate, escucha y ofrece opciones.",
+      "clave": "opciones."
+    },
+    {
+      "texto": "Cuando alguien acompaña bien, nadie se queda solo.",
+      "clave": "solo."
+    }
+  ],
+  "pares-presion": [
+    {
+      "texto": "Mateo disfruta compartir con su grupo. Entre risas, todo parece normal. Hacen trabajos juntos y se escriben todos los días.",
+      "clave": "grupo."
+    },
+    {
+      "texto": "Pero una tarde, una broma comienza a sentirse diferente. La risa ya no es con él. Es de él.",
+      "clave": "diferente."
+    },
+    {
+      "texto": "Todos ríen, y él duda. ¿Será que no sabe aguantar una broma? Le dicen que es sensible, que todo es jugando.",
+      "clave": "duda."
+    },
+    {
+      "texto": "Poco a poco, la burla cae siempre sobre la misma persona.",
+      "clave": "misma"
+    },
+    {
+      "texto": "Primero, el grupo deja de avisarle de las reuniones. Se entera al día siguiente, por las fotos.",
+      "clave": "avisarle"
+    },
+    {
+      "texto": "Luego, borran su parte del trabajo. Nadie le explica por qué, y su esfuerzo desaparece.",
+      "clave": "borran"
+    },
+    {
+      "texto": "Y después, se burlan de él en el chat. Cuando pide que paren, llegan más mensajes.",
+      "clave": "chat."
+    },
+    {
+      "texto": "Cada acción parece pequeña. Juntas, muestran una repetición contra la misma persona.",
+      "clave": "repetición"
+    },
+    {
+      "texto": "Cada reenvío crea otra copia y otra audiencia. El daño ya no termina al salir de clases.",
+      "clave": "copia"
+    },
+    {
+      "texto": "Un día le piden el teléfono: si no lo das, quedas fuera. Nadie debería pagar con su privacidad para pertenecer.",
+      "clave": "teléfono:"
+    },
+    {
+      "texto": "Mateo dice que no. Aceptar por miedo no es elegir. Un sí que nace de la presión no es un sí libre.",
+      "clave": "no."
+    },
+    {
+      "texto": "En un conflicto sano, las personas escuchan, corrigen y devuelven lo que tomaron. Equivocarse pasa. Lo importante es qué se hace después.",
+      "clave": "corrigen"
+    },
+    {
+      "texto": "Si la presión sigue, silencia el grupo y guarda capturas completas, sin publicarlas. No tienes que contestar cada mensaje.",
+      "clave": "capturas"
+    },
+    {
+      "texto": "Habla con alguien de afuera. Otra mirada ayuda a ver el patrón. Puede ser una amistad, tu familia o bienestar estudiantil.",
+      "clave": "mirada"
+    },
+    {
+      "texto": "Y cuando sea seguro, pon un límite corto: no autorizo eso, paren. Si te da miedo decirlo, busca primero compañía.",
+      "clave": "límite"
+    },
+    {
+      "texto": "Alejarse de un grupo que hace daño también es una opción válida. Hay otros espacios donde puedes estar en paz.",
+      "clave": "paz."
+    },
+    {
+      "texto": "Pertenecer a un grupo no debería costarte la dignidad.",
+      "clave": "dignidad."
+    }
+  ],
+  "prevencion-cuentas": [
+    {
+      "texto": "Diego usa la misma contraseña para todo. Así no se le olvida ninguna. Es cómodo, y nunca le ha pasado nada.",
+      "clave": "misma"
+    },
+    {
+      "texto": "Un día llega una alerta: alguien entró a su cuenta. No fue él, y no sabe qué más pudieron ver.",
+      "clave": "alerta:"
+    },
+    {
+      "texto": "Entonces lo entiende. Una sola llave abría todas las puertas. Con la misma clave podían entrar a su correo, sus redes y sus notas.",
+      "clave": "llave"
+    },
+    {
+      "texto": "Primera decisión: una contraseña distinta para cada cuenta. Si una se filtra, las demás siguen a salvo.",
+      "clave": "distinta"
+    },
+    {
+      "texto": "¿Cómo recordarlas? Con un gestor de contraseñas. Solo memoriza una clave maestra, larga y única. El gestor crea y guarda las otras.",
+      "clave": "gestor"
+    },
+    {
+      "texto": "Tercera: activar el segundo paso. Aunque roben la clave, falta la confirmación en su teléfono. Es como tener una segunda cerradura.",
+      "clave": "segundo"
+    },
+    {
+      "texto": "Cuarta: guardar los códigos de respaldo en papel, lejos del teléfono. Le servirán si un día lo pierde.",
+      "clave": "papel,"
+    },
+    {
+      "texto": "Quinta: revisar qué equipos tienen la sesión abierta. Aparecen su teléfono, su computadora y uno más.",
+      "clave": "sesión"
+    },
+    {
+      "texto": "Si hay uno que no reconoce, lo cierra.",
+      "clave": "cierra."
+    },
+    {
+      "texto": "Sexta: tener al día el correo y el teléfono de recuperación. Son los que le permiten volver a entrar si algo falla.",
+      "clave": "recuperación."
+    },
+    {
+      "texto": "Si alguien llama pidiendo un código, no lo entrega. El soporte real nunca lo pide. Cuelga, y llama al número oficial.",
+      "clave": "código,"
+    },
+    {
+      "texto": "Séptima: guardar copias de sus archivos en otro lugar seguro. Si un equipo se daña o se pierde, su trabajo no se pierde con él.",
+      "clave": "copias"
+    },
+    {
+      "texto": "Nada de esto toma todo el día. Con unos minutos al mes, es suficiente.",
+      "clave": "minutos"
+    },
+    {
+      "texto": "Así, cada cuenta queda protegida por varias capas. Si una falla, todavía quedan las otras.",
+      "clave": "capas."
+    },
+    {
+      "texto": "Diego se lo enseña a una amiga. Pueden ayudarse sin compartir contraseñas. Le muestra cómo hacerlo, y ella escribe su propia clave.",
+      "clave": "compartir"
+    },
+    {
+      "texto": "Claves únicas, segundo paso y revisión. Con eso, ya estás mucho más seguro.",
+      "clave": "únicas,"
+    },
+    {
+      "texto": "La seguridad perfecta no existe. Los buenos hábitos, sí.",
+      "clave": "hábitos,"
+    }
+  ],
+  "prevencion-phishing": [
+    {
+      "texto": "Diego estudia en la biblioteca. Es un día normal. Tiene varias pestañas abiertas y muchas cosas por entregar.",
+      "clave": "normal."
+    },
+    {
+      "texto": "De pronto, llega un correo: tu cuenta será bloqueada en diez minutos. Siente un golpe de susto, y casi abre el enlace.",
+      "clave": "bloqueada"
+    },
+    {
+      "texto": "Tiene los colores y el escudo de su universidad. Parece real. Pero copiar un logotipo es muy fácil.",
+      "clave": "logotipo"
+    },
+    {
+      "texto": "El botón brilla y el tiempo corre. Eso busca el engaño: que actúe sin pensar. Cuando algo te apura demasiado, conviene desconfiar.",
+      "clave": "apura"
+    },
+    {
+      "texto": "Diego se detiene. Respira, y mira otra vez. Esos segundos ya le dan ventaja.",
+      "clave": "Respira,"
+    },
+    {
+      "texto": "Revisa la dirección completa del remitente. Hay una letra cambiada. A simple vista, casi no se nota.",
+      "clave": "letra"
+    },
+    {
+      "texto": "Un nombre conocido puede ser falso. Un mensaje bien escrito, también.",
+      "clave": "falso."
+    },
+    {
+      "texto": "No toca el botón. Abre otra ventana, y entra a la página que ya conoce. Allí todo está normal. No hay ningún bloqueo.",
+      "clave": "botón."
+    },
+    {
+      "texto": "También llama al soporte oficial. Le confirman que ese correo es falso. Usa el número de la página oficial, no el que venía en el mensaje.",
+      "clave": "soporte"
+    },
+    {
+      "texto": "Cierra el mensaje, y no lo reenvía a nadie. Reenviarlo podría poner en riesgo a alguien más.",
+      "clave": "reenvía"
+    },
+    {
+      "texto": "Luego lo reporta, para que otras personas no caigan. Un solo aviso puede proteger a toda la universidad.",
+      "clave": "reporta,"
+    },
+    {
+      "texto": "¿Y si ya hizo clic? No todo está perdido. Cambia la clave desde un equipo seguro, empezando por el correo. Mientras más rápido lo haga, mejor.",
+      "clave": "clic?"
+    },
+    {
+      "texto": "Después cierra las sesiones que no reconoce, y activa el segundo paso. También avisa al soporte, sin vergüenza. A cualquiera le puede pasar.",
+      "clave": "sesiones"
+    },
+    {
+      "texto": "Diego le enseña a una amiga a comparar un mensaje real con uno falso. Juntos buscan las señales: la prisa, el enlace y la dirección.",
+      "clave": "señales:"
+    },
+    {
+      "texto": "Le deja tres palabras: pausa, revisa y confirma.",
+      "clave": "pausa,"
+    },
+    {
+      "texto": "Son tres pasos y unos pocos segundos. Así se desarman muchos engaños.",
+      "clave": "tres"
+    },
+    {
+      "texto": "Nadie necesita conocer todos los fraudes. Solo darse un momento para comprobar.",
+      "clave": "momento"
+    }
+  ]
+}

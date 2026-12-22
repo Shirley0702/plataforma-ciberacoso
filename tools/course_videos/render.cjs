@@ -1,82 +1,133 @@
-// Dibuja cada cuadro y compone el MP4 final. Uso: node render.cjs slug [escala] [páginas]
+// Dibuja los cuadros y compone los MP4 y sus portadas. Uso: node render.cjs [slug …]
+// Trabaja por tramos de 10 s y omite los que ya existen: si se interrumpe, basta con repetir la orden.
+// Si cambia un dibujo o una línea de tiempo, borra .narrative-render/segments/<slug>.
 const fs = require('fs'),
   path = require('path'),
-  { spawn, execFileSync } = require('child_process'),
-  { pathToFileURL } = require('url'),
-  HERE = __dirname,
-  ROOT = path.resolve(HERE, '../..'),
-  WORK = path.join(HERE, '.narrative-render')
-const { chromium } = require(require.resolve('@playwright/test', { paths: [path.join(ROOT, 'frontend')] }))
+  { execFileSync, spawn } = require('child_process')
+const { PUBLIC, WORK, launch, slugs, stage, timeline } = require('./browser.cjs')
+
+const FPS = 30,
+  TRAMO = 300,
+  PAGINAS = +(process.env.PAGES || 4),
+  // SECONDS_LIMIT deja de tomar tramos nuevos pasado ese tiempo
+  LIMITE = +(process.env.SECONDS_LIMIT || Infinity) * 1000,
+  INICIO = Date.now()
+// Escena que mejor presenta cada video y en qué punto de ella se toma la portada
+const PORTADA = {
+  'autoridad-limites': [1, 0.9],
+  'autoridad-apoyo': [7, 0.92],
+  'pares-presion': [2, 0.45],
+  'pares-apoyo': [3, 0.6],
+  'digital-consentimiento': [1, 0.95],
+  'digital-control': [2, 0.45],
+  'diversidad-derechos': [0, 0.93],
+  'diversidad-apoyo': [6, 0.93],
+  'prevencion-phishing': [1, 0.95],
+  'prevencion-cuentas': [2, 0.95],
+}
+const carpeta = (slug) => path.join(WORK, 'segments', slug)
+
+async function tramo(page, { datos, archivo, desde, hasta }) {
+  const ffmpeg = spawn(
+    'ffmpeg',
+    [
+      ...['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-'],
+      ...['-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-pix_fmt', 'yuv420p'],
+      ...['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'],
+      ...[
+        '-c:v',
+        'libx264',
+        '-threads',
+        '1',
+        '-preset',
+        'medium',
+        '-crf',
+        '23',
+        '-g',
+        '60',
+        '-f',
+        'mp4',
+        `${archivo}.tmp`,
+      ],
+    ],
+    { stdio: ['pipe', 'inherit', 'inherit'] },
+  )
+  const listo = new Promise((ok, mal) => ffmpeg.on('close', (c) => (c ? mal(Error(`ffmpeg terminó con ${c}`)) : ok())))
+  for (let i = desde; i < hasta; i++) {
+    const url = await page.evaluate((t) => {
+      cuadro(t)
+      return cv.toDataURL('image/jpeg', 0.93)
+    }, i / FPS)
+    if (!ffmpeg.stdin.write(Buffer.from(url.split(',')[1], 'base64')))
+      await new Promise((sigue) => ffmpeg.stdin.once('drain', sigue))
+  }
+  ffmpeg.stdin.end()
+  await listo
+  fs.renameSync(`${archivo}.tmp`, archivo)
+}
+
+function componer(slug) {
+  const lista = path.join(carpeta(slug), 'lista.txt'),
+    salida = path.join(PUBLIC, 'videos', `${slug}-narrativo.mp4`),
+    partes = fs.readdirSync(carpeta(slug)).filter((f) => f.endsWith('.mp4'))
+  fs.writeFileSync(
+    lista,
+    partes
+      .sort()
+      .map((f) => `file '${f}'`)
+      .join('\n'),
+  )
+  execFileSync('ffmpeg', [
+    ...['-y', '-v', 'error', '-f', 'concat', '-i', lista, '-i', path.join(WORK, 'sound', `${slug}.wav`)],
+    ...['-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '48000'],
+    ...['-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-shortest', salida],
+  ])
+  console.log(slug, (fs.statSync(salida).size / 1e6).toFixed(1), 'MB')
+}
+
 ;(async () => {
-  const [, , sl, s = '1', KK = '4'] = process.argv,
-    OUT = path.join(ROOT, `frontend/public/assets/course-videos/narrative/videos/${sl}-narrativo.mp4`),
-    D = JSON.parse(fs.readFileSync(path.join(WORK, 'timelines', `${sl}.json`))),
-    K = +KK,
-    N = Math.round(D.dur * 30),
-    T = Date.now()
-  const b = await chromium.launch({
-      executablePath: process.env.CHROMIUM_PATH || undefined,
-      args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-    }),
-    dir = path.join(WORK, 'frames', sl)
-  fs.rmSync(dir, { recursive: true, force: true })
-  fs.mkdirSync(dir, { recursive: true })
+  const videos = slugs(),
+    cola = [],
+    browser = await launch()
+  for (const slug of videos) {
+    const datos = timeline(slug),
+      total = Math.round(datos.dur * FPS)
+    fs.mkdirSync(carpeta(slug), { recursive: true })
+    for (let desde = 0, n = 0; desde < total; desde += TRAMO, n++) {
+      const archivo = path.join(carpeta(slug), `${String(n).padStart(3, '0')}.mp4`)
+      if (!fs.existsSync(archivo)) cola.push({ datos, archivo, desde, hasta: Math.min(total, desde + TRAMO) })
+    }
+  }
   await Promise.all(
-    [...Array(K).keys()].map(async (w) => {
-      const p = await b.newPage()
-      p.on('pageerror', (e) => console.log('ERR', e.message))
-      await p.goto(pathToFileURL(path.join(HERE, 'stage/stage.html')).href + '?s=' + s)
-      await p.evaluate((d) => ready(d), D)
-      for (let i = Math.floor((N * w) / K); i < Math.floor((N * (w + 1)) / K); i++) {
-        const d = await p.evaluate(async (t) => {
-          await cuadro(t)
-          return cv.toDataURL('image/jpeg', 0.93)
-        }, i / 30)
-        fs.writeFileSync(`${dir}/${String(i).padStart(5, '0')}.jpg`, Buffer.from(d.split(',')[1], 'base64'))
+    Array.from({ length: PAGINAS }, async () => {
+      const page = await stage(browser, 2 / 3)
+      let actual
+      while (cola.length && Date.now() - INICIO < LIMITE) {
+        const trabajo = cola.shift()
+        if (actual !== trabajo.datos.slug) await page.evaluate((d) => ready(d), trabajo.datos)
+        actual = trabajo.datos.slug
+        await tramo(page, trabajo)
       }
     }),
   )
-  await b.close()
-  const sc = (Date.now() - T) / 1000
-  execFileSync('ffmpeg', [
-    '-y',
-    '-v',
-    'error',
-    '-framerate',
-    '30',
-    '-i',
-    `${dir}/%05d.jpg`,
-    '-i',
-    path.join(WORK, 'sound', `${sl}.wav`),
-    '-c:v',
-    'libx264',
-    '-preset',
-    'slow',
-    '-tune',
-    'animation',
-    '-crf',
-    '26',
-    '-pix_fmt',
-    'yuv420p',
-    '-vf',
-    'scale=out_color_matrix=bt709:out_range=tv',
-    '-colorspace',
-    'bt709',
-    '-color_primaries',
-    'bt709',
-    '-color_trc',
-    'bt709',
-    '-g',
-    '60',
-    '-c:a',
-    'aac',
-    '-b:a',
-    '128k',
-    '-movflags',
-    '+faststart',
-    '-shortest',
-    OUT,
-  ])
-  fs.rmSync(dir, { recursive: true })
-  console.log(sl, N, 'cuadros', sc.toFixed(0) + 's', (fs.statSync(OUT).size / 1e6).toFixed(1) + 'MB')
+  const page = await stage(browser, 2 / 3)
+  for (const slug of videos) {
+    const datos = timeline(slug),
+      [n, avance] = PORTADA[slug],
+      { a, b } = datos.E[n]
+    await page.evaluate((d) => ready(d), datos)
+    const url = await page.evaluate(
+      (t) => {
+        sinTexto = true
+        cuadro(t)
+        sinTexto = false
+        return cv.toDataURL('image/jpeg', 0.88)
+      },
+      a + (b - a) * avance,
+    )
+    fs.writeFileSync(path.join(PUBLIC, 'posters', `${slug}-narrativo.jpg`), Buffer.from(url.split(',')[1], 'base64'))
+  }
+  await browser.close()
+  if (cola.length) return console.log(`Faltan ${cola.length} tramos: repite la orden`)
+  videos.forEach(componer)
 })()

@@ -1,93 +1,101 @@
-# une los guiones con la duración real de cada frase y escribe la línea de tiempo de cada video
-import json, os, subprocess, sys
-from paths import *
-from narrative_scripts import V
+"""Une la voz con el guion: tiempos de cada palabra, grupos de texto en pantalla y duración de cada escena."""
 
-RIE = {
-    ("autoridad-limites", 6),
-    ("pares-apoyo", 9),
-    ("diversidad-derechos", 9),
-    *[("pares-presion", n) for n in (1, 3, 4, 7, 16)],
-}
-S = 2.56
-PAUSA = 0.62
+import json, re, sys
+from paths import LINES as VOZ, SCRIPTS, TIMELINE_DIRECTORY, VOICE_DIRECTORY
+
+FLOJAS = set(
+    "a al ante con de del desde el en la las lo los un una y o que se su sus no ni para por si sin es mi te le les me tu muy más como cada".split()
+)
 
 
-def dur(f):
-    return float(
-        subprocess.run(
-            ["ffprobe", "-v", "0", "-show_entries", "format=duration", "-of", "csv=p=0", f],
-            capture_output=True,
-            text=True,
-        ).stdout
-    )
+def grupos(W):
+    cl, g = [], []
+    for w in W:
+        g.append(w)
+        if re.search(r"[.,?:;!]$", w["t"]):
+            cl.append(g)
+            g = []
+    if g:
+        cl.append(g)
+    L = lambda g: len(" ".join(w["t"] for w in g))
+    u = []
+    for g in cl:
+        if u and L(u[-1]) + L(g) <= 30 and not re.search(r"[.?!]$", u[-1][-1]["t"]):
+            u[-1] = u[-1] + g
+        else:
+            u.append(g)
+    out = []
 
-
-def habla(k, txt):
-    f = f"{VOICE_DIRECTORY}/{k}"
-    if os.path.exists(f + ".json"):
-        w = json.load(open(f + ".json"))
-        return w[0][0], w[-1][0] + w[-1][1]
-    return 0.1, 0.1 + len(txt) / 14.5
-
-
-def main():
-    for sl, (ac, L) in V.items():
-        foco = {e["img"]: [e["f"][0] * S, e["f"][1] * S, e["f"][2]] for e in reversed(L) if e.get("f")}
-        t = 0
-        esc = []
-        for i, e in enumerate(L):
-            n = e["img"]
-            a0, b0 = habla(f"{sl}-{i:02d}", e["t"])
-            ent = 0.45 if i else 0.8
-            d = ent + (b0 - a0) + PAUSA + (0.25 if e.get("cap") else 0)
-            if e.get("rec"):
-                d = max(d, 6.6)
-            if e.get("cap"):
-                d = max(d, 3.6)
-            if i == len(L) - 1:
-                d += 1.4
-            h = [
-                [round(o[0] * S, 1), round(o[1] * S, 1), round(o[2] * S, 1), o[3] if len(o) > 3 else ""] for o in e["o"]
-            ]
-            if not h:
-                h = []
-            k = EYELID_DIRECTORY / f"{sl}-{n:02d}.jpg"
-            x = dict(
-                n=n,
-                a=round(t, 3),
-                b=round(t + d, 3),
-                voz=round(t + ent, 3),
-                corte=[a0, b0],
-                ojos=h,
-                f=foco.get(n) if not e.get("f") else [e["f"][0] * S, e["f"][1] * S, e["f"][2]],
-                l=e["l"],
-                k=k.as_uri() if k.exists() else None,
-                rie=(sl, n) in RIE,
-            )
-            for q in ("cap", "esp", "fijo", "semanas", "frase"):
-                if e.get(q):
-                    x[q] = e[q]
-            if e.get("rec"):
-                x["rec"] = [dict(n=m, txt=s, f=foco.get(m, [640, 360, 1.3])) for m, s in e["rec"]]
-                c = e["cara"]
-                x["cara"] = [c[0]] + [v * S for v in c[1:]]
-            esc.append(x)
-            t += d
-        json.dump(
-            dict(
-                slug=sl,
-                ac=ac,
-                dur=round(t, 3),
-                hr=f"{SCENE_DIRECTORY.as_uri()}/{sl}-narrativo-",
-                foto=(TOOL_DIRECTORY / "stage" / "phone-photo.jpg").as_uri() if sl == "pares-presion" else None,
-                esc=esc,
-            ),
-            open(TIMELINE_DIRECTORY / f"{sl}.json", "w", encoding="utf-8"),
-            ensure_ascii=False,
+    def parte(g):
+        if L(g) <= 36:
+            out.append(g)
+            return
+        m = min(
+            range(1, len(g)), key=lambda i: abs(L(g[:i]) - L(g[i:])) + (14 if g[i - 1]["t"].lower() in FLOJAS else 0)
         )
-        print(sl, round(t, 1))
+        parte(g[:m])
+        parte(g[m:])
+
+    for g in u:
+        parte(g)
+    return out
+
+
+def arma(sl):
+    ks = [k for k in VOZ if k.startswith(sl + "-")]
+    CL = [x["clave"] for x in SCRIPTS[sl]]
+    a = 0
+    E = []
+    TX = []
+    falta = 0
+    for i, k in enumerate(ks):
+        tk = VOZ[k].split()
+        f = VOICE_DIRECTORY / f"{k}.json"
+        if f.exists():
+            w = json.load(open(f))
+        else:
+            falta += 1
+            x = 0.6
+            w = []
+            for t in tk:
+                d = 0.09 + 0.052 * len(t)
+                w.append([x, d, t])
+                x += d + 0.03 + (0.65 if t[-1] in ".?" else 0.3 if t[-1] in ",:" else 0)
+        assert len(w) == len(tk), k
+        off = a + (0.75 if i == 0 else 0.42) - w[0][0]
+        W = [dict(t=t, a=round(off + x[0], 3), b=round(off + x[0] + x[1], 3)) for t, x in zip(tk, w)]
+        cs = CL[i].split()
+        n = [j for j in range(len(W)) if [x["t"] for x in W[j : j + len(cs)]] == cs]
+        assert n, (k, CL[i])
+        for j in range(len(cs)):
+            W[n[0] + j]["k"] = 1
+        # nueve, uno, uno → 9-1-1 en pantalla
+        P = []
+        j = 0
+        while j < len(W):
+            if W[j]["t"] == "nueve,":
+                P.append(dict(t="9-1-1" + W[j + 2]["t"][3:], a=W[j]["a"], b=W[j + 2]["b"], k=1))
+                j += 3
+            else:
+                P.append(W[j])
+                j += 1
+        b = round(P[-1]["b"] + (2.4 if i == len(ks) - 1 else 0.8), 2)
+        gs = grupos(P)
+        for j, g in enumerate(gs):
+            TX.append(dict(w=g, a=g[0]["a"], b=round(gs[j + 1][0]["a"] - 0.1 if j + 1 < len(gs) else b - 0.1, 3)))
+        E.append(dict(k=k, a=round(a, 3), b=b, voz=round(off, 3), w=W))
+        a = b
+    json.dump(
+        dict(slug=sl, dur=a, E=E, L=TX),
+        open(TIMELINE_DIRECTORY / f"{sl}.json", "w", encoding="utf-8"),
+        ensure_ascii=False,
+    )
+    return a, falta, TX
 
 
 if __name__ == "__main__":
-    main()
+    for sl in sys.argv[1:] or SCRIPTS:
+        a, f, TX = arma(sl)
+        print(sl, round(a, 1), "s; sin voz", f)
+        if len(sys.argv) > 1:
+            print(" / ".join(" ".join(w["t"] for w in g["w"]) for g in TX))
