@@ -1,19 +1,22 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { adminPanelUrl } from '../../../shared/config/runtime'
 import { getErrorMessage } from '../../../shared/api/httpClient'
 import { useAuth } from '../context/AuthContext'
-import { validateLogin } from '../loginValidation'
+import { validateLogin, type LoginForm } from '../loginValidation'
+import { LoginShield } from '../components/LoginShield'
 import { PasswordInput } from '../components/PasswordInput'
 
 export function LoginPage() {
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [showErrors, setShowErrors] = useState(false)
+  const [touched, setTouched] = useState({ identifier: false, password: false })
+  const [capsLock, setCapsLock] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
+  const identifierRef = useRef<HTMLInputElement>(null)
   const fieldErrors = useMemo(
     () => validateLogin({ identifier, password }),
     [identifier, password],
@@ -21,9 +24,13 @@ export function LoginPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    setShowErrors(true)
+    setTouched({ identifier: true, password: true })
     setError('')
-    if (Object.keys(fieldErrors).length) return
+    if (Object.keys(fieldErrors).length) {
+      if (fieldErrors.identifier) identifierRef.current?.focus()
+      else document.getElementById('password')?.focus()
+      return
+    }
     setSubmitting(true)
     try {
       await login(identifier.trim().toLowerCase(), password)
@@ -35,82 +42,128 @@ export function LoginPage() {
     }
   }
 
+  const updateField = (field: keyof LoginForm, value: string) => {
+    if (field === 'identifier') setIdentifier(value)
+    else setPassword(value)
+    setError('')
+  }
+
+  const showError = (field: keyof LoginForm) => (touched[field] ? fieldErrors[field] : undefined)
+  const identifierError = showError('identifier')
+  const passwordError = showError('password')
+  const identifierReady = Boolean(identifier.trim()) && !fieldErrors.identifier
+
   return (
-    <main className="auth-page">
-      <section className="auth-story" aria-labelledby="story-title">
-        <div>
-          <div className="brand auth-brand">
-            <span className="brand-mark" aria-hidden="true">CS</span>
-            <span>CiberSegura</span>
-          </div>
-          <p className="eyebrow light">Prevención y orientación digital</p>
-          <h1 id="story-title">Lo que pasa en línea también importa.</h1>
-          <p className="auth-lead">
-            Aprende a reconocer señales, fortalece tu seguridad y encuentra una ruta clara para pedir ayuda.
-          </p>
+    <main className="auth-page login-page">
+      <header className="login-topbar">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">CS</span>
+          <span>CiberSegura</span>
         </div>
-        <div className="trust-note">
-          <span className="trust-number">01</span>
-          <p>
-            Tu resultado es privado y orientativo. Si existe peligro inmediato en Ecuador, llama al <strong>9-1-1</strong>.
-          </p>
-        </div>
-      </section>
+        <a className="login-emergency" href="tel:911">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z" />
+          </svg>
+          ¿Peligro? 9-1-1
+        </a>
+      </header>
 
-      <section className="auth-form-panel" aria-labelledby="login-title">
-        <div className="auth-form-wrap">
-          <span className="eyebrow">Qué bueno verte</span>
-          <h2 id="login-title">Inicia sesión</h2>
-          <p>Continúa tu recorrido de aprendizaje y prevención.</p>
+      <LoginShield />
 
-          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      <section className="login-panel" aria-labelledby="login-title">
+        <h1>
+          <span className="visually-hidden">En línea, aprende a reconocer señales, protegerte y pedir apoyo.</span>
+          <span aria-hidden="true">
+            En línea, aprende a
+            <span className="login-words">
+              {['reconocer señales.', 'protegerte.', 'pedir apoyo.', 'reconocer señales.'].map((word, index) => (
+                <span key={index}>{word}</span>
+              ))}
+            </span>
+          </span>
+        </h1>
+        <h2 id="login-title">Inicia sesión</h2>
+        <p>Sigue donde lo dejaste.</p>
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="mb-3">
-              <label className="form-label" htmlFor="identifier">Correo institucional</label>
+        {error && <div className="alert alert-danger login-alert" role="alert">{error}</div>}
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div className={`login-field${identifierError ? ' has-error' : ''}`}>
+            <label className="form-label" htmlFor="identifier">Correo institucional</label>
+            <div className="login-control">
+              <svg className="login-control-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7.5 8 6 8-6" />
+              </svg>
               <input
-                className={`form-control form-control-lg ${showErrors && fieldErrors.identifier ? 'is-invalid' : ''}`}
+                className={`form-control ${identifierError ? 'is-invalid' : ''}`}
                 id="identifier"
+                ref={identifierRef}
+                type="text"
+                inputMode="email"
+                autoCapitalize="none"
+                spellCheck={false}
                 autoComplete="username"
                 placeholder="usuario@universidad.edu"
                 value={identifier}
-                onChange={(event) => setIdentifier(event.target.value)}
-                aria-describedby={showErrors && fieldErrors.identifier ? 'identifier-error identifier-help' : 'identifier-help'}
-                aria-invalid={showErrors && Boolean(fieldErrors.identifier)}
+                onChange={(event) => updateField('identifier', event.target.value)}
+                onBlur={() => identifier && setTouched((current) => ({ ...current, identifier: true }))}
+                aria-describedby={identifierError ? 'identifier-error' : undefined}
+                aria-invalid={Boolean(identifierError)}
                 required
               />
-              {showErrors && fieldErrors.identifier && <div className="invalid-feedback" id="identifier-error">{fieldErrors.identifier}</div>}
-              <div className="form-text" id="identifier-help">La cuenta de prueba también puede ingresar como demo.</div>
+              {identifierReady && (
+                <svg className="login-control-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.500L19 7.5" />
+                </svg>
+              )}
             </div>
-            <div className="mb-4">
-              <label className="form-label" htmlFor="password">Contraseña</label>
+            {identifierError && <div className="login-error" id="identifier-error">{identifierError}</div>}
+          </div>
+
+          <div className={`login-field${passwordError ? ' has-error' : ''}`}>
+            <label className="form-label" htmlFor="password">Contraseña</label>
+            <div
+              className="login-control"
+              onBlur={() => setCapsLock(false)}
+              onKeyUp={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+            >
+              <svg className="login-control-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
               <PasswordInput
-                className={`form-control form-control-lg ${showErrors && fieldErrors.password ? 'is-invalid' : ''}`}
+                className={`form-control ${passwordError ? 'is-invalid' : ''}`}
                 id="password"
                 autoComplete="current-password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                aria-describedby={showErrors && fieldErrors.password ? 'login-password-error' : undefined}
-                aria-invalid={showErrors && Boolean(fieldErrors.password)}
+                onChange={(event) => updateField('password', event.target.value)}
+                aria-describedby={[passwordError && 'login-password-error', capsLock && 'login-caps'].filter(Boolean).join(' ') || undefined}
+                aria-invalid={Boolean(passwordError)}
                 required
               />
-              {showErrors && fieldErrors.password && <div className="invalid-feedback d-block" id="login-password-error">{fieldErrors.password}</div>}
             </div>
-            <button className="btn btn-primary btn-lg" disabled={submitting} type="submit">
-              {submitting ? 'Ingresando…' : 'Entrar a mi espacio'}
-            </button>
-          </form>
-
-          <p className="auth-switch">
-            ¿Aún no tienes cuenta? <Link to="/registro">Crear una cuenta</Link>
-          </p>
-
-          <div className="admin-access">
-            <span>Acceso separado por rol</span>
-            <p>La cuenta demo utiliza este formulario. La cuenta admin gestiona el sistema desde su panel exclusivo.</p>
-            <a className="btn btn-outline-primary" href={adminPanelUrl}>Ir al panel de administración</a>
+            {passwordError && <div className="login-error" id="login-password-error">{passwordError}</div>}
+            {capsLock && <div className="login-caps" id="login-caps" role="status">Bloq Mayús está activado</div>}
           </div>
-        </div>
+
+          <button className="btn btn-primary login-submit" disabled={submitting} type="submit">
+            {submitting ? 'Ingresando…' : 'Entrar a mi espacio'}
+            {submitting
+              ? <span className="login-spinner" aria-hidden="true" />
+              : <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h13M13 6.500l5.5 5.5-5.5 5.5" /></svg>}
+          </button>
+        </form>
+
+        <p className="login-switch">
+          ¿Aún no tienes cuenta? <Link to="/registro">Crear una cuenta</Link>
+        </p>
+
+        <footer className="login-footer">
+          <span>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3 20 6v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6Z" /></svg>
+            Tu resultado es privado
+          </span>
+          <a href={adminPanelUrl}>Administración</a>
+        </footer>
       </section>
     </main>
   )
