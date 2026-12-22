@@ -1,5 +1,6 @@
-import type { CourseUnit, LearningItem } from '../../course/types'
-import { buildCourseModules, getActivityPosition, INTERACTION_SHORT_LABELS } from '../../course/utils/courseModules'
+import type { CourseUnit } from '../../course/types'
+import { getActivityCover } from '../../course/config/coursePuzzleVisuals'
+import { buildCourseModules, getActivityPosition } from '../../course/utils/courseModules'
 
 export interface HomeCourseCard {
   id: number
@@ -17,28 +18,13 @@ export interface HomeCourseCard {
 export interface HomeNextStep {
   title: string
   detail: string
-  icon: string
+  image?: string
 }
 
 export interface HomeSummary {
   cards: HomeCourseCard[]
   current: HomeCourseCard | null
   next: HomeNextStep | null
-  completedActivities: number
-  minutes: number
-  certificates: number
-}
-
-const ICONS: Record<LearningItem['interaction_type'], string> = {
-  video: 'play',
-  guided: 'observe',
-  decision: 'route',
-  matching: 'connect',
-  practice: 'reply',
-  classification: 'mosaic',
-  toolkit: 'key',
-  completion: 'puzzle',
-  safety_plan: 'sequence',
 }
 
 function posterOf(unit: CourseUnit) {
@@ -67,24 +53,22 @@ export function summarizeHome(units: CourseUnit[]): HomeSummary {
   if (currentUnit) {
     const lessonIndex = currentUnit.lessons.findIndex((lesson) => !lesson.completed)
     if (lessonIndex === -1) {
-      next = { title: 'Evaluación final', detail: currentUnit.title, icon: 'spark' }
+      next = { title: 'Evaluación final', detail: 'Último paso del curso', image: posterOf(currentUnit) }
     } else {
       const lesson = currentUnit.lessons[lessonIndex]
       const { moduleNumber } = getActivityPosition(buildCourseModules(currentUnit.lessons), lessonIndex)
       next = {
         title: lesson.title,
-        detail: `Módulo ${moduleNumber} · ${INTERACTION_SHORT_LABELS[lesson.interaction_type]} · ${lesson.duration_minutes} min`,
-        icon: ICONS[lesson.interaction_type],
+        detail: `Módulo ${moduleNumber} · ${lesson.duration_minutes} min`,
+        image: lesson.interaction_type === 'video'
+          ? lesson.interaction_config.poster_url
+          : getActivityCover(currentUnit.slug, lesson.interaction_type),
       }
     }
   }
-  const lessons = units.flatMap((unit) => unit.lessons)
   return {
     cards,
     current: currentIndex === -1 ? cards.at(-1) ?? null : cards[currentIndex],
     next,
-    completedActivities: lessons.filter((lesson) => lesson.completed && lesson.interaction_type !== 'video').length,
-    minutes: lessons.filter((lesson) => lesson.completed).reduce((sum, lesson) => sum + lesson.duration_minutes, 0),
-    certificates: units.filter((unit) => unit.certificate).length,
   }
 }

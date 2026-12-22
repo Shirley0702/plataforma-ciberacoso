@@ -69,6 +69,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   expect(authenticationResponse.status()).toBe(200)
   await expect(page).toHaveURL(/\/inicio$/, { timeout: 15_000 })
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Hola')
+  await expectAccessible(page)
 
   await followMainNavigation(page, 'Evaluación')
   await expect(page).toHaveURL(/\/evaluacion$/)

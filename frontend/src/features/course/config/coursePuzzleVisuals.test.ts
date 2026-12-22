@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { getCoursePuzzleVisual } from './coursePuzzleVisuals'
+import { getActivityCover, getCoursePuzzleVisual } from './coursePuzzleVisuals'
 
 const slugs = [
   'acoso-vertical',
@@ -33,6 +33,14 @@ describe('recursos visuales de los puzzles', () => {
   it('solo usa imágenes que existen', () => {
     const missing = visuals
       .flatMap((visual) => [...visual.pieces, visual.closing])
+      .filter((source) => !existsSync(resolve('public', `.${source}`)))
+
+    expect(missing).toEqual([])
+  })
+
+  it('tiene una portada de Inicio para cada actividad de cada curso', () => {
+    const missing = slugs
+      .flatMap((slug) => kinds.map((kind) => getActivityCover(slug, kind)))
       .filter((source) => !existsSync(resolve('public', `.${source}`)))
 
     expect(missing).toEqual([])
