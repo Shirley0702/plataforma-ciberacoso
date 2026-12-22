@@ -172,7 +172,7 @@ V['autoridad-apoyo'] = [
         for (let i = 0; i < 3; i++)
           con(() => F(circ(960, 640, 240 + i * 110 + z * 90), '#7dd3fc'), { a: 0.13 - 0.03 * i })
         per('ana', 960, 490, 1.1, { boca: 's', ojos: T > r ? 'c' : 0, inc: 0, pose: T > r ? 'pecho' : 'abajo' })
-        if (T > r) letra(q > 0.5 ? 'Inhala' : 'Exhala', 1450, 520, 56, { w: 600, c: '#cfeaff' })
+        if (T > r) cartel(1390, 700, 1.1, q > 0.5 ? 'Inhala' : 'Exhala', { i: 'nube', c1: '#1f7a86', c2: '#124a5c' })
         if (T > n)
           con(
             () => {
