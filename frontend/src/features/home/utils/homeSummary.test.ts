@@ -31,22 +31,28 @@ const unit = (id: number, lessons: LearningItem[], certificate = false): CourseU
 })
 
 describe('resumen de inicio', () => {
-  it('calcula la siguiente actividad, los logros y los cursos bloqueados', () => {
+  it('calcula la siguiente actividad, su imagen y los cursos bloqueados', () => {
     const summary = summarizeHome([
       unit(1, [lesson(1, 'video', true), lesson(2, 'guided', true), lesson(3, 'matching', false), lesson(4, 'practice', false)]),
       unit(2, [lesson(5, 'video', false)]),
     ])
 
-    expect(summary.next).toEqual({ title: 'Lección 3', detail: 'Módulo 1 · Conexiones · 5 min', icon: 'connect' })
+    expect(summary.next).toEqual({
+      title: 'Lección 3',
+      detail: 'Módulo 1 · 5 min',
+      image: '/assets/course-videos/narrative/pieces/prevencion/matching-4.webp',
+    })
     expect(summary.current).toMatchObject({ number: 1, percentage: 50, poster: '/p1.jpg' })
-    expect(summary.completedActivities).toBe(1)
-    expect(summary.minutes).toBe(10)
-    expect(summary.certificates).toBe(0)
     expect(summary.cards[1]).toMatchObject({ unlocked: false, percentage: 0 })
   })
 
   it('propone la evaluación final cuando todas las lecciones están hechas', () => {
     const summary = summarizeHome([unit(1, [lesson(1, 'video', true)])])
     expect(summary.next?.title).toBe('Evaluación final')
+  })
+
+  it('usa la portada del video cuando el siguiente paso es un video', () => {
+    const summary = summarizeHome([unit(1, [lesson(1, 'video', false)])])
+    expect(summary.next?.image).toBe('/p1.jpg')
   })
 })

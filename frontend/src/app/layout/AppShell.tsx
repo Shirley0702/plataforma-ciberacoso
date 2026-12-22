@@ -113,10 +113,13 @@ export function AppShell() {
             <span className="visually-hidden">Ir al inicio de CiberSegura</span>
           </NavLink>
         </div>
-        <SidebarCourseCard
-          refreshKey={`${location.pathname}:${courseMenuExpanded}`}
-          onNavigate={() => setMenuOpen(false)}
-        />
+        {/* En Inicio la portada ya ofrece continuar: un solo botón principal por pantalla. */}
+        {location.pathname !== '/inicio' && (
+          <SidebarCourseCard
+            refreshKey={`${location.pathname}:${courseMenuExpanded}`}
+            onNavigate={() => setMenuOpen(false)}
+          />
+        )}
         <nav aria-label="Navegación principal">
           {linkGroups.map((group) => (
             <div className="nav-group" role="group" aria-labelledby={`nav-group-${group.label}`} key={group.label}>
@@ -152,7 +155,7 @@ export function AppShell() {
             </span>
             <span>
               <strong>{user?.full_name}</strong>
-              <small>Mi cuenta</small>
+              <small>{user && !user.birth_date ? 'Completa tu perfil' : 'Mi cuenta'}</small>
             </span>
           </NavLink>
           <button

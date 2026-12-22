@@ -127,4 +127,32 @@ describe('CoursePage', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Empezar el curso' }))
     expect(screen.getByTestId('current-activity')).toHaveTextContent('Primera actividad')
   })
+
+  describe('cuando Inicio pide un curso concreto', () => {
+    const openCourse = (unitId: number) => {
+      const course = mocks.useCourse()
+      const unit = (id: number, certified: boolean) => ({
+        ...course.units[0],
+        id,
+        title: `Curso ${id}`,
+        certificate: certified ? { verification_code: `C${id}`, download_url: '/c' } : null,
+      })
+      mocks.useCourse.mockReturnValue({ ...course, units: [unit(1, true), unit(2, false), unit(3, false)] })
+      render(
+        <MemoryRouter initialEntries={[{ pathname: '/curso', state: { resume: true, unitId } }]}>
+          <CoursePage />
+        </MemoryRouter>,
+      )
+    }
+
+    it('abre el curso elegido', async () => {
+      openCourse(1)
+      expect(await screen.findByRole('heading', { level: 1, name: 'Curso 1' })).toBeInTheDocument()
+    })
+
+    it('no abre un curso bloqueado', async () => {
+      openCourse(3)
+      expect(await screen.findByRole('heading', { level: 1, name: 'Curso 2' })).toBeInTheDocument()
+    })
+  })
 })

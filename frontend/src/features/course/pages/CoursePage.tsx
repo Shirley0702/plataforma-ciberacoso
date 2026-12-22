@@ -28,7 +28,9 @@ export function CoursePage() {
   const course = useCourse()
   const { user } = useAuth()
   const location = useLocation()
-  const resumeRequested = Boolean((location.state as { resume?: boolean } | null)?.resume)
+  const { resume: resumeRequested = false, unitId: requestedUnitId } = (
+    (location.state ?? {}) as { resume?: boolean; unitId?: number }
+  )
   const [activeUnitIndex, setActiveUnitIndex] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
   const [showOverview, setShowOverview] = useState(true)
@@ -43,14 +45,17 @@ export function CoursePage() {
   useEffect(() => {
     if (initialized.current || !course.units.length) return
     const pendingUnitIndex = course.units.findIndex((unit) => !unit.certificate)
-    const initialUnitIndex = pendingUnitIndex === -1 ? course.units.length - 1 : pendingUnitIndex
+    const lastOpenIndex = pendingUnitIndex === -1 ? course.units.length - 1 : pendingUnitIndex
+    const requestedIndex = course.units.findIndex((unit) => unit.id === requestedUnitId)
+    // Inicio puede pedir un curso concreto; uno bloqueado nunca se abre.
+    const initialUnitIndex = requestedIndex !== -1 && requestedIndex <= lastOpenIndex ? requestedIndex : lastOpenIndex
     const initialUnit = course.units[initialUnitIndex]
     const started = initialUnit.lessons.some((lesson) => lesson.completed)
     setActiveUnitIndex(initialUnitIndex)
     setActiveStep(resumeRequested && started ? firstPendingStep(initialUnit) : 0)
     setShowOverview(needsWelcome(initialUnit))
     initialized.current = true
-  }, [course.units, resumeRequested])
+  }, [course.units, requestedUnitId, resumeRequested])
 
   useEffect(() => {
     if (!activeUnit || activeStep <= lessons.length) return

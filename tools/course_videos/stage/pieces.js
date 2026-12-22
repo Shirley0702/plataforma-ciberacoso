@@ -879,6 +879,16 @@ const PIEZAS = {
     ])
     disco(1540, 540, 150, 'escudo', '#1f8a66')
   },
+  'pares/practice-cover': () => {
+    L.sala()
+    osc(0.15)
+    g('mateo', 520, 450, 1.6, { pose: 'para', mira: 0.8, cej: -0.4, boca: 's' })
+    chat(1080, 540, 1.8, [
+      [-1, '#c8506a', 'camara'],
+      [1, '#1f8a66', 'mano'],
+      [-1, '#5a6596', 'check'],
+    ])
+  },
   'pares/classification-1': () => {
     L.patio()
     g('lia', 1330, 460, 1.55, { pose: 'dice', mira: -0.7, cej: 0.5, boca: 'h' })
@@ -1704,6 +1714,14 @@ const PIEZAS = {
     sobre(960, 560, 1.15, 0, { sello: '#c8304f', si: 'alerta' })
     flecha(1170, 560, 1310, 560)
     escd(1580, 550, 1.05, { c: '#c8506a', lz: '255,140,160' })
+  },
+  'prevencion/practice-cover': () => {
+    L.oficina()
+    osc(0.1)
+    g('diego', 420, 460, 1.55, { pose: 'dice', mira: 0.8, boca: 'r' })
+    sobre(960, 560, 1.15, 0, { sello: '#c8304f', si: 'alerta' })
+    flecha(1170, 560, 1310, 560)
+    disco(1540, 560, 130, 'globo', '#1f8a66')
   },
   'prevencion/classification-1': () => {
     L.lab()
