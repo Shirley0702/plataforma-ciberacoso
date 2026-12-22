@@ -1722,3 +1722,85 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
 }
 @media (prefers-reduced-motion: reduce) { .course-player-controls .course-prev-button { font-weight: 600; }
 .course-next-button.is-ready .course-next-icon { animation: none; } }
+
+/* CS-72 Inicio de sesión «Escudo en movimiento»: formulario sin tarjeta a la izquierda y, a la derecha, un escudo
+   con dos órbitas de íconos. Las entradas usan solo transform para no alterar el contraste a mitad de animación. */
+.login-page { --orbit: min(820px, 57vw, 101vh); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; overflow: hidden; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-link) 20%, transparent) 1px, transparent 0) 0 0 / 26px 26px, var(--color-bg); }
+.login-topbar { position: absolute; z-index: 2; inset: 1.75rem 2.5rem auto 4.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.login-topbar .brand-mark { background: linear-gradient(135deg, #8b5cf6, #22d3ee); color: #0e0a16; }
+.login-emergency { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .35rem .9rem; border-radius: 999px; background: #fb7185; color: #3f0014; font-weight: 700; text-decoration: none; transition: background-color .2s ease, box-shadow .2s ease; }
+.login-emergency:hover { background: #fda4af; color: #3f0014; box-shadow: 0 0 0 3px color-mix(in srgb, #fb7185 30%, transparent); }
+.login-emergency svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+
+.login-panel { position: relative; z-index: 1; width: min(350px, 34vw); margin: 6.5rem 0 2rem clamp(2.5rem, 7.2vw, 8rem); animation: login-up .8s cubic-bezier(.2,.8,.2,1) both; }
+.login-panel h1 { margin-bottom: 1.4rem; font-size: var(--type-display); line-height: 34px; }
+.login-words { display: block; overflow: hidden; height: 36px; color: var(--color-accent-strong); }
+.login-words > span { display: block; height: 36px; animation: login-words 7.5s infinite; }
+.login-panel h2 { margin-bottom: .15rem; font-size: var(--type-page-title); }
+.login-panel h2 + p { margin-bottom: 1.25rem; }
+.login-field { margin-bottom: 1rem; }
+.login-field .form-label { margin-bottom: .35rem; }
+.login-control { position: relative; }
+.login-page .login-control .form-control { min-height: 46px; padding-left: 2.7rem; background: var(--color-surface); }
+.login-control-icon, .login-control-check { position: absolute; z-index: 6; top: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.login-control-icon { left: .95rem; color: var(--color-text-muted); transition: color .2s ease, transform .3s cubic-bezier(.3,1.6,.5,1); }
+.login-control:focus-within .login-control-icon { color: var(--color-link); transform: scale(1.14); }
+.login-control-check { right: .95rem; color: #047857; stroke-width: 2.6; stroke-dasharray: 24; animation: login-check .35s ease-out both; }
+.login-control .form-control.is-invalid { border-color: var(--color-panic-label); background-image: none; }
+.login-control .password-visibility-button { border-radius: 0 11px 11px 0; background: var(--color-surface); }
+.login-field.has-error .login-control, .login-alert { animation: login-shake .35s ease-in-out; }
+.login-error, .login-caps { margin-top: .35rem; font-weight: 600; }
+.login-error { color: var(--color-panic-label); }
+.login-caps { color: var(--color-text-muted); }
+.login-alert { padding: .65rem .85rem; }
+.login-submit svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.login-spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: login-spin .7s linear infinite; }
+.login-switch { margin: 1.1rem 0 0; }
+.login-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-top: 1.6rem; color: var(--color-text-muted); font-size: var(--type-small); }
+.login-footer span { display: inline-flex; align-items: center; gap: .35rem; }
+.login-footer svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+
+.login-orbit { position: absolute; top: 50%; right: -20px; width: var(--orbit); height: var(--orbit); margin-top: calc(var(--orbit) / -2); }
+.login-glow { position: absolute; inset: 20.5%; border-radius: 50%; background: radial-gradient(circle, #8b5cf655, #22d3ee33 55%, transparent 70%); animation: login-pulse 4s ease-in-out infinite; }
+.login-ring { position: absolute; border: 1.5px solid color-mix(in srgb, var(--color-link) 34%, transparent); border-radius: 50%; animation: login-spin var(--turn) linear infinite; }
+.login-ring.is-outer { --turn: 60s; --radius: calc(var(--orbit) * .427); inset: 7.3%; }
+.login-ring.is-inner { --turn: 42s; --radius: calc(var(--orbit) * .28); inset: 22%; animation-direction: reverse; }
+.login-orbiter { --size: clamp(34px, calc(var(--orbit) * .071), 58px); position: absolute; top: 50%; left: 50%; width: var(--size); height: var(--size); margin: calc(var(--size) / -2); transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1)); }
+/* Contragiro: el ícono se mantiene derecho mientras la órbita gira. */
+.login-orbiter > span { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid var(--color-border); border-radius: 33%; background: var(--color-surface); color: var(--icon-color); box-shadow: 0 12px 28px rgba(45, 35, 66, .2); animation: login-spin var(--turn) linear infinite reverse; }
+.is-inner .login-orbiter > span { animation-direction: normal; }
+.login-orbiter svg { width: 42%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.login-shield-mark { position: absolute; top: 33%; left: 35%; width: 30%; filter: drop-shadow(0 30px 40px rgba(76, 29, 149, .4)); animation: login-float 5s ease-in-out infinite; }
+.login-shield-check { fill: none; stroke: #fff; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 64; animation: login-draw 5s infinite; }
+.login-pause { position: absolute; z-index: 2; right: 1.5rem; bottom: 1.25rem; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text-muted); transition: border-color .2s ease, color .2s ease; }
+.login-pause:hover { border-color: var(--color-primary); color: var(--color-link); }
+.login-pause svg { fill: currentColor; }
+.login-shield.is-paused *, .login-shield.is-paused ~ .login-panel .login-words > span { animation-play-state: paused; }
+
+@keyframes login-up { from { transform: translateY(22px); } to { transform: none; } }
+@keyframes login-words { 0%, 28% { transform: none; } 33%, 61% { transform: translateY(-36px); } 66%, 94% { transform: translateY(-72px); } 100% { transform: translateY(-108px); } }
+@keyframes login-spin { to { transform: rotate(360deg); } }
+@keyframes login-pulse { 50% { transform: scale(1.14); } }
+@keyframes login-float { 50% { transform: translateY(-10px) rotate(4deg); } }
+@keyframes login-draw { 0% { stroke-dashoffset: 64; } 18%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 64; } }
+@keyframes login-check { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes login-shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+
+@media (prefers-color-scheme: dark) {
+  .login-control-check { color: #34d399; }
+  .login-orbiter > span { color: color-mix(in srgb, var(--icon-color) 55%, white); box-shadow: 0 12px 28px rgba(0, 0, 0, .4); }
+}
+/* Móvil y tableta: el escudo va arriba, más pequeño, y el formulario debajo. */
+@media (max-width: 860px) {
+  .login-page { --orbit: 300px; display: block; }
+  .login-topbar { inset: 1rem 1.1rem auto; }
+  .login-shield { position: relative; height: 262px; margin-top: 3.9rem; }
+  .login-orbit { right: 50%; margin-right: calc(var(--orbit) / -2); }
+  .login-pause { right: 1.1rem; bottom: .25rem; }
+  .login-panel { width: auto; max-width: 420px; margin: 0 auto; padding: .5rem 1.4rem 2rem; }
+  .login-panel h1 { margin-bottom: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-page *, .login-page *::before { animation: none !important; transition: none !important; }
+  .login-pause { display: none; }
+}
