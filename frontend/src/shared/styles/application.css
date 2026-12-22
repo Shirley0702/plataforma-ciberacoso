@@ -1694,11 +1694,8 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
 /* CS-72 Inicio de sesión «Escudo en movimiento»: formulario sin tarjeta a la izquierda y, a la derecha, un escudo
    con dos órbitas de íconos. Las entradas usan solo transform para no alterar el contraste a mitad de animación. */
 .login-page { --orbit: min(820px, 57vw, 101vh); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; overflow: hidden; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-link) 20%, transparent) 1px, transparent 0) 0 0 / 26px 26px, var(--color-bg); }
-.login-topbar { position: absolute; z-index: 2; inset: 1.75rem 2.5rem auto 4.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.login-topbar { position: absolute; z-index: 2; inset: 1.75rem 2.5rem auto 4.5rem; }
 .login-topbar .brand-mark { background: linear-gradient(135deg, #8b5cf6, #22d3ee); color: #0e0a16; }
-.login-emergency { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .35rem .9rem; border-radius: 999px; background: #fb7185; color: #3f0014; font-weight: 700; text-decoration: none; transition: background-color .2s ease, box-shadow .2s ease; }
-.login-emergency:hover { background: #fda4af; color: #3f0014; box-shadow: 0 0 0 3px color-mix(in srgb, #fb7185 30%, transparent); }
-.login-emergency svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 
 .login-panel { position: relative; z-index: 1; width: min(350px, 34vw); margin: 6.5rem 0 2rem clamp(2.5rem, 7.2vw, 8rem); animation: login-up .8s cubic-bezier(.2,.8,.2,1) both; }
 .login-panel h1 { margin-bottom: 1.4rem; font-size: var(--type-display); line-height: 34px; }
