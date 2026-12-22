@@ -172,7 +172,7 @@ V['autoridad-apoyo'] = [
         for (let i = 0; i < 3; i++)
           con(() => F(circ(960, 640, 240 + i * 110 + z * 90), '#7dd3fc'), { a: 0.13 - 0.03 * i })
         per('ana', 960, 490, 1.1, { boca: 's', ojos: T > r ? 'c' : 0, inc: 0, pose: T > r ? 'pecho' : 'abajo' })
-        if (T > r) letra(q > 0.5 ? 'Inhala' : 'Exhala', 1450, 520, 56, { w: 600, c: '#cfeaff' })
+        if (T > r) cartel(1390, 700, 1.1, q > 0.5 ? 'Inhala' : 'Exhala', { i: 'nube', c1: '#1f7a86', c2: '#124a5c' })
         if (T > n)
           con(
             () => {
@@ -190,7 +190,7 @@ V['autoridad-apoyo'] = [
     const c0 = p('cinco'),
       e = p('Ese'),
       pr = p('presente.')
-    L.sala()
+    L.cafe()
     const I = [
       ['reloj', '#2a7a9c'],
       ['libro', '#c77a24'],
@@ -259,7 +259,7 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.biblio()
     const a = [p('ocurrió,'), p('sintió'), p('aclarar.')],
       e = p('Escribe'),
       s = p('sin')
@@ -311,7 +311,7 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.lab()
     const f = p('fecha,'),
       pr = p('privado.'),
       u = p('Pueden')
@@ -577,7 +577,7 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.sala()
     const q = p('preguntas'),
       h = p('horario'),
       l = p('lugar')
@@ -684,7 +684,7 @@ V['autoridad-apoyo'] = [
     )
   },
   () => {
-    L.cuarto()
+    L.biblio()
     const c1 = p('criterios.'),
       x2 = p('cambio'),
       r = p('registra.')
@@ -724,7 +724,7 @@ V['autoridad-apoyo'] = [
     const r = p('represalia.'),
       f = p('fecha,'),
       e = p('expliquen')
-    L.cuarto()
+    L.biblio()
     cam(() => {
       per('ana', 360, 500, 1.06, {
         boca: T > e - 0.4 ? 'h' : 's',
@@ -749,7 +749,7 @@ V['autoridad-apoyo'] = [
     })
   },
   () => {
-    L.sala()
+    L.lab()
     const s = p('sesiones'),
       k2 = p('claves'),
       n = p('nadie')
@@ -799,7 +799,7 @@ V['autoridad-apoyo'] = [
       g = p('guarda,'),
       c0 = p('cierra'),
       co = p('comparte')
-    L.cuarto()
+    L.lab()
     cam(() => {
       per('ana', 340, 500, 1.05, {
         boca: T < g ? 't' : 's',

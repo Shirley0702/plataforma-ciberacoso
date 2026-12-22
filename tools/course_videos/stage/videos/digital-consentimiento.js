@@ -45,7 +45,7 @@ V['digital-consentimiento'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.cafe()
     const c1 = p('confías'),
       d = p('contraseña.'),
       u = p('duda.')
@@ -110,7 +110,7 @@ V['digital-consentimiento'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.sala()
     const q = p('Querer'),
       cu = p('cuidar'),
       j = p('juntos.')
@@ -510,7 +510,7 @@ V['digital-consentimiento'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.cafe()
     const f = p('foto'),
       k0 = p('compartirla.'),
       d = p('detiene:'),
@@ -589,7 +589,7 @@ V['digital-consentimiento'] = [
     const d = p('desaparece'),
       k0 = p('capturar'),
       s = p('segundo.')
-    L.cuarto()
+    L.biblio()
     cam(() => {
       per('killa', 330, 500, 1.04, { boca: 't', cej: 0.6, mira: 0.7, pose: 'piensa' })
       const f = sua(d, 1.2) * (T < k0 ? 1 : 1)
@@ -730,7 +730,7 @@ V['digital-consentimiento'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.lab()
     const r = p('retira'),
       b = p('borra'),
       co = p('copias,'),
@@ -784,7 +784,7 @@ V['digital-consentimiento'] = [
         ['corazon', 'Discúlpate', p('discúlpate.'), '#1f8a66'],
       ],
       n = p('No')
-    L.cuarto()
+    L.sala()
     cam(() => {
       per('killa', 340, 500, 1.06, {
         boca: T < L1[0][2] ? 't' : 's',

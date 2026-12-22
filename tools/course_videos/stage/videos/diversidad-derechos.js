@@ -802,7 +802,7 @@ V['diversidad-derechos'] = [
     })
   },
   () => {
-    L.cuarto()
+    L.biblio()
     const u = p('Un')
     cam(() => {
       per('sam', 380, 500, 1.08, { boca: 's', mira: 0.7, pose: 'apuntaD' })
@@ -894,7 +894,7 @@ V['diversidad-derechos'] = [
       c0 = p('corrige'),
       r = p('repita.'),
       d = p('demuestra')
-    L.sala()
+    L.cafe()
     cam(() => {
       ;['vale', 'teo', 'noa'].forEach((n, i) =>
         per(n, [300, 620, 1620][i], 500, 0.98, {

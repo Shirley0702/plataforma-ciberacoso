@@ -7,7 +7,7 @@
   ]
   V['prevencion-cuentas'] = [
     () => {
-      L.cuarto()
+      L.lab()
       const m = p('misma'),
         n = p('ninguna.'),
         c1 = p('cómodo,')
@@ -28,7 +28,7 @@
       })
     },
     () => {
-      L.cuarto({ k: 0.6 })
+      L.lab({ k: 0.6 })
       const a = p('alerta:'),
         e = p('entró'),
         f = p('fue'),
@@ -137,7 +137,7 @@
         s = p('sin'),
         c0 = p('Cambiar'),
         fa = p('fácil')
-      L.cuarto()
+      L.lab()
       cam(() => {
         per('diego', 330, 500, 1.05, { boca: T > fa ? 't' : 's', mira: 0.7, pose: 'dice' })
         if (T < c0 - 0.2) {
@@ -183,7 +183,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.biblio()
       const g = p('gestor'),
         m = p('maestra,'),
         e = p('El'),
@@ -263,7 +263,7 @@
         ch = p('chat.'),
         e = p('elegir'),
         c0 = p('confiable.')
-      L.cuarto()
+      L.sala()
       cam(() => {
         per('diego', 330, 500, 1.05, { boca: T > c0 ? 'r' : 's', mira: 0.7, pose: T > e ? 'piensa' : 'dice' })
         if (T < e - 0.6) {
@@ -343,7 +343,7 @@
     () => {
       const a = p('aplicación'),
         c0 = p('cambian')
-      L.sala()
+      L.cafe()
       cam(() => {
         per('diego', 400, 500, 1.06, { boca: T > c0 ? 'r' : 's', mira: 0.7, pose: 'ofrece' })
         const n = [482913, 750264, 193847, 628105, 374519, 905236][Math.floor(Math.max(0, T - A) * 1.15) % 6],
@@ -363,7 +363,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.biblio()
       const pa = p('papel,'),
         l = p('lejos'),
         pi = p('pierde.')
@@ -405,7 +405,7 @@
       })
     },
     () => {
-      L.sala()
+      L.lab()
       const it = [
           ['tel', 'Mi teléfono', p('teléfono,')],
           ['laptop', 'Mi computadora', p('computadora')],
@@ -442,7 +442,7 @@
       })
     },
     () => {
-      L.sala()
+      L.lab()
       const cc = p('cierra.')
       osc(0.3)
       cam(() => {
@@ -480,7 +480,7 @@
         j = p('juego'),
         v = p('ver'),
         f = p('contactos.')
-      L.cuarto()
+      L.sala()
       cam(() => {
         per('diego', 330, 500, 1.05, {
           boca: T > v ? 't' : 's',
@@ -513,7 +513,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.lab()
       const co = p('correo'),
         te = p('teléfono'),
         v = p('volver'),
@@ -549,7 +549,7 @@
         r = p('redes,'),
         m = p('mascota,'),
         c0 = p('contestarla.')
-      L.sala()
+      L.cafe()
       cam(() => {
         con(
           () => {
@@ -615,7 +615,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.biblio()
       const co = p('código,'),
         e = p('entrega.'),
         nu = p('nunca'),
@@ -672,7 +672,7 @@
         r = p('rechaza.'),
         e = p('entra'),
         v = p('revisa.')
-      L.cuarto()
+      L.lab()
       cam(() => {
         per('diego', 350, 500, 1.06, {
           boca: T > v ? 'r' : 's',
@@ -720,7 +720,7 @@
         c0 = p('cansancio.'),
         n = p('No'),
         k0 = p('cambia')
-      L.cuarto({ k: 0.6 })
+      L.cafe({ k: 0.6 })
       cam(() => {
         const f = T > n - 0.2
         per('diego', 400, 500, 1.08, {
@@ -822,7 +822,7 @@
         f = p('funciona.'),
         u = p('Una'),
         n = p('no')
-      L.cuarto()
+      L.lab()
       cam(() => {
         per('diego', 330, 500, 1.05, {
           boca: T > f && T < u ? 'r' : T > n ? 't' : 's',
@@ -964,7 +964,7 @@
         s = p('soporte'),
         e = p('emergencia,'),
         b = p('buscarlo')
-      L.sala()
+      L.biblio()
       cam(() => {
         per('diego', 380, 500, 1.06, { boca: T > b ? 'r' : 's', mira: 0.7, pose: T > e ? 'tel' : 'dice' })
         con(

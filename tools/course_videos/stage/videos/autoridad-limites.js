@@ -335,7 +335,7 @@
       )
     },
     () => {
-      L.cuarto()
+      L.sala()
       const q = p('¿Estará'),
         d = p('decide'),
         n = p('normal')
@@ -597,7 +597,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.biblio()
       const h = p('hechos:')
       cam(() => {
         per('ana', 400, 500, 1.08, { boca: 's', mira: 0.7, pose: 'apuntaD' })
@@ -649,7 +649,7 @@
           ['llave', 'Oportunidades', p('oportunidades.')],
         ],
         a = p('amenaza')
-      L.cuarto()
+      L.biblio()
       cam(() => {
         per('ana', 340, 500, 1.06, { boca: 's', cej: 0.5, mira: 0.7, pose: T > a ? 'piensa' : 'apuntaD' })
         if (T < a - 0.4) {
@@ -709,7 +709,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.lab()
       const s = p('seguro,'),
         n = p('sin'),
         c1 = p('Conservar')
@@ -746,7 +746,7 @@
       const o = p('ocurrió,'),
         s = p('sintió.'),
         e = p('explicarlo')
-      L.cuarto()
+      L.biblio()
       cam(() => {
         per('ana', 330, 500, 1.05, { boca: T > e ? 'r' : 's', mira: 0.7, pose: 'dice' })
         con(

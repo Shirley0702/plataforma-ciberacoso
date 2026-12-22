@@ -180,7 +180,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.cafe()
       const r = p('revisa'),
         n = p('Le', 1),
         m = p('molestarle.')
@@ -410,7 +410,7 @@
       })
     },
     () => {
-      L.sala()
+      L.lab()
       const cb = p('equipo'),
         co = p('correo,'),
         ab = p('abre')
@@ -499,7 +499,7 @@
         e = p('escondida,'),
         c1 = p('copia'),
         t2 = p('todo')
-      L.cuarto()
+      L.lab()
       cam(() => {
         const k = sua(e - 0.5, 0.7)
         per('killa', 320, 500, 1.04, { boca: 's', cej: T > e ? 0.8 : 0, mira: 0.7, pose: T > e ? 'piensa' : 'apuntaD' })
@@ -534,7 +534,7 @@
       })
     },
     () => {
-      L.sala()
+      L.lab()
       const ci = p('cierra'),
         cb = p('Cambiar'),
         e = p('entró.')
@@ -590,7 +590,7 @@
       })
     },
     () => {
-      L.sala()
+      L.lab()
       const ap = p('aplicaciones'),
         u = p('usa,'),
         b = p('borra'),
@@ -685,7 +685,7 @@
         r = p('rechaza.'),
         m = p('muchos'),
         n = p('no', 1)
-      L.cuarto({ k: 0.7 })
+      L.sala({ k: 0.7 })
       cam(() => {
         per('killa', 380, 500, 1.08, {
           boca: T > n ? 's' : 't',
@@ -718,7 +718,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.biblio()
       const g = p('guarda'),
         f = p('fecha'),
         h = p('hora,'),
@@ -762,7 +762,7 @@
         h = p('hora'),
         l = p('lugar'),
         q = p('pasó.')
-      L.sala()
+      L.lab()
       osc(0.25)
       cam(() => {
         per('killa', 330, 500, 1.04, { boca: 's', mira: 0.7, pose: 'dice' })
@@ -846,7 +846,7 @@
       })
     },
     () => {
-      L.cuarto()
+      L.lab()
       const r = p('reporta'),
         d = p('dirección'),
         n = p('Nunca')

@@ -390,60 +390,468 @@ const reloj = (x, y, s, h = T * 0.3, o = {}) =>
     },
     { x, y, s },
   )
-const L = {
-  sala(o = {}) {
-    fijo('sala', -300, -300, W + 600, H + 600, () => {
-      pared('#2a2350', '#4a2f55', '#3a2342')
-      ventana(250, 250, 560, 370)
-      ventana(1130, 250, 560, 370)
-      for (const [a, b, k] of [
-        [880, 330, '#e5a13a'],
-        [985, 300, '#28a6a8'],
-        [890, 450, '#c33d63'],
-      ]) {
-        const q = F(caja(a, b, 90, 110, 6), k)
-        mancha(q, 0.4)
-        R(q, '#1d1636', 6)
+// Los lugares de la universidad donde ocurren las historias. Cada uno se dibuja una sola vez y se reutiliza.
+const TODO = () => caja(-300, -300, W + 600, H + 600, 0)
+const rotulo = (x, y, txt, o = {}) => {
+  const t = o.t || 34,
+    w2 = mide(txt, 700, t) + t * 1.5
+  F(caja(x - w2 / 2, y - t * 0.95, w2, t * 1.9, 8), o.c || '#f0e2c4')
+  R(caja(x - w2 / 2, y - t * 0.95, w2, t * 1.9, 8), 'rgba(20,14,40,.45)', 4)
+  letra(txt, x, y + 1, t, { c: o.k || '#2c2350' })
+}
+// torre del reloj: el símbolo del campus, se repite en ventanas y exteriores
+const torre = (x, y, s) =>
+  con(
+    () => {
+      F(caja(-46, -330, 92, 330, 0), lg(-46, 0, 46, 0, '#dcb48a', '#8f5c66'))
+      F(caja(-56, -340, 112, 16, 2), '#8a3f42')
+      F('M-54,-340L0,-430L54,-340Z', lg(0, -430, 0, -340, '#c4573e', '#83343a'))
+      R('M0,-430v-46', '#3a2550', 6)
+      F('M2,-476h44l-12,14l12,14h-44Z', '#f0b545')
+      F(circ(0, -276, 33), '#fff1cc')
+      R(circ(0, -276, 33), '#5a3148', 7)
+      R('M0,-276V-298M0,-276L15,-268', '#3a2142', 5)
+      for (const b of [-200, -120]) F(`M-17,${b + 52}V${b + 14}A17,17 0 0 1 17,${b + 14}V${b + 52}Z`, '#ffd488')
+    },
+    { x, y, s },
+  )
+const arbol = (x, y, s) =>
+  con(
+    () => {
+      F('M-14,0C-9,-60 -11,-100 -7,-150H9C10,-100 11,-60 18,0Z', '#5a3436')
+      for (const [a, b, z] of [
+        [-48, -170, 58],
+        [0, -220, 70],
+        [52, -168, 58],
+        [0, -150, 54],
+      ])
+        mancha(F(circ(a, b, z), rg(a - 18, b - 24, z * 1.4, '#6fb884', '#28625a')), 0.5)
+    },
+    { x, y, s },
+  )
+const edificio = (x, y, w2, h, o = {}) => {
+  F(caja(x, y - h, w2, h, 0), lg(0, y - h, 0, y, o.c1 || '#e2bd94', o.c2 || '#a06a68'))
+  F(caja(x - 10, y - h - 14, w2 + 20, 20, 3), '#a5483e')
+  const n = Math.max(2, Math.round(w2 / 90)),
+    m = Math.max(1, Math.round(h / 105))
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const X = x + ((i + 0.5) * w2) / n - 19,
+        Y = y - h + 28 + (j * (h - 20)) / m
+      F(`M${X},${Y + 58}V${Y + 19}A19,19 0 0 1 ${X + 38},${Y + 19}V${Y + 58}Z`, (i * 3 + j) % 4 ? '#ffdc94' : '#6b5480')
+    }
+}
+const cieloCampus = (y0, y1, x = -300, w2 = W + 600) =>
+  F(caja(x, y0, w2, y1 - y0, 0), lg(0, y0, 0, y1, '#33408a', [0.45, '#8a5c9a'], [0.8, '#ee9574'], '#ffcf8c'))
+// ventana con vista al campus
+const mirador = (x, y, w2, h, sem = 0) => {
+  const p = caja(x, y, w2, h, 8)
+  c.save()
+  c.clip(p)
+  cieloCampus(y, y + h, x, w2)
+  const s = h / 480
+  edificio(x + (sem % 2 ? w2 * 0.42 : -40), y + h - 40 * s, w2 * 0.62, 170 * s)
+  torre(x + w2 * (sem % 2 ? 0.26 : 0.74), y + h - 34 * s, 0.86 * s)
+  F(circ(x + w2 / 2, y + h + 40 * s, w2 * 0.8, 92 * s), '#3f7d63')
+  arbol(x + w2 * (sem % 2 ? 0.8 : 0.22), y + h - 8 * s, 0.72 * s)
+  F(`M${x + w2 * 0.1},${y}h${w2 * 0.16}l${-w2 * 0.2},${h}h${-w2 * 0.16}Z`, 'rgba(255,255,255,.09)')
+  c.restore()
+  R(p, '#e6d2b2', 16)
+  R(`M${x + w2 / 2},${y}v${h}M${x},${y + h * 0.3}h${w2}`, '#e6d2b2', 9)
+  F(caja(x - 18, y + h + 4, w2 + 36, 18, 4), '#c9a988')
+}
+const muro = (a, b, d, zocalo, y = 900) => {
+  pared(a, b, d)
+  if (zocalo) {
+    F(caja(-300, y - 170, W + 600, 170, 0), zocalo)
+    F(caja(-300, y - 178, W + 600, 12, 0), mez2(zocalo, 0.22))
+  }
+  const q = caja(-300, y, W + 600, 500, 0)
+  F(q, lg(0, y, 0, y + 200, '#8d6470', '#40294c'))
+  for (let i = -9; i <= 9; i++) R(`M${960 + i * 150},${y}L${960 + i * 330},${y + 300}`, 'rgba(255,225,190,.13)', 3)
+  for (const k of [34, 96, 200]) R(`M-300,${y + k}H${W + 300}`, 'rgba(255,225,190,.13)', 3)
+  mancha(q, 0.5, 2)
+  F(caja(-300, y - 8, W + 600, 14, 0), mez2(zocalo || b, -0.45))
+}
+// luces de techo de aulas y pasillos
+const tubos = (xs, y = 214) => {
+  for (const x of xs) {
+    F(caja(x - 130, y - 12, 260, 22, 8), '#fff3d2')
+    F(caja(x - 138, y - 20, 276, 12, 5), '#2c2450')
+  }
+}
+const aviso = (x, y, w2, h, k, r = 0) =>
+  con(
+    () => {
+      F(caja(-w2 / 2 + 3, 4, w2, h, 2), 'rgba(15,10,30,.35)')
+      F(caja(-w2 / 2, 0, w2, h, 2), k)
+      F(caja(-w2 / 2 + 7, 9, w2 - 14, h * 0.3, 1), 'rgba(30,22,60,.35)')
+      for (let i = 0; i < 2; i++) F(caja(-w2 / 2 + 7, h * (0.54 + i * 0.2), (w2 - 14) * (1 - i * 0.35), 4, 1), 'rgba(30,22,60,.45)')
+      F(circ(0, 3, 5), '#c33d63')
+    },
+    { x, y, r },
+  )
+const cartelera = (x, y, w2, h, sem = 1) => {
+  const q = F(caja(x, y, w2, h, 5), '#b98555')
+  mancha(q, 0.7)
+  R(q, '#5f382f', 12)
+  const r = rnd(sem),
+    n = Math.max(1, Math.floor((w2 - 20) / 74)),
+    m = Math.max(1, Math.floor((h - 16) / 88))
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++)
+      aviso(
+        x + ((i + 0.5) * w2) / n,
+        y + 14 + (j * (h - 14)) / m,
+        52 + r() * 10,
+        62 + r() * 10,
+        ['#fff4da', '#8fd0cf', '#f5c868', '#f2a3a8', '#c7b4ea'][(r() * 5) | 0],
+        (r() - 0.5) * 0.14,
+      )
+}
+const lockers = (x, y, n, w2 = 56, h = 440) => {
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < 2; j++) {
+      const X = x + i * w2,
+        Y = y - h + (j * h) / 2,
+        k = ['#2f8b96', '#d9963a', '#2f8b96', '#b8476a'][(i + j * 2) % 4]
+      F(caja(X + 2, Y + 2, w2 - 4, h / 2 - 4, 4), lg(X, 0, X + w2, 0, k, mez2(k, -0.3)))
+      for (let z = 0; z < 3; z++) F(caja(X + 13, Y + 20 + z * 11, w2 - 26, 4, 1), 'rgba(15,12,40,.45)')
+      F(caja(X + w2 - 17, Y + h / 4, 6, 24, 2), '#f0e2c4')
+    }
+}
+const silla = (x, y, s, k = '#d9963a') =>
+  con(
+    () => {
+      R('M-34,0L-28,-92M34,0L28,-92', '#2a2148', 8)
+      F(caja(-44, -106, 88, 18, 7), mez2(k, -0.2))
+      F(caja(-42, -206, 84, 78, 14), lg(0, -206, 0, -128, k, mez2(k, -0.3)))
+      R('M-24,-104V-134M24,-104V-134', '#2a2148', 8)
+    },
+    { x, y, s },
+  )
+const pupitre = (x, y, s, k) =>
+  con(
+    () => {
+      silla(0, -4, 1, k)
+      F(caja(-92, -128, 184, 18, 6), '#e0b07a')
+      F(caja(-92, -112, 184, 8, 3), '#93604a')
+      R('M-78,-104V0M78,-104V0', '#2a2148', 9)
+    },
+    { x, y, s },
+  )
+const monitor = (x, y, s, k = '#2f6fa8') =>
+  con(
+    () => {
+      F(caja(-13, -30, 26, 30, 2), '#1b1836')
+      F(caja(-42, -6, 84, 10, 4), '#1b1836')
+      F(caja(-84, -138, 168, 112, 8), '#1b1836')
+      F(caja(-75, -129, 150, 92, 3), lg(-75, -129, 75, -37, mez2(k, 0.25), mez2(k, -0.25)))
+      F(caja(-62, -116, 62, 8, 2), 'rgba(255,255,255,.6)')
+      F(caja(-62, -100, 100, 6, 2), 'rgba(255,255,255,.32)')
+      F(caja(-62, -87, 82, 6, 2), 'rgba(255,255,255,.32)')
+    },
+    { x, y, s },
+  )
+const LUGAR = {
+  aula() {
+    muro('#4a4c8c', '#6a5490', '#5c4680', '#3c3a72')
+    mirador(-190, 250, 470, 400, 1)
+    mirador(1640, 250, 470, 400, 0)
+    const q = caja(420, 250, 1080, 440, 10)
+    F(q, lg(420, 250, 1500, 690, '#2f7c68', '#1a4a48'))
+    mancha(q, 0.7, 2)
+    R(q, '#a8683f', 24)
+    F(caja(420, 696, 1080, 20, 4), '#c08552')
+    F(caja(560, 686, 60, 10, 3), '#fff4d8')
+    F(caja(640, 686, 40, 10, 3), '#ffb9a8')
+    rotulo(1570, 300, 'Aula 204', { t: 24 })
+    tubos([560, 1360], 196)
+    for (const [x, k] of [
+      [120, '#d9963a'],
+      [460, '#2f8b96'],
+      [800, '#b8476a'],
+      [1140, '#d9963a'],
+      [1480, '#2f8b96'],
+      [1820, '#b8476a'],
+    ])
+      pupitre(x, 930, 0.92, k)
+  },
+  pasillo(sin = []) {
+    muro('#4c4a8a', '#75598e', '#604878', '#35607c', 850)
+    F(caja(-300, 236, W + 600, 16, 0), '#8a6fa8')
+    tubos([300, 960, 1620], 196)
+    for (let i = 0; i < 5; i++) {
+      const x = 40 + i * 420
+      if (sin.includes(i)) continue
+      F(caja(x - 14, 336, 218, 514, 6), '#2b2450')
+      const q = F(caja(x, 350, 190, 500, 2), lg(x, 0, x + 190, 0, '#c98852', '#8a5444'))
+      mancha(q, 0.5)
+      F(caja(x + 54, 384, 82, 190, 6), '#2b2450')
+      F(caja(x + 61, 391, 68, 176, 3), lg(0, 391, 0, 567, '#ffe3a0', '#e9a56c'))
+      R(`M${x + 120},391l-52,176`, 'rgba(255,255,255,.4)', 9)
+      F(caja(x + 152, 588, 12, 56, 5), '#f4c65a')
+      rotulo(x + 95, 306, `Aula ${201 + i}`, { t: 24 })
+    }
+    if (sin.length < 5)
+      for (let i = 0; i < 4; i++) {
+        const x = 262 + i * 420
+        if (i % 2) lockers(x + 6, 850, 3, 56, 420)
+        else {
+          cartelera(x, 400, 180, 220, i + 4)
+          F(caja(x + 4, 768, 172, 20, 6), '#d9963a')
+          R(`M${x + 24},788V850M${x + 156},788V850`, '#2b2450', 11)
+        }
       }
-    })
-    lampara(960, 230, o.k ?? 1)
+  },
+  biblio() {
+    muro('#443f7c', '#6a4a78', '#52396a', null)
+    for (let i = 0; i < 5; i++) {
+      const x = -160 + i * 460
+      if (i == 1 || i == 3) {
+        const X = x + 40
+        c.save()
+        c.clip(new Path2D(`M${X},760V400A165,165 0 0 1 ${X + 330},400V760Z`))
+        cieloCampus(230, 760, X, 330)
+        edificio(X + 130, 720, 260, 170)
+        torre(X + 92, 735, 0.86)
+        F(circ(X + 165, 790, 290, 90), '#3f7d63')
+        arbol(X + 262, 760, 0.8)
+        c.restore()
+        R(`M${X},760V400A165,165 0 0 1 ${X + 330},400V760Z`, '#e6d2b2', 16)
+        R(`M${X + 165},238V760M${X},470H${X + 330}`, '#e6d2b2', 8)
+        F(caja(X - 16, 760, 362, 20, 4), '#c9a988')
+      } else {
+        estante(x + 10, 330, 390, 4, i * 7 + 3, 140)
+        rotulo(x + 205, 280, ['A – F', '', 'G – M', '', 'N – Z'][i], { t: 28 })
+      }
+    }
+    F(TODO(), 'rgba(28,20,60,.16)')
+    for (const x of [300, 960, 1620]) {
+      F(caja(x - 230, 842, 460, 20, 6), '#c98852')
+      F(caja(x - 230, 860, 460, 9, 3), '#7a4a3c')
+      R(`M${x - 200},868V940M${x + 200},868V940`, '#3a2142', 13)
+      F(caja(x - 5, 780, 10, 62, 2), '#d9a94a')
+      F(`M${x - 48},786Q${x - 40},748 ${x},746Q${x + 40},748 ${x + 48},786Z`, '#2f9a78')
+      F(caja(x - 170, 826, 86, 9, 2), '#c33d63')
+      F(caja(x - 164, 817, 76, 9, 2), '#f0e2c4')
+      F(caja(x - 168, 808, 80, 9, 2), '#2f8b96')
+    }
+  },
+  patio() {
+    const q = TODO()
+    F(q, lg(0, 0, 0, 900, '#2b3a86', '#7d5b9e', '#f29a78', '#ffd08e'))
+    mancha(q, 0.35, 3)
+    for (const [x, y, k] of [
+      [420, 250, 1],
+      [1010, 320, 0.8],
+      [1780, 260, 1.1],
+    ])
+      F(circ(x, y, 150 * k, 13 * k), 'rgba(255,214,190,.35)')
+    edificio(1180, 800, 900, 230, { c1: '#c99a90', c2: '#946480' })
+    torre(1580, 830, 1.25)
+    // facultad principal con columnas
+    F(caja(-300, 440, 1420, 440, 0), lg(0, 440, 0, 880, '#f0cfa2', '#b67a70'))
+    F(caja(-300, 424, 1444, 26, 3), '#b04c40')
+    F('M190,424L570,252L950,424Z', lg(0, 252, 0, 424, '#f6dcb0', '#d9a688'))
+    R('M190,424L570,252L950,424Z', '#b04c40', 14)
+    letra('UNIVERSIDAD', 570, 384, 58, { c: '#5b2e50' })
+    F(caja(300, 452, 540, 64, 4), '#d9a688')
+    for (let i = 0; i < 9; i++) {
+      const x = -256 + i * 150
+      if (x > 250 && x < 840) continue
+      F(caja(x + 16, 476, 74, 74, 4), i % 3 == 1 ? '#6b5480' : '#ffdc94')
+      R(`M${x + 53},476v74M${x + 16},513h74`, '#8a5a5c', 5)
+      F(`M${x},880V660A53,53 0 0 1 ${x + 106},660V880Z`, '#5a3a5c')
+      F(`M${x + 10},880V662A43,43 0 0 1 ${x + 96},662V880Z`, lg(0, 610, 0, 880, '#ffdc94', '#cf8560'))
+    }
+    F(caja(330, 540, 480, 340, 0), '#6a4260')
+    F(caja(480, 600, 180, 280, [90, 90, 0, 0]), lg(0, 600, 0, 880, '#ffe6a8', '#e89a62'))
+    for (const x of [318, 438, 660, 780]) {
+      F(caja(x, 540, 44, 340, 2), lg(x, 0, x + 44, 0, '#fbe3bc', '#c08d80'))
+      F(caja(x - 9, 530, 62, 20, 3), '#fbe3bc')
+    }
+    for (let i = 0; i < 3; i++) F(caja(300 - i * 26, 862 + i * 12, 540 + i * 52, 14, 2), mez2('#e3bd98', -i * 0.12))
+    for (const [x, k] of [
+      [70, '#2f8b96'],
+      [1010, '#b8476a'],
+    ]) {
+      F(caja(x, 560, 60, 180, 3), k)
+      F(`M${x},740l30,-24l30,24Z`, '#d9a07c')
+      F(circ(x + 30, 610, 17), '#ffe3a0')
+    }
+    const g = caja(-300, 884, W + 600, 600, 0)
+    F(g, lg(0, 884, 0, 1100, '#5c9a70', '#2c5a58'))
+    mancha(g, 0.6, 2)
+    F('M430,884H710L1080,1400H60Z', lg(0, 884, 0, 1100, '#e0b896', '#8f6474'))
+    for (const [x, s] of [
+      [1300, 1.25],
+      [1850, 1.35],
+      [-60, 1.2],
+    ])
+      arbol(x, 905, s)
+    for (const x of [1450]) {
+      F(caja(x, 830, 220, 16, 4), '#c98852')
+      F(caja(x, 790, 220, 16, 4), '#c98852')
+      R(`M${x + 24},780V900M${x + 196},780V900`, '#3a2550', 10)
+    }
+    for (const x of [1180, 1735]) {
+      R(`M${x},900V640`, '#3a2550', 11)
+      F(circ(x, 624, 24), '#fff0c0')
+    }
+  },
+  oficina() {
+    muro('#574a86', '#83587c', '#6a4568', '#5b3a5c')
+    estante(1370, 270, 400, 4, 5)
+    mirador(150, 250, 480, 380, 0)
+    // diplomas y horario de atención
+    for (const [x, y] of [
+      [790, 300],
+      [960, 300],
+    ]) {
+      F(caja(x, y, 140, 104, 4), '#8a5a34')
+      F(caja(x + 9, y + 9, 122, 86, 2), '#fff3d6')
+      F(caja(x + 30, y + 26, 80, 7, 2), '#5b3a6c')
+      F(caja(x + 24, y + 44, 92, 5, 2), 'rgba(40,30,70,.4)')
+      F(caja(x + 24, y + 57, 70, 5, 2), 'rgba(40,30,70,.4)')
+      F(circ(x + 106, y + 76, 12), '#c33d63')
+    }
+    cartelera(790, 430, 310, 206, 9)
+    R(`M1210,900V${900 - 40}`, '#3a2142', 10)
+  },
+  // sala de estudio: mesas compartidas, pizarra de vidrio y anuncios
+  sala() {
+    muro('#46508c', '#6f5a92', '#5c4a80', '#2f6c7c')
+    mirador(210, 250, 560, 370, 1)
+    mirador(1150, 250, 560, 370, 0)
+    cartelera(850, 330, 220, 270, 3)
+    rotulo(960, 288, 'Sala de estudio', { t: 26 })
+    for (const [x, k] of [
+      [-20, '#d9963a'],
+      [330, '#b8476a'],
+      [960, '#2f8b96'],
+      [1590, '#b8476a'],
+      [1930, '#d9963a'],
+    ])
+      silla(x, 946, 1.05, k)
+    for (const x of [150, 1770]) {
+      F(caja(x - 200, 800, 400, 22, 8), '#e0b07a')
+      F(caja(x - 200, 820, 400, 9, 3), '#93604a')
+      R(`M${x - 160},828V946M${x + 160},828V946`, '#2a2148', 12)
+      F(caja(x - 90, 782, 96, 10, 2), '#c33d63')
+      F(caja(x - 84, 772, 84, 10, 2), '#f0e2c4')
+      F(caja(x + 50, 762, 34, 38, 5), '#2f9a78')
+    }
+  },
+  // laboratorio de computación
+  lab() {
+    muro('#3f4a8a', '#5a5494', '#4b4580', '#2c4f7c')
+    rotulo(430, 272, 'Laboratorio de cómputo', { t: 28 })
+    F(caja(180, 320, 500, 250, 8), '#f1efe6')
+    R(caja(180, 320, 500, 250, 8), '#8f97b8', 12)
+    R('M220,370H420M220,410H380M220,450H400', '#7f8fd0', 7)
+    R('M480,520V390M480,520H640M500,490L545,450L585,470L630,400', '#c33d63', 7)
+    mirador(1130, 250, 560, 380, 1)
+    reloj(900, 340, 0.62, 5.2)
+    tubos([560, 1360], 196)
+    F(caja(-300, 846, W + 600, 24, 4), '#e0b07a')
+    F(caja(-300, 868, W + 600, 10, 0), '#93604a')
+    for (let i = 0; i < 9; i++) {
+      const x = -60 + i * 255
+      monitor(x, 846, 0.92, ['#2f7fa8', '#3f9a86', '#6a5ab8'][i % 3])
+      F(caja(x - 52, 838, 104, 8, 3), '#2a2148')
+      silla(x + 128, 960, 0.9, ['#d9963a', '#2f8b96', '#b8476a'][i % 3])
+    }
+  },
+  cafe() {
+    muro('#5a4a80', '#94607c', '#7a4c68', '#2f7a78')
+    mirador(1180, 250, 620, 390, 0)
+    F(caja(110, 268, 700, 220, 10), '#2b2450')
+    R(caja(110, 268, 700, 220, 10), '#c98852', 14)
+    letra('Cafetería', 460, 316, 40, { c: '#ffd98a' })
+    ;[
+      ['Almuerzo', 'Jugos'],
+      ['Café', 'Sánduches'],
+    ].forEach((l, i) => l.forEach((z, j) => letra(z, 200 + i * 310, 376 + j * 54, 30, { al: 'left', w: 600, c: '#f0e2c4' })))
+    F(caja(60, 690, 800, 28, 6), '#f0d2a0')
+    F(caja(80, 716, 760, 190, 0), lg(0, 716, 0, 906, '#c9583f', '#8a3440'))
+    for (let i = 0; i < 10; i++) F(caja(80 + i * 76, 716, 38, 190, 0), 'rgba(255,230,190,.16)')
+    F(caja(150, 600, 130, 90, 8), '#8f97b8')
+    F(caja(168, 616, 94, 34, 4), '#2b2450')
+    F(circ(420, 672, 62, 18), '#f0b545')
+    F(circ(420, 660, 48, 16), '#d9803a')
+    F(caja(600, 580, 170, 110, 8), 'rgba(200,235,240,.35)')
+    for (let i = 0; i < 4; i++) F(circ(625 + i * 40, 668, 17, 12), i % 2 ? '#e0a050' : '#b86a44')
+    for (const x of [1040, 1500, 1890]) {
+      F(circ(x, 820, 150, 20), '#f0d2a0')
+      R(`M${x},832V950M${x - 60},950H${x + 60}`, '#2a2148', 13)
+      F(caja(x - 60, 778, 34, 36, 5), '#fff3d6')
+      F(caja(x + 20, 800, 70, 10, 2), '#c33d63')
+    }
+  },
+}
+// el lugar de fondo se ve desenfocado y teñido con el color del momento
+const LEJOS = ['patio', 'pasillo', 'biblio', 'aula', 'sala']
+const L = {
+  lugar(n, ...a) {
+    fijo(n + a.join(), -300, -300, W + 600, H + 600, () => LUGAR[n](...a))
+  },
+  lejos(n) {
+    if (!cache['lejos-' + n]) {
+      const [v, x2] = capa(W + 600, H + 600, 0.5),
+        o = c
+      c = x2
+      c.translate(300, 300)
+      LUGAR[n]()
+      const [z, x3] = capa(W + 600, H + 600, 0.5)
+      x3.filter = `blur(${7 * S}px)`
+      x3.drawImage(v, 0, 0, W + 600, H + 600)
+      c = o
+      cache['lejos-' + n] = z
+    }
+    c.drawImage(cache['lejos-' + n], -300, -300, W + 600, H + 600)
+  },
+  sala(o = {}) {
+    L.lugar('sala')
+    lampara(960, 200, 0.7 * (o.k ?? 1))
+  },
+  cafe(o = {}) {
+    L.lugar('cafe')
+    lampara(1000, 200, 0.7 * (o.k ?? 1))
+  },
+  lab(o = {}) {
+    L.lugar('lab')
+    luz(330, 700, 560, '255,190,120', 0.35 * (o.k ?? 1))
   },
   aula(o = {}) {
-    fijo('aula', -300, -300, W + 600, H + 600, () => {
-      pared('#31305c', '#4a3a66', '#33264a')
-      const q = caja(420, 250, 1080, 440, 10)
-      F(q, lg(420, 250, 1500, 690, '#2b6a5c', '#173f40'))
-      mancha(q, 0.7, 2)
-      R(q, '#7a4a34', 22)
-      F(caja(420, 696, 1080, 18, 4), '#8f5a3c')
-      F(caja(560, 686, 60, 10, 3), '#fff4d8')
-      F(caja(640, 686, 40, 10, 3), '#ffb9a8')
-      ventana(-150, 250, 420, 400)
-      ventana(1650, 250, 420, 400)
-      for (const x of [300, 1560]) R(`M${x},240V900`, 'rgba(20,14,40,.25)', 14)
-    })
+    L.lugar('aula')
     if (o.pizarra) o.pizarra()
-    luz(960, 120, 820, '255,205,140', 0.35 * (o.k ?? 1))
+    luz(960, 120, 820, '255,205,140', 0.3 * (o.k ?? 1))
   },
   oficina(o = {}) {
-    fijo('oficina', -300, -300, W + 600, H + 600, () => {
-      pared('#3a2a55', '#5f3a55', '#40263f')
-      estante(1330, 260, 420, 4, 5)
-      tapiz(850, 270, 230, 300)
-      ventana(180, 260, 470, 360)
-    })
-    planta(1210, 800, 1.15)
-    lampara(960, 200, o.k ?? 0.9)
+    L.lugar('oficina')
+    planta(1230, 800, 1.15)
+    lampara(960, 200, 0.75 * (o.k ?? 0.9))
   },
   biblio(o = {}) {
-    fijo('biblio', -300, -300, W + 600, H + 600, () => {
-      pared('#2a2548', '#43304f', '#2e2140')
-      for (let i = 0; i < 5; i++) estante(-120 + i * 440, 240, 390, 5, i * 7 + 3, 140)
-      const q = caja(-300, -300, W + 600, H + 600, 0)
-      F(q, 'rgba(16,14,48,.42)')
-    })
-    lampara(520, 200, o.k ?? 0.85)
-    lampara(1400, 200, o.k ?? 0.85)
+    L.lugar('biblio')
+    for (const x of [300, 960, 1620]) luz(x, 800, 260, '255,215,140', 0.55 * (o.k ?? 0.85))
+  },
+  patio(o = {}) {
+    L.lugar('patio')
+    for (const x of [1180, 1735]) luz(x, 624, 260, '255,215,140', 0.6 * (o.k ?? 1))
+    luz(570, 740, 380, '255,200,120', 0.35)
+  },
+  pasillo(o = {}) {
+    L.lugar('pasillo', ...(o.sin ? [o.sin] : []))
+    for (const x of [300, 960, 1620]) luz(x, 200, 420, '255,215,150', 0.4 * (o.k ?? 1))
+  },
+  noche(a = '#0d1030', b = '#2a1a48', d = '#4a2348', lz = '255,150,110', k = 0.4, n) {
+    const q = TODO()
+    L.lejos(n || LEJOS[D.E.indexOf(ES) % LEJOS.length])
+    con(() => F(q, lg(0, 0, 0, H, a, b, d)), { a: 0.66 })
+    mancha(q, 0.4, 2.8)
+    luz(960, 760, 900, lz, k * 0.8)
   },
   cuarto(o = {}) {
     fijo('cuarto', -300, -300, W + 600, H + 600, () => {
@@ -463,71 +871,6 @@ const L = {
     luz(1560, 330, 240, '190,200,255', 0.5)
     if (o.lampara !== 0) luz(330, 700, 560, '255,180,100', 0.5 * (o.k ?? 1))
   },
-  patio(o = {}) {
-    fijo('patio', -300, -300, W + 600, H + 600, () => {
-      const q = caja(-300, -300, W + 600, H + 600, 0)
-      F(q, lg(0, 0, 0, 900, '#141a4c', '#3a3478', '#8a5080'))
-      mancha(q, 0.35, 3)
-      estrellas(80, 6, 430)
-      colina(560, 50, '#2c2a62', 2)
-      F(circ(1500, 470, 70), '#3c3570')
-      F(caja(1430, 470, 140, 120, 0), '#3c3570')
-      F(caja(1494, 360, 12, 60, 2), '#3c3570')
-      F(caja(-300, 470, 1500, 440, 0), lg(0, 470, 0, 900, '#d8b48c', '#8a5a68'))
-      F('M-300,470H1210L1160,410H-300Z', lg(0, 410, 0, 470, '#c0553c', '#8a3438'))
-      for (let i = 0; i < 9; i++) {
-        const x = -230 + i * 160
-        F(`M${x},900V640A52,52 0 0 1 ${x + 104},640V900Z`, '#3a2550')
-        F(`M${x + 10},900V644A42,42 0 0 1 ${x + 94},644V900Z`, lg(0, 600, 0, 900, '#ffcf82', '#a8604a'))
-        F(caja(x + 22, 510, 60, 44, 4), i % 3 == 1 ? '#5a4a78' : '#ffd998')
-      }
-      const g = caja(-300, 880, W + 600, 600, 0)
-      F(g, lg(0, 880, 0, 1100, '#5a4a7c', '#2c2550'))
-      mancha(g, 0.6, 2)
-      F(`M1390,900C1400,760 1380,700 1400,600L1450,600C1452,700 1460,800 1480,900Z`, '#4a2c34')
-      for (const [a, b, z] of [
-        [1340, 540, 110],
-        [1440, 470, 130],
-        [1540, 540, 110],
-        [1420, 580, 100],
-      ]) {
-        const h = F(circ(a, b, z), rg(a - 30, b - 40, z * 1.4, '#4f9a78', '#1d4a50'))
-        mancha(h, 0.7)
-      }
-      for (const x of [1250, 1760]) {
-        R(`M${x},900V620`, '#1a1838', 12)
-        F(circ(x, 604, 26), '#ffe9b0')
-      }
-    })
-    for (const x of [1250, 1760]) luz(x, 604, 300, '255,200,120', 0.7 * (o.k ?? 1))
-    for (let i = 0; i < 4; i++) luz(-180 + i * 320, 720, 240, '255,180,100', 0.3)
-  },
-  pasillo(o = {}) {
-    fijo('pasillo', -300, -300, W + 600, H + 600, () => {
-      pared('#2c2a58', '#4a3660', '#372548')
-      F(caja(-300, 850, W + 600, 600, 0), lg(0, 850, 0, 1100, '#6a4a5c', '#2c1f3c'))
-      F(caja(-300, 838, W + 600, 18, 0), '#211a3c')
-      for (let i = 0; i < 5; i++) {
-        const x = 40 + i * 420
-        if (o.sin && o.sin.includes(i)) continue
-        F(caja(x - 14, 336, 218, 514, 6), '#1d1838')
-        const q = F(caja(x, 350, 190, 500, 2), lg(x, 0, x + 190, 0, '#7a4a68', '#4a2c52'))
-        mancha(q, 0.5)
-        R(caja(x + 26, 380, 138, 180, 4), '#3a2142', 5)
-        R(caja(x + 26, 600, 138, 210, 4), '#3a2142', 5)
-        F(circ(x + 166, 610, 9), '#f4c65a')
-      }
-    })
-    for (let i = 0; i < 3; i++) luz(300 + i * 660, 150, 460, '255,200,130', 0.45 * (o.k ?? 1))
-  },
-  // fondo abstracto con el color del momento
-  noche(a = '#0d1030', b = '#2a1a48', d = '#4a2348', lz = '255,150,110', k = 0.4) {
-    const q = caja(-300, -300, W + 600, H + 600, 0)
-    F(q, lg(0, 0, 0, H, a, b, d))
-    mancha(q, 0.65, 2.8)
-    luz(960, 760, 900, lz, k)
-    F(circ(960, 1050, 1000, 90), 'rgba(6,7,24,.42)')
-  },
   ciudad() {
     fijo('ciudad', -300, -300, W + 600, H + 600, () => ciudadAerea())
   },
@@ -542,14 +885,15 @@ const L = {
     F(circ(960, sy, 118), '#fff3cf')
     colina(600, 60, mez('#55407e', '#8a78a8', q), 2)
     colina(690, 46, mez('#3c3570', '#5c7a8c', q), 5, 1.3)
-    ;[
-      [40, 150, 190, '#c0614a'],
-      [200, 120, 260, '#d39a4a'],
-      [330, 140, 170, '#4b8f9c'],
-      [1450, 140, 230, '#a5506b'],
-      [1600, 120, 180, '#d8a860'],
-      [1730, 170, 250, '#5a7f9c'],
-    ].forEach(([x, W3, h, k], i) => casa(x, 820 - h, W3, h, k, cl(q, 0.2 + i * 0.1, 0.3 + i * 0.1), i))
+    fijo('campus-lejos', -300, 300, W + 600, 600, () => {
+      edificio(-60, 830, 420, 200, { c1: '#c99a90', c2: '#7d5478' })
+      edificio(1330, 830, 640, 180, { c1: '#c99a90', c2: '#7d5478' })
+      torre(1480, 840, 0.92)
+      F('M40,628L150,560L260,628Z', '#b04c40')
+      arbol(420, 850, 0.9)
+      arbol(1300, 850, 0.8)
+      arbol(1800, 850, 1)
+    })
     const g = colina(850, 16, lg(0, 820, 0, 1080, mez('#24304f', '#4a9a6c', q), mez('#161c38', '#1f5c50', q)), 3, 0.7)
     mancha(g, 0.5, 2.2)
     const r = rnd(21)
@@ -581,9 +925,15 @@ function ciudadAerea() {
         x1 = bx[i + 1] - 54,
         y0 = by[j] + (j ? 58 : 0),
         y1 = by[j + 1] - 58
-      if ((i == 2 && j == 1) || (i == 3 && j == 3)) {
-        const q = F(caja(x0, y0, x1 - x0, y1 - y0, 18), '#1f5a4c')
+      if ((i + j) % 2) {
+        const q = F(caja(x0, y0, x1 - x0, y1 - y0, 18), '#2f7a5c')
         mancha(q, 0.7)
+        c.save()
+        c.clip(q)
+        R(`M${x0},${y0}L${x1},${y1}M${x1},${y0}L${x0},${y1}`, '#cfa88c', 26)
+        F(circ((x0 + x1) / 2, (y0 + y1) / 2, 52), '#cfa88c')
+        F(circ((x0 + x1) / 2, (y0 + y1) / 2, 30), '#4fa0b8')
+        c.restore()
         for (let n = 0; n < 16; n++) {
           const X = x0 + 30 + r() * (x1 - x0 - 60),
             Y = y0 + 28 + r() * (y1 - y0 - 56),
@@ -593,15 +943,15 @@ function ciudadAerea() {
         }
         continue
       }
-      const nx = Math.max(1, Math.round((x1 - x0) / 125)),
-        ny = Math.max(1, Math.round((y1 - y0) / 115))
+      const nx = Math.max(1, Math.round((x1 - x0) / 240)),
+        ny = Math.max(1, Math.round((y1 - y0) / 200))
       for (let a = 0; a < nx; a++)
         for (let b = 0; b < ny; b++) {
           const w0 = (x1 - x0) / nx,
             h0 = (y1 - y0) / ny,
             X = x0 + a * w0 + 5,
             Y = y0 + b * h0 + 5,
-            k = ['#c0614a', '#d39a4a', '#4b8f9c', '#8d5b8f', '#a5506b', '#d8c3a0'][(r() * 6) | 0],
+            k = ['#c0614a', '#b85a4a', '#d3854a', '#a5506b'][(r() * 4) | 0],
             al = 14 + r() * 20
           F(caja(X + al * 0.6, Y + al * 0.7, w0 - 10, h0 - 10, 8), 'rgba(6,8,26,.5)')
           F(caja(X, Y, w0 - 10, h0 - 10, 6), lg(X, Y, X + w0, Y + h0, mez2(k, -0.1), mez2(k, -0.5)))
