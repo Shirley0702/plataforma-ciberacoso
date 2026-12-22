@@ -44,7 +44,7 @@ describe('VerifyEmailPage', () => {
     await user.click(screen.getByRole('button', { name: 'Activar cuenta' }))
 
     expect(await screen.findByText('¡Tu cuenta está activa!')).toBeInTheDocument()
-    expect(await screen.findByText('Inicio', undefined, { timeout: 3000 })).toBeInTheDocument()
+    expect(await screen.findByText('Inicio')).toBeInTheDocument()
     expect(verificationStorage.get()).toBe('')
   })
 })
