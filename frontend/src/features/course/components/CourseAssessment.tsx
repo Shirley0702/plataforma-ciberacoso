@@ -221,7 +221,7 @@ export function CourseAssessment({
               Acertaste {correctAnswers} de {questionCount} situaciones.{' '}
               {latestResult.passed
                 ? 'Alcanzaste la meta y tu certificado ya está disponible.'
-                : `La meta es ${requiredCorrect} de ${questionCount}. Revisa los módulos y vuelve a intentarlo sin penalización.`}
+                : `La meta es ${requiredCorrect} de ${questionCount}. Repasa los módulos: tras 3 intentos fallidos hay que esperar 30 minutos.`}
             </p>
           </div>
         </section>

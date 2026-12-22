@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '../../../shared/api/httpClient'
+import { usePageTitle } from '../../../shared/hooks/usePageTitle'
 import { AuthTopbar } from '../components/AuthTopbar'
 import { RegistrationSteps } from '../components/RegistrationSteps'
 import { ALL_SHIELD_PIECES, ShieldBuilder } from '../components/ShieldBuilder'
@@ -13,6 +14,7 @@ const RESEND_SECONDS = 60
 const CELEBRATION_MS = 1400
 
 export function VerifyEmailPage() {
+  usePageTitle('Verificar correo')
   const email = verificationStorage.get()
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')

@@ -8,6 +8,7 @@ interface CourseSummary {
   position: number
   total: number
   percentage: number
+  finished: boolean
 }
 
 function summarize(units: CourseUnit[]): CourseSummary | null {
@@ -20,6 +21,7 @@ function summarize(units: CourseUnit[]): CourseSummary | null {
     title: unit.title,
     position: index + 1,
     total: units.length,
+    finished: currentIndex === -1,
     percentage: unit.lessons.length ? Math.round(completed / unit.lessons.length * 100) : 0,
   }
 }
@@ -55,15 +57,15 @@ export function SidebarCourseCard({ refreshKey, onNavigate }: SidebarCourseCardP
       state={{ resume: true }}
       onClick={onNavigate}
     >
-      <small>Tu curso · {summary.position} de {summary.total}</small>
-      <strong>{summary.title}</strong>
+      <small>{summary.finished ? 'Ruta completa' : `Tu curso · ${summary.position} de ${summary.total}`}</small>
+      <strong>{summary.finished ? (summary.total === 1 ? '1 curso aprobado' : `${summary.total} cursos aprobados`) : summary.title}</strong>
       <span className="sidebar-course-bar" aria-hidden="true">
         <span style={{ width: `${summary.percentage}%` }} />
       </span>
       <span className="sidebar-course-footer">
         <span>{summary.percentage}%</span>
         <span className="sidebar-course-continue">
-          Continuar
+          {summary.finished ? 'Repasar' : 'Continuar'}
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m10 7 5 5-5 5" /></svg>
         </span>
       </span>

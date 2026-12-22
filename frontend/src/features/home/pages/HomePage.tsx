@@ -1,6 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
+import { LoadErrorNotice } from '../../../shared/components/StateNotice'
 import { LoadingScreen } from '../../../shared/components/LoadingScreen'
 import { useAuth } from '../../auth/context/AuthContext'
 import type { DashboardData } from '../../dashboard/types'
@@ -35,11 +36,14 @@ export function HomePage() {
   const [units, setUnits] = useState<CourseUnit[]>([])
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setError('')
     api.get<DashboardData>('/users/dashboard/')
       .then(({ data }) => setDashboard(data))
       .catch((requestError) => setError(getErrorMessage(requestError)))
   }, [])
+
+  useEffect(load, [load])
 
   useEffect(() => {
     if (!dashboard?.diagnostic) return
@@ -50,9 +54,18 @@ export function HomePage() {
 
   if (!dashboard && !error) return <LoadingScreen label="Preparando tu bienvenida…" />
 
-  const hasDiagnostic = Boolean(dashboard?.diagnostic)
+  // Sin datos no se sabe cuánto avanzó: no se le pide empezar de nuevo.
+  if (!dashboard) return (
+    <div className="page-wrap">
+      <h1 className="visually-hidden">Inicio</h1>
+      <LoadErrorNotice message={error} onRetry={load} />
+    </div>
+  )
+
+  const hasDiagnostic = Boolean(dashboard.diagnostic)
   const summary = summarizeHome(units)
   const current = summary.current
+  const finished = summary.cards.length > 0 && summary.certificates === summary.cards.length
   const ringStyle = { '--home-ring-value': `${current?.percentage ?? 0}` } as CSSProperties
   const routeFill = !hasDiagnostic ? 0 : current ? 50 + current.percentage / 2 : 50
 
@@ -61,10 +74,10 @@ export function HomePage() {
       <header className="home-hero home-enter">
         <div className="home-hero-copy">
           <h1>
-            <span className="home-hero-greeting">{hasDiagnostic ? 'Hola de nuevo' : 'Hola'}</span>
+            <span className="home-hero-greeting">{finished ? '¡Ruta completa!' : hasDiagnostic ? 'Hola de nuevo' : 'Hola'}</span>
             {user?.full_name}
           </h1>
-          <p>{hasDiagnostic ? 'Sigue donde lo dejaste.' : 'Empieza con una evaluación corta y privada.'}</p>
+          <p>{finished ? 'Tienes todos tus certificados. Cuéntanos qué te pareció.' : hasDiagnostic ? 'Sigue donde lo dejaste.' : 'Empieza con una evaluación corta y privada.'}</p>
           {summary.next && (
             <div className="home-next">
               <span className="home-next-icon"><PuzzleIcon name={summary.next.icon} size={22} /></span>
@@ -75,7 +88,14 @@ export function HomePage() {
             </div>
           )}
           <div className="home-hero-actions">
-            {hasDiagnostic ? (
+            {finished ? (
+              <>
+                <Link className="btn btn-primary home-continue" to="/evaluar-plataforma">
+                  Evaluar la plataforma <PuzzleIcon name="chevron-right" size={16} />
+                </Link>
+                <Link className="btn btn-outline-light" to="/curso">Ver certificados</Link>
+              </>
+            ) : hasDiagnostic ? (
               <>
                 <Link className="btn btn-primary home-continue" to="/curso" state={{ resume: true }}>
                   Continuar <PuzzleIcon name="chevron-right" size={16} />
@@ -105,8 +125,6 @@ export function HomePage() {
         </div>
       </header>
 
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-
       {hasDiagnostic && summary.cards.length > 0 && (
         <section className="home-stats" aria-label="Tus logros">
           <StatTile icon="check" tone="primary" value={summary.completedActivities} label="actividades hechas" delay={80} />
@@ -126,12 +144,12 @@ export function HomePage() {
           <li className={hasDiagnostic ? 'done' : ''}>
             <span className="home-route-dot">{hasDiagnostic ? <PuzzleIcon name="check" size={16} /> : 2}</span>
             <strong>Ruta personalizada</strong>
-            <small>{hasDiagnostic ? `${summary.cards.length || dashboard?.diagnostic?.recommended_units.length || 0} cursos` : 'Después de evaluar'}</small>
+            <small>{hasDiagnostic ? `${summary.cards.length || dashboard.diagnostic?.recommended_units.length || 0} cursos` : 'Después de evaluar'}</small>
           </li>
-          <li className={hasDiagnostic ? (summary.certificates === summary.cards.length && summary.cards.length ? 'done' : 'current') : ''}>
-            <span className="home-route-dot">3</span>
+          <li className={hasDiagnostic ? (finished ? 'done' : 'current') : ''}>
+            <span className="home-route-dot">{finished ? <PuzzleIcon name="check" size={16} /> : 3}</span>
             <strong>Cursos</strong>
-            <small>{hasDiagnostic && current ? `En curso · ${current.percentage}%` : 'Con video y puzzles'}</small>
+            <small>{finished ? 'Completados' : hasDiagnostic && current ? `En curso · ${current.percentage}%` : 'Con video y puzzles'}</small>
           </li>
         </ol>
       </section>

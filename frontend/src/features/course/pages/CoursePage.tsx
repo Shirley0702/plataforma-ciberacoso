@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { LoadErrorNotice, StateNotice } from '../../../shared/components/StateNotice'
 import { getCourseThemeClass } from '../config/courseThemes'
 import { CourseProgressPanel } from '../components/CourseProgressPanel'
 import { CourseSafetyBanner } from '../components/CourseSafetyBanner'
@@ -19,6 +20,8 @@ function firstPendingStep(unit: CourseUnit) {
   const index = unit.lessons.findIndex((lesson) => !lesson.completed)
   return index === -1 ? unit.lessons.length : index
 }
+
+const revealError = (element: HTMLElement | null) => element?.scrollIntoView?.({ block: 'center' })
 
 export function CoursePage() {
   const course = useCourse()
@@ -123,13 +126,20 @@ export function CoursePage() {
         {activeUnit ? activeUnit.title : 'Ruta de aprendizaje personalizada'}
       </h1>
 
-      {course.error && <div className="alert alert-danger" role="alert">{course.error}</div>}
-      {!course.units.length && !course.error && <div className="skeleton-block" aria-label="Cargando curso" />}
-      {course.error && !course.units.length && <p><Link to="/evaluacion">Volver a la evaluación</Link></p>}
+      {!course.units.length && !course.error && <div className="skeleton-block" role="status" aria-label="Cargando curso" />}
+      {course.error && !course.units.length && (course.needsDiagnostic ? (
+        <StateNotice
+          icon="start"
+          title="Tu curso empieza con la evaluación"
+          action={<Link className="btn btn-primary" to="/evaluacion">Empezar la evaluación</Link>}
+        >
+          Responde 16 situaciones y armamos una ruta para ti.
+        </StateNotice>
+      ) : <LoadErrorNotice message={course.error} onRetry={course.retry} />)}
 
       {activeUnit && (
         <div className="course-workspace">
-          <main className="course-main-column">
+          <div className="course-main-column">
             <section className="course-player" aria-label={`Curso ${activeUnitIndex + 1}: ${activeUnit.title}`}>
               <div className="course-topbar">
                 <p className="course-topbar-place">
@@ -201,6 +211,9 @@ export function CoursePage() {
                 )}
               </div>
 
+              {/* Junto al botón que se acaba de pulsar: arriba quedaba fuera de la pantalla. */}
+              {course.error && <div ref={revealError} className="alert alert-danger course-action-error" role="alert">{course.error}</div>}
+
               {!showOverview && <footer className="course-player-controls">
                 <button
                   className="btn btn-outline-primary course-prev-button"
@@ -248,7 +261,7 @@ export function CoursePage() {
                 )}
               </footer>}
             </section>
-          </main>
+          </div>
 
           <CourseProgressPanel
             units={course.units}

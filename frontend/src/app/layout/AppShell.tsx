@@ -42,6 +42,7 @@ export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const mainContentRef = useRef<HTMLElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
   const isCoursePage = location.pathname === '/curso'
   const courseMenuExpanded = isCoursePage && (courseMenuHovered || courseMenuFocused)
   const sidebarCollapsed = isCoursePage && !courseMenuExpanded
@@ -54,6 +55,17 @@ export function AppShell() {
     setCourseMenuHovered(false)
     setCourseMenuFocused(false)
   }, [location.pathname])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButtonRef.current?.focus()
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
 
   const handleLogout = async () => {
     await logout()
@@ -71,6 +83,7 @@ export function AppShell() {
         </NavLink>
         <button
           className="menu-button"
+          ref={menuButtonRef}
           type="button"
           aria-expanded={menuOpen}
           aria-controls="navegacion-principal"

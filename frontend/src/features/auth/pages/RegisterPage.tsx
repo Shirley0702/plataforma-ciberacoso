@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { getErrorMessage, getFieldErrors } from '../../../shared/api/httpClient'
 import { getPasswordRules } from '../../account/utils/accountSummary'
+import { usePageTitle } from '../../../shared/hooks/usePageTitle'
 import { AuthTopbar } from '../components/AuthTopbar'
 import { PasswordInput } from '../components/PasswordInput'
 import { RegistrationSteps } from '../components/RegistrationSteps'
@@ -41,6 +42,7 @@ const FIELD_IDS: Record<Field, string> = {
 }
 
 export function RegisterPage() {
+  usePageTitle('Crear cuenta')
   const [form, setForm] = useState(initialForm)
   const [step, setStep] = useState<1 | 2>(1)
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})

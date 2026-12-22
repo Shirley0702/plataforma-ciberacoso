@@ -169,7 +169,7 @@ export function AccountPage() {
     <div className="page-wrap account-page">
       <header className="account-header">
         <h1>Mi cuenta</h1>
-        <span className="account-privacy"><AccountIcon name="lock" size={14} />Solo tú ves estos datos</span>
+        <span className="account-privacy"><AccountIcon name="lock" size={14} />Solo tú y la administración ven estos datos</span>
       </header>
 
       <div className="account-layout">
@@ -251,11 +251,9 @@ export function AccountPage() {
           </div>
 
           {tab === 'perfil' ? (
+            <div id="account-panel-perfil" role="tabpanel" aria-labelledby="account-tab-perfil">
             <form
-              id="account-panel-perfil"
               className="account-tab-panel"
-              role="tabpanel"
-              aria-labelledby="account-tab-perfil"
               onSubmit={saveProfile}
             >
               {profileStatus.error && <div className="alert alert-danger" role="alert">{profileStatus.error}</div>}
@@ -300,12 +298,11 @@ export function AccountPage() {
                 <p className="account-saved" role="status"><AccountIcon name="check" />{profileStatus.success}</p>
               ) : null}
             </form>
+            </div>
           ) : (
+            <div id="account-panel-seguridad" role="tabpanel" aria-labelledby="account-tab-seguridad">
             <form
-              id="account-panel-seguridad"
               className="account-tab-panel account-security"
-              role="tabpanel"
-              aria-labelledby="account-tab-seguridad"
               onSubmit={changePassword}
             >
               {passwordStatus.error && <div className="alert alert-danger" role="alert">{passwordStatus.error}</div>}
@@ -348,6 +345,7 @@ export function AccountPage() {
                 </button>
               </div>
             </form>
+            </div>
           )}
         </section>
       </div>
