@@ -10,10 +10,6 @@ const FINISHED_SCENE = '/assets/course-videos/narrative/pieces/inicio/grupo.webp
 
 const delay = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties
 
-function priorityLabel(priority: number | null) {
-  return priority ? `Prioridad ${priority}` : 'Preventivo'
-}
-
 function courseStatus(card: HomeCourseCard) {
   if (card.certified) return 'Certificado listo'
   if (!card.unlocked) return `Después del curso ${card.number - 1}`
@@ -53,7 +49,7 @@ function FocusCard({ dimensions }: { dimensions: NonNullable<DashboardData['diag
       </div>
       <ul>
         {dimensions.map((dimension) => {
-          const priority = priorityLabel(dimension.priority)
+          const priority = `Prioridad ${dimension.priority}`
           return (
             <li className={getCourseMarkClass(dimension.slug)} key={dimension.unit_id}>
               <div><strong>{dimension.title}</strong><small>{priority}</small></div>
@@ -108,7 +104,9 @@ interface HomePanelProps {
 export function HomePanel({ diagnostic, units }: HomePanelProps) {
   const { cards, current, next, module } = summarizeHome(units)
   const finished = cards.length > 0 && cards.every((card) => card.certified)
-  const dimensions = [...(diagnostic.dimension_profile ?? [])]
+  // El perfil mide todos los temas; solo tienen prioridad los de los cursos asignados.
+  const dimensions = (diagnostic.dimension_profile ?? [])
+    .filter((dimension) => dimension.priority !== null)
     .sort((first, second) => second.percentage - first.percentage)
 
   return (

@@ -46,7 +46,8 @@ const unit = (id: number, completed: boolean[], certified = false): CourseUnit =
 
 const diagnostic = {
   dimension_profile: [
-    { unit_id: 2, title: 'Convivencia', slug: 'acoso-horizontal', score: 4, maximum: 10, percentage: 40, priority: null },
+    { unit_id: 2, title: 'Convivencia', slug: 'acoso-horizontal', score: 4, maximum: 10, percentage: 40, priority: 2 },
+    { unit_id: 4, title: 'Diversidad', slug: 'acoso-vulnerabilidad', score: 1, maximum: 10, percentage: 10, priority: null },
     { unit_id: 1, title: 'Autoridad', slug: 'acoso-vertical', score: 8, maximum: 10, percentage: 80, priority: 1 },
   ],
 }
@@ -72,8 +73,9 @@ describe('HomePage', () => {
     const focus = within(screen.getByRole('region', { name: 'Dónde enfocarte' }))
     expect(focus.getAllByRole('progressbar').map((bar) => bar.getAttribute('aria-label'))).toEqual([
       'Autoridad: Prioridad 1',
-      'Convivencia: Preventivo',
+      'Convivencia: Prioridad 2',
     ])
+    expect(screen.queryByText('Diversidad')).toBeNull()
     expect(focus.getByRole('link', { name: 'Repetir evaluación' })).toHaveAttribute('href', '/evaluacion')
 
     const module = within(screen.getByRole('region', { name: 'Módulo 1' }))
