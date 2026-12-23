@@ -1,120 +1,70 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
-import { getCourseMarkClass } from '../../course/config/courseThemes'
 import type { CourseUnit } from '../../course/types'
-import type { DashboardData } from '../../dashboard/types'
-import { summarizeHome, type HomeCourseCard, type HomeModule } from '../utils/homeSummary'
+import { summarizeHome, type HomeCourseCard } from '../utils/homeSummary'
 
-const FINISHED_SCENE = '/assets/course-videos/narrative/pieces/inicio/grupo.webp'
+const SCENE = '/assets/course-videos/narrative/pieces/inicio/ruta.webp'
 
-const delay = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties
+/** El camino dibujado en la escena, de 1920 × 1080 (RUTA en tools/course_videos/stage/pieces.js). */
+const ROAD = 'M-120,890C120,890 220,740 460,740S760,870 960,840S1230,700 1430,740S1691,740 1691,585'
+
+/** Lugar de cada parada sobre el camino, en % de la escena, según cuántos cursos hay. */
+const STOPS: Record<number, [number, number][]> = {
+  1: [[29.2, 69.3]],
+  2: [[29.2, 69.3], [65.6, 68.8]],
+  3: [[20.8, 68.8], [46.9, 78.2], [72.9, 68]],
+  4: [[13.5, 72], [35.9, 72.8], [58.3, 73.6], [79.7, 69.8]],
+  5: [[11.5, 73.4], [28.6, 69.1], [45.8, 78.1], [63, 70.2], [80.2, 69.8]],
+}
 
 function courseStatus(card: HomeCourseCard) {
   if (card.certified) return 'Certificado listo'
   if (!card.unlocked) return `Después del curso ${card.number - 1}`
-  return `${card.completed} de ${card.total}`
+  return card.completed ? `${card.completed} de ${card.total}` : 'Empieza aquí'
 }
 
-function CourseCard({ card }: { card: HomeCourseCard }) {
+function CourseStop({ card, current, place }: { card: HomeCourseCard; current: boolean; place: [number, number] }) {
   const badge = card.certified ? 'check' : card.unlocked ? null : 'lock'
   const content = (
     <>
-      <div className="home-course-image">
-        {card.poster && <img src={card.poster} alt="" loading="lazy" />}
-        {badge && <span className="home-course-badge"><PuzzleIcon name={badge} size={14} /></span>}
-      </div>
-      <div className="home-course-body">
-        <h3>{card.title}</h3>
-        <span className="home-bar" aria-hidden="true"><span style={{ width: `${card.percentage}%` }} /></span>
+      <span className="home-course-ring">
+        {card.poster && <img src={card.poster} alt="" />}
+        {badge && <span><PuzzleIcon name={badge} size={22} /></span>}
+      </span>
+      <span className="home-course-tag">
+        <strong>{card.title}</strong>
         <small>{courseStatus(card)}</small>
-      </div>
+      </span>
     </>
   )
+  const style = {
+    '--stop-x': `${place[0]}%`,
+    '--stop-y': `${place[1]}%`,
+    '--stop-progress': `${card.certified ? 100 : card.percentage}%`,
+    '--stop-delay': `${400 + card.number * 220}ms`,
+  } as CSSProperties
   return (
-    <li className={getCourseMarkClass(card.slug)}>
+    <li className={`home-course${current ? ' current' : ''}${card.unlocked ? '' : ' locked'}`} style={style}>
       {card.unlocked
-        ? <Link className="home-course" to="/curso" state={{ unitId: card.id }}>{content}</Link>
-        : <div className="home-course locked">{content}</div>}
+        ? <Link to="/curso" state={{ unitId: card.id }}>{content}</Link>
+        : <div>{content}</div>}
     </li>
   )
 }
 
-function FocusCard({ dimensions }: { dimensions: NonNullable<DashboardData['diagnostic']>['dimension_profile'] }) {
-  return (
-    <section className="home-card home-focus home-enter" style={delay(100)} aria-labelledby="home-focus-title">
-      <div className="home-focus-header">
-        <h2 id="home-focus-title">Dónde enfocarte</h2>
-        <Link to="/evaluacion">Repetir evaluación</Link>
-      </div>
-      <ul>
-        {dimensions.map((dimension) => {
-          const priority = `Prioridad ${dimension.priority}`
-          return (
-            <li className={getCourseMarkClass(dimension.slug)} key={dimension.unit_id}>
-              <div><strong>{dimension.title}</strong><small>{priority}</small></div>
-              <div
-                className="home-bar"
-                role="progressbar"
-                aria-label={`${dimension.title}: ${priority}`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={dimension.percentage}
-              >
-                <span style={{ width: `${dimension.percentage}%` }} />
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-      <small>Orientativo, no es un diagnóstico.</small>
-    </section>
-  )
-}
-
-const MODULE_STATES = { done: 'Completada', current: 'Sigue ahora', pending: 'Pendiente' }
-
-function ModuleStrip({ module }: { module: HomeModule }) {
-  return (
-    <section className="home-card home-module home-enter" style={delay(180)} aria-labelledby="home-module-title">
-      <h2 id="home-module-title">Módulo {module.number}</h2>
-      <ol>
-        {module.items.map((item) => (
-          <li className={item.state} key={item.id}>
-            <span className="home-module-image">
-              {item.image && <img src={item.image} alt="" loading="lazy" />}
-              {item.state === 'done' && <span><PuzzleIcon name="check" size={18} /></span>}
-            </span>
-            <span className="home-module-title">
-              {item.title}<span className="visually-hidden">. {MODULE_STATES[item.state]}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
-
-interface HomePanelProps {
-  diagnostic: NonNullable<DashboardData['diagnostic']>
-  units: CourseUnit[]
-}
-
-/** Inicio después de la evaluación: qué sigue, dónde enfocarse y los cursos asignados. */
-export function HomePanel({ diagnostic, units }: HomePanelProps) {
-  const { cards, current, next, module } = summarizeHome(units)
-  const finished = cards.length > 0 && cards.every((card) => card.certified)
-  // El perfil mide todos los temas; solo tienen prioridad los de los cursos asignados.
-  const dimensions = (diagnostic.dimension_profile ?? [])
-    .filter((dimension) => dimension.priority !== null)
-    .sort((first, second) => second.percentage - first.percentage)
+/** Inicio después de la evaluación: el mismo camino, con los cursos asignados como paradas. */
+export function HomePanel({ units }: { units: CourseUnit[] }) {
+  const { cards, current, next } = summarizeHome(units)
+  const finished = cards.length > 0 && !current
+  const places = STOPS[Math.min(Math.max(cards.length, 1), 5)]
+  const reached = finished ? 100 : places[cards.findIndex((card) => card === current)]?.[0] ?? 0
 
   return (
-    <>
-      {finished ? (
-        <section className="home-scene home-scene-group home-enter" aria-labelledby="home-next-title">
-          <div className="home-scene-art" aria-hidden="true"><img src={FINISHED_SCENE} alt="" /></div>
-          <div className="home-scene-copy">
+    <section className="home-scene home-route home-enter" aria-labelledby="home-next-title">
+      <div className="home-scene-copy">
+        {finished ? (
+          <>
             <h2 id="home-next-title">¡Ruta completa!</h2>
             <p className="home-scene-facts">Cuéntanos qué te pareció.</p>
             <div className="home-actions">
@@ -123,43 +73,41 @@ export function HomePanel({ diagnostic, units }: HomePanelProps) {
               </Link>
               <Link className="btn btn-outline-light" to="/curso">Ver certificados</Link>
             </div>
-          </div>
-        </section>
-      ) : (
-        <div className="home-row">
-          <section className={`home-card home-next home-enter ${getCourseMarkClass(current?.slug)}`} aria-labelledby="home-next-title">
-            <div className="home-next-art" aria-hidden="true">{next?.image && <img src={next.image} alt="" />}</div>
-            <div className="home-next-copy">
-              {current && <span className="home-next-course">{current.title}</span>}
-              <h2 id="home-next-title">{next?.title ?? 'Tu ruta está lista'}</h2>
-              {next && <p className="home-next-facts">{next.detail}</p>}
-              {current && (
-                <div className="home-steps" aria-hidden="true">
-                  {Array.from({ length: current.total }, (_, index) => (
-                    <span className={index < current.completed ? 'done' : ''} key={index} />
-                  ))}
-                </div>
-              )}
-              <div className="home-actions">
-                <Link className="btn btn-primary" to="/curso">
-                  {current?.completed ? 'Continuar' : 'Empezar'} <PuzzleIcon name="chevron-right" size={16} />
-                </Link>
-              </div>
+          </>
+        ) : (
+          <>
+            <p className="home-route-label">Sigue ahora</p>
+            <h2 id="home-next-title">{next?.title ?? 'Tu ruta está lista'}</h2>
+            {current && (
+              <p className="home-scene-facts">
+                <span>{current.title}</span>
+                {next?.minutes && <span>{next.minutes} min</span>}
+              </p>
+            )}
+            <div className="home-actions">
+              <Link className="btn btn-primary" to="/curso">
+                {current?.completed ? 'Continuar' : 'Empezar'} <PuzzleIcon name="chevron-right" size={16} />
+              </Link>
             </div>
-          </section>
-          {dimensions.length > 0 && <FocusCard dimensions={dimensions} />}
-        </div>
-      )}
-      {module && <ModuleStrip module={module} />}
-      {cards.length > 0 && (
-        <section className="home-section home-enter" style={delay(260)} aria-labelledby="home-courses-title">
-          <h2 id="home-courses-title">Tus cursos</h2>
-          <ul className="home-courses">
-            {cards.map((card) => <CourseCard card={card} key={card.id} />)}
-          </ul>
-        </section>
-      )}
-      {finished && dimensions.length > 0 && <FocusCard dimensions={dimensions} />}
-    </>
+          </>
+        )}
+      </div>
+      <div className="home-scene-art">
+        <img className="home-route-scene" src={SCENE} alt="" />
+        <svg
+          className="home-route-trail"
+          viewBox="0 0 1920 1080"
+          style={{ '--trail-end': `${100 - reached}%` } as CSSProperties}
+          aria-hidden="true"
+        >
+          <path d={ROAD} />
+        </svg>
+        <ol className="home-courses" aria-label="Tus cursos">
+          {cards.slice(0, places.length).map((card, index) => (
+            <CourseStop card={card} current={card === current} place={places[index]} key={card.id} />
+          ))}
+        </ol>
+      </div>
+    </section>
   )
 }

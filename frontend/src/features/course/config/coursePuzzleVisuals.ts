@@ -31,27 +31,6 @@ const PIECES_BY_KIND: Record<PuzzleKind, { count: number; closing: number }> = {
   safety_plan: { count: 4, closing: 4 },
 }
 
-// Portada de la actividad en Inicio: sin escudos y sin piezas que adelanten la respuesta.
-const COVER_BY_KIND: Record<PuzzleKind, number> = {
-  guided: 2,
-  decision: 2,
-  matching: 4,
-  practice: 2,
-  classification: 3,
-  toolkit: 3,
-  completion: 1,
-  safety_plan: 3,
-}
-const COURSES_WITH_PRACTICE_COVER = ['pares', 'prevencion']
-
-export function getActivityCover(unitSlug: string, kind: PuzzleKind) {
-  const folder = PIECE_FOLDER_BY_SLUG[unitSlug] ?? FALLBACK_COURSE
-  const image = kind === 'practice' && COURSES_WITH_PRACTICE_COVER.includes(folder)
-    ? 'cover'
-    : COVER_BY_KIND[kind]
-  return `/assets/course-videos/narrative/pieces/${folder}/${kind}-${image}.webp`
-}
-
 export function getCoursePuzzleVisual(
   unitSlug: string,
   kind: PuzzleKind,

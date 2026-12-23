@@ -31,31 +31,25 @@ const unit = (id: number, lessons: LearningItem[], certificate = false): CourseU
 })
 
 describe('resumen de inicio', () => {
-  it('calcula la siguiente actividad, su imagen y los cursos bloqueados', () => {
+  it('calcula la siguiente actividad y los cursos bloqueados', () => {
     const summary = summarizeHome([
       unit(1, [lesson(1, 'video', true), lesson(2, 'guided', true), lesson(3, 'matching', false), lesson(4, 'practice', false)]),
       unit(2, [lesson(5, 'video', false)]),
     ])
 
-    expect(summary.next).toEqual({
-      title: 'Lección 3',
-      detail: 'Módulo 1 · 5 min',
-      image: '/assets/course-videos/narrative/pieces/prevencion/matching-4.webp',
-    })
-    expect(summary.module?.number).toBe(1)
-    expect(summary.module?.items.map((item) => item.state)).toEqual(['done', 'done', 'current', 'pending'])
+    expect(summary.next).toEqual({ title: 'Lección 3', minutes: 5 })
     expect(summary.current).toMatchObject({ number: 1, percentage: 50, poster: '/p1.jpg' })
     expect(summary.cards[1]).toMatchObject({ unlocked: false, percentage: 0 })
   })
 
   it('propone la evaluación final cuando todas las lecciones están hechas', () => {
     const summary = summarizeHome([unit(1, [lesson(1, 'video', true)])])
-    expect(summary.next?.title).toBe('Evaluación final')
-    expect(summary.module).toBeNull()
+    expect(summary.next).toEqual({ title: 'Evaluación final', minutes: null })
   })
 
-  it('usa la portada del video cuando el siguiente paso es un video', () => {
-    const summary = summarizeHome([unit(1, [lesson(1, 'video', false)])])
-    expect(summary.next?.image).toBe('/p1.jpg')
+  it('no propone nada más cuando todos los cursos tienen certificado', () => {
+    const summary = summarizeHome([unit(1, [lesson(1, 'video', true)], true)])
+    expect(summary.next).toBeNull()
+    expect(summary.current).toBeNull()
   })
 })
