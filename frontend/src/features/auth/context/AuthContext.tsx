@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, tokenStorage } from '../../../shared/api/httpClient'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { api, getErrorMessage, isConnectionError, tokenStorage } from '../../../shared/api/httpClient'
 import type { User } from '../../../shared/types/user'
 
 interface RegisterPayload {
@@ -16,6 +16,9 @@ interface AuthValue {
   loading: boolean
   /** La sesión se cerró sola: el acceso lo explica en lugar de aparecer sin motivo. */
   sessionExpired: boolean
+  /** Mensaje cuando no se pudo comprobar la sesión por falta de conexión. */
+  restoreError: string
+  restoreSession: () => Promise<void>
   login: (identifier: string, password: string) => Promise<void>
   register: (payload: RegisterPayload) => Promise<string>
   verifyEmail: (email: string, code: string) => Promise<void>
@@ -31,36 +34,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [sessionExpired, setSessionExpired] = useState(false)
 
+  const [restoreError, setRestoreError] = useState('')
+
+  const restoreSession = useCallback(async () => {
+    setRestoreError('')
+    if (!tokenStorage.access()) {
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    try {
+      const { data } = await api.get<User>('/users/me/')
+      setUser(data)
+    } catch (error) {
+      if (isConnectionError(error)) setRestoreError(getErrorMessage(error))
+      else tokenStorage.clear()
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
   useEffect(() => {
     tokenStorage.clearLegacy()
-    const restore = async () => {
-      if (!tokenStorage.access()) {
-        setLoading(false)
-        return
-      }
-      try {
-        const { data } = await api.get<User>('/users/me/')
-        setUser(data)
-      } catch {
-        tokenStorage.clear()
-      } finally {
-        setLoading(false)
-      }
-    }
     const expire = () => {
       setUser(null)
       setSessionExpired(true)
     }
     window.addEventListener('auth-expired', expire)
-    void restore()
+    void restoreSession()
     return () => window.removeEventListener('auth-expired', expire)
-  }, [])
+  }, [restoreSession])
 
   const value = useMemo<AuthValue>(
     () => ({
       user,
       loading,
       sessionExpired,
+      restoreError,
+      restoreSession,
       login: async (identifier, password) => {
         const { data } = await api.post<{ access: string; refresh: string }>('/auth/token/', {
           identifier,
@@ -104,7 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [loading, sessionExpired, user],
+    [loading, restoreError, restoreSession, sessionExpired, user],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

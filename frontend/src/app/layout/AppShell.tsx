@@ -42,6 +42,7 @@ export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const mainContentRef = useRef<HTMLElement>(null)
+  const focusedPathRef = useRef<string>(undefined)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const hasRoute = user?.has_diagnostic !== false
   // Sin ruta no hay curso que enfocar: el menú se queda abierto.
@@ -52,11 +53,17 @@ export function AppShell() {
   useEffect(() => {
     const pageTitle = pageTitles[location.pathname] ?? 'CiberSegura'
     document.title = `${pageTitle} | CiberSegura`
-    mainContentRef.current?.focus()
     setMenuOpen(false)
     setCourseMenuHovered(false)
     setCourseMenuFocused(false)
   }, [location.pathname])
+
+  // Con el menú abierto el contenido está inerte: el foco solo puede entrar cuando se cierra.
+  useEffect(() => {
+    if (focusedPathRef.current === location.pathname || menuOpen) return
+    focusedPathRef.current = location.pathname
+    mainContentRef.current?.focus()
+  }, [location.pathname, menuOpen])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -69,6 +76,11 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [menuOpen])
 
+  const closeMenu = () => {
+    setMenuOpen(false)
+    menuButtonRef.current?.focus()
+  }
+
   const handleLogout = async () => {
     await logout()
     navigate('/acceso')
@@ -76,9 +88,9 @@ export function AppShell() {
 
   return (
     <div className={`app-shell ${isCoursePage ? 'course-focus' : ''} ${courseMenuExpanded ? 'course-navigation-active' : ''}`}>
-      <a className="skip-link" href="#contenido-principal">Saltar al contenido</a>
+      <a className="skip-link" href="#contenido-principal" tabIndex={menuOpen ? -1 : undefined}>Saltar al contenido</a>
       <header className="mobile-header">
-        <NavLink className="brand" to="/inicio">
+        <NavLink className="brand" to="/inicio" tabIndex={menuOpen ? -1 : undefined}>
           <span className="brand-mark" aria-hidden="true">CS</span>
           <span>CiberSegura</span>
           <span className="visually-hidden">Ir al inicio</span>
@@ -173,9 +185,9 @@ export function AppShell() {
         </div>
       </aside>
 
-      {menuOpen && <button className="menu-backdrop" type="button" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} />}
+      {menuOpen && <button className="menu-backdrop" type="button" aria-label="Cerrar menú" onClick={closeMenu} />}
 
-      <main ref={mainContentRef} id="contenido-principal" className="main-content" tabIndex={-1}>
+      <main ref={mainContentRef} id="contenido-principal" className="main-content" tabIndex={-1} inert={menuOpen}>
         <Outlet />
       </main>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { PasswordInput } from '../../auth/components/PasswordInput'
 import { useAuth } from '../../auth/context/AuthContext'
 import { calculateAge, EARLIEST_BIRTH_DATE, sanitizeFullName, TODAY_DATE } from '../../auth/registrationValidation'
@@ -56,6 +56,7 @@ export function AccountPage() {
   const [savingPassword, setSavingPassword] = useState(false)
   const [previewUrl, setPreviewUrl] = useState(user?.avatar_url ?? '')
   const [syncAfterSave, setSyncAfterSave] = useState(false)
+  const savedNoticeRef = useRef<HTMLParagraphElement>(null)
   const currentAge = calculateAge(profile.birth_date)
   const hasPhoto = Boolean(previewUrl)
   const completion = getProfileCompletion(savedProfile, Boolean(user?.avatar_url))
@@ -80,6 +81,11 @@ export function AccountPage() {
     setSyncAfterSave(false)
   }, [savedProfile, syncAfterSave])
 
+  // «Guardar» y «Descartar» desaparecen al usarse; el foco pasa al aviso para no perder el sitio.
+  useEffect(() => {
+    if (profileStatus.success && !isDirty) savedNoticeRef.current?.focus()
+  }, [isDirty, profileStatus.success])
+
   const updateProfile = (field: keyof ProfileForm, value: string) => {
     setProfile((current) => ({ ...current, [field]: value }))
     setProfileStatus({ error: '', success: '' })
@@ -103,6 +109,7 @@ export function AccountPage() {
     setAvatar(null)
     setRemoveAvatar(false)
     setProfileStatus({ error: '', success: '' })
+    document.getElementById('account-tab-perfil')?.focus()
   }
 
   const saveProfile = async (event: FormEvent) => {
@@ -293,7 +300,7 @@ export function AccountPage() {
                   </button>
                 </div>
               ) : profileStatus.success ? (
-                <p className="account-saved" role="status"><AccountIcon name="check" />{profileStatus.success}</p>
+                <p className="account-saved" ref={savedNoticeRef} role="status" tabIndex={-1}><AccountIcon name="check" />{profileStatus.success}</p>
               ) : null}
             </form>
             </div>

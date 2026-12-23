@@ -61,7 +61,9 @@ api.interceptors.response.use(
         const access = await refreshRequest
         original.headers.Authorization = `Bearer ${access}`
         return api(original)
-      } catch {
+      } catch (refreshError) {
+        // Sin conexión la sesión sigue siendo válida: solo se cierra si el servidor la rechaza.
+        if (isConnectionError(refreshError)) return Promise.reject(refreshError)
         tokenStorage.clear()
         window.dispatchEvent(new Event('auth-expired'))
       }
@@ -70,6 +72,11 @@ api.interceptors.response.use(
     return Promise.reject(error)
   },
 )
+
+/** El servicio no respondió o falló por dentro; no dice nada sobre la sesión ni los datos enviados. */
+export function isConnectionError(error: unknown): boolean {
+  return axios.isAxiosError(error) && (!error.response || error.response.status >= 500)
+}
 
 export function getErrorMessage(error: unknown): string {
   if (!axios.isAxiosError(error)) return 'Ocurrió un error inesperado. Inténtalo de nuevo.'
