@@ -1,6 +1,6 @@
-import type { CourseUnit } from '../../course/types'
+import type { CourseUnit, LearningItem } from '../../course/types'
 import { getActivityCover } from '../../course/config/coursePuzzleVisuals'
-import { buildCourseModules, getActivityPosition } from '../../course/utils/courseModules'
+import { buildCourseModules, getModuleForLesson } from '../../course/utils/courseModules'
 
 export interface HomeCourseCard {
   id: number
@@ -21,14 +21,33 @@ export interface HomeNextStep {
   image?: string
 }
 
+export interface HomeModuleItem {
+  id: number
+  title: string
+  image?: string
+  state: 'done' | 'current' | 'pending'
+}
+
+export interface HomeModule {
+  number: number
+  items: HomeModuleItem[]
+}
+
 export interface HomeSummary {
   cards: HomeCourseCard[]
   current: HomeCourseCard | null
   next: HomeNextStep | null
+  module: HomeModule | null
 }
 
 function posterOf(unit: CourseUnit) {
   return unit.lessons.find((lesson) => lesson.interaction_config?.poster_url)?.interaction_config.poster_url
+}
+
+function imageOf(unit: CourseUnit, lesson: LearningItem) {
+  return lesson.interaction_type === 'video'
+    ? lesson.interaction_config.poster_url
+    : getActivityCover(unit.slug, lesson.interaction_type)
 }
 
 export function summarizeHome(units: CourseUnit[]): HomeSummary {
@@ -50,25 +69,34 @@ export function summarizeHome(units: CourseUnit[]): HomeSummary {
   const currentIndex = units.findIndex((unit) => !unit.certificate)
   const currentUnit = currentIndex === -1 ? null : units[currentIndex]
   let next: HomeNextStep | null = null
+  let module: HomeModule | null = null
   if (currentUnit) {
     const lessonIndex = currentUnit.lessons.findIndex((lesson) => !lesson.completed)
     if (lessonIndex === -1) {
       next = { title: 'Evaluación final', detail: 'Último paso del curso', image: posterOf(currentUnit) }
     } else {
       const lesson = currentUnit.lessons[lessonIndex]
-      const { moduleNumber } = getActivityPosition(buildCourseModules(currentUnit.lessons), lessonIndex)
+      const courseModule = getModuleForLesson(buildCourseModules(currentUnit.lessons), lessonIndex)
       next = {
         title: lesson.title,
-        detail: `Módulo ${moduleNumber} · ${lesson.duration_minutes} min`,
-        image: lesson.interaction_type === 'video'
-          ? lesson.interaction_config.poster_url
-          : getActivityCover(currentUnit.slug, lesson.interaction_type),
+        detail: `Módulo ${courseModule?.number ?? 1} · ${lesson.duration_minutes} min`,
+        image: imageOf(currentUnit, lesson),
       }
+      module = courseModule ? {
+        number: courseModule.number,
+        items: courseModule.items.map((item) => ({
+          id: item.lesson.id,
+          title: item.lesson.title,
+          image: imageOf(currentUnit, item.lesson),
+          state: item.lessonIndex === lessonIndex ? 'current' : item.lesson.completed ? 'done' : 'pending',
+        })),
+      } : null
     }
   }
   return {
     cards,
     current: currentIndex === -1 ? cards.at(-1) ?? null : cards[currentIndex],
     next,
+    module,
   }
 }

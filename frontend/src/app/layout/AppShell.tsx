@@ -10,7 +10,6 @@ const linkGroups = [
     links: [
       { to: '/inicio', icon: 'home', label: 'Inicio' },
       { to: '/evaluacion', icon: 'assessment', label: 'Evaluación' },
-      { to: '/panel', icon: 'dashboard', label: 'Panel personalizado' },
       { to: '/curso', icon: 'course', label: 'Curso' },
     ],
   },
@@ -27,14 +26,13 @@ const pageTitles: Record<string, string> = {
   '/inicio': 'Inicio',
   '/evaluacion': 'Evaluación',
   '/orientacion-privada': 'Orientación privada',
-  '/panel': 'Panel personalizado',
   '/curso': 'Curso',
   '/recursos': 'Recursos',
   '/evaluar-plataforma': 'Evalúa la plataforma',
   '/mi-cuenta': 'Mi cuenta',
 }
 
-const pagesWithCurrentCourse = new Set(['/inicio', '/panel', '/curso'])
+const pagesWithCurrentCourse = new Set(['/inicio', '/curso'])
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -115,7 +113,7 @@ export function AppShell() {
             <span className="visually-hidden">Ir al inicio de CiberSegura</span>
           </NavLink>
         </div>
-        {/* Inicio, Panel y Curso ya muestran el curso actual: un solo «Continuar» por pantalla. */}
+        {/* Inicio y Curso ya muestran el curso actual: un solo «Continuar» por pantalla. */}
         {!pagesWithCurrentCourse.has(location.pathname) && (
           <SidebarCourseCard
             refreshKey={location.pathname}
@@ -126,7 +124,8 @@ export function AppShell() {
           {linkGroups.map((group) => (
             <div className="nav-group" role="group" aria-labelledby={`nav-group-${group.label}`} key={group.label}>
               <span className="nav-group-label" id={`nav-group-${group.label}`}>{group.label}</span>
-              {group.links.map((link) => (
+              {/* Antes de la evaluación no hay cursos que mostrar. */}
+              {group.links.filter((link) => link.to !== '/curso' || user?.has_diagnostic !== false).map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}

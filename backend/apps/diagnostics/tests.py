@@ -153,6 +153,13 @@ class DiagnosticTests(APITestCase):
             {unit.id: unit.slug for unit in self.units[:4]},
         )
 
+    def test_profile_says_whether_the_evaluation_is_done(self):
+        self.assertFalse(self.client.get("/api/users/me/").data["has_diagnostic"])
+
+        self.submit(self.weighted_options)
+
+        self.assertTrue(self.client.get("/api/users/me/").data["has_diagnostic"])
+
     def test_question_api_does_not_reveal_dimensions_or_weights(self):
         response = self.client.get("/api/diagnostics/questions/")
 

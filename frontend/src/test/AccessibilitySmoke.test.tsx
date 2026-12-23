@@ -95,6 +95,20 @@ describe('auditoría automatizada de accesibilidad', () => {
     await expectNoAutomatedViolations(container)
   })
 
+  it('muestra «Curso» en el menú solo después de la evaluación', () => {
+    const renderShell = (hasDiagnostic: boolean) => {
+      authMock.user = { ...authMock.user, has_diagnostic: hasDiagnostic } as typeof authMock.user
+      return render(<MemoryRouter initialEntries={['/inicio']}><AppShell /></MemoryRouter>)
+    }
+
+    const before = renderShell(false)
+    expect(screen.queryByRole('link', { name: 'Curso' })).toBeNull()
+    before.unmount()
+
+    renderShell(true)
+    expect(screen.getByRole('link', { name: 'Curso' })).toHaveAttribute('href', '/curso')
+  })
+
   it('audita la evaluación con datos representativos', async () => {
     apiMock.get.mockResolvedValue({
       data: [{

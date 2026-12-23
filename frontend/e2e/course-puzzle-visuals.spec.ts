@@ -28,7 +28,7 @@ async function ensurePersonalizedRoute(page: Page) {
       name: scenario === 16 ? 'Ver mi ruta' : 'Siguiente',
     }).click()
   }
-  await expect(page).toHaveURL(/\/panel$/)
+  await expect(page).toHaveURL(/\/inicio$/)
   await page.goto('/curso')
   await expect(courseEntryButton(page).or(nextActivityButton(page)).first()).toBeVisible()
 }

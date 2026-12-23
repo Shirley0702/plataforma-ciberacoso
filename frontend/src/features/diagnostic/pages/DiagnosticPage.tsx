@@ -5,12 +5,14 @@ import { LoadErrorNotice } from '../../../shared/components/StateNotice'
 import { QuickExitButton } from '../../../shared/components/QuickExitButton'
 import type { DiagnosticQuestion } from '../types'
 import { diagnosticDraftStorage } from '../diagnosticDraftStorage'
+import { useAuth } from '../../auth/context/AuthContext'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
 
 const GROUP_SIZE = 4
 
 export function DiagnosticPage() {
   const navigate = useNavigate()
+  const { refreshUser } = useAuth()
   const [initialDraft] = useState(() => diagnosticDraftStorage.load())
   const [questions, setQuestions] = useState<DiagnosticQuestion[]>([])
   const [answers, setAnswers] = useState<Record<number, number>>(initialDraft.answers)
@@ -66,7 +68,9 @@ export function DiagnosticPage() {
         })),
       })
       diagnosticDraftStorage.clear()
-      navigate('/panel', { replace: true, state: { diagnosticCompleted: true } })
+      // Muestra «Curso» en el menú. Si falla, la ruta ya está guardada y se sigue igual.
+      await refreshUser().catch(() => undefined)
+      navigate('/inicio', { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError))
     } finally {
