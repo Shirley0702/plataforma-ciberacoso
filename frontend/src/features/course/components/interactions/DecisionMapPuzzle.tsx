@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { InteractionOption, InteractionResponse } from '../../types'
+import { bringIntoView } from '../../../../shared/utils/bringIntoView'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleFrame, usePuzzleRun } from './PuzzleFrame'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
@@ -38,6 +39,14 @@ export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
   const [wrongStarts, setWrongStarts] = useState<string[]>([])
   const [chosen, setChosen] = useState<string | undefined>()
 
+  const forkRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!openPath) return
+    bringIntoView(forkRef.current)
+    forkRef.current?.focus({ preventScroll: true })
+  }, [openPath])
+
   const recommendedExit = (option: InteractionOption) => option.follow_up_options?.find((exit) => exit.recommended)
   const repairable = options.filter((option) => recommendedExit(option))
   const allRepaired = repairable.every((option) => repairs[option.id])
@@ -55,6 +64,7 @@ export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
 
   const walk = (optionId: string) => {
     if (blocked || stage !== 0) return
+    if (openPath === optionId) bringIntoView(forkRef.current)
     setOpenPath(optionId)
     setVisited((current) => (current.includes(optionId) ? current : [...current, optionId]))
     run.say(null)
@@ -147,57 +157,58 @@ export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
 
       <section className="path-map" aria-label="Mapa de caminos">
         <span className="path-map-start" aria-hidden="true"><PuzzleIcon name="flag" size={18} /></span>
-        <div className="path-map-branches">
+        <div className="path-map-branches" style={{ ['--paths' as string]: options.length }}>
           {options.map((option, index) => {
             const repaired = completed || Boolean(repairs[option.id])
             const exit = recommendedExit(option)
             const isOpen = openPath === option.id
             const isChosen = (completed && option.recommended) || chosen === option.id
             return (
-              <article
-                className={`path-branch ${repaired ? 'is-repaired' : ''} ${isOpen ? 'is-open' : ''} ${isChosen ? 'is-chosen' : ''} ${wrongStarts.includes(option.id) ? 'is-crossed' : ''}`}
-                key={option.id}
-              >
-                <span className="path-branch-line" aria-hidden="true" />
-                <PuzzlePieceImage src={visual.pieces[index]} label={`Ilustración del camino ${index + 1}`} />
-                <strong>Camino {index + 1}: {option.label}</strong>
-                {(visited.includes(option.id) || repaired) && <p className="path-branch-outcome">{option.feedback}</p>}
-                {repaired && exit && (
-                  <p className="path-branch-exit"><PuzzleIcon name="check" size={14} /> {exit.label}</p>
+              <Fragment key={option.id}>
+                <article
+                  className={`path-branch ${repaired ? 'is-repaired' : ''} ${isOpen ? 'is-open' : ''} ${isChosen ? 'is-chosen' : ''} ${wrongStarts.includes(option.id) ? 'is-crossed' : ''}`}
+                >
+                  <span className="path-branch-line" aria-hidden="true" />
+                  <PuzzlePieceImage src={visual.pieces[index]} label={`Ilustración del camino ${index + 1}`} />
+                  <strong>Camino {index + 1}: {option.label}</strong>
+                  {(visited.includes(option.id) || repaired) && <p className="path-branch-outcome">{option.feedback}</p>}
+                  {repaired && exit && (
+                    <p className="path-branch-exit"><PuzzleIcon name="check" size={14} /> {exit.label}</p>
+                  )}
+                  {stage === 0 && !repaired && (
+                    <button className="btn btn-outline-primary path-branch-button" type="button" disabled={blocked} aria-expanded={isOpen} onClick={() => walk(option.id)}>
+                      <PuzzleIcon name="arrow" size={16} /> {visited.includes(option.id) ? 'Volver a este camino' : 'Recorrer'}
+                    </button>
+                  )}
+                  {stage === 1 && !completed && (
+                    <button className="btn btn-primary path-branch-button" type="button" disabled={blocked || wrongStarts.includes(option.id)} onClick={() => pickStart(option.id)}>
+                      <PuzzleIcon name="flag" size={16} /> Empezar por aquí
+                    </button>
+                  )}
+                </article>
+                {/* Va junto a su camino: en el celular quedaba debajo de todos los demás. */}
+                {isOpen && stage === 0 && (
+                  <div className="path-fork" role="group" aria-label={`Bifurcación del camino ${index + 1}`} ref={forkRef} tabIndex={-1}>
+                    <strong><PuzzleIcon name="route" size={16} /> {option.follow_up_prompt ?? '¿Cómo recuperas opciones?'}</strong>
+                    <div>
+                      {exits.map((exitOption) => (
+                        <button
+                          className={`path-exit ${wrongExits.includes(exitOption.id) ? 'is-rejected' : ''}`}
+                          type="button"
+                          disabled={blocked || wrongExits.includes(exitOption.id)}
+                          onClick={() => pickExit(exitOption.id)}
+                          key={exitOption.id}
+                        >
+                          {exitOption.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 )}
-                {stage === 0 && !repaired && (
-                  <button className="btn btn-outline-primary path-branch-button" type="button" disabled={blocked} aria-expanded={isOpen} onClick={() => walk(option.id)}>
-                    <PuzzleIcon name="arrow" size={16} /> {visited.includes(option.id) ? 'Volver a este camino' : 'Recorrer'}
-                  </button>
-                )}
-                {stage === 1 && !completed && (
-                  <button className="btn btn-primary path-branch-button" type="button" disabled={blocked || wrongStarts.includes(option.id)} onClick={() => pickStart(option.id)}>
-                    <PuzzleIcon name="flag" size={16} /> Empezar por aquí
-                  </button>
-                )}
-              </article>
+              </Fragment>
             )
           })}
         </div>
-
-        {open && stage === 0 && (
-          <div className="path-fork" role="group" aria-label={`Bifurcación del camino ${options.indexOf(open) + 1}`}>
-            <strong><PuzzleIcon name="route" size={16} /> {open.follow_up_prompt ?? '¿Cómo recuperas opciones?'}</strong>
-            <div>
-              {exits.map((exit) => (
-                <button
-                  className={`path-exit ${wrongExits.includes(exit.id) ? 'is-rejected' : ''}`}
-                  type="button"
-                  disabled={blocked || wrongExits.includes(exit.id)}
-                  onClick={() => pickExit(exit.id)}
-                  key={exit.id}
-                >
-                  {exit.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
     </PuzzleFrame>
   )

@@ -7,6 +7,11 @@ class TextReview(models.Model):
         NO_CLEAR_SIGNALS = "no_clear_signals", "Sin señales claras"
         NEEDS_ATTENTION = "needs_attention", "Requiere atención"
 
+    class AttentionLevel(models.TextChoices):
+        LOW = "low", "Baja"
+        MODERATE = "moderate", "Moderada"
+        HIGH = "high", "Alta"
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -33,7 +38,11 @@ class TextReview(models.Model):
         verbose_name="clasificación",
     )
     attention_score = models.FloatField(verbose_name="puntaje de atención")
-    attention_level = models.CharField(max_length=20, verbose_name="nivel de atención")
+    attention_level = models.CharField(
+        max_length=20,
+        choices=AttentionLevel.choices,
+        verbose_name="nivel de atención",
+    )
     model_version = models.CharField(max_length=80, verbose_name="versión del modelo")
     character_count = models.PositiveIntegerField(verbose_name="caracteres")
     context_signals = models.JSONField(default=list, blank=True, verbose_name="señales")

@@ -43,7 +43,9 @@ export function AppShell() {
   const navigate = useNavigate()
   const mainContentRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
-  const isCoursePage = location.pathname === '/curso'
+  const hasRoute = user?.has_diagnostic !== false
+  // Sin ruta no hay curso que enfocar: el menú se queda abierto.
+  const isCoursePage = location.pathname === '/curso' && hasRoute
   const courseMenuExpanded = isCoursePage && (courseMenuHovered || courseMenuFocused)
   const sidebarCollapsed = isCoursePage && !courseMenuExpanded
 
@@ -114,7 +116,7 @@ export function AppShell() {
           </NavLink>
         </div>
         {/* Inicio y Curso ya muestran el curso actual: un solo «Continuar» por pantalla. */}
-        {!pagesWithCurrentCourse.has(location.pathname) && (
+        {hasRoute && !pagesWithCurrentCourse.has(location.pathname) && (
           <SidebarCourseCard
             refreshKey={location.pathname}
             onNavigate={() => setMenuOpen(false)}
@@ -125,7 +127,7 @@ export function AppShell() {
             <div className="nav-group" role="group" aria-labelledby={`nav-group-${group.label}`} key={group.label}>
               <span className="nav-group-label" id={`nav-group-${group.label}`}>{group.label}</span>
               {/* Antes de la evaluación no hay cursos que mostrar. */}
-              {group.links.filter((link) => link.to !== '/curso' || user?.has_diagnostic !== false).map((link) => (
+              {group.links.filter((link) => link.to !== '/curso' || hasRoute).map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}

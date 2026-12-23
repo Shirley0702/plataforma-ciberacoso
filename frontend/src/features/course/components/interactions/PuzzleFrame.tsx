@@ -1,6 +1,8 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
+import { bringIntoView } from '../../../../shared/utils/bringIntoView'
+import { useKeepFocus } from '../../hooks/useKeepFocus'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleGuide } from './PuzzleGuide'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
@@ -91,6 +93,8 @@ interface PuzzleFrameProps {
   extraStat?: ReactNode
   /** Si la mecánica no usa vidas (memorama), se oculta el contador. */
   showLives?: boolean
+  /** Tableros altos: el mensaje flota al pie de la pantalla en vez de desplazar la página. */
+  floatingNote?: boolean
   onHint?: () => void
   onRestart: () => void
   onSave: () => void
@@ -110,6 +114,7 @@ export function PuzzleFrame({
   progress,
   extraStat,
   showLives = true,
+  floatingNote = false,
   onHint,
   onRestart,
   onSave,
@@ -119,8 +124,19 @@ export function PuzzleFrame({
   const finished = completed || run.solved
   const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0
   const hintDisabled = saving || run.outOfLives || run.hintsLeft <= 0
+  const frame = useKeepFocus<HTMLDivElement>('.puzzle-out-of-checks button, .puzzle-learned')
+  const feedbackRef = useRef<HTMLDivElement>(null)
+
+  // El motivo de un error quedaba bajo el borde de la pantalla: se acerca lo justo para leerlo.
+  // También al avanzar, porque el tablero crece y vuelve a empujar el mensaje.
+  useEffect(() => {
+    if (completed || (!run.note && !run.outOfLives && !run.solved)) return
+    if (floatingNote && !run.solved) return
+    bringIntoView(feedbackRef.current)
+  }, [completed, floatingNote, progress.done, run.note, run.reasons, run.outOfLives, run.solved])
+
   return (
-    <div className={`puzzle-game puzzle-game-${variant}`}>
+    <div className={`puzzle-game puzzle-game-${variant}`} ref={frame.ref} onFocusCapture={frame.onFocusCapture} tabIndex={-1}>
       {!finished && <PuzzleGuide icon={guide.icon} title={guide.title} summary={guide.summary} />}
 
       {!finished && (
@@ -157,37 +173,39 @@ export function PuzzleFrame({
 
       {children}
 
-      {!completed && run.note && (
-        <p className={run.reasons.length ? 'matching-feedback' : 'puzzle-live-note'} role="status">{run.note}</p>
-      )}
-      {!completed && run.reasons.length > 0 && (
-        <ul className="puzzle-reasons">
-          {run.reasons.map((reason) => <li key={reason}>{reason}</li>)}
-        </ul>
-      )}
+      <div className={`puzzle-feedback ${floatingNote && !finished ? 'is-floating' : ''}`} ref={feedbackRef}>
+        {!completed && run.note && (
+          <p className={run.reasons.length ? 'matching-feedback' : 'puzzle-live-note'} role="status">{run.note}</p>
+        )}
+        {!completed && run.reasons.length > 0 && (
+          <ul className="puzzle-reasons">
+            {run.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+          </ul>
+        )}
 
-      {run.outOfLives && !completed && (
-        <div className="puzzle-out-of-checks" role="status">
-          <p>Se acabaron las vidas. Revisa los motivos y vuelve a intentarlo.</p>
-          <button className="btn btn-primary" type="button" onClick={onRestart}>Empezar de nuevo</button>
-        </div>
-      )}
-
-      {finished && (
-        <div className="puzzle-learned" role="status">
-          {visual && <PuzzlePieceImage src={visual.closing} label="Ilustración del tema" />}
-          <div>
-            <strong><PuzzleIcon name="check" size={16} /> {completedLabel}</strong>
-            {run.stars !== null && <PuzzleStars stars={run.stars} />}
-            {feedback && <p className="activity-feedback">{feedback}</p>}
+        {run.outOfLives && !completed && (
+          <div className="puzzle-out-of-checks" role="status">
+            <p>Se acabaron las vidas. Revisa los motivos y vuelve a intentarlo.</p>
+            <button className="btn btn-primary" type="button" onClick={onRestart}>Empezar de nuevo</button>
           </div>
-          {!completed && (
-            <button className="btn btn-primary puzzle-check-button" type="button" disabled={saving} onClick={onSave}>
-              {saving ? 'Guardando…' : 'Guardar'}
-            </button>
-          )}
-        </div>
-      )}
+        )}
+
+        {finished && (
+          <div className="puzzle-learned" role="status" tabIndex={-1}>
+            {visual && <PuzzlePieceImage src={visual.closing} label="Ilustración del tema" />}
+            <div>
+              <strong><PuzzleIcon name="check" size={16} /> {completedLabel}</strong>
+              {run.stars !== null && <PuzzleStars stars={run.stars} />}
+              {feedback && <p className="activity-feedback">{feedback}</p>}
+            </div>
+            {!completed && (
+              <button className="btn btn-primary puzzle-check-button" type="button" disabled={saving} onClick={onSave}>
+                {saving ? 'Guardando…' : 'Guardar'}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

@@ -43,6 +43,8 @@ export function TextReviewPage() {
   const [submitting, setSubmitting] = useState(false)
   const [needsDiagnostic, setNeedsDiagnostic] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const resultRef = useRef<HTMLElement>(null)
+  const justReviewed = useRef(false)
   const length = text.trim().length
   const ready = length >= MIN_LENGTH
   const personalData = findPersonalData(text)
@@ -58,6 +60,14 @@ export function TextReviewPage() {
       .catch(() => undefined)
   }, [])
 
+
+  useEffect(() => {
+    if (!result || !justReviewed.current) return
+    justReviewed.current = false
+    resultRef.current?.focus({ preventScroll: true })
+    // Desde el título: el resultado puede ser más alto que la pantalla.
+    resultRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [result])
 
   const addStarter = (starter: string) => {
     setText((current) => {
@@ -78,9 +88,9 @@ export function TextReviewPage() {
     setSubmitting(true)
     try {
       const response = await api.post<TextReviewResult>('/text-reviews/review/', { text })
+      justReviewed.current = true
       setResult(response.data)
       setText('')
-      requestAnimationFrame(() => document.getElementById('resultado-revision')?.focus())
     } catch (requestError) {
       setError(getErrorMessage(requestError))
     } finally {
@@ -184,6 +194,7 @@ export function TextReviewPage() {
       {showResult && attention && (
         <section
           id="resultado-revision"
+          ref={resultRef}
           className={`review-card review-result review-level-${result.attention_level}`}
           aria-labelledby="review-result-title"
           tabIndex={-1}

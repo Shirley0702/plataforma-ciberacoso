@@ -39,6 +39,8 @@ export function LoginPage() {
       await login(identifier.trim().toLowerCase(), password)
     } catch (requestError) {
       setError(getErrorMessage(requestError))
+      // El botón se desactivó al enviar: se vuelve al campo que casi siempre hay que corregir.
+      document.getElementById('password')?.focus()
     } finally {
       setSubmitting(false)
     }

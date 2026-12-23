@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
-import { LoadErrorNotice } from '../../../shared/components/StateNotice'
+import { LoadErrorNotice, StateNotice } from '../../../shared/components/StateNotice'
 import { QuickExitButton } from '../../../shared/components/QuickExitButton'
+import { useFocusOnChange } from '../../../shared/hooks/useFocusOnChange'
 import type { DiagnosticQuestion } from '../types'
 import { diagnosticDraftStorage } from '../diagnosticDraftStorage'
 import { useAuth } from '../../auth/context/AuthContext'
@@ -12,8 +13,12 @@ const GROUP_SIZE = 4
 
 export function DiagnosticPage() {
   const navigate = useNavigate()
-  const { refreshUser } = useAuth()
+  const { user, refreshUser } = useAuth()
   const [initialDraft] = useState(() => diagnosticDraftStorage.load())
+  // Repetirla reemplaza los cursos asignados: quien ya tiene ruta lo decide antes de empezar.
+  const [started, setStarted] = useState(
+    () => user?.has_diagnostic !== true || Object.keys(initialDraft.answers).length > 0,
+  )
   const [questions, setQuestions] = useState<DiagnosticQuestion[]>([])
   const [answers, setAnswers] = useState<Record<number, number>>(initialDraft.answers)
   const [currentIndex, setCurrentIndex] = useState(initialDraft.currentIndex)
@@ -41,7 +46,8 @@ export function DiagnosticPage() {
   }, [answers, currentIndex])
 
 
-  const question = questions[currentIndex]
+  const question = started ? questions[currentIndex] : undefined
+  const questionRef = useFocusOnChange<HTMLElement>(started ? question?.id : 'aviso')
   const answered = questions.filter((item) => Boolean(answers[item.id])).length
   const isLast = currentIndex === questions.length - 1
   const groups = Array.from({ length: Math.ceil(questions.length / GROUP_SIZE) }, (_, group) => (
@@ -107,7 +113,7 @@ export function DiagnosticPage() {
         <QuickExitButton className="scenario-exit" />
       </header>
 
-      {!loading && questions.length > 0 && (
+      {!loading && started && questions.length > 0 && (
         <div
           className="scenario-groups"
           role="progressbar"
@@ -135,6 +141,20 @@ export function DiagnosticPage() {
         </div>
       )}
 
+      {!loading && !started && !error && (
+        <StateNotice
+          icon="start"
+          title="Ya tienes tu ruta"
+          action={(
+            <div className="state-notice-actions">
+              <Link className="btn btn-primary" to="/inicio">Ver mi ruta</Link>
+              <button className="btn btn-outline-primary" type="button" onClick={() => setStarted(true)}>Repetir evaluación</button>
+            </div>
+          )}
+        >
+          Si la repites, tus cursos pueden cambiar.
+        </StateNotice>
+      )}
       {error && !loading && !question && <LoadErrorNotice message={error} onRetry={load} />}
       {error && question && <div className="alert alert-danger" role="alert">{error}</div>}
       {loading && <div className="skeleton-block" role="status" aria-label="Cargando escenarios" />}
@@ -142,6 +162,7 @@ export function DiagnosticPage() {
       {!loading && question && (
         <section
           key={question.id}
+          ref={questionRef}
           className={`scenario-card scenario-enter-${direction}`}
           aria-labelledby={`scenario-${question.id}`}
         >

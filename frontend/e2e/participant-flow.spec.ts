@@ -73,7 +73,20 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
 
   await followMainNavigation(page, 'Evaluación')
   await expect(page).toHaveURL(/\/evaluacion$/)
-  await expect(page.getByText('Escenario 1 de 16')).toBeVisible()
+  // El usuario demo se comparte entre navegadores: desde la segunda vuelta ya tiene ruta y se
+  // le avisa antes de repetir.
+  const firstScenario = page.getByText('Escenario 1 de 16')
+  const repeatButton = page.getByRole('button', { name: 'Repetir evaluación' })
+  await expect(firstScenario.or(repeatButton)).toBeVisible()
+  if (await repeatButton.isVisible()) {
+    await expectAccessible(page)
+    await repeatButton.click()
+  }
+  await expect(firstScenario).toBeVisible()
+  // Las entradas deslizadas no deben ensanchar la página en el celular.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()?.width ?? 0,
+  )
   await expectAccessible(page)
 
   for (let scenario = 1; scenario <= 16; scenario += 1) {

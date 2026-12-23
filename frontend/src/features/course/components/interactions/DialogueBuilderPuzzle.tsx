@@ -124,7 +124,7 @@ export function DialogueBuilderPuzzle(props: DialogueBuilderPuzzleProps) {
           <PuzzlePieceImage src={visual.pieces[0]} label="Ilustración de la conversación" />
           <span><strong>Conversación</strong><small>Simulada: no se envía nada</small></span>
         </header>
-        <ol className="chat-phone-log" ref={logRef} aria-live="polite">
+        <ol className="chat-phone-log" ref={logRef} aria-live="polite" aria-label="Mensajes" tabIndex={0}>
           <li className="chat-line is-situacion">{props.prompt}</li>
           {shownLines.map((line) => (
             <li className={`chat-line is-${line.from} ${line.tone ? `is-${line.tone}` : ''}`} key={line.id}>

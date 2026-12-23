@@ -1532,3 +1532,42 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
   .home-goal { margin-left: -30px; }
 }
 @media (prefers-reduced-motion: reduce) { .home-page * { animation: none; } }
+
+/* CS-97 Revisión de vistas: mensajes a la vista, foco visible y nada fuera de la pantalla. */
+/* Las entradas deslizadas ensanchaban la página en el celular; «clip» no rompe lo que usa position: sticky. */
+.main-content { overflow-x: clip; }
+.course-player { overflow: clip; }
+h2[tabindex="-1"]:focus, .puzzle-game:focus, .puzzle-learned:focus, .path-fork:focus { outline: none; }
+h2[tabindex="-1"]:focus-visible, .path-fork:focus-visible, .puzzle-learned:focus-visible { outline: 3px solid var(--course-accent-text, var(--color-link)); outline-offset: 4px; border-radius: 8px; }
+h2[tabindex="-1"], .path-fork, .puzzle-feedback, .review-result { scroll-margin: 6rem 0 1rem; }
+.scenario-card h2[tabindex="-1"] { scroll-margin-top: 13rem; }
+
+.puzzle-feedback { display: grid; gap: .75rem; }
+.puzzle-feedback:empty { display: none; }
+.puzzle-feedback.is-floating { position: sticky; bottom: 1rem; z-index: 3; }
+.puzzle-feedback.is-floating .puzzle-live-note { box-shadow: var(--shadow-soft); }
+
+.path-map-branches { grid-template-columns: repeat(var(--paths, 3), minmax(0, 1fr)); }
+.path-fork { grid-column: 1 / -1; order: 1; }
+.path-fork > strong svg { flex: none; }
+.memory-card:not(.is-up) .memory-card-face { visibility: hidden; transition: visibility 0s .45s; }
+.code-row.is-off .code-row-label small { color: var(--color-text-main); }
+@container course-activity (max-width: 560px) {
+  .path-map-branches { grid-template-columns: 1fr; }
+  .path-fork { order: 0; }
+  .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.sidebar-course-continue svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.state-notice p { text-wrap: balance; }
+.state-notice-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.home-page { padding-block: 2.4rem 1.6rem; }
+@media (max-width: 1050px) {
+  .home-page { padding-block: 2rem; }
+  .mobile-header .brand { min-height: 44px; }
+}
+/* Formularios cortos: centrados en la pantalla y no empujados hacia abajo por la barra superior. */
+@media (min-width: 861px) {
+  .login-page { align-content: center; }
+  .login-panel { margin-block: 5rem; }
+}
