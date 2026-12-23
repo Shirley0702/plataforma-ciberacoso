@@ -59,7 +59,6 @@ describe('bienvenida al curso', () => {
     render(<CourseWelcome units={[unit()]} activeUnitIndex={0} onStart={onStart} />)
 
     expect(screen.getByRole('heading', { name: 'Bienestar y Seguridad Digital' })).toBeVisible()
-    expect(screen.getByText(/Curso 1 de 1 · Bienvenida/)).toBeVisible()
     expect(screen.getByRole('heading', { name: 'Tu recorrido' })).toBeVisible()
     expect(screen.getByRole('heading', { name: 'Lo que lograrás' })).toBeVisible()
     const details = screen.getByLabelText('Detalles del curso')

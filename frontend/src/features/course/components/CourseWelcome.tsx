@@ -28,10 +28,6 @@ export function CourseWelcome({ units, activeUnitIndex, onStart }: CourseWelcome
     <section className="course-welcome" aria-labelledby="course-welcome-title">
       <header className="course-welcome-hero">
         <div className="course-welcome-copy">
-          <span className="course-welcome-badge">
-            <PuzzleIcon name="spark" size={14} />
-            Curso {activeUnitIndex + 1} de {units.length} · Bienvenida
-          </span>
           <h2 id="course-welcome-title">{activeUnit.title}</h2>
           <p>{activeUnit.description}</p>
           <ul className="course-welcome-metrics" aria-label="Detalles del curso">
@@ -59,7 +55,6 @@ export function CourseWelcome({ units, activeUnitIndex, onStart }: CourseWelcome
         <h3 id="course-welcome-route">Tu recorrido</h3>
         <ol className="course-welcome-route">
           {modules.map((module, index) => {
-            const activities = module.items.filter((item) => item.activityNumber !== null).length
             const poster = module.items[0]?.lesson.interaction_config?.poster_url
             return (
               <li key={module.number} style={delay(220 + index * 120)}>
@@ -68,10 +63,6 @@ export function CourseWelcome({ units, activeUnitIndex, onStart }: CourseWelcome
                   <span>Módulo {module.number}</span>
                 </div>
                 <strong>{module.title}</strong>
-                <small>
-                  <PuzzleIcon name="play" size={13} /> 1 video
-                  <PuzzleIcon name="puzzle" size={13} /> {activities} actividades
-                </small>
               </li>
             )
           })}
@@ -81,7 +72,6 @@ export function CourseWelcome({ units, activeUnitIndex, onStart }: CourseWelcome
               <span>Meta</span>
             </div>
             <strong>Evaluación final y certificado</strong>
-            <small><PuzzleIcon name="check" size={13} /> Al terminar los módulos</small>
           </li>
         </ol>
       </section>

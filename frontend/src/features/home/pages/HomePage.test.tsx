@@ -75,7 +75,7 @@ describe('HomePage', () => {
   it('invita a la evaluación cuando todavía no hay ruta', async () => {
     renderHome(null)
 
-    expect(await screen.findByRole('link', { name: 'Comenzar mi evaluación' })).toHaveAttribute('href', '/evaluacion')
+    expect(await screen.findByRole('link', { name: 'Empezar la evaluación' })).toHaveAttribute('href', '/evaluacion')
     expect(screen.getByRole('heading', { name: 'Tu ruta' })).toBeVisible()
     expect(mocks.get).toHaveBeenCalledTimes(1)
   })

@@ -53,7 +53,7 @@ describe('TextReviewPage', () => {
     const { container } = renderPage()
 
     expect(screen.getByText(/El texto no se guarda/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Obtener orientación ›' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Obtener orientación' })).toBeDisabled()
     await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith('/text-reviews/latest/'))
 
     const accessibility = await axe(container)
@@ -66,7 +66,7 @@ describe('TextReviewPage', () => {
     const description = 'Comparten capturas para burlarse y continúan aunque se pidió que se detuvieran.'
 
     await user.type(screen.getByLabelText('Describe la situación'), description)
-    await user.click(screen.getByRole('button', { name: 'Obtener orientación ›' }))
+    await user.click(screen.getByRole('button', { name: 'Obtener orientación' }))
 
     await waitFor(() => {
       expect(apiMock.post).toHaveBeenCalledWith('/text-reviews/review/', { text: description })
@@ -74,7 +74,7 @@ describe('TextReviewPage', () => {
     expect(screen.getByRole('heading', { name: result.title })).toBeInTheDocument()
     expect(screen.getByText('Situación repetida')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Bienestar y Seguridad Digital/ })).toHaveAttribute('href', '/curso')
-    expect(screen.getByText(/no se guardó en la base de datos/i)).toBeInTheDocument()
+    expect(screen.getByText('El texto no se guarda')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Atención moderada' })).toBeInTheDocument()
   })
 

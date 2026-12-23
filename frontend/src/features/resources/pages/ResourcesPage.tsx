@@ -36,6 +36,9 @@ export function ResourcesPage() {
 
   useEffect(load, [load])
 
+  // El 9-1-1 ya tiene su franja arriba: no se repite en el directorio.
+  const directory = resources.filter((resource) => dialNumber(resource.phone ?? '') !== '911')
+
   return (
     <div className="page-wrap resources-page">
       <h1>Recursos</h1>
@@ -44,7 +47,7 @@ export function ResourcesPage() {
         <span className="sos-icon" aria-hidden="true"><PuzzleIcon name="phone" size={20} /></span>
         <div>
           <h2 id="emergency-title">¿Peligro ahora?</h2>
-          <p>Ve a un lugar seguro y llama.</p>
+          <p>Ve a un lugar seguro y llama al ECU 911, atienden las 24 horas.</p>
         </div>
         <a className="btn" href="tel:911">Llamar 9-1-1</a>
       </section>
@@ -67,7 +70,7 @@ export function ResourcesPage() {
         {loading && <div className="skeleton-block" role="status" aria-label="Cargando recursos" />}
         {error && <LoadErrorNotice message={error} onRetry={load} />}
         <div className="help-directory">
-          {resources.map((resource) => (
+          {directory.map((resource) => (
             <article key={resource.id}>
               <header>
                 <span aria-hidden="true"><PuzzleIcon name={iconFor(resource)} size={20} /></span>
@@ -77,7 +80,7 @@ export function ResourcesPage() {
               <div className="help-actions">
                 {resource.phone && (
                   <a
-                    className={`btn btn-primary ${resource.emergency ? 'help-emergency-call' : ''}`}
+                    className="btn btn-primary"
                     href={`tel:${dialNumber(resource.phone)}`}
                     aria-label={`Llamar a ${resource.name}: ${shortPhone(resource.phone)}`}
                   >

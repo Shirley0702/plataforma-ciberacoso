@@ -37,12 +37,12 @@ describe('ProductFeedbackPage', () => {
   it('es accesible y exige una respuesta completa', async () => {
     const user = userEvent.setup()
     const { container } = render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
-    await screen.findByRole('button', { name: 'Guardar Evaluación' })
+    await screen.findByRole('button', { name: 'Guardar evaluación' })
 
     const accessibility = await axe(container)
     expect(accessibility.violations).toEqual([])
 
-    await user.click(screen.getByRole('button', { name: 'Guardar Evaluación' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar evaluación' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Responde las cinco preguntas')
     expect(apiMock.post).not.toHaveBeenCalled()
   })
@@ -50,7 +50,7 @@ describe('ProductFeedbackPage', () => {
   it('guarda las cinco métricas y el consentimiento', async () => {
     const user = userEvent.setup()
     render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
-    await screen.findByRole('button', { name: 'Guardar Evaluación' })
+    await screen.findByRole('button', { name: 'Guardar evaluación' })
 
     for (const question of [
       '¿Qué tan fácil fue utilizar la plataforma?',
@@ -62,7 +62,7 @@ describe('ProductFeedbackPage', () => {
       await user.click(screen.getByLabelText(`${question}: 5 de 5`))
     }
     await user.click(screen.getByLabelText(/Acepto que estas respuestas/i))
-    await user.click(screen.getByRole('button', { name: 'Guardar Evaluación' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar evaluación' }))
 
     await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith(
       '/product-validation/feedback/',
@@ -85,7 +85,7 @@ describe('ProductFeedbackPage', () => {
   it('muestra el avance y avisa si el comentario tiene datos personales', async () => {
     const user = userEvent.setup()
     render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
-    await screen.findByRole('button', { name: 'Guardar Evaluación' })
+    await screen.findByRole('button', { name: 'Guardar evaluación' })
 
     expect(screen.getByRole('img', { name: '0 de 5 preguntas respondidas' })).toBeInTheDocument()
     await user.click(screen.getByLabelText('¿Qué tan fácil fue utilizar la plataforma?: 4 de 5'))
@@ -101,7 +101,7 @@ describe('ProductFeedbackPage', () => {
     render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
 
     expect(await screen.findByRole('heading', { name: 'Primero termina un curso' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Guardar Evaluación' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Guardar evaluación' })).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir a mi curso' })).toHaveAttribute('href', '/curso')
   })
@@ -113,6 +113,6 @@ describe('ProductFeedbackPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar esta página')
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
-    expect(await screen.findByRole('button', { name: 'Guardar Evaluación' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Guardar evaluación' })).toBeInTheDocument()
   })
 })

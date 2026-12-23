@@ -25,7 +25,7 @@ async function ensurePersonalizedRoute(page: Page) {
   for (let scenario = 1; scenario <= 16; scenario += 1) {
     await page.getByRole('radio').first().check()
     await page.getByRole('button', {
-      name: scenario === 16 ? 'Generar mi curso personalizado' : 'Siguiente escenario',
+      name: scenario === 16 ? 'Ver mi ruta' : 'Siguiente',
     }).click()
   }
   await expect(page).toHaveURL(/\/panel$/)
@@ -40,7 +40,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   await page.goto('/acceso')
   await page.getByLabel('Correo institucional').fill('demo')
   await page.locator('#password').fill(demoPassword as string)
-  await page.getByRole('button', { name: 'Entrar a mi espacio' }).click()
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL(/\/inicio$/)
   await ensurePersonalizedRoute(page)
 
@@ -70,7 +70,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
     await expect(page.locator('.swipe-side')).toHaveCount(2)
     await expect(page.getByText(/de 3 cartas/)).toBeVisible()
     // La única pista se abre después del primer error.
-    await expect(page.getByRole('button', { name: 'Pista tras un error' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /pista/i })).toHaveCount(0)
   }
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(

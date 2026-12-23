@@ -64,7 +64,7 @@ function Face({ score, size = 26 }: { score: number; size?: number }) {
 }
 
 const CheckIcon = ({ size = 14 }: { size?: number }) => <Icon size={size}><path d="M5 12.5l4.2 4.2L19 7" /></Icon>
-const LockIcon = () => <Icon size={16}><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></Icon>
+const LockIcon = () => <Icon size={14}><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></Icon>
 
 const emptyForm: ProductFeedbackForm = {
   ease_of_use: 0,
@@ -167,12 +167,8 @@ export function ProductFeedbackPage() {
     <div className="page-wrap feedback-page">
       <header className="feedback-header">
         <div>
-          <span className={`feedback-chip ${canEvaluate ? 'is-done' : ''}`}>
-            {canEvaluate && <CheckIcon size={13} />}
-            {canEvaluate ? 'Curso completado' : 'Evaluación de la plataforma'}
-          </span>
           <h1>Evalúa la plataforma</h1>
-          <p>5 preguntas · 1 minuto</p>
+          <p className="feedback-privacy"><LockIcon /> Confidencial · 5 preguntas · 1 minuto</p>
         </div>
         {canEvaluate && !saved && (
           <div className="feedback-ring" role="img" aria-label={`${answered} de ${total} preguntas respondidas`}>
@@ -195,7 +191,7 @@ export function ProductFeedbackPage() {
         <StateNotice
           icon="lock"
           title="Primero termina un curso"
-          action={<Link className="btn btn-primary" to="/curso" state={{ resume: true }}>Ir a mi curso</Link>}
+          action={<Link className="btn btn-primary" to="/curso">Ir a mi curso</Link>}
         >
           Al aprobarlo podrás contarnos qué te pareció.
         </StateNotice>
@@ -248,7 +244,7 @@ export function ProductFeedbackPage() {
                   <legend className="visually-hidden">{label}</legend>
                   <div className="feedback-question-text" aria-hidden="true">
                     <span className="feedback-question-icon">{icon}</span>
-                    <span className="feedback-question-badge">{value ? <CheckIcon size={12} /> : index + 1}</span>
+                    {value > 0 && <span className="feedback-question-badge"><CheckIcon size={12} /></span>}
                     <strong>{label}</strong>
                   </div>
                   <div className="feedback-scale-wrap">
@@ -314,27 +310,13 @@ export function ProductFeedbackPage() {
             </label>
 
             <div className="feedback-footer">
-              <div className="feedback-progress" aria-hidden="true">
-                <span style={{ transform: `scaleX(${answered / total})` }} />
-              </div>
               <span className="feedback-hint">{footerHint}</span>
               <button className="btn btn-primary feedback-submit" type="submit" disabled={submitting}>
-                {submitting ? 'Guardando…' : 'Guardar Evaluación'}
+                {submitting ? 'Guardando…' : 'Guardar evaluación'}
               </button>
             </div>
           </div>
 
-          <aside className="feedback-aside" aria-label="Privacidad">
-            <div className="feedback-aside-card">
-              <span className="feedback-aside-icon"><LockIcon /></span>
-              <h2>Tu respuesta es confidencial</h2>
-              <ul>
-                <li><CheckIcon /> Se analiza de forma agrupada</li>
-                <li><CheckIcon /> Solo sobre la plataforma</li>
-                <li><CheckIcon /> Puedes editarla después</li>
-              </ul>
-            </div>
-          </aside>
         </form>
       )}
     </div>

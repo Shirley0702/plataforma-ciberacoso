@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { InteractionConfig, InteractionResponse } from '../../types'
-import { PuzzleIcon } from '../PuzzleIcon'
 
 interface VideoExperienceProps {
-  viewingPrompt: string
   config: InteractionConfig
   completed: boolean
   feedback?: string
@@ -56,21 +54,13 @@ export function VideoExperience({
           )}
         </video>
       </div>
-      <div className="video-status-row">
-        <p
-          key={completed ? 'done' : 'pending'}
-          className={`video-status-pill ${completed ? 'is-done' : ''}`}
-          role="status"
-        >
-          <PuzzleIcon name={completed ? 'check' : 'play'} size={18} />
-          <span>
-            {saving ? 'Guardando avance…' : completed ? 'Visto · ya puedes seguir' : 'Mira hasta el final para seguir'}
-          </span>
-        </p>
-        {config.source_country && (
-          <p className="video-credit">{`${config.source_label ?? 'Contenido educativo'} · ${config.source_country}.`}</p>
-        )}
-      </div>
+      {/* El botón «Siguiente» ya dice qué falta; aquí solo se anuncia a lectores de pantalla. */}
+      <p className="visually-hidden" role="status">
+        {saving ? 'Guardando avance…' : completed ? 'Visto · ya puedes seguir' : 'Mira hasta el final para seguir'}
+      </p>
+      {config.source_country && (
+        <p className="video-credit">{`${config.source_label ?? 'Contenido educativo'} · ${config.source_country}.`}</p>
+      )}
       {trackingError && <p className="video-tracking-error" role="alert">{trackingError}</p>}
       {feedback && <div className="activity-feedback" role="status">{feedback}</div>}
     </div>

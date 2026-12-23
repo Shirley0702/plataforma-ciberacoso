@@ -57,7 +57,6 @@ export function AccountPage() {
   const [previewUrl, setPreviewUrl] = useState(user?.avatar_url ?? '')
   const [syncAfterSave, setSyncAfterSave] = useState(false)
   const currentAge = calculateAge(profile.birth_date)
-  const savedAge = calculateAge(savedProfile.birth_date)
   const hasPhoto = Boolean(previewUrl)
   const completion = getProfileCompletion(savedProfile, Boolean(user?.avatar_url))
   const passwordRules = getPasswordRules(passwords.new_password)
@@ -204,7 +203,6 @@ export function AccountPage() {
           </div>
           <h2>{savedProfile.full_name || 'Tu nombre'}</h2>
           <p className="account-email"><AccountIcon name="lock" size={13} /><span className="visually-hidden">Correo, no se puede cambiar: </span>{user?.email}</p>
-          {savedAge !== null && <span className="account-fact">{savedAge} años</span>}
           {hasPhoto && (
             <button className="btn btn-link account-remove-photo" type="button" onClick={() => { setAvatar(null); setRemoveAvatar(true); setTab('perfil') }}>
               Quitar foto
@@ -335,11 +333,6 @@ export function AccountPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="account-meter" aria-hidden="true">
-                  {passwordRules.rules.map((rule, index) => (
-                    <i key={rule.label} className={index < passwordRules.passed ? 'is-on' : ''} />
-                  ))}
-                </div>
                 <button className="btn btn-primary" type="submit" disabled={savingPassword}>
                   {savingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
                 </button>

@@ -144,7 +144,7 @@ export function LoginPage() {
           </div>
 
           <button className="btn btn-primary login-submit" disabled={submitting} type="submit">
-            {submitting ? 'Ingresando…' : 'Entrar a mi espacio'}
+            {submitting ? 'Ingresando…' : 'Iniciar sesión'}
             {submitting
               ? <span className="login-spinner" aria-hidden="true" />
               : <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h13M13 6.500l5.5 5.5-5.5 5.5" /></svg>}

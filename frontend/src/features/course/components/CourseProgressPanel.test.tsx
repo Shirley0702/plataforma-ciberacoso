@@ -52,14 +52,13 @@ describe('panel lateral de progreso', () => {
         activeUnitIndex={0}
         lessons={[video, activity]}
         activeStep={1}
-        progressPercentage={42}
         onSelectUnit={vi.fn()}
         onSelectStep={vi.fn()}
       />,
     )
 
     expect(screen.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()
-    expect(screen.getByRole('progressbar')).toHaveValue(42)
+    expect(screen.getByRole('progressbar')).toHaveValue(100)
     const unitButton = screen.getByRole('button', { name: /Curso 1.*Bienestar digital.*Disponible/ })
     const aboutButton = screen.getByRole('button', { name: /Bienvenida al curso.*Recorrido/ })
     const activityButton = screen.getByRole('button', { name: /Actividad 1 Reconocer una señal.*completada/ })
@@ -68,7 +67,7 @@ describe('panel lateral de progreso', () => {
     expect(activityButton).toBeVisible()
     expect(aboutButton.compareDocumentPosition(unitButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(unitButton.compareDocumentPosition(activityButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByText('Curso 1 de 1 · 2 de 2')).toBeVisible()
+    expect(screen.getByText('Curso 1 de 1')).toBeVisible()
     expect(screen.getByRole('button', { name: /Módulo 1 · Video de apertura/ })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.queryByText('Avance del curso')).not.toBeInTheDocument()
   })
@@ -89,14 +88,12 @@ describe('módulos plegables', () => {
         activeUnitIndex={0}
         lessons={lessons}
         activeStep={0}
-        progressPercentage={40}
         onSelectUnit={vi.fn()}
         onSelectStep={onSelectStep}
       />,
     )
 
     expect(screen.getByText('Decisiones · 6 min')).toBeVisible()
-    expect(screen.getByText('Continuar')).toBeVisible()
     expect(screen.getByRole('button', { name: /Actividad 3 Ensayar un límite.*bloqueada/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Evaluación final/ })).toBeDisabled()
     const secondModule = screen.getByRole('button', { name: /Módulo 2 · Acompañar sin exponer/ })

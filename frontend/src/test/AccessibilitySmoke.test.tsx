@@ -117,17 +117,17 @@ describe('auditoría automatizada de accesibilidad', () => {
     apiMock.get.mockResolvedValue({
       data: [{
         id: 1,
-        name: 'ECU 911',
-        description: 'Atención de emergencias en Ecuador.',
-        url: 'https://www.ecu911.gob.ec/',
-        phone: '911',
+        name: 'Ministerio de Educación',
+        description: 'Orientación ante situaciones de violencia en el ámbito educativo.',
+        url: 'https://educacion.gob.ec/',
+        phone: '1800-338222',
         country: 'Ecuador',
-        emergency: true,
+        emergency: false,
       }],
     })
 
     const { container } = render(<MemoryRouter><ResourcesPage /></MemoryRouter>)
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'ECU 911' })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Ministerio de Educación' })).toBeInTheDocument())
     await expectNoAutomatedViolations(container)
   })
 })

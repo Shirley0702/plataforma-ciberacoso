@@ -178,15 +178,14 @@ export function CourseAssessment({
                 })}
               </fieldset>
               <div className="exam-navigation">
-                <button
+                {questionIndex > 0 && <button
                   className="exam-back"
                   type="button"
                   aria-label="Pregunta anterior"
-                  disabled={questionIndex === 0}
                   onClick={goBack}
                 >
                   <PuzzleIcon name="chevron-left" size={18} />
-                </button>
+                </button>}
                 <button
                   className="btn btn-primary"
                   type="button"

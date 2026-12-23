@@ -144,10 +144,10 @@ export function ClassificationPuzzle(props: ClassificationPuzzleProps) {
                 className={`conveyor-bin ${dropping === category.id ? 'is-receiving' : ''} ${ruledOut.includes(category.id) ? 'is-crossed' : ''}`}
                 disabled={blocked || finished || ruledOut.includes(category.id)}
                 onClick={() => send(category.id)}
-                aria-label={`Mandar a «${category.label}»`}
                 key={category.id}
               >
                 <span className="conveyor-bin-title">
+                  <span className="visually-hidden">Mandar a </span>
                   {categories.length === 2 && index === 0 && <PuzzleIcon name="chevron-left" size={16} />}
                   {category.label}
                   {categories.length === 2 && index === 1 && <PuzzleIcon name="chevron-right" size={16} />}
@@ -160,7 +160,7 @@ export function ClassificationPuzzle(props: ClassificationPuzzleProps) {
             )
           })}
         </div>
-        {!finished && <p className="swipe-help" aria-hidden="true">Pulsa un contenedor{categories.length === 2 ? ' o usa ← →' : ` o las teclas 1-${categories.length}`}</p>}
+        {!finished && <p className="swipe-help" aria-hidden="true">Pulsa un contenedor<span className="key-hint">{categories.length === 2 ? ' o usa ← →' : ` o las teclas 1-${categories.length}`}</span></p>}
       </section>
     </PuzzleFrame>
   )

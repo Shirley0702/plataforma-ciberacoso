@@ -47,7 +47,7 @@ describe('actividades interactivas del curso', () => {
       />,
     )
     expect(screen.getByRole('group', { name: /Situación 1 de 2: Situación A/ })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Pista tras un error' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /pista/i })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Exponer A' }))
     expect(screen.getByText('Aumenta la exposición.')).toBeVisible()
     expect(screen.getByText('2 de 3')).toBeInTheDocument()
@@ -179,10 +179,10 @@ describe('actividades interactivas del curso', () => {
       expect(card.querySelector('img')).toHaveAttribute('src', visual.pieces[items.indexOf(item)])
       if (round === 0) {
         const wrong = item.category === 'quita' ? 'Devuelve control' : 'Quita control'
-        await user.click(screen.getByRole('button', { name: `Mandar a «${wrong}»` }))
+        await user.click(screen.getByRole('button', { name: new RegExp(`^Mandar a ${wrong}`) }))
         expect(screen.getByText(item.detail)).toBeVisible()
       }
-      await user.click(screen.getByRole('button', { name: `Mandar a «${item.category === 'quita' ? 'Quita control' : 'Devuelve control'}»` }))
+      await user.click(screen.getByRole('button', { name: new RegExp(`^Mandar a ${item.category === 'quita' ? 'Quita control' : 'Devuelve control'}`) }))
     }
     await waitFor(() => expect(onCompletion).toHaveBeenCalledWith(true, {
       classifications: { escuchar: 'devuelve', reenviar: 'quita', preguntar: 'devuelve' },
@@ -302,7 +302,6 @@ describe('actividades interactivas del curso', () => {
             { id: 'apoyo', label: 'Red de apoyo', detail: 'Puede acompañar', visual: 'support' },
           ]}
           matches={matches}
-          prompt="Conecta las señales."
           visual={visual}
           completed={false}
           saving={false}
@@ -406,7 +405,6 @@ describe('actividades interactivas del curso', () => {
 
     const { container } = render(
       <VideoExperience
-        viewingPrompt="Mira el video completo antes de continuar."
         config={{
           video_url: '/assets/course-videos/narrative/videos/autoridad-limites-narrativo.mp4',
           poster_url: '/assets/course-videos/narrative/posters/autoridad-limites-narrativo.jpg',

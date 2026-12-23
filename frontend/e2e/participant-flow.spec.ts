@@ -79,24 +79,22 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   for (let scenario = 1; scenario <= 16; scenario += 1) {
     await page.getByRole('radio').first().check()
     const buttonName = scenario === 16
-      ? 'Generar mi curso personalizado'
-      : 'Siguiente escenario'
+      ? 'Ver mi ruta'
+      : 'Siguiente'
     await page.getByRole('button', { name: buttonName }).click()
   }
 
   await expect(page).toHaveURL(/\/panel$/)
-  await expect(page.getByRole('heading', {
-    name: /Tu ruta preventiva está lista|Primera prioridad:|Prioridades principales:/,
-  })).toBeVisible()
+  await expect(page.locator('.panel-hero').getByRole('heading')).toBeVisible()
   await expectAccessible(page)
 
-  await page.getByRole('link', { name: /^(Comenzar|Continuar) mi ruta$/ }).click()
+  await page.locator('.panel-hero').getByRole('link', { name: /^(Empezar|Continuar)$/ }).click()
   await expect(page).toHaveURL(/\/curso$/)
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-collapsed/)
   await expect(page.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()
   await expect(page.getByRole('progressbar', { name: 'Tu progreso' })).toBeAttached()
   await expect(page.getByRole('button', { name: 'Salir rápido' })).toBeVisible()
-  const progressDetailButton = page.getByRole('button', { name: 'Ver detalle' })
+  const progressDetailButton = page.getByRole('button', { name: 'Ver módulos' })
   if (await progressDetailButton.isVisible()) await progressDetailButton.click()
   await expect(page.getByRole('navigation', { name: 'Cursos de la ruta personalizada' })).toBeVisible()
   await page.getByRole('button', { name: /Bienvenida al curso/ }).click()
@@ -111,7 +109,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await page.getByRole('button', { name: /^(Empezar|Continuar) el curso$/ }).click()
   await expect(page.locator('.learning-activity')).toHaveCount(1)
   if (await page.locator('.video-frame').count() === 0) {
-    await page.getByRole('button', { name: '‹ Anterior' }).click()
+    await page.getByRole('button', { name: 'Anterior' }).click()
   }
   await expect(page.getByText('Video de aprendizaje')).toBeVisible()
   await expect(page.locator('.course-page')).toHaveClass(/course-theme-/)

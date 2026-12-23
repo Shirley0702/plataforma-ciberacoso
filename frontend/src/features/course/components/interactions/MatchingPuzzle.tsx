@@ -9,7 +9,6 @@ import { shufflePieces } from './puzzleShuffle'
 interface MatchingPuzzleProps {
   items: InteractionItem[]
   matches: Record<string, string>
-  prompt: string
   visual: CoursePuzzleVisual
   completed: boolean
   feedback?: string
@@ -50,7 +49,7 @@ function separatePairs(cards: MemoryCard[]) {
  * «Memorama»: las señales y sus significados están boca abajo. Se voltean de dos en
  * dos; si forman pareja se quedan. Cuenta intentos en vez de vidas.
  */
-export function MatchingPuzzle({ items, prompt, visual, completed, feedback, saving, onChange, onCompletion }: MatchingPuzzleProps) {
+export function MatchingPuzzle({ items, visual, completed, feedback, saving, onChange, onCompletion }: MatchingPuzzleProps) {
   const run = usePuzzleRun()
   const deck = useMemo(() => separatePairs(shufflePieces(items.flatMap((item, index): MemoryCard[] => [
     { id: `senal|${item.id}`, itemId: item.id, kind: 'senal', text: item.label, index },
@@ -121,7 +120,7 @@ export function MatchingPuzzle({ items, prompt, visual, completed, feedback, sav
   return (
     <PuzzleFrame
       variant="memory"
-      guide={{ icon: 'connect', title: 'Encuentra cada señal con su significado', summary: prompt }}
+      guide={{ icon: 'connect', title: 'Encuentra cada señal con su significado' }}
       run={{ ...run, hintLocked: misses === 0 }}
       completed={completed}
       saving={saving}
