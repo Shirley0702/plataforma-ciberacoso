@@ -938,8 +938,6 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
   .panel-call:focus-visible { outline-color: var(--color-panic-label); }
   .home-hero .btn-primary, .panel-hero .btn-primary { box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
   .home-hero .btn-primary:hover, .home-hero .btn-primary:focus-visible, .panel-hero .btn-primary:hover, .panel-hero .btn-primary:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
-  .quick-exit-button { box-shadow: none; }
-  .quick-exit-button:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-panic-label) 22%, transparent); }
 
 }
 /* CS-66 Sin botones blancos: sobre portadas oscuras el principal es cian (acento de la marca) y en emergencias rosa; mismo color en claro y oscuro. */
@@ -1604,8 +1602,6 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
   .home-course-body { padding: .7rem; }
 }
 @media (prefers-color-scheme: dark) {
-  .home-emergency { background: color-mix(in srgb, #e11d48 24%, var(--color-surface)); color: #fda4af; }
-  .home-emergency:hover { background: color-mix(in srgb, #e11d48 34%, var(--color-surface)); color: #fecdd3; }
   .home-hero { background: radial-gradient(circle at 85% 15%, color-mix(in srgb, #22d3ee 16%, transparent), transparent 45%), linear-gradient(135deg, #1c1230, #4c1d95); }
 }
 
@@ -1625,4 +1621,22 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
   .course-page .memory-card-back svg { box-sizing: content-box; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--course-color) 42%, #1f2129); color: white; }
   .memory-card-face, .conveyor-card, .backpack { border-color: var(--course-border); }
   .conveyor-bin { border-width: 5px 1px 1px; border-color: var(--course-color) var(--course-border) var(--course-border); }
+}
+
+/* CS-90 Ayuda urgente en modo oscuro: «Salir rápido» y 9-1-1 con el fondo de las tarjetas y texto coral.
+   El rojo intenso desentonaba con el resto. El modo claro no cambia. */
+@media (prefers-color-scheme: dark) {
+  :root { --color-help: #ffb3ab; --color-help-soft: rgba(255, 179, 171, .14); }
+  .quick-exit-button, .home-emergency, .panel-call, .sos-strip .btn, .help-actions .help-emergency-call {
+    border: 1px solid color-mix(in srgb, var(--color-text-muted) 38%, var(--color-surface)); background: var(--color-surface-subtle); color: var(--color-help); box-shadow: none;
+  }
+  .quick-exit-button:hover, .home-emergency:hover, .panel-call:hover, .panel-call:focus-visible, .sos-strip .btn:hover, .sos-strip .btn:focus-visible, .help-actions .help-emergency-call:hover, .help-actions .help-emergency-call:focus-visible {
+    border-color: var(--color-help); background: color-mix(in srgb, var(--color-help) 12%, var(--color-surface-subtle)); color: #ffd0ca; box-shadow: none;
+  }
+  .quick-exit-button:focus-visible, .home-emergency:focus-visible, .panel-call:focus-visible, .sos-strip .btn:focus-visible, .help-actions .help-emergency-call:focus-visible { outline: 3px solid var(--color-help); outline-offset: 2px; }
+  .quick-exit-icon, .quick-exit-button:hover .quick-exit-icon { background: var(--color-help-soft); color: var(--color-help); }
+  .sos-strip, .panel-action-help, .review-action-sos { border: 1px solid var(--color-border); background: var(--color-surface); }
+  .sos-strip p { color: var(--color-text-muted); }
+  .sos-icon, .panel-action-help .panel-action-icon, .review-action-sos .review-action-icon, .review-tip-sos .review-tip-icon { background: var(--color-help-soft); color: var(--color-help); }
+  .sos-icon::before { border-color: var(--color-help); }
 }
