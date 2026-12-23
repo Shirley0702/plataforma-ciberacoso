@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
+import { api, getErrorMessage } from '../../../shared/api/httpClient'
 import { LoadErrorNotice } from '../../../shared/components/StateNotice'
 import { QuickExitButton } from '../../../shared/components/QuickExitButton'
 import type { DiagnosticQuestion } from '../types'
@@ -74,12 +74,6 @@ export function DiagnosticPage() {
     }
   }
 
-  const quickExit = () => {
-    diagnosticDraftStorage.clear()
-    tokenStorage.clear()
-    window.location.replace('https://www.google.com/')
-  }
-
   const continueFlow = () => {
     if (!question || !answers[question.id]) {
       setError('Selecciona la opción que más se aproxima a tu experiencia.')
@@ -106,7 +100,7 @@ export function DiagnosticPage() {
           <PuzzleIcon name="lock" size={14} />
           Confidencial · orientativa · sin respuestas correctas
         </span>
-        <QuickExitButton className="scenario-exit" onExit={quickExit} />
+        <QuickExitButton className="scenario-exit" />
       </header>
 
       {!loading && questions.length > 0 && (

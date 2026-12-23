@@ -1,16 +1,19 @@
+import { useNavigate } from 'react-router-dom'
+
 type QuickExitButtonProps = {
-  onExit: () => void
   className?: string
 }
 
-/** Salida rápida: mismo aspecto y texto en todas las vistas. */
-export function QuickExitButton({ onExit, className }: QuickExitButtonProps) {
+/** Salida rápida: vuelve al Inicio de la plataforma sin cerrar la sesión. */
+export function QuickExitButton({ className }: QuickExitButtonProps) {
+  const navigate = useNavigate()
+
   return (
     <button
       className={className ? `quick-exit-button ${className}` : 'quick-exit-button'}
       type="button"
-      title="Sale al instante y borra tu sesión"
-      onClick={onExit}
+      title="Volver al inicio"
+      onClick={() => navigate('/inicio')}
     >
       <span className="quick-exit-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="14" height="14">
