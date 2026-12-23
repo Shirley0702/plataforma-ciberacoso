@@ -9,6 +9,7 @@ Son animaciones propias dibujadas por código, duran entre 4 y 5 minutos y las n
   (una caja fuerte para el gestor de contraseñas, un anzuelo para el correo falso).
 - **Texto:** las palabras aparecen arriba al ritmo de la voz. Solo la palabra clave va en el recuadro azul.
 - **Personajes:** Killa, Mateo, Ana, Sam y Diego conservan su aspecto y su ropa en todos los videos.
+  Miden unas seis cabezas, con hombros, cintura, codos y manos. Las medidas están en `CUERPO` (`stage/characters.js`).
 - **Fondos:** nocturnos, con textura y luz cálida. El amanecer se reserva para el cierre.
 - **Sonido:** cada objeto pide su efecto. La música es tensa hasta que el personaje actúa y después se aclara.
 - **Subtítulos:** no van incrustados. Se activan con el botón CC del reproductor.
@@ -23,7 +24,8 @@ Son animaciones propias dibujadas por código, duran entre 4 y 5 minutos y las n
 | `align.py` | Escucha cada frase, avisa si no coincide con el guion y guarda el tiempo de cada palabra |
 | `timeline.py` | Une guion y voz en la línea de tiempo |
 | `captions.py` | Subtítulos WebVTT |
-| `stage/engine.js` | Pinceles, luces, textura, cámara y personajes |
+| `stage/engine.js` | Pinceles, luces, textura y cámara |
+| `stage/characters.js` | Personajes: medidas del cuerpo, ropa, manos, caminar y silla de ruedas |
 | `stage/toolkit.js` | Lugares, objetos, iconos, poses y tiempos |
 | `stage/videos/` | Las escenas de cada video, una función por frase |
 | `stage/pieces.js` | Las imágenes de las actividades: 145 dibujos de piezas, dos portadas de actividad y dos escenas para Inicio, con el mismo estilo |
@@ -56,6 +58,9 @@ node render.cjs
 
 `timeline.py`, `effects.cjs`, `soundtrack.py` y `render.cjs` aceptan nombres de video para no repetir los diez:
 `node render.cjs prevencion-phishing`. Para usar otro Chromium, indica su ruta en `CHROMIUM_PATH`.
+
+Si solo cambian los dibujos, bastan `timeline.py` y `render.cjs`: sin una mezcla nueva en `.narrative-render/sound/`,
+el video conserva el sonido que ya tenía.
 
 Las imágenes de las actividades no dependen de la voz ni de los tiempos y tardan segundos:
 `node pieces.cjs`, o `node pieces.cjs pares/toolkit` para una sola actividad. El número de cada una es la

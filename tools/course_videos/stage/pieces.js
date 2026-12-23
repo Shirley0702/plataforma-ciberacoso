@@ -154,7 +154,7 @@ const nube = (x, y, s, i, k = '#7a4ac0') =>
 const cara = (n, k, o = {}) => {
   L.lejos(k)
   luz(960, 400, 700, '255,190,110', 0.35)
-  g(n, 960, 440, 2.5, { pose: 'abajo', boca: 's', ...o })
+  g(n, 960, 440, 2.5, { pose: 'abajo', boca: 's', baja: 0, ...o })
 }
 const gente3 = (l, y, s, o) => l.forEach(([n, x]) => g(n, x, y, s, { boca: 's', ...o }))
 // Los cuatro faroles de «El camino»: HomeWelcome.tsx coloca encima los números de cada parte
@@ -1930,7 +1930,7 @@ const PIEZAS = {
     const s = 0.7,
       y = 522
     ;[
-      ['diego', 880, 'dice', 0.3, 16],
+      ['diego', 880, 'dice', 0.3, 0],
       ['killa', 1105, 'abajo', -0.2, 0],
       ['sam', 1330, 'altoD', 0, 0],
       ['ana', 1550, 'pecho', -0.2, 0],
