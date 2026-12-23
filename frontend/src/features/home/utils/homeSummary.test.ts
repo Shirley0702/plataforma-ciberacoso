@@ -42,6 +42,8 @@ describe('resumen de inicio', () => {
       detail: 'Módulo 1 · 5 min',
       image: '/assets/course-videos/narrative/pieces/prevencion/matching-4.webp',
     })
+    expect(summary.module?.number).toBe(1)
+    expect(summary.module?.items.map((item) => item.state)).toEqual(['done', 'done', 'current', 'pending'])
     expect(summary.current).toMatchObject({ number: 1, percentage: 50, poster: '/p1.jpg' })
     expect(summary.cards[1]).toMatchObject({ unlocked: false, percentage: 0 })
   })
@@ -49,6 +51,7 @@ describe('resumen de inicio', () => {
   it('propone la evaluación final cuando todas las lecciones están hechas', () => {
     const summary = summarizeHome([unit(1, [lesson(1, 'video', true)])])
     expect(summary.next?.title).toBe('Evaluación final')
+    expect(summary.module).toBeNull()
   })
 
   it('usa la portada del video cuando el siguiente paso es un video', () => {

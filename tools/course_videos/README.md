@@ -26,7 +26,7 @@ Son animaciones propias dibujadas por código, duran entre 4 y 5 minutos y las n
 | `stage/engine.js` | Pinceles, luces, textura, cámara y personajes |
 | `stage/toolkit.js` | Lugares, objetos, iconos, poses y tiempos |
 | `stage/videos/` | Las escenas de cada video, una función por frase |
-| `stage/pieces.js` | Las imágenes de las actividades: 145 dibujos de piezas y dos portadas para Inicio, con el mismo estilo |
+| `stage/pieces.js` | Las imágenes de las actividades: 145 dibujos de piezas, dos portadas de actividad y dos escenas para Inicio, con el mismo estilo |
 | `pieces.cjs` | Guarda esas imágenes en `pieces/`, en WebP |
 | `preview.cjs` | Hoja de contactos para revisar sin renderizar |
 | `effects.cjs` | Lista de efectos de sonido que piden las escenas |

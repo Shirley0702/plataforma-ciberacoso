@@ -8,7 +8,6 @@ import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage'
 import { RecoverPasswordPage } from '../features/auth/pages/RecoverPasswordPage'
 import { VerifyCertificatePage } from '../features/certificates/pages/VerifyCertificatePage'
 import { CoursePage } from '../features/course/pages/CoursePage'
-import { DashboardPage } from '../features/dashboard/pages/DashboardPage'
 import { DiagnosticPage } from '../features/diagnostic/pages/DiagnosticPage'
 import { ResourcesPage } from '../features/resources/pages/ResourcesPage'
 import { AccountPage } from '../features/account/pages/AccountPage'
@@ -35,7 +34,8 @@ export function AppRouter() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
               <Route path="/inicio" element={<HomePage />} />
-              <Route path="/panel" element={<DashboardPage />} />
+              {/* El panel ahora es el propio Inicio: se conserva la dirección para enlaces guardados. */}
+              <Route path="/panel" element={<Navigate to="/inicio" replace />} />
               <Route path="/evaluacion" element={<DiagnosticPage />} />
               <Route path="/orientacion-privada" element={<TextReviewPage />} />
               <Route path="/curso" element={<CoursePage />} />

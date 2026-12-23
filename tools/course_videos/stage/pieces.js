@@ -157,6 +157,13 @@ const cara = (n, k, o = {}) => {
   g(n, 960, 440, 2.5, { pose: 'abajo', boca: 's', ...o })
 }
 const gente3 = (l, y, s, o) => l.forEach(([n, x]) => g(n, x, y, s, { boca: 's', ...o }))
+// Los cuatro faroles de «El camino»: HomeWelcome.tsx coloca encima los números de cada parte
+const FAROLES = [
+  [860, 985, 1.05],
+  [1420, 985, 0.95],
+  [1050, 890, 0.75],
+  [1470, 850, 0.62],
+]
 const PIEZAS = {
   'autoridad/matching-1': () => {
     L.oficina()
@@ -1866,6 +1873,72 @@ const PIEZAS = {
     L.biblio()
     g('diego', 520, 460, 1.6, { pose: 'ofrece', mira: 0.8, boca: 'r' })
     cand(1250, 900, 1.75, 1, { c: '#c8506a', dig: 1 })
+  },
+  // Escenas de Inicio: no pertenecen a ningún curso
+  'inicio/camino': () => {
+    const q = TODO()
+    F(q, lg(0, 0, 0, 820, '#1a2258', '#54408a', '#c4708a', '#f7a48e'))
+    mancha(q, 0.35, 3)
+    estrellas(70, 6, 360)
+    luz(1560, 600, 700, '255,170,170', 0.45)
+    for (const [x, y, k] of [
+      [520, 300, 1],
+      [1100, 200, 0.8],
+      [1750, 330, 1],
+    ])
+      F(circ(x, y, 170 * k, 13 * k), 'rgba(255,205,190,.28)')
+    F('M-300,760Q200,600 760,720T1500,640T2300,720V1500H-300Z', '#5a4a86')
+    edificio(1180, 770, 760, 210, { c1: '#c99a90', c2: '#7e5478' })
+    torre(1240, 790, 1.15)
+    F(caja(1380, 520, 470, 260, 0), lg(0, 520, 0, 780, '#f0cfa2', '#b67a70'))
+    F('M1350,522L1615,390L1880,522Z', lg(0, 390, 0, 522, '#f6dcb0', '#d9a688'))
+    R('M1350,522L1615,390L1880,522Z', '#b04c40', 10)
+    for (const x of [1400, 1480, 1720, 1800]) F(caja(x, 548, 28, 232, 2), lg(x, 0, x + 28, 0, '#fbe3bc', '#c08d80'))
+    F(caja(1545, 590, 140, 190, [70, 70, 0, 0]), lg(0, 590, 0, 780, '#fff0ea', '#f0a2a0'))
+    luz(1615, 700, 330, '255,196,190', 0.7)
+    F(caja(1340, 776, 550, 16, 3), '#e3bd98')
+    const g = new Path2D('M-300,850Q400,760 1000,790T2300,770V1500H-300Z')
+    F(g, lg(0, 770, 0, 1100, '#4f8a6c', '#1f4650'))
+    mancha(g, 0.6, 2)
+    F(
+      'M1560,790H1672C1700,850 1420,850 1300,880C1120,925 1500,960 1330,1010C1180,1050 900,1060 820,1100H-60C160,1000 760,1000 900,950C1010,905 900,880 1140,845C1330,820 1560,830 1560,790Z',
+      lg(0, 790, 0, 1090, '#f3cbbd', '#a07890'),
+    )
+    for (const [x, y, s] of [
+      [1080, 800, 0.9],
+      [1950, 810, 1.15],
+      [60, 860, 1.3],
+      [700, 820, 0.95],
+    ])
+      arbol(x, y, s)
+    for (const [x, y, s] of FAROLES) {
+      R(`M${x},${y}v${-230 * s}`, '#2c1c44', 11 * s)
+      F(caja(x - 24 * s, y - 8 * s, 48 * s, 12 * s, 4), '#2c1c44')
+      F(caja(x - 21 * s, y - 282 * s, 42 * s, 54 * s, 9 * s), '#f6ecff')
+      F(`M${x - 30 * s},${y - 282 * s}h${60 * s}l${-30 * s},${-24 * s}Z`, '#2c1c44')
+      luz(x, y - 255 * s, 230 * s, '205,170,255', 0.8)
+    }
+    for (const [n, x, p, m] of [
+      ['diego', 330, 'dice', 0.6],
+      ['sam', 455, 'altoD', 0.6],
+      ['ana', 575, 'abajo', 0.5],
+    ])
+      per(n, x, 712, 0.44, { pie: 1, pose: p, boca: 'r', mira: m })
+  },
+  'inicio/grupo': () => {
+    L.patio()
+    const s = 0.7,
+      y = 522
+    ;[
+      ['diego', 880, 'dice', 0.3, 16],
+      ['killa', 1105, 'abajo', -0.2, 0],
+      ['sam', 1330, 'altoD', 0, 0],
+      ['ana', 1550, 'pecho', -0.2, 0],
+      ['mateo', 1765, 'ofrece', -0.4, 0],
+    ].forEach(([n, x, p, m, d]) => {
+      con(() => F('M-110,0a110,16 0 1 0 220,0a110,16 0 1 0 -220,0Z', 'rgba(20,30,50,.3)'), { x, y: y + 738 * s + 4 })
+      per(n, x, y + d, s, { pie: 1, pose: p, boca: 'r', mira: m })
+    })
   },
 }
 async function prepararPiezas() {

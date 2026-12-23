@@ -8,4 +8,6 @@ export interface User {
   academic_program: string
   bio: string
   avatar_url: string
+  /** Ya respondió la evaluación: hasta entonces no se le muestran cursos. */
+  has_diagnostic: boolean
 }

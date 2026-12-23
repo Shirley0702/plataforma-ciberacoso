@@ -84,11 +84,11 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
     await page.getByRole('button', { name: buttonName }).click()
   }
 
-  await expect(page).toHaveURL(/\/panel$/)
-  await expect(page.locator('.panel-hero').getByRole('heading')).toBeVisible()
+  await expect(page).toHaveURL(/\/inicio$/)
+  await expect(page.getByRole('heading', { name: 'Dónde enfocarte' })).toBeVisible()
   await expectAccessible(page)
 
-  await page.locator('.panel-hero').getByRole('link', { name: /^(Empezar|Continuar)$/ }).click()
+  await page.locator('.home-next').getByRole('link', { name: /^(Empezar|Continuar)$/ }).click()
   await expect(page).toHaveURL(/\/curso$/)
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-collapsed/)
   await expect(page.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()

@@ -141,6 +141,7 @@ class UserSerializer(serializers.Serializer):
     academic_program = serializers.SerializerMethodField()
     bio = serializers.SerializerMethodField()
     avatar_url = serializers.SerializerMethodField()
+    has_diagnostic = serializers.SerializerMethodField()
 
     def _profile_value(self, obj, field):
         profile = getattr(obj, "profile", None)
@@ -170,6 +171,9 @@ class UserSerializer(serializers.Serializer):
     def get_avatar_url(self, obj):
         profile = getattr(obj, "profile", None)
         return profile.avatar.url if profile and profile.avatar else ""
+
+    def get_has_diagnostic(self, obj):
+        return obj.diagnostic_attempts.filter(result__isnull=False).exists()
 
 
 class ProfileUpdateSerializer(serializers.Serializer):

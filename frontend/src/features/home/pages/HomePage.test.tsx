@@ -44,9 +44,16 @@ const unit = (id: number, completed: boolean[], certified = false): CourseUnit =
   certificate: certified ? { verification_code: 'X', download_url: '/c' } : null,
 })
 
+const diagnostic = {
+  dimension_profile: [
+    { unit_id: 2, title: 'Convivencia', slug: 'acoso-horizontal', score: 4, maximum: 10, percentage: 40, priority: null },
+    { unit_id: 1, title: 'Autoridad', slug: 'acoso-vertical', score: 8, maximum: 10, percentage: 80, priority: 1 },
+  ],
+}
+
 function renderHome(units: CourseUnit[] | null) {
   mocks.get.mockImplementation((url: string) => Promise.resolve({
-    data: url === '/courses/units/' ? units : { diagnostic: units ? {} : null },
+    data: url === '/courses/units/' ? units : { diagnostic: units ? diagnostic : null },
   }))
   return render(<MemoryRouter><HomePage /></MemoryRouter>)
 }
@@ -60,10 +67,22 @@ describe('HomePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Hola, Ana' })).toBeVisible()
     expect(screen.getByRole('heading', { level: 2, name: 'Actividad 21' })).toBeVisible()
     expect(screen.getAllByRole('link', { name: 'Continuar' })).toHaveLength(1)
-    expect(screen.getAllByText('50%')).toHaveLength(1)
     expect(screen.getByRole('link', { name: 'Peligro: 9-1-1' })).toHaveAttribute('href', 'tel:911')
 
-    const courses = within(screen.getByRole('list'))
+    const focus = within(screen.getByRole('region', { name: 'Dónde enfocarte' }))
+    expect(focus.getAllByRole('progressbar').map((bar) => bar.getAttribute('aria-label'))).toEqual([
+      'Autoridad: Prioridad 1',
+      'Convivencia: Preventivo',
+    ])
+    expect(focus.getByRole('link', { name: 'Repetir evaluación' })).toHaveAttribute('href', '/evaluacion')
+
+    const module = within(screen.getByRole('region', { name: 'Módulo 1' }))
+    expect(module.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Actividad 20. Completada',
+      'Actividad 21. Sigue ahora',
+    ])
+
+    const courses = within(screen.getByRole('region', { name: 'Tus cursos' }))
     expect(courses.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Curso 1Certificado listo',
       'Curso 21 de 2',
@@ -72,12 +91,15 @@ describe('HomePage', () => {
     expect((await axe(container)).violations).toEqual([])
   })
 
-  it('invita a la evaluación cuando todavía no hay ruta', async () => {
-    renderHome(null)
+  it('invita a la evaluación sin adelantar ningún curso', async () => {
+    const { container } = renderHome(null)
 
     expect(await screen.findByRole('link', { name: 'Empezar la evaluación' })).toHaveAttribute('href', '/evaluacion')
-    expect(screen.getByRole('heading', { name: 'Tu ruta' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Descubre tu ruta' })).toBeVisible()
+    expect(container).not.toHaveTextContent(/curso/i)
+    expect(container.querySelector('a[href="/curso"]')).toBeNull()
     expect(mocks.get).toHaveBeenCalledTimes(1)
+    expect((await axe(container)).violations).toEqual([])
   })
 
   it('usa Empezar cuando el curso no tiene avance', async () => {
