@@ -14,7 +14,6 @@ const apiMock = vi.hoisted(() => ({
 vi.mock('../../../shared/api/httpClient', () => ({
   api: apiMock,
   getErrorMessage: () => 'No fue posible completar la solicitud.',
-  tokenStorage: { clear: vi.fn() },
 }))
 
 const result = {

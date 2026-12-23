@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
+import { api, getErrorMessage } from '../../../shared/api/httpClient'
 import { StateNotice } from '../../../shared/components/StateNotice'
 import { QuickExitButton } from '../../../shared/components/QuickExitButton'
 import type { DashboardData } from '../../dashboard/types'
@@ -59,12 +59,6 @@ export function TextReviewPage() {
   }, [])
 
 
-  const quickExit = () => {
-    setText('')
-    tokenStorage.clear()
-    window.location.replace('https://www.google.com/')
-  }
-
   const addStarter = (starter: string) => {
     setText((current) => {
       const base = current.trimEnd()
@@ -102,7 +96,7 @@ export function TextReviewPage() {
       <header className="review-header">
         <h1>Orientación privada</h1>
         <span className="review-chip"><LockIcon size={14} />El texto no se guarda</span>
-        <QuickExitButton className="review-exit" onExit={quickExit} />
+        <QuickExitButton className="review-exit" />
       </header>
 
       {needsDiagnostic ? (
