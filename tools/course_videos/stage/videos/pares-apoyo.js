@@ -797,8 +797,8 @@ V['pares-apoyo'] = [
       s = p('Solo')
     L.cuarto()
     cam(() => {
-      per('lia', 430, 500, 1.08, { boca: T > s - 0.5 ? 'r' : 's', mira: 0.6, pose: 'tel' })
-      telf(430, 800, 0.4, () => corz(0, 0, 0.6))
+      per('lia', 430, 500, 1.08, { boca: T > s - 0.5 ? 'r' : 's', mira: 0.6, pose: 'movil' })
+      telf(430, 800, 0.4, () => corz(0, 0, 0.6), { de: 'lia' })
       telf(1150, 620, 1.65, () => {
         F(caja(-98, -203, 196, 50, 0), '#141a3c')
         letra('Mateo', 0, -166, 22)
@@ -857,8 +857,8 @@ V['pares-apoyo'] = [
           w: 340,
         })
       } else {
-        per('mateo', 480, 490, 1.08, { boca: 'h', cej: 0.4, mira: 0.7, pose: 'tel' })
-        telf(480, 790, 0.4, () => letra('9-1-1', 0, 0, 60))
+        per('mateo', 480, 490, 1.08, { boca: 'h', cej: 0.4, mira: 0.7, pose: 'movil' })
+        telf(480, 790, 0.4, () => letra('9-1-1', 0, 0, 60), { de: 'mateo' })
         per('lia', 1420, 490, 1.08, { boca: 's', cej: 0.5, mira: -0.7, pose: 'pecho' })
         if (T > h)
           con(

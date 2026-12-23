@@ -54,9 +54,9 @@ V['digital-consentimiento'] = [
         boca: T > u - 0.5 ? 't' : 's',
         cej: T > d ? 0.8 : 0,
         mira: 0.6,
-        pose: T > u - 0.8 ? 'piensa' : 'tel',
+        pose: T > u - 0.8 ? 'piensa' : 'movil',
       })
-      if (T < u - 0.8) telf(520, 795, 0.4, () => corz(0, 0, 0.55))
+      if (T < u - 0.8) telf(520, 795, 0.4, () => corz(0, 0, 0.55), { de: 'killa' })
       telf(1300, 610, 1.5, () => {
         F(caja(-98, -203, 196, 54, 0), '#141a3c')
         letra('Teo', 0, -164, 20)
@@ -144,8 +144,8 @@ V['digital-consentimiento'] = [
       d = p('dos')
     cam(() => {
       if (T < d - 0.3) {
-        per('teo', 420, 480, 1.05, { boca: 's', mira: 0.7, pose: 'tel' })
-        telf(420, 775, 0.36, () => ic('camara', 0, 0, 1.2, '#ffd27a'))
+        per('teo', 420, 480, 1.05, { boca: 's', mira: 0.7, pose: 'movil' })
+        telf(420, 775, 0.38, () => ic('camara', 0, 0, 1.2, '#ffd27a'), { de: 'teo' })
         per('killa', 1000, 480, 1.08, { boca: 'r', mira: -0.6, pose: T > n ? 'para' : 'pecho' })
         if (T > a && T < a + 0.25) {
           c.fillStyle = 'rgba(255,255,255,.75)'
@@ -516,8 +516,12 @@ V['digital-consentimiento'] = [
       d = p('detiene:'),
       r = p('reenviarla.')
     cam(() => {
-      per('killa', 380, 500, 1.08, { boca: T > f && T < d ? 'r' : 's', mira: 0.7, pose: T > d - 0.2 ? 'para' : 'tel' })
-      if (T < d - 0.2) telf(380, 800, 0.4, () => ic('camara', 0, 0, 1.3, '#ffd27a'))
+      per('killa', 380, 500, 1.08, {
+        boca: T > f && T < d ? 'r' : 's',
+        mira: 0.7,
+        pose: T > d - 0.2 ? 'para' : 'movil',
+      })
+      if (T < d - 0.2) telf(380, 800, 0.4, () => ic('camara', 0, 0, 1.3, '#ffd27a'), { de: 'killa' })
       fotoGrupo(1000, 560, 1.35 * pp(f - 0.1, 'foto'), -0.03)
       if (T > k0 - 0.4) {
         const u = T < d ? ent(k0 - 0.4, 0.8) : 1 - 0.6 * ent(d, 0.4)

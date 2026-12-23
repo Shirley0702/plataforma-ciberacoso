@@ -222,13 +222,14 @@ V['pares-presion'] = [
       ].forEach(([n, x], i) => {
         per(n, x - 60, 430, 0.62, { boca: 'r', mira: 0.4, pose: 'mesa' })
       })
+      F(caja(130, 680, 1040, 225, [0, 0, 12, 12]), lg(0, 680, 0, 905, '#6a382c', '#3a2030'))
       F(caja(110, 665, 1080, 22, 8), '#8a4b35')
       cal(650, 820, 0.9, 'HOY', '15')
       per('mateo', 1540, 480, 1, {
         boca: 't',
         cej: 1,
         mira: -0.4,
-        pose: T > d ? 'tel' : 'abajo',
+        pose: T > d ? 'movil' : 'abajo',
         luz: [-1, '160,180,255', 0.4],
       })
       con(
@@ -244,12 +245,18 @@ V['pares-presion'] = [
         R('M1235,425L1345,535', '#e8435e', 16)
       }
       if (T > d) {
-        telf(1540, 790, 0.4, () => {
-          F(caja(-80, -150, 160, 120, 8), '#ffd27a')
-          for (let i = 0; i < 3; i++) F(circ(-46 + i * 46, -80, 20), ['#a5344a', '#2f7a5c', '#c8506a'][i])
-          F(caja(-80, 0, 160, 120, 8), '#ff9aa8')
-          for (let i = 0; i < 3; i++) F(circ(-46 + i * 46, 70, 20), ['#a5344a', '#2f7a5c', '#c8506a'][i])
-        })
+        telf(
+          1540,
+          790,
+          0.4,
+          () => {
+            F(caja(-80, -150, 160, 120, 8), '#ffd27a')
+            for (let i = 0; i < 3; i++) F(circ(-46 + i * 46, -80, 20), ['#a5344a', '#2f7a5c', '#c8506a'][i])
+            F(caja(-80, 0, 160, 120, 8), '#ff9aa8')
+            for (let i = 0; i < 3; i++) F(circ(-46 + i * 46, 70, 20), ['#a5344a', '#2f7a5c', '#c8506a'][i])
+          },
+          { de: 'mateo' },
+        )
         luz(1540, 760, 300, '255,220,170', 0.5)
       }
       if (T > L2 - 0.2)
@@ -529,8 +536,8 @@ V['pares-presion'] = [
     cam(() => {
       per('luis', 590, 470, 1, { boca: hablan(s, f + 0.4), mira: 0.8, pose: 'apuntaD', cej: 0 })
       per('noa', 270, 490, 0.95, { boca: 's', mira: 0.8, pose: 'cruz' })
-      per('mateo', 1360, 480, 1.05, { boca: 't', cej: 1, mira: -0.8, pose: 'pecho' })
-      telf(1330, 745, 0.4, () => ic('candado', 0, 0, 1.3, '#ffd27a'))
+      per('mateo', 1360, 480, 1.05, { boca: 't', cej: 1, mira: -0.8, pose: 'movil' })
+      telf(1360, 775, 0.4, () => ic('candado', 0, 0, 1.3, '#ffd27a'), { de: 'mateo' })
       if (T > s) globo(790, 330, 1 * pp(s), ['Si no lo das,', 'quedas fuera'], { d: -1, c: '#ffd9df' })
       const k = cl(T, f, f + 0.2)
       if (k > 0) {

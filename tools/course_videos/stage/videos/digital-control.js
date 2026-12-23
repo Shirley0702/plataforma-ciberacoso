@@ -145,8 +145,8 @@
         0.45,
       )
       cam(() => {
-        per('killa', 960, 500, 1.18, { boca: T < a ? 's' : 't', cej: k, pose: 'tel', mira: sin(T) * 0.4 })
-        telf(960, 820, 0.42, () => corz(0, 0, 0.6, 1, T < a ? undefined : '#7a2040'))
+        per('killa', 960, 500, 1.18, { boca: T < a ? 's' : 't', cej: k, pose: 'movil', mira: sin(T) * 0.4 })
+        telf(960, 820, 0.42, () => corz(0, 0, 0.6, 1, T < a ? undefined : '#7a2040'), { de: 'killa' })
         luz(960, 800, 330, T < a ? '255,190,130' : '255,110,130', 0.5)
         ;[
           ['¿Llegaste bien?', 430, 430, A + 0.8],
@@ -255,9 +255,9 @@
               boca: hablan(am, x2 + 1, 't'),
               cej: 0.7,
               mira: -0.7,
-              pose: 'tel',
+              pose: 'movil',
             })
-            telf(1600, 790, 0.4, () => ic('alerta', 0, 0, 1.4, '#ffd27a'))
+            telf(1600, 790, 0.4, () => ic('alerta', 0, 0, 1.4, '#ffd27a'), { de: 'vale' })
             if (T > x2 - 0.2) globo(1330, 330, pp(x2 - 0.2), ['¿Tú me', 'enviaste esto?'])
             if (T > v)
               cartel(900, 985, 1.05 * pp(v), 'Killa no lo envió', {

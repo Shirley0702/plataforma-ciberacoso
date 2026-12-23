@@ -77,11 +77,18 @@ function componer(slug) {
       .map((f) => `file '${f}'`)
       .join('\n'),
   )
+  // Sin mezcla nueva se conserva, sin recomprimir, el sonido del video publicado
+  const mezcla = path.join(WORK, 'sound', `${slug}.wav`),
+    nueva = fs.existsSync(mezcla),
+    temporal = path.join(carpeta(slug), 'final.tmp')
   execFileSync('ffmpeg', [
-    ...['-y', '-v', 'error', '-f', 'concat', '-i', lista, '-i', path.join(WORK, 'sound', `${slug}.wav`)],
-    ...['-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '48000'],
-    ...['-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-shortest', salida],
+    ...['-y', '-v', 'error', '-f', 'concat', '-i', lista, '-i', nueva ? mezcla : salida],
+    ...['-map', '0:v', '-map', '1:a', '-c:v', 'copy'],
+    ...(nueva ? ['-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '48000', '-c:a', 'aac', '-b:a', '128k'] : ['-c:a', 'copy']),
+    ...['-movflags', '+faststart', '-shortest', '-f', 'mp4', temporal],
   ])
+  fs.copyFileSync(temporal, salida)
+  fs.rmSync(temporal)
   console.log(slug, (fs.statSync(salida).size / 1e6).toFixed(1), 'MB')
 }
 

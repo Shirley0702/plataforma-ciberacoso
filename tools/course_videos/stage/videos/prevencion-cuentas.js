@@ -1040,7 +1040,7 @@
               F(circ(0, 0, 120), '#33428a')
               c.save()
               c.clip(circ(0, 0, 120))
-              persona('diego', 0, 10, 0.95, { id: 'dcirc', boca: 'r', mira: 0.1 })
+              persona('diego', 0, 10, 0.95, { id: 'dcirc', boca: 'r', mira: 0.1, baja: 0 })
               c.restore()
             },
             { x: 960, y: 600, s: pp(A + 0.2) },
