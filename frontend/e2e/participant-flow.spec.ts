@@ -96,8 +96,10 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   // «Salir rápido» vuelve al Inicio sin cerrar la sesión.
   await page.getByRole('button', { name: 'Salir rápido' }).click()
   await expect(page).toHaveURL(/\/inicio$/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Hola')
   await page.goBack()
   await expect(page).toHaveURL(/\/curso$/)
+  await expect(page.getByRole('complementary', { name: 'Panel de progreso del curso' })).toBeVisible()
   const progressDetailButton = page.getByRole('button', { name: 'Ver módulos' })
   if (await progressDetailButton.isVisible()) await progressDetailButton.click()
   await expect(page.getByRole('navigation', { name: 'Cursos de la ruta personalizada' })).toBeVisible()
