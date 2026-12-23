@@ -950,7 +950,7 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
   .home-hero .btn-primary:disabled, .panel-hero .btn-primary:disabled { border-color: rgba(34, 211, 238, .35); background: rgba(34, 211, 238, .12); color: rgba(207, 250, 254, .6); }
 }
 /* CS-67 Color del curso en todo el menú: dentro de un curso, los neutros lila (fondo del menú, títulos de grupo,
-   textos secundarios, bordes y superficies) toman el tono del curso activo, en claro y en oscuro. */
+   textos secundarios, bordes y superficies) toman el tono del curso activo. En oscuro solo lo toma el menú (CS-89). */
 .app-shell.course-focus:has(.course-page[class*="course-theme-"]) {
   --course-tint: var(--active-course-color);
   --color-bg: color-mix(in srgb, var(--course-tint) 4%, #f8fafc);
@@ -967,12 +967,12 @@ a.panel-action:hover { transform: translateY(-3px); border-color: var(--color-pr
 }
 @media (prefers-color-scheme: dark) {
   .app-shell.course-focus:has(.course-page[class*="course-theme-"]) {
-    --color-bg: color-mix(in srgb, var(--course-tint) 7%, #0a0c10);
-    --color-surface: color-mix(in srgb, var(--course-tint) 10%, #12151b);
-    --color-surface-subtle: color-mix(in srgb, var(--course-tint) 15%, #161a21);
-    --color-surface-overlay: color-mix(in srgb, var(--course-tint) 10%, rgba(18, 21, 27, .96));
-    --color-primary-soft: color-mix(in srgb, var(--course-tint) 24%, #12151b);
-    --color-border: color-mix(in srgb, var(--course-tint) 32%, #2a2f38);
+    --color-bg: #0f1014;
+    --color-surface: #17181e;
+    --color-surface-subtle: #1e2027;
+    --color-surface-overlay: rgba(23, 24, 30, .96);
+    --color-primary-soft: #23252d;
+    --color-border: #2d3039;
     --color-link: color-mix(in srgb, var(--course-tint) 45%, white);
     --color-dark-panel: color-mix(in srgb, var(--course-tint) 14%, #0c0e13);
     --color-on-dark-muted: color-mix(in srgb, var(--course-tint) 30%, #e5e9f0);
@@ -1582,7 +1582,7 @@ body:has(.course-theme-diversity) { --page-tint: var(--course-diversity-color); 
 body:has(.course-theme-prevention) { --page-tint: var(--course-prevention-color); }
 body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, var(--page-tint) 4%, #f8fafc); }
 @media (prefers-color-scheme: dark) {
-  body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, var(--page-tint) 7%, #0a0c10); }
+  body:has(.course-page[class*="course-theme-"]) { background: #0f1014; }
 }
 /* Llamar al 9-1-1 siempre es rojo, también en la ficha del ECU 911. */
 .help-actions .help-emergency-call { border-color: #be123c; background: #be123c; color: #fff; }
@@ -1607,4 +1607,22 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
   .home-emergency { background: color-mix(in srgb, #e11d48 24%, var(--color-surface)); color: #fda4af; }
   .home-emergency:hover { background: color-mix(in srgb, #e11d48 34%, var(--color-surface)); color: #fecdd3; }
   .home-hero { background: radial-gradient(circle at 85% 15%, color-mix(in srgb, #22d3ee 16%, transparent), transparent 45%), linear-gradient(135deg, #1c1230, #4c1d95); }
+}
+
+/* CS-89 Cursos en modo oscuro: fondo, tarjetas y bordes neutros. El color del curso queda en el menú
+   y en lo que orienta: nombre, avance, paso actual y acción principal. El modo claro no cambia. */
+@media (prefers-color-scheme: dark) {
+  .course-page { --course-soft: #1c1e25; --course-soft-strong: #282b34; --course-border: #383c47; }
+  .course-page .course-player, .course-page .course-progress-panel { border-top: 1px solid var(--color-border); }
+  .course-page .course-topbar, .course-page .course-player-controls, .course-page .course-welcome-hero { background: var(--color-surface); }
+  .course-page .interactive-activity { background: #13141a; }
+  .course-page .puzzle-guide { border-left: 1px solid var(--color-border); }
+  .course-page .learning-activity-icon { background: color-mix(in srgb, var(--course-color) 32%, var(--color-surface)); color: var(--course-accent-text); box-shadow: none; }
+  .course-page .module-item.is-done .module-item-marker { background: color-mix(in srgb, var(--course-color) 32%, var(--color-surface)); color: var(--course-accent-text); }
+  .course-page .module-item-copy small, .course-page .unit-tab.completed:not(.active) { color: var(--color-text-muted); }
+  .course-page .btn-outline-primary { color: var(--color-text-main); }
+  .course-page .memory-card-back { border: 1px solid #3f4350; background: linear-gradient(160deg, #282b35, #1f2129); }
+  .course-page .memory-card-back svg { box-sizing: content-box; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--course-color) 42%, #1f2129); color: white; }
+  .memory-card-face, .conveyor-card, .backpack { border-color: var(--course-border); }
+  .conveyor-bin { border-width: 5px 1px 1px; border-color: var(--course-color) var(--course-border) var(--course-border); }
 }
