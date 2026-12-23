@@ -88,14 +88,14 @@ class DiagnosticTests(APITestCase):
             format="json",
         )
 
-    def test_submit_builds_profile_and_preserves_ties_in_top_two_bands(self):
+    def test_submit_builds_profile_with_at_most_two_courses(self):
         response = self.submit(self.weighted_options)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["suggested_unit"]["id"], self.units[0].id)
         self.assertEqual(
             [unit["id"] for unit in response.data["recommended_units"]],
-            [self.units[0].id, self.units[1].id, self.units[2].id],
+            [self.units[0].id, self.units[1].id],
         )
         self.assertEqual(response.data["route_type"], "prioritized")
         self.assertEqual(len(response.data["dimension_profile"]), 4)
@@ -105,12 +105,64 @@ class DiagnosticTests(APITestCase):
         }
         self.assertEqual(priorities[self.units[0].id], 1)
         self.assertEqual(priorities[self.units[1].id], 2)
-        self.assertEqual(priorities[self.units[2].id], 2)
+        self.assertIsNone(priorities[self.units[2].id])
         result = DiagnosticResult.objects.latest("id")
-        self.assertEqual(result.scoring_version, "multidimensional-profile-v2")
+        self.assertEqual(result.scoring_version, "multidimensional-profile-v3")
         self.assertEqual(
             result.profile["recommended_unit_ids"],
-            [self.units[0].id, self.units[1].id, self.units[2].id],
+            [self.units[0].id, self.units[1].id],
+        )
+
+    def assigned_units(self, weights_by_unit):
+        """Envía una evaluación con esas respuestas por curso y devuelve la ruta."""
+        DiagnosticQuestion.objects.all().delete()
+        self.questions = []
+        options = []
+        for unit, weights in zip(self.units, weights_by_unit):
+            for weight in weights:
+                question = DiagnosticQuestion.objects.create(
+                    text="Escenario", primary_unit=unit, order=len(self.questions)
+                )
+                self.questions.append(question)
+                options.append(
+                    DiagnosticOption.objects.create(
+                        question=question, label="Respuesta", weight=weight
+                    )
+                )
+        response = self.submit(options)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        return [unit["id"] for unit in response.data["recommended_units"]]
+
+    def test_ties_are_resolved_by_the_most_severe_answers(self):
+        assigned = self.assigned_units([(1, 1, 1, 1), (2, 2, 0, 0), (3, 1, 0, 0), (2, 1, 1, 0)])
+
+        self.assertEqual(assigned, [self.units[2].id, self.units[1].id])
+
+    def test_score_goes_before_severity(self):
+        assigned = self.assigned_units([(2, 2, 2, 2), (3, 0, 0, 0), (3, 1, 0, 0), (0, 0, 0, 0)])
+
+        self.assertEqual(assigned, [self.units[0].id, self.units[2].id])
+
+    def test_identical_answers_follow_the_catalog_order(self):
+        assigned = self.assigned_units([(3, 3, 3, 3)] * 4)
+
+        self.assertEqual(assigned, [self.units[0].id, self.units[1].id])
+
+    def test_a_single_topic_with_signals_gives_a_single_course(self):
+        assigned = self.assigned_units([(0, 0), (0, 0), (0, 0), (1, 0)])
+
+        self.assertEqual(assigned, [self.units[3].id])
+
+    def test_routes_assigned_before_the_limit_keep_every_course(self):
+        self.submit(self.weighted_options)
+        result = DiagnosticResult.objects.latest("id")
+        result.profile["recommended_unit_ids"] = [unit.id for unit in self.units]
+        result.save(update_fields=("profile",))
+
+        response = self.client.get("/api/courses/units/")
+
+        self.assertEqual(
+            [unit["id"] for unit in response.data], [unit.id for unit in self.units]
         )
 
     def test_submit_uses_general_preventive_route_for_neutral_answers(self):

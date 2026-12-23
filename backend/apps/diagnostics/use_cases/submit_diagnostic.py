@@ -9,10 +9,10 @@ from apps.courses.models import CourseUnit
 from ..models import DiagnosticAnswer, DiagnosticAttempt, DiagnosticResult
 
 PREVENTIVE_ROUTE_SLUG = "fundamentos-preventivos"
-SCORING_VERSION = "multidimensional-profile-v2"
+SCORING_VERSION = "multidimensional-profile-v3"
 VALIDATION_STATUS = "pending_field_validation"
 MAXIMUM_DIMENSION_SCORE = 12
-PRIORITY_SCORE_BANDS = 2
+MAXIMUM_ROUTE_UNITS = 2
 
 
 class CourseCatalogUnavailable(APIException):
@@ -41,18 +41,32 @@ def _calculate_scores(options, units):
     return dict(scores)
 
 
-def _prioritized_units(units, scores):
-    positive_bands = sorted(
-        {score for score in scores.values() if score > 0}, reverse=True
-    )[:PRIORITY_SCORE_BANDS]
-    if not positive_bands:
-        return []
-    units_by_id = {unit.id: unit for unit in units}
-    ranked_ids = sorted(
-        (unit_id for unit_id, score in scores.items() if score in positive_bands),
-        key=lambda unit_id: (-scores[unit_id], units_by_id[unit_id].order, unit_id),
+def _severity_by_unit(options):
+    """Valores de las respuestas de cada curso, de la más grave a la más leve."""
+    weights = defaultdict(list)
+    for option in options:
+        weights[option.question.primary_unit_id].append(option.weight)
+    return {unit_id: sorted(values, reverse=True) for unit_id, values in weights.items()}
+
+
+def _prioritized_units(options, units, scores):
+    """Elige los cursos con mayor puntaje, hasta el máximo de la ruta.
+
+    Si dos cursos empatan, va primero el que tiene la respuesta más grave: una
+    amenaza (3) pesa más que varios hechos aislados (1) que suman lo mismo. Solo
+    si las respuestas son idénticas en gravedad decide el orden del catálogo.
+    """
+    severity = _severity_by_unit(options)
+    ranked = sorted(
+        (unit for unit in units if scores[unit.id] > 0),
+        key=lambda unit: (
+            -scores[unit.id],
+            [-weight for weight in severity[unit.id]],
+            unit.order,
+            unit.id,
+        ),
     )
-    return [units_by_id[unit_id] for unit_id in ranked_ids]
+    return ranked[:MAXIMUM_ROUTE_UNITS]
 
 
 def _preventive_unit():
@@ -110,7 +124,7 @@ def create_diagnostic_result(user, options):
     if not units:
         raise CourseCatalogUnavailable()
     scores = _calculate_scores(options, units)
-    recommended_units = _prioritized_units(units, scores)
+    recommended_units = _prioritized_units(options, units, scores)
     route_type = "prioritized"
     if not recommended_units:
         recommended_units = [_preventive_unit()]
