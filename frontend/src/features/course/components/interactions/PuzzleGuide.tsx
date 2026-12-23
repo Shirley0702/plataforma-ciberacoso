@@ -3,10 +3,7 @@ import { PuzzleIcon } from '../PuzzleIcon'
 interface PuzzleGuideProps {
   icon: string
   title: string
-  summary: string
-  /** Se conservan por compatibilidad; la guía ya no muestra pasos para no recargar la actividad. */
-  steps?: string[]
-  completion?: string
+  summary?: string
 }
 
 export function PuzzleGuide({ icon, title, summary }: PuzzleGuideProps) {
@@ -15,7 +12,7 @@ export function PuzzleGuide({ icon, title, summary }: PuzzleGuideProps) {
       <span className="puzzle-guide-icon"><PuzzleIcon name={icon} size={20} /></span>
       <div>
         <strong>{title}</strong>
-        <p>{summary}</p>
+        {summary && <p>{summary}</p>}
       </div>
     </header>
   )

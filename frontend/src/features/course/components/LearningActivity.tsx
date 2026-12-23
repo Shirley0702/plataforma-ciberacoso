@@ -67,7 +67,6 @@ export function LearningActivity({
             <span className="activity-duration"> · {lesson.duration_minutes} min</span>
           </p>
           <h2>{lesson.title}</h2>
-          {lesson.interaction_type !== 'video' && <p className="learning-activity-summary">{lesson.summary}</p>}
         </div>
       </header>
       <section className="interactive-activity" aria-label={label}>

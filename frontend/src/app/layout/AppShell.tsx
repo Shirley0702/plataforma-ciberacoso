@@ -26,13 +26,15 @@ const linkGroups = [
 const pageTitles: Record<string, string> = {
   '/inicio': 'Inicio',
   '/evaluacion': 'Evaluación',
-  '/orientacion-privada': 'Orientación Privada',
-  '/panel': 'Panel Personalizado',
+  '/orientacion-privada': 'Orientación privada',
+  '/panel': 'Panel personalizado',
   '/curso': 'Curso',
   '/recursos': 'Recursos',
-  '/evaluar-plataforma': 'Evaluar la Plataforma',
-  '/mi-cuenta': 'Mi Cuenta',
+  '/evaluar-plataforma': 'Evalúa la plataforma',
+  '/mi-cuenta': 'Mi cuenta',
 }
+
+const pagesWithCurrentCourse = new Set(['/inicio', '/panel', '/curso'])
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -113,10 +115,10 @@ export function AppShell() {
             <span className="visually-hidden">Ir al inicio de CiberSegura</span>
           </NavLink>
         </div>
-        {/* En Inicio la portada ya ofrece continuar: un solo botón principal por pantalla. */}
-        {location.pathname !== '/inicio' && (
+        {/* Inicio, Panel y Curso ya muestran el curso actual: un solo «Continuar» por pantalla. */}
+        {!pagesWithCurrentCourse.has(location.pathname) && (
           <SidebarCourseCard
-            refreshKey={`${location.pathname}:${courseMenuExpanded}`}
+            refreshKey={location.pathname}
             onNavigate={() => setMenuOpen(false)}
           />
         )}

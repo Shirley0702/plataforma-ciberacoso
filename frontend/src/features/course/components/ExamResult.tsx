@@ -42,12 +42,6 @@ export function ExamResult({
   const correct = Math.round(result.score_percentage * questionCount / 100)
   const missing = Math.max(1, requiredCorrect - correct)
   const modules = result.module_scores ?? []
-  const weakest = modules.reduce<(typeof modules)[number] | null>(
-    (current, module) => (
-      !current || module.correct / module.total < current.correct / current.total ? module : current
-    ),
-    null,
-  )
   const attemptsLeft = waiting ? 0 : result.attempts_left
   const minutesLabel = `${waiting} ${waiting === 1 ? 'minuto' : 'minutos'}`
 
@@ -99,10 +93,7 @@ export function ExamResult({
           </ul>
         )}
         <div className="exam-actions">
-          <button className="btn btn-primary" type="button" onClick={() => onReviewModule(weakest?.module ?? 1)}>
-            Repasar módulo {weakest?.module ?? 1} <PuzzleIcon name="chevron-right" size={16} />
-          </button>
-          <button className="btn btn-outline-primary" type="button" disabled={waiting > 0} onClick={onRetry}>
+          <button className="btn btn-primary" type="button" disabled={waiting > 0} onClick={onRetry}>
             {waiting ? `Reintentar en ${waiting} min` : 'Reintentar'}
           </button>
         </div>

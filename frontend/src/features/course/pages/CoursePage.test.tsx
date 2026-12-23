@@ -76,7 +76,6 @@ describe('CoursePage', () => {
         latest_quiz: null,
         certificate: null,
       }],
-      progressPercentage: 50,
       error: '',
       interactionResponses: {},
       setInteractionResponse: vi.fn(),
@@ -117,7 +116,7 @@ describe('CoursePage', () => {
       units: [{ ...course.units[0], lessons: [firstLesson, { ...secondLesson, completed: false }] }],
     })
     render(
-      <MemoryRouter initialEntries={[{ pathname: '/curso', state: { resume: true } }]}>
+      <MemoryRouter>
         <CoursePage />
       </MemoryRouter>,
     )
@@ -126,6 +125,18 @@ describe('CoursePage', () => {
     expect(screen.queryByTestId('current-activity')).not.toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Empezar el curso' }))
     expect(screen.getByTestId('current-activity')).toHaveTextContent('Primera actividad')
+  })
+
+  it('vuelve a la actividad pendiente al entrar desde el menú', async () => {
+    const course = mocks.useCourse()
+    mocks.useCourse.mockReturnValue({
+      ...course,
+      units: [{ ...course.units[0], lessons: [{ ...secondLesson, title: 'Video visto' }, firstLesson] }],
+    })
+    render(<MemoryRouter><CoursePage /></MemoryRouter>)
+
+    expect(await screen.findByTestId('current-activity')).toHaveTextContent('Primera actividad')
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeEnabled()
   })
 
   describe('cuando Inicio pide un curso concreto', () => {
@@ -139,7 +150,7 @@ describe('CoursePage', () => {
       })
       mocks.useCourse.mockReturnValue({ ...course, units: [unit(1, true), unit(2, false), unit(3, false)] })
       render(
-        <MemoryRouter initialEntries={[{ pathname: '/curso', state: { resume: true, unitId } }]}>
+        <MemoryRouter initialEntries={[{ pathname: '/curso', state: { unitId } }]}>
           <CoursePage />
         </MemoryRouter>,
       )

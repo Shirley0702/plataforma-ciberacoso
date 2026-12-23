@@ -85,12 +85,7 @@ export function CourseModuleNavigator({
                         {activityNumber !== null && <span className="visually-hidden">{label} </span>}
                         <strong>{activityNumber === null ? label : lesson.title}</strong>
                         {isNext && (
-                          <small>{INTERACTION_SHORT_LABELS[lesson.interaction_type]} · {lesson.duration_minutes} min</small>
-                        )}
-                        {isNext && !isActive && (
-                          <span className="module-item-continue" aria-hidden="true">
-                            Continuar <PuzzleIcon name="chevron-right" size={14} />
-                          </span>
+                          <small>{activityNumber !== null && `${INTERACTION_SHORT_LABELS[lesson.interaction_type]} · `}{lesson.duration_minutes} min</small>
                         )}
                         {lesson.completed && <span className="visually-hidden">, completada</span>}
                         {!available && <span className="visually-hidden">, bloqueada</span>}

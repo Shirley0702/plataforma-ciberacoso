@@ -6,6 +6,7 @@ import { getCourseThemeClass } from '../config/courseThemes'
 import { CourseProgressPanel } from '../components/CourseProgressPanel'
 import { CourseSafetyBanner } from '../components/CourseSafetyBanner'
 import { CourseWelcome } from '../components/CourseWelcome'
+import { PuzzleIcon } from '../components/PuzzleIcon'
 import { LearningActivity } from '../components/LearningActivity'
 import { CourseAssessment } from '../components/CourseAssessment'
 import { useCourse } from '../hooks/useCourse'
@@ -28,9 +29,7 @@ export function CoursePage() {
   const course = useCourse()
   const { user } = useAuth()
   const location = useLocation()
-  const { resume: resumeRequested = false, unitId: requestedUnitId } = (
-    (location.state ?? {}) as { resume?: boolean; unitId?: number }
-  )
+  const { unitId: requestedUnitId } = (location.state ?? {}) as { unitId?: number }
   const [activeUnitIndex, setActiveUnitIndex] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
   const [showOverview, setShowOverview] = useState(true)
@@ -50,12 +49,12 @@ export function CoursePage() {
     // Inicio puede pedir un curso concreto; uno bloqueado nunca se abre.
     const initialUnitIndex = requestedIndex !== -1 && requestedIndex <= lastOpenIndex ? requestedIndex : lastOpenIndex
     const initialUnit = course.units[initialUnitIndex]
-    const started = initialUnit.lessons.some((lesson) => lesson.completed)
     setActiveUnitIndex(initialUnitIndex)
-    setActiveStep(resumeRequested && started ? firstPendingStep(initialUnit) : 0)
+    // Siempre se vuelve a donde quedó, sin importar por qué enlace llegó.
+    setActiveStep(firstPendingStep(initialUnit))
     setShowOverview(needsWelcome(initialUnit))
     initialized.current = true
-  }, [course.units, requestedUnitId, resumeRequested])
+  }, [course.units, requestedUnitId])
 
   useEffect(() => {
     if (!activeUnit || activeStep <= lessons.length) return
@@ -106,7 +105,6 @@ export function CoursePage() {
   const crossesModuleBoundary = Boolean(
     nextModule && currentModule && nextModule.number !== currentModule.number,
   )
-  const nextPosition = nextLesson ? getActivityPosition(modules, activeStep + 1) : null
   const activitiesInModule = currentModule?.items.filter((item) => item.activityNumber !== null).length ?? 0
 
   const stepLabel = showOverview
@@ -117,12 +115,9 @@ export function CoursePage() {
         ? 'Video'
         : `Actividad ${activePosition.activityNumber} de ${activitiesInModule}`
 
-  const nextHint = nextLesson && !crossesModuleBoundary
-    ? `Siguiente · ${nextPosition?.activityNumber ?? ''} de ${activitiesInModule}`
-    : 'Siguiente'
   const nextTitle = nextLesson
-    ? crossesModuleBoundary ? `Módulo ${nextModule?.number}` : nextLesson.title
-    : 'Evaluación final'
+    ? crossesModuleBoundary ? `Ir al módulo ${nextModule?.number}` : 'Siguiente actividad'
+    : 'Ir a la evaluación final'
   const lockedReason = activeLesson?.interaction_type === 'video'
     ? 'Mira el video hasta el final para seguir'
     : 'Completa el puzzle para seguir'
@@ -228,25 +223,20 @@ export function CoursePage() {
 
               {/* La evaluación final trae sus propios botones. */}
               {!showOverview && activeLesson && <footer className="course-player-controls">
-                <button
+                {activeStep > 0 && <button
                   className="btn btn-outline-primary course-prev-button"
                   type="button"
-                  disabled={activeStep === 0}
-                  onClick={() => goToStep(Math.max(0, activeStep - 1))}
+                  onClick={() => goToStep(activeStep - 1)}
                 >
-                  ‹ Anterior
-                </button>
+                  <PuzzleIcon name="chevron-left" size={16} /> Anterior
+                </button>}
                 {nextUnitAvailable ? (
                   <button
                     className="btn btn-primary course-next-button is-ready"
                     type="button"
                     onClick={() => selectUnit(activeUnitIndex + 1)}
                   >
-                    <span className="course-next-copy">
-                      <small>Siguiente</small>
-                      <strong>Curso {activeUnitIndex + 2}</strong>
-                    </span>
-                    <span className="course-next-icon"><NextArrowIcon /></span>
+                    Ir al curso {activeUnitIndex + 2} <PuzzleIcon name="chevron-right" size={16} />
                   </button>
                 ) : activeStep < lessons.length && (
                   <button
@@ -258,16 +248,11 @@ export function CoursePage() {
                   >
                     {canMoveForward ? (
                       <>
-                        <span className="course-next-copy">
-                          <small>{nextHint}</small>
-                          <strong>{nextTitle}</strong>
-                        </span>
-                        <span className="course-next-icon"><NextArrowIcon /></span>
+                        {nextTitle} <PuzzleIcon name="chevron-right" size={16} />
                       </>
                     ) : (
                       <>
-                        <span className="course-next-copy"><strong>{lockedReason}</strong></span>
-                        <span className="course-next-icon"><LockIcon /></span>
+                        <PuzzleIcon name="lock" size={16} /> {lockedReason}
                       </>
                     )}
                   </button>
@@ -281,29 +266,11 @@ export function CoursePage() {
             activeUnitIndex={activeUnitIndex}
             lessons={lessons}
             activeStep={showOverview ? -1 : activeStep}
-            progressPercentage={course.progressPercentage}
             onSelectUnit={selectUnit}
             onSelectStep={selectActivity}
           />
         </div>
       )}
     </div>
-  )
-}
-
-function NextArrowIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  )
-}
-
-function LockIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </svg>
   )
 }

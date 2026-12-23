@@ -131,7 +131,7 @@ describe('evaluación final del curso', () => {
 
     expect(screen.getByRole('heading', { name: 'Te faltaron 2 para aprobar' })).toBeInTheDocument()
     expect(screen.getByText('Quedan 2 intentos')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Repasar módulo 2' }))
+    await user.click(screen.getByRole('button', { name: /Módulo 2.*Repasar/ }))
     expect(onReviewModule).toHaveBeenCalledWith(2)
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(screen.getByRole('group', { name: /Pregunta 1 de 10/ })).toBeInTheDocument()

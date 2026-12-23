@@ -78,7 +78,7 @@ export type PuzzleRun = ReturnType<typeof usePuzzleRun>
 
 interface PuzzleFrameProps {
   variant: string
-  guide: { icon: string, title: string, summary: string }
+  guide: { icon: string, title: string, summary?: string }
   run: PuzzleRun
   completed: boolean
   saving: boolean
@@ -118,17 +118,17 @@ export function PuzzleFrame({
 }: PuzzleFrameProps) {
   const finished = completed || run.solved
   const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0
-  const hintDisabled = saving || run.outOfLives || run.hintLocked || run.hintsLeft <= 0
+  const hintDisabled = saving || run.outOfLives || run.hintsLeft <= 0
   return (
     <div className={`puzzle-game puzzle-game-${variant}`}>
-      <PuzzleGuide icon={guide.icon} title={guide.title} summary={guide.summary} />
+      {!finished && <PuzzleGuide icon={guide.icon} title={guide.title} summary={guide.summary} />}
 
       {!finished && (
         <div className="puzzle-scoreboard">
-          <div className="puzzle-scoreboard-progress">
+          {progress.total > 1 && <div className="puzzle-scoreboard-progress">
             <strong>{progress.done} de {progress.total} {progress.label}</strong>
             <span className="puzzle-scoreboard-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
-          </div>
+          </div>}
           <dl>
             {showLives && (
               <div>
@@ -142,14 +142,12 @@ export function PuzzleFrame({
               </div>
             )}
             {extraStat}
-            {onHint && (
-              <div><dt>Pistas</dt><dd>{run.hintsLeft}<span className="puzzle-scoreboard-of">/{MAX_HINTS}</span></dd></div>
-            )}
           </dl>
-          {onHint && (
+          {/* La pista aparece cuando ya se puede usar: tras el primer error. */}
+          {onHint && !run.hintLocked && (
             <button className="btn btn-outline-primary puzzle-hint-button" type="button" disabled={hintDisabled} onClick={onHint}>
               <PuzzleIcon name="target" size={16} />
-              {run.hintsUsed >= MAX_HINTS ? 'Pista usada' : run.hintLocked ? 'Pista tras un error' : 'Pedir una pista'}
+              {run.hintsUsed >= MAX_HINTS ? 'Pista usada' : 'Pedir una pista'}
             </button>
           )}
         </div>

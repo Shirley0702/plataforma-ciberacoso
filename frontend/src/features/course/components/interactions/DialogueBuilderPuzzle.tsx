@@ -107,7 +107,7 @@ export function DialogueBuilderPuzzle(props: DialogueBuilderPuzzleProps) {
   return (
     <PuzzleFrame
       variant="chat"
-      guide={{ icon: 'chat', title: 'Responde en el chat y mira cómo sigue', summary: 'Conversación simulada: no se envía nada.' }}
+      guide={{ icon: 'chat', title: 'Responde en el chat y mira cómo sigue' }}
       run={run}
       completed={completed}
       saving={props.saving}
@@ -122,7 +122,7 @@ export function DialogueBuilderPuzzle(props: DialogueBuilderPuzzleProps) {
       <section className="chat-phone" aria-label="Conversación simulada">
         <header className="chat-phone-header">
           <PuzzlePieceImage src={visual.pieces[0]} label="Ilustración de la conversación" />
-          <span><strong>Conversación</strong><small>Simulada</small></span>
+          <span><strong>Conversación</strong><small>Simulada: no se envía nada</small></span>
         </header>
         <ol className="chat-phone-log" ref={logRef} aria-live="polite">
           <li className="chat-line is-situacion">{props.prompt}</li>

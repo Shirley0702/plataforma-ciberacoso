@@ -32,7 +32,7 @@ describe('LoginPage', () => {
     const user = userEvent.setup()
     renderPage()
 
-    await user.click(screen.getByRole('button', { name: 'Entrar a mi espacio' }))
+    await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
     expect(screen.getByLabelText('Correo institucional')).toHaveFocus()
     expect(screen.getByText('La contraseña es obligatoria.')).toBeInTheDocument()
     expect(login).not.toHaveBeenCalled()

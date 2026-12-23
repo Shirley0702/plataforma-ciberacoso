@@ -121,10 +121,7 @@ export function DiagnosticPage() {
         >
           {groups.map((group, groupIndex) => (
             <div className={`scenario-group ${groupIndex === currentGroup ? 'current' : ''}`} key={groupIndex}>
-              <small aria-hidden="true">
-                <span>Parte {groupIndex + 1}</span>
-                {groupIndex === currentGroup && <span>{currentIndex - groupIndex * GROUP_SIZE + 1} de {group.length}</span>}
-              </small>
+              <small aria-hidden="true">Parte {groupIndex + 1}</small>
               <div className="scenario-segments" aria-hidden="true">
                 {group.map(({ item, index }) => (
                   <span
@@ -183,18 +180,18 @@ export function DiagnosticPage() {
 
       {!loading && question && (
         <div className="scenario-controls">
-          <button
+          {currentIndex > 0 && <button
             className="scenario-back"
             type="button"
             aria-label="Escenario anterior"
             title="Escenario anterior"
-            disabled={currentIndex === 0 || submitting}
+            disabled={submitting}
             onClick={goBack}
           >
             <PuzzleIcon name="chevron-left" size={20} />
-          </button>
+          </button>}
           <span className="scenario-hint" id="scenario-hint" aria-live="polite">
-            {hasAnswer ? 'Listo, puedes seguir' : 'Elige una opción para seguir'}
+            {!hasAnswer && 'Elige una opción para seguir'}
           </span>
           <button
             className={`btn btn-primary scenario-next ${hasAnswer ? 'ready' : ''}`}
@@ -203,7 +200,7 @@ export function DiagnosticPage() {
             aria-describedby="scenario-hint"
             onClick={continueFlow}
           >
-            {submitting ? 'Generando tu ruta…' : isLast ? 'Generar mi curso personalizado' : 'Siguiente escenario'}
+            {submitting ? 'Preparando tu ruta…' : isLast ? 'Ver mi ruta' : 'Siguiente'}
             {!submitting && <PuzzleIcon name="chevron-right" size={16} />}
           </button>
         </div>

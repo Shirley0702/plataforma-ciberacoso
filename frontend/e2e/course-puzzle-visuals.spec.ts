@@ -25,7 +25,7 @@ async function ensurePersonalizedRoute(page: Page) {
   for (let scenario = 1; scenario <= 16; scenario += 1) {
     await page.getByRole('radio').first().check()
     await page.getByRole('button', {
-      name: scenario === 16 ? 'Generar mi curso personalizado' : 'Siguiente escenario',
+      name: scenario === 16 ? 'Ver mi ruta' : 'Siguiente',
     }).click()
   }
   await expect(page).toHaveURL(/\/panel$/)
@@ -40,7 +40,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   await page.goto('/acceso')
   await page.getByLabel('Correo institucional').fill('demo')
   await page.locator('#password').fill(demoPassword as string)
-  await page.getByRole('button', { name: 'Entrar a mi espacio' }).click()
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL(/\/inicio$/)
   await ensurePersonalizedRoute(page)
 
@@ -52,16 +52,18 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   }
 
   await expect(nextActivity).toBeVisible()
-  if (await nextActivity.isDisabled()) {
-    const courseVideo = page.locator('.video-frame video')
-    await expect(courseVideo).toBeVisible()
-    await courseVideo.dispatchEvent('ended')
+  // El curso se abre en el paso pendiente: con el video ya visto, va directo al laboratorio.
+  const courseVideo = page.locator('.video-frame video')
+  const visualLab = page.getByText('Laboratorio visual', { exact: true }).first()
+  await expect(courseVideo.or(visualLab).first()).toBeVisible()
+  if (await courseVideo.isVisible()) {
+    if (await nextActivity.isDisabled()) await courseVideo.dispatchEvent('ended')
+    await expect(nextActivity).toBeEnabled()
+    await nextActivity.click()
   }
-  await expect(nextActivity).toBeEnabled()
-  await nextActivity.click()
 
   await expect(page.locator('.learning-activity')).toBeVisible()
-  await expect(page.getByText('Laboratorio visual', { exact: true }).first()).toBeVisible()
+  await expect(visualLab).toBeVisible()
   if (await page.getByText('Laboratorio resuelto', { exact: true }).isVisible()) {
     await expect(page.locator('.swipe-summary li')).toHaveCount(3)
   } else {
@@ -70,7 +72,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
     await expect(page.locator('.swipe-side')).toHaveCount(2)
     await expect(page.getByText(/de 3 cartas/)).toBeVisible()
     // La única pista se abre después del primer error.
-    await expect(page.getByRole('button', { name: 'Pista tras un error' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /pista/i })).toHaveCount(0)
   }
   await expect(page.locator('.puzzle-piece-image').first()).toBeVisible()
   await expect(page.locator('.puzzle-piece-image img').first()).toHaveAttribute(

@@ -46,13 +46,10 @@ export function DashboardPage() {
   const diagnostic = data?.diagnostic
   const summary = summarizeHome(units)
   const preventive = diagnostic?.route_type === 'preventive_general'
-  const mainPriorities = diagnostic?.recommended_units.filter((unit) => unit.priority === 1) ?? []
-  const multiplePriorities = !preventive && mainPriorities.length > 1
   const dimensions = [...(diagnostic?.dimension_profile ?? [])]
     .sort((first, second) => second.percentage - first.percentage)
   const finished = summary.cards.length > 0 && summary.cards.every((card) => card.certified)
   const started = summary.cards.some((card) => card.completed > 0)
-  const routeCount = diagnostic?.recommended_units.length ?? 0
 
   return (
     <div className="page-wrap panel-page">
@@ -62,6 +59,7 @@ export function DashboardPage() {
           <span className="panel-date">Evaluación del {dateFormatter.format(new Date(diagnostic.created_at))}</span>
         )}
         {diagnostic && <Link className="btn btn-outline-primary panel-repeat" to="/evaluacion">Repetir evaluación</Link>}
+        <a className="home-emergency" href="tel:911"><PuzzleIcon name="phone" size={16} /> Peligro: 9-1-1</a>
       </header>
 
       {error && !data && <LoadErrorNotice message={error} onRetry={load} />}
@@ -72,29 +70,14 @@ export function DashboardPage() {
             <div>
               <span className="panel-hero-tag">
                 <PuzzleIcon name="spark" size={14} />
-                {finished || preventive ? 'Tu ruta' : multiplePriorities ? 'Tus prioridades' : 'Tu primera prioridad'}
+                {finished || preventive ? 'Tu ruta' : (summary.current?.number ?? 1) > 1 ? 'Tu curso actual' : 'Tu primera prioridad'}
               </span>
               <h2 id="next-step-title">
-                {finished ? '¡Completaste tu ruta!' : preventive ? 'Tu ruta preventiva está lista' : (
-                  <>
-                    <span className="visually-hidden">
-                      {multiplePriorities ? 'Prioridades principales: ' : 'Primera prioridad: '}
-                    </span>
-                    {multiplePriorities
-                      ? mainPriorities.map((unit) => unit.title).join(' y ')
-                      : diagnostic.suggested_unit.title}
-                  </>
-                )}
+                {finished ? '¡Completaste tu ruta!' : preventive ? 'Tu ruta preventiva está lista'
+                  : summary.current?.title ?? diagnostic.suggested_unit.title}
               </h2>
-              <p>
-                {finished
-                  ? 'Repasa los cursos o descarga tus certificados cuando quieras.'
-                  : preventive
-                  ? 'Un curso preventivo de convivencia, límites y autocuidado.'
-                  : `Tu evaluación ordenó ${routeCount} ${routeCount === 1 ? 'curso' : 'cursos'} para ti. ${multiplePriorities ? 'Empieza por el primero.' : 'Empieza por este.'}`}
-              </p>
-              <Link className="btn btn-primary panel-hero-action" to="/curso" state={{ resume: true }}>
-                {finished ? 'Ver mis certificados' : started ? 'Continuar mi ruta' : 'Comenzar mi ruta'} <PuzzleIcon name="chevron-right" size={16} />
+              <Link className="btn btn-primary panel-hero-action" to="/curso">
+                {finished ? 'Ver certificados' : started ? 'Continuar' : 'Empezar'} <PuzzleIcon name="chevron-right" size={16} />
               </Link>
             </div>
             {summary.current && (
@@ -109,7 +92,6 @@ export function DashboardPage() {
             {dimensions.length > 0 && (
               <section className="panel-card home-enter" style={delay(160)} aria-labelledby="panel-focus-title">
                 <h2 id="panel-focus-title">Dónde enfocarte</h2>
-                <p className="panel-card-sub">Según tus respuestas, de mayor a menor</p>
                 <ul className="panel-dimensions">
                   {dimensions.map((dimension, index) => {
                     const priority = priorityLabel(dimension.priority)
@@ -142,7 +124,6 @@ export function DashboardPage() {
 
             <section className="panel-card home-enter" style={delay(240)} aria-labelledby="panel-route-title">
               <h2 id="panel-route-title">Tu ruta</h2>
-              <p className="panel-card-sub">Se abre un curso al terminar el anterior</p>
               <ol className="panel-timeline">
                 {(summary.cards.length ? summary.cards : diagnostic.recommended_units.map((unit, index) => ({
                   id: -(index + 1),
@@ -172,11 +153,6 @@ export function DashboardPage() {
                               : card.total ? `En curso · ${card.completed} de ${card.total}` : 'Disponible'}
                         </small>
                       </div>
-                      {state === 'current' && card.total > 0 && (
-                        <span className="panel-step-bar" aria-hidden="true">
-                          <span style={{ width: `${card.percentage}%` }} />
-                        </span>
-                      )}
                     </li>
                   )
                 })}
@@ -184,24 +160,6 @@ export function DashboardPage() {
             </section>
           </div>
 
-          <div className="panel-actions home-enter" style={delay(320)}>
-            <Link className="panel-action" to="/orientacion-privada">
-              <span className="panel-action-icon"><PuzzleIcon name="chat" size={22} /></span>
-              <span>
-                <strong>Orientación privada</strong>
-                <small>{data.text_review ? 'Revisa otra situación' : 'Describe una situación y recibe pasos'}</small>
-              </span>
-              <PuzzleIcon name="chevron-right" size={18} />
-            </Link>
-            <aside className="panel-action panel-action-help" aria-label="Ayuda inmediata">
-              <span className="panel-action-icon"><PuzzleIcon name="shield" size={22} /></span>
-              <span>
-                <strong>¿Necesitas ayuda ahora?</strong>
-                <Link to="/recursos">Ver recursos oficiales</Link>
-              </span>
-              <a className="panel-call" href="tel:911">Llamar 9-1-1</a>
-            </aside>
-          </div>
         </>
       )}
     </div>

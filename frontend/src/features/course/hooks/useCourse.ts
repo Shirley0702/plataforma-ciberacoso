@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
 import { isForbidden } from '../../../shared/api/errorStatus'
 import type {
@@ -41,12 +41,6 @@ export function useCourse() {
   useEffect(() => {
     void loadCourse()
   }, [loadCourse])
-
-  const progressPercentage = useMemo(() => {
-    const lessons = units.flatMap((unit) => unit.lessons)
-    const completed = lessons.filter((lesson) => lesson.completed).length
-    return lessons.length ? Math.round(completed / lessons.length * 100) : 0
-  }, [units])
 
   const setInteractionResponse = (lessonId: number, response: InteractionResponse) => {
     setInteractionResponses((current) => ({ ...current, [lessonId]: response }))
@@ -140,7 +134,6 @@ export function useCourse() {
     units,
     needsDiagnostic,
     retry,
-    progressPercentage,
     error,
     interactionResponses,
     setInteractionResponse,

@@ -329,7 +329,7 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; margin:
 .submit-row > .save-status ~ input { margin-left: 0; }
 .save-status { font-weight: 600; }
 .is-dirty .submit-row { border-color: var(--primary); background: var(--soft); }
-.deletelink { color: var(--danger); font-weight: 650; }
+.deletelink { display: inline-flex; align-items: center; min-height: 36px; color: var(--danger); font-weight: 650; }
 .historylink { font-weight: 650; }
 /* Resumen técnico del cifrado: no ayuda a quien administra. */
 .field-password p:has(bdi) { display: none; }
@@ -434,4 +434,13 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; margin:
   .menu-link[aria-current], .chips [aria-current], .lesson-nav [aria-current] { outline: 2px solid; }
   .meter { border: 1px solid; }
   .meter i { background: Highlight; forced-color-adjust: none; }
+}
+
+/* CS-91 En pantallas táctiles todo lo que se toca mide al menos 44 px. */
+@media (pointer: coarse) {
+  .button, .button-primary, .button-secondary, .button-danger, .default, input[type="submit"], .object-tools a, .submit-row a.closelink, .deletelink, .menu-link, .chips a, .dropdown > summary { min-height: 44px; border-radius: 22px; }
+  .menu-link, .deletelink { border-radius: 10px; }
+  .round-button, .theme-toggle { width: 44px; height: 44px; }
+  .global-search input, .list-search input[type="search"] { height: 44px; }
+  .paginator :is(a, .this-page) { min-width: 44px; height: 44px; }
 }

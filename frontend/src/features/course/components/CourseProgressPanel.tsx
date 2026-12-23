@@ -8,7 +8,6 @@ interface CourseProgressPanelProps {
   activeUnitIndex: number
   lessons: LearningItem[]
   activeStep: number
-  progressPercentage: number
   onSelectUnit: (index: number) => void
   onSelectStep: (index: number) => void
 }
@@ -18,13 +17,13 @@ export function CourseProgressPanel({
   activeUnitIndex,
   lessons,
   activeStep,
-  progressPercentage,
   onSelectUnit,
   onSelectStep,
 }: CourseProgressPanelProps) {
   const [mobileExpanded, setMobileExpanded] = useState(false)
   const activeUnit = units[activeUnitIndex]
   const completedLessons = lessons.filter((lesson) => lesson.completed).length
+  const progressPercentage = lessons.length ? Math.round(completedLessons / lessons.length * 100) : 0
   const overviewActive = activeStep < 0
   const ringStyle = { '--course-ring-value': `${progressPercentage}%` } as CSSProperties
 
@@ -39,7 +38,7 @@ export function CourseProgressPanel({
         </div>
         <div className="course-progress-current">
           <small>
-            Curso {activeUnitIndex + 1} de {units.length} · {completedLessons} de {lessons.length}
+            Curso {activeUnitIndex + 1} de {units.length}
           </small>
           <strong>{activeUnit?.title}</strong>
         </div>
@@ -54,13 +53,13 @@ export function CourseProgressPanel({
           <span aria-hidden="true">i</span>
         </button>
         <button
-          className="course-progress-toggle"
+          className="btn btn-outline-primary course-progress-toggle"
           type="button"
           aria-expanded={mobileExpanded}
           aria-controls="course-progress-detail"
           onClick={() => setMobileExpanded((current) => !current)}
         >
-          {mobileExpanded ? 'Ocultar detalle' : 'Ver detalle'}
+          {mobileExpanded ? 'Ocultar módulos' : 'Ver módulos'}
         </button>
       </header>
 

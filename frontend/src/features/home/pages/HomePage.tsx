@@ -36,7 +36,7 @@ function CourseCard({ card }: { card: HomeCourseCard }) {
   return (
     <li className={getCourseMarkClass(card.slug)}>
       {card.unlocked
-        ? <Link className="home-course" to="/curso" state={{ resume: true, unitId: card.id }}>{content}</Link>
+        ? <Link className="home-course" to="/curso" state={{ unitId: card.id }}>{content}</Link>
         : <div className="home-course locked">{content}</div>}
     </li>
   )
@@ -114,12 +114,12 @@ export function HomePage() {
                 <Link className="btn btn-outline-light" to="/curso">Ver certificados</Link>
               </>
             ) : hasDiagnostic ? (
-              <Link className="btn btn-primary" to="/curso" state={{ resume: true }}>
+              <Link className="btn btn-primary" to="/curso">
                 {current?.completed ? 'Continuar' : 'Empezar'} <PuzzleIcon name="chevron-right" size={16} />
               </Link>
             ) : (
               <Link className="btn btn-primary" to="/evaluacion">
-                Comenzar mi evaluación <PuzzleIcon name="chevron-right" size={16} />
+                Empezar la evaluación <PuzzleIcon name="chevron-right" size={16} />
               </Link>
             )}
           </div>

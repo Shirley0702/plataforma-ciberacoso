@@ -37,7 +37,6 @@ export function InteractionPanel({
   if (lesson.interaction_type === 'video') {
     return (
       <VideoExperience
-        viewingPrompt={lesson.interaction_prompt}
         config={config}
         completed={lesson.completed}
         feedback={feedback}
@@ -113,7 +112,6 @@ export function InteractionPanel({
     return (
       <MatchingPuzzle
         items={config.items ?? []}
-        prompt={lesson.interaction_prompt}
         visual={visual}
         matches={response.matches ?? {}}
         completed={lesson.completed}

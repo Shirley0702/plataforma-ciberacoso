@@ -184,7 +184,7 @@ export function VisualCaseLab(props: VisualCaseLabProps) {
               ))}
             </div>
           )}
-          <p className="swipe-help" aria-hidden="true">Carta {cardIndex + 1} de {cards.length} · arrastra o usa ← →</p>
+          <p className="swipe-help" aria-hidden="true">Arrastra<span className="key-hint"> o usa ← →</span></p>
         </section>
       )}
       {(completed || run.solved) && (
