@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COURSE_THEME_BY_SLUG, getCourseMarkClass, getCourseThemeClass } from './courseThemes'
+import { COURSE_THEME_BY_SLUG, getCourseThemeClass } from './courseThemes'
 
 describe('identidad visual de las rutas', () => {
   it('asigna un tema distinto a cada uno de los cinco tipos de curso', () => {
@@ -16,11 +16,5 @@ describe('identidad visual de las rutas', () => {
     for (const [slug, themeClass] of Object.entries(expectedThemes)) {
       expect(getCourseThemeClass(slug)).toBe(themeClass)
     }
-  })
-
-  it('da la marca de color del curso sin activar el tema de toda la página', () => {
-    expect(getCourseMarkClass('acoso-vulnerabilidad')).toBe('course-mark-diversity')
-    expect(getCourseMarkClass('otro-curso')).toBe('')
-    expect(getCourseMarkClass()).toBe('')
   })
 })

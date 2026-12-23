@@ -50,7 +50,7 @@ export function HomePage() {
         <a className="home-emergency" href="tel:911"><PuzzleIcon name="phone" size={16} /> Peligro: 9-1-1</a>
       </header>
       {dashboard.diagnostic
-        ? <HomePanel diagnostic={dashboard.diagnostic} units={units} />
+        ? <HomePanel units={units} />
         : <HomeWelcome />}
     </div>
   )

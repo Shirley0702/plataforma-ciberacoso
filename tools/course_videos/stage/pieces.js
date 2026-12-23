@@ -164,6 +164,21 @@ const FAROLES = [
   [1050, 890, 0.75],
   [1470, 850, 0.62],
 ]
+// La universidad de las escenas de Inicio
+function campus() {
+  edificio(1180, 770, 760, 210, { c1: '#c99a90', c2: '#7e5478' })
+  torre(1240, 790, 1.15)
+  F(caja(1380, 520, 470, 260, 0), lg(0, 520, 0, 780, '#f0cfa2', '#b67a70'))
+  F('M1350,522L1615,390L1880,522Z', lg(0, 390, 0, 522, '#f6dcb0', '#d9a688'))
+  R('M1350,522L1615,390L1880,522Z', '#b04c40', 10)
+  for (const x of [1400, 1480, 1720, 1800]) F(caja(x, 548, 28, 232, 2), lg(x, 0, x + 28, 0, '#fbe3bc', '#c08d80'))
+  F(caja(1545, 590, 140, 190, [70, 70, 0, 0]), lg(0, 590, 0, 780, '#fff0ea', '#f0a2a0'))
+  luz(1615, 700, 330, '255,196,190', 0.7)
+  F(caja(1340, 776, 550, 16, 3), '#e3bd98')
+}
+// El camino de los cursos. HomePanel.tsx coloca las paradas sobre este mismo trazo
+const RUTA =
+  'M-120,890C120,890 220,740 460,740S760,870 960,840S1230,700 1430,740S1691,740 1691,585'
 const PIEZAS = {
   'autoridad/matching-1': () => {
     L.oficina()
@@ -885,16 +900,6 @@ const PIEZAS = {
       [-1, '#5a6596', 'check'],
     ])
     disco(1540, 540, 150, 'escudo', '#1f8a66')
-  },
-  'pares/practice-cover': () => {
-    L.sala()
-    osc(0.15)
-    g('mateo', 520, 450, 1.6, { pose: 'para', mira: 0.8, cej: -0.4, boca: 's' })
-    chat(1080, 540, 1.8, [
-      [-1, '#c8506a', 'camara'],
-      [1, '#1f8a66', 'mano'],
-      [-1, '#5a6596', 'check'],
-    ])
   },
   'pares/classification-1': () => {
     L.patio()
@@ -1722,14 +1727,6 @@ const PIEZAS = {
     flecha(1170, 560, 1310, 560)
     escd(1580, 550, 1.05, { c: '#c8506a', lz: '255,140,160' })
   },
-  'prevencion/practice-cover': () => {
-    L.oficina()
-    osc(0.1)
-    g('diego', 420, 460, 1.55, { pose: 'dice', mira: 0.8, boca: 'r' })
-    sobre(960, 560, 1.15, 0, { sello: '#c8304f', si: 'alerta' })
-    flecha(1170, 560, 1310, 560)
-    disco(1540, 560, 130, 'globo', '#1f8a66')
-  },
   'prevencion/classification-1': () => {
     L.lab()
     osc(0.2)
@@ -1888,15 +1885,7 @@ const PIEZAS = {
     ])
       F(circ(x, y, 170 * k, 13 * k), 'rgba(255,205,190,.28)')
     F('M-300,760Q200,600 760,720T1500,640T2300,720V1500H-300Z', '#5a4a86')
-    edificio(1180, 770, 760, 210, { c1: '#c99a90', c2: '#7e5478' })
-    torre(1240, 790, 1.15)
-    F(caja(1380, 520, 470, 260, 0), lg(0, 520, 0, 780, '#f0cfa2', '#b67a70'))
-    F('M1350,522L1615,390L1880,522Z', lg(0, 390, 0, 522, '#f6dcb0', '#d9a688'))
-    R('M1350,522L1615,390L1880,522Z', '#b04c40', 10)
-    for (const x of [1400, 1480, 1720, 1800]) F(caja(x, 548, 28, 232, 2), lg(x, 0, x + 28, 0, '#fbe3bc', '#c08d80'))
-    F(caja(1545, 590, 140, 190, [70, 70, 0, 0]), lg(0, 590, 0, 780, '#fff0ea', '#f0a2a0'))
-    luz(1615, 700, 330, '255,196,190', 0.7)
-    F(caja(1340, 776, 550, 16, 3), '#e3bd98')
+    campus()
     const g = new Path2D('M-300,850Q400,760 1000,790T2300,770V1500H-300Z')
     F(g, lg(0, 770, 0, 1100, '#4f8a6c', '#1f4650'))
     mancha(g, 0.6, 2)
@@ -1925,20 +1914,32 @@ const PIEZAS = {
     ])
       per(n, x, 712, 0.44, { pie: 1, pose: p, boca: 'r', mira: m })
   },
-  'inicio/grupo': () => {
-    L.patio()
-    const s = 0.7,
-      y = 522
-    ;[
-      ['diego', 880, 'dice', 0.3, 0],
-      ['killa', 1105, 'abajo', -0.2, 0],
-      ['sam', 1330, 'altoD', 0, 0],
-      ['ana', 1550, 'pecho', -0.2, 0],
-      ['mateo', 1765, 'ofrece', -0.4, 0],
-    ].forEach(([n, x, p, m, d]) => {
-      con(() => F('M-110,0a110,16 0 1 0 220,0a110,16 0 1 0 -220,0Z', 'rgba(20,30,50,.3)'), { x, y: y + 738 * s + 4 })
-      per(n, x, y + d, s, { pie: 1, pose: p, boca: 'r', mira: m })
-    })
+  'inicio/ruta': () => {
+    const q = TODO()
+    F(q, lg(0, 0, 0, 760, '#1a2258', '#54408a', '#c4708a', '#f7a48e'))
+    mancha(q, 0.35, 3)
+    estrellas(80, 6, 340)
+    luz(1650, 560, 650, '255,170,170', 0.45)
+    for (const [x, y, k] of [
+      [1000, 170, 1],
+      [1500, 250, 0.8],
+    ])
+      F(circ(x, y, 170 * k, 13 * k), 'rgba(255,205,190,.28)')
+    F('M-300,640Q300,520 860,640T1600,560T2300,640V1500H-300Z', '#5a4a86')
+    con(campus, { x: 480, y: 20, s: 0.75 })
+    const g = new Path2D('M-300,670Q400,600 1000,620T2300,600V1500H-300Z')
+    F(g, lg(0, 650, 0, 1100, '#4f8a6c', '#1f4650'))
+    mancha(g, 0.6, 2)
+    R(RUTA, 'rgba(30,20,50,.28)', 86)
+    R(RUTA, '#d9a9ac', 74)
+    R(RUTA, '#efc9bd', 58)
+    for (const [x, y, s] of [
+      [90, 690, 1.1],
+      [660, 680, 0.7],
+      [1060, 670, 0.65],
+      [1890, 760, 1.2],
+    ])
+      arbol(x, y, s)
   },
 }
 async function prepararPiezas() {

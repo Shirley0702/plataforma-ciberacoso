@@ -44,16 +44,9 @@ const unit = (id: number, completed: boolean[], certified = false): CourseUnit =
   certificate: certified ? { verification_code: 'X', download_url: '/c' } : null,
 })
 
-const diagnostic = {
-  dimension_profile: [
-    { unit_id: 2, title: 'Convivencia', slug: 'acoso-horizontal', score: 4, maximum: 10, percentage: 40, priority: null },
-    { unit_id: 1, title: 'Autoridad', slug: 'acoso-vertical', score: 8, maximum: 10, percentage: 80, priority: 1 },
-  ],
-}
-
 function renderHome(units: CourseUnit[] | null) {
   mocks.get.mockImplementation((url: string) => Promise.resolve({
-    data: url === '/courses/units/' ? units : { diagnostic: units ? diagnostic : null },
+    data: url === '/courses/units/' ? units : { diagnostic: units ? {} : null },
   }))
   return render(<MemoryRouter><HomePage /></MemoryRouter>)
 }
@@ -69,25 +62,13 @@ describe('HomePage', () => {
     expect(screen.getAllByRole('link', { name: 'Continuar' })).toHaveLength(1)
     expect(screen.getByRole('link', { name: 'Peligro: 9-1-1' })).toHaveAttribute('href', 'tel:911')
 
-    const focus = within(screen.getByRole('region', { name: 'Dónde enfocarte' }))
-    expect(focus.getAllByRole('progressbar').map((bar) => bar.getAttribute('aria-label'))).toEqual([
-      'Autoridad: Prioridad 1',
-      'Convivencia: Preventivo',
-    ])
-    expect(focus.getByRole('link', { name: 'Repetir evaluación' })).toHaveAttribute('href', '/evaluacion')
-
-    const module = within(screen.getByRole('region', { name: 'Módulo 1' }))
-    expect(module.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Actividad 20. Completada',
-      'Actividad 21. Sigue ahora',
-    ])
-
-    const courses = within(screen.getByRole('region', { name: 'Tus cursos' }))
-    expect(courses.getAllByRole('link').map((link) => link.textContent)).toEqual([
+    const courses = within(screen.getByRole('list', { name: 'Tus cursos' }))
+    expect(courses.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Curso 1Certificado listo',
       'Curso 21 de 2',
+      'Curso 3Después del curso 2',
     ])
-    expect(courses.getByText('Después del curso 2')).toBeVisible()
+    expect(courses.getAllByRole('link')).toHaveLength(2)
     expect((await axe(container)).violations).toEqual([])
   })
 
