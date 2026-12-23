@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LoadErrorNotice, StateNotice } from '../../../shared/components/StateNotice'
+import { useFocusOnChange } from '../../../shared/hooks/useFocusOnChange'
 import { useAuth } from '../../auth/context/AuthContext'
 import { getCourseThemeClass } from '../config/courseThemes'
 import { CourseProgressPanel } from '../components/CourseProgressPanel'
@@ -60,6 +61,10 @@ export function CoursePage() {
     if (!activeUnit || activeStep <= lessons.length) return
     setActiveStep(0)
   }, [activeStep, activeUnit, lessons.length])
+
+  const stageRef = useFocusOnChange<HTMLDivElement>(
+    initialized.current && activeUnit ? `${activeUnit.id}-${showOverview ? 'overview' : activeStep}` : undefined,
+  )
 
   const goToStep = (index: number) => {
     setDirection(index < activeStep ? 'back' : 'forward')
@@ -172,6 +177,7 @@ export function CoursePage() {
               </div>
 
               <div
+                ref={stageRef}
                 className={`course-stage course-stage-${direction}`}
                 key={`${activeUnit.id}-${showOverview ? 'overview' : activeStep}`}
               >

@@ -129,6 +129,7 @@ export function MatchingPuzzle({ items, visual, completed, feedback, saving, onC
       completedLabel="Señales conectadas"
       progress={{ done: pairsDone, total: items.length, label: 'parejas' }}
       showLives={false}
+      floatingNote
       extraStat={<div><dt>Intentos</dt><dd>{attempts}</dd></div>}
       onHint={giveHint}
       onRestart={() => undefined}
@@ -143,7 +144,7 @@ export function MatchingPuzzle({ items, visual, completed, feedback, saving, onC
               type="button"
               className={`memory-card is-${card.kind} ${face ? 'is-up' : ''} ${isMatched ? 'is-matched' : ''}`}
               disabled={blocked || isMatched}
-              aria-label={face ? `${card.kind === 'senal' ? 'Señal' : 'Significado'}: ${card.text}` : `Carta ${position + 1} boca abajo`}
+              aria-label={face ? `${card.kind === 'senal' ? 'Señal' : 'Significado'} ${card.text}` : `Carta ${position + 1} boca abajo`}
               onClick={() => flip(card)}
               key={card.id}
             >
@@ -151,7 +152,7 @@ export function MatchingPuzzle({ items, visual, completed, feedback, saving, onC
                 <span className="memory-card-back"><PuzzleIcon name="help" size={26} /></span>
                 <span className="memory-card-face">
                   {card.kind === 'senal' && <PuzzlePieceImage src={visual.pieces[card.index]} label="" />}
-                  <small>{card.kind === 'senal' ? 'Señal' : 'Significado'}</small>
+                  <small>{card.kind === 'senal' ? 'Señal' : 'Significado'}</small>{' '}
                   <span>{card.text}</span>
                   {isMatched && <PuzzleIcon name="check" size={16} />}
                 </span>

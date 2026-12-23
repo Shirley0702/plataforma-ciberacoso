@@ -1,4 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { useFocusOnChange } from '../../../shared/hooks/useFocusOnChange'
 import { StateNotice } from '../../../shared/components/StateNotice'
 import type { CourseUnit } from '../types'
 import { CourseCertificate } from './CourseCertificate'
@@ -41,6 +42,10 @@ export function CourseAssessment({
   const question = questions[questionIndex]
   const showResult = Boolean(latestResult && !latestResult.passed && !retrying)
 
+  const stepRef = useFocusOnChange<HTMLElement>(
+    `${unit.id}-${unit.certificate ? 'certificado' : showResult ? `resultado-${latestResult?.id}` : reviewing ? 'revision' : questionIndex}`,
+  )
+
   useEffect(() => {
     setQuestionIndex(0)
     setReviewing(false)
@@ -81,7 +86,7 @@ export function CourseAssessment({
   const answeredCount = questions.filter((item) => answers[item.id]).length
 
   return (
-    <section className="exam" id={`resultado-cuestionario-${unit.id}`} aria-label="Evaluación final">
+    <section className="exam" ref={stepRef} id={`resultado-cuestionario-${unit.id}`} aria-label="Evaluación final">
       {unit.certificate ? (
         <CourseCertificate
           certificate={unit.certificate}
