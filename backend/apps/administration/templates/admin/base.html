@@ -84,7 +84,7 @@
         {% endif %}
         {% block messages %}
         {% if messages %}
-        <ul class="messagelist" role="status">{% for message in messages %}<li class="{{ message.tags }}">{{ message|capfirst }}</li>{% endfor %}</ul>
+        <div role="status"><ul class="messagelist">{% for message in messages %}<li class="{{ message.tags }}">{{ message|capfirst }}</li>{% endfor %}</ul></div>
         {% endif %}
         {% endblock messages %}
         <div id="content" class="{% block coltype %}{% endblock %}">

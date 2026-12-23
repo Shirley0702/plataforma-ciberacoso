@@ -147,6 +147,7 @@ h1 { overflow-wrap: anywhere; font-size: 24px; font-weight: 750; line-height: 1.
 /* Mensajes y botones */
 .messagelist { display: grid; gap: 8px; margin-bottom: 16px; }
 .messagelist li, .errornote { padding: 11px 16px; border: 1px solid var(--accent); border-radius: 12px; background: var(--ok-soft); font-weight: 600; animation: rise .6s var(--ease) both; }
+.messagelist a { text-decoration: underline; }
 .messagelist .warning { border-color: var(--warning); background: var(--warning-soft); }
 .messagelist .error, .errornote { border-color: var(--danger); background: var(--danger-soft); }
 .errornote { margin-bottom: 14px; }

@@ -10,6 +10,11 @@
 
   // --- Menú del móvil y desplegables ---
   const menuToggle = document.querySelector('.menu-toggle')
+  document.querySelector('.sidebar')?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menuToggle?.getAttribute('aria-expanded') !== 'true') return
+    menuToggle.click()
+    menuToggle.focus()
+  })
   menuToggle?.addEventListener('click', () => {
     const open = document.querySelector('.sidebar').classList.toggle('is-menu-open')
     menuToggle.setAttribute('aria-expanded', String(open))

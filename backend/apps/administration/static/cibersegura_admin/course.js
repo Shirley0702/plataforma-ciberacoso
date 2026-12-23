@@ -84,7 +84,8 @@ addEventListener('DOMContentLoaded', () => {
     renderNav()
     sessionStorage.setItem(STORAGE_KEY, pane === details ? '' : field(pane, 'id')?.value ?? '')
   }
-  const byId = (id) => id && lessons().find((lesson) => field(lesson, 'id')?.value === id)
+  // Con un id vacío («Datos del curso») debe ser undefined para que siga la cadena de ??.
+  const byId = (id) => (id ? lessons().find((lesson) => field(lesson, 'id')?.value === id) : undefined)
 
   form.addEventListener('input', renderNav)
   form.addEventListener('change', renderNav)
