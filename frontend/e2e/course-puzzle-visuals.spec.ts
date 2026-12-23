@@ -52,16 +52,18 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   }
 
   await expect(nextActivity).toBeVisible()
-  if (await nextActivity.isDisabled()) {
-    const courseVideo = page.locator('.video-frame video')
-    await expect(courseVideo).toBeVisible()
-    await courseVideo.dispatchEvent('ended')
+  // El curso se abre en el paso pendiente: con el video ya visto, va directo al laboratorio.
+  const courseVideo = page.locator('.video-frame video')
+  const visualLab = page.getByText('Laboratorio visual', { exact: true }).first()
+  await expect(courseVideo.or(visualLab).first()).toBeVisible()
+  if (await courseVideo.isVisible()) {
+    if (await nextActivity.isDisabled()) await courseVideo.dispatchEvent('ended')
+    await expect(nextActivity).toBeEnabled()
+    await nextActivity.click()
   }
-  await expect(nextActivity).toBeEnabled()
-  await nextActivity.click()
 
   await expect(page.locator('.learning-activity')).toBeVisible()
-  await expect(page.getByText('Laboratorio visual', { exact: true }).first()).toBeVisible()
+  await expect(visualLab).toBeVisible()
   if (await page.getByText('Laboratorio resuelto', { exact: true }).isVisible()) {
     await expect(page.locator('.swipe-summary li')).toHaveCount(3)
   } else {
