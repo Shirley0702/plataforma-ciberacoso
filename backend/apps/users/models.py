@@ -14,9 +14,6 @@ class UserProfile(models.Model):
     full_name = models.CharField(max_length=120, blank=True, verbose_name="nombre completo")
     birth_date = models.DateField(null=True, blank=True, verbose_name="fecha de nacimiento")
     university = models.CharField(max_length=150, blank=True, verbose_name="universidad")
-    academic_program = models.CharField(max_length=150, blank=True, verbose_name="carrera")
-    bio = models.CharField(max_length=300, blank=True, verbose_name="presentación")
-    avatar = models.ImageField(upload_to="profiles/avatars/", blank=True, verbose_name="foto")
     accepted_terms_at = models.DateTimeField(
         null=True, blank=True,
         verbose_name="términos aceptados",

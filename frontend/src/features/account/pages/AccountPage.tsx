@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { PasswordInput } from '../../auth/components/PasswordInput'
 import { useAuth } from '../../auth/context/AuthContext'
 import { calculateAge, EARLIEST_BIRTH_DATE, sanitizeFullName, TODAY_DATE } from '../../auth/registrationValidation'
 import { api, getErrorMessage, tokenStorage } from '../../../shared/api/httpClient'
-import { getPasswordRules, getProfileCompletion, type ProfileForm } from '../utils/accountSummary'
+import { getPasswordRules, type ProfileForm } from '../utils/accountSummary'
 
 
 type AccountTab = 'perfil' | 'seguridad'
@@ -20,12 +20,11 @@ const TABS: { id: AccountTab; label: string; icon: 'person' | 'shield' }[] = [
 ]
 
 
-function AccountIcon({ name, size = 16 }: { name: 'person' | 'shield' | 'lock' | 'camera' | 'check'; size?: number }) {
+function AccountIcon({ name, size = 16 }: { name: 'person' | 'shield' | 'lock' | 'check'; size?: number }) {
   const paths = {
     person: <><circle cx="12" cy="8" r="3" /><path d="M6 21c.5-5 2.5-7 6-7s5.5 2 6 7" /></>,
     shield: <path d="M12 3 5 6v5c0 4.6 2.6 8 7 10 4.4-2 7-5.4 7-10V6z" />,
     lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
-    camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
     check: <path d="m5 12 4 4L19 6" />,
   }
   return (
@@ -42,38 +41,21 @@ export function AccountPage() {
     full_name: user?.full_name ?? '',
     birth_date: user?.birth_date ?? '',
     university: user?.university ?? '',
-    academic_program: user?.academic_program ?? '',
-    bio: user?.bio ?? '',
-  }), [user?.full_name, user?.birth_date, user?.university, user?.academic_program, user?.bio])
+  }), [user?.full_name, user?.birth_date, user?.university])
   const [tab, setTab] = useState<AccountTab>('perfil')
   const [profile, setProfile] = useState<ProfileForm>(savedProfile)
-  const [avatar, setAvatar] = useState<File | null>(null)
-  const [removeAvatar, setRemoveAvatar] = useState(false)
   const [profileStatus, setProfileStatus] = useState({ error: '', success: '' })
   const [passwords, setPasswords] = useState(EMPTY_PASSWORD_FORM)
   const [passwordStatus, setPasswordStatus] = useState({ error: '', success: '' })
   const [savingProfile, setSavingProfile] = useState(false)
   const [savingPassword, setSavingPassword] = useState(false)
-  const [previewUrl, setPreviewUrl] = useState(user?.avatar_url ?? '')
   const [syncAfterSave, setSyncAfterSave] = useState(false)
   const savedNoticeRef = useRef<HTMLParagraphElement>(null)
   const currentAge = calculateAge(profile.birth_date)
-  const hasPhoto = Boolean(previewUrl)
-  const completion = getProfileCompletion(savedProfile, Boolean(user?.avatar_url))
   const passwordRules = getPasswordRules(passwords.new_password)
   const passwordsMatch = Boolean(passwords.confirm_password) && passwords.confirm_password === passwords.new_password
-  const isDirty = Boolean(avatar) || removeAvatar || (Object.keys(profile) as (keyof ProfileForm)[])
+  const isDirty = (Object.keys(profile) as (keyof ProfileForm)[])
     .some((field) => profile[field] !== savedProfile[field])
-
-  useEffect(() => {
-    if (!avatar) {
-      setPreviewUrl(removeAvatar ? '' : (user?.avatar_url ?? ''))
-      return
-    }
-    const temporaryUrl = URL.createObjectURL(avatar)
-    setPreviewUrl(temporaryUrl)
-    return () => URL.revokeObjectURL(temporaryUrl)
-  }, [avatar, removeAvatar, user?.avatar_url])
 
   useEffect(() => {
     if (!syncAfterSave) return
@@ -91,23 +73,8 @@ export function AccountPage() {
     setProfileStatus({ error: '', success: '' })
   }
 
-  const selectAvatar = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null
-    if (file && file.size > 3 * 1024 * 1024) {
-      setProfileStatus({ error: 'La fotografía no puede superar los 3 MB.', success: '' })
-      event.target.value = ''
-      return
-    }
-    setAvatar(file)
-    setRemoveAvatar(false)
-    setProfileStatus({ error: '', success: '' })
-    setTab('perfil')
-  }
-
   const discardChanges = () => {
     setProfile(savedProfile)
-    setAvatar(null)
-    setRemoveAvatar(false)
     setProfileStatus({ error: '', success: '' })
     document.getElementById('account-tab-perfil')?.focus()
   }
@@ -119,18 +86,14 @@ export function AccountPage() {
       setProfileStatus({ error: 'Ingresa al menos un nombre y un apellido.', success: '' })
       return
     }
-    const payload = new FormData()
-    Object.entries(profile).forEach(([field, value]) => payload.append(field, value.trim()))
-    if (avatar) payload.append('avatar', avatar)
-    payload.append('remove_avatar', String(removeAvatar))
     setSavingProfile(true)
     try {
-      await api.patch('/users/profile/', payload, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      await api.patch('/users/profile/', {
+        full_name: profile.full_name.trim(),
+        birth_date: profile.birth_date,
+        university: profile.university.trim(),
       })
       await refreshUser()
-      setAvatar(null)
-      setRemoveAvatar(false)
       setSyncAfterSave(true)
       setProfileStatus({ error: '', success: 'Tu información se guardó.' })
     } catch (error) {
@@ -180,58 +143,9 @@ export function AccountPage() {
 
       <div className="account-layout">
         <aside className="account-id-card" aria-label="Tu perfil">
-          <div className="account-avatar">
-            <svg className="account-avatar-ring" viewBox="0 0 76 76" aria-hidden="true">
-              <circle cx="38" cy="38" r="33" className="account-ring-track" />
-              <circle
-                cx="38"
-                cy="38"
-                r="33"
-                className="account-ring-fill"
-                style={{ strokeDashoffset: 207 - (207 * completion.percentage) / 100 }}
-              />
-            </svg>
-            <div className="account-avatar-photo" key={previewUrl || 'initial'}>
-              {previewUrl
-                ? <img src={previewUrl} alt="Tu fotografía de perfil" />
-                : <span aria-hidden="true">{profile.full_name.charAt(0).toUpperCase() || 'U'}</span>}
-            </div>
-            <input
-              id="account-avatar"
-              className="visually-hidden account-avatar-input"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={selectAvatar}
-            />
-            <label className="account-avatar-button" htmlFor="account-avatar" title="Cambiar foto">
-              <AccountIcon name="camera" size={18} />
-              <span className="visually-hidden">{hasPhoto ? 'Cambiar foto' : 'Subir foto'} (JPG, PNG o WEBP, máx. 3 MB)</span>
-            </label>
-          </div>
+          <span className="account-initial" aria-hidden="true">{profile.full_name.charAt(0).toUpperCase() || 'U'}</span>
           <h2>{savedProfile.full_name || 'Tu nombre'}</h2>
           <p className="account-email"><AccountIcon name="lock" size={13} /><span className="visually-hidden">Correo, no se puede cambiar: </span>{user?.email}</p>
-          {hasPhoto && (
-            <button className="btn btn-link account-remove-photo" type="button" onClick={() => { setAvatar(null); setRemoveAvatar(true); setTab('perfil') }}>
-              Quitar foto
-            </button>
-          )}
-          <div className="account-completion">
-            <div className="account-completion-row">
-              <span>Avance del perfil</span>
-              <strong>{completion.percentage}%</strong>
-            </div>
-            <div
-              className="account-track"
-              role="progressbar"
-              aria-label="Avance del perfil"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={completion.percentage}
-            >
-              <span style={{ width: `${completion.percentage}%` }} />
-            </div>
-            <small>{completion.missing.length ? `Falta: ${completion.missing.join(', ')}` : '¡Todo listo!'}</small>
-          </div>
         </aside>
 
         <section className="account-panel">
@@ -276,7 +190,7 @@ export function AccountPage() {
                     </span>
                   </div>
                 </div>
-                <div>
+                <div className="account-form-full">
                   <label className="form-label" htmlFor="account-university">Universidad</label>
                   {user?.university_from_email ? (
                     <div className="account-locked">
@@ -287,15 +201,6 @@ export function AccountPage() {
                   ) : (
                     <input id="account-university" className="form-control" maxLength={150} placeholder="Ej. Universidad Central" value={profile.university} onChange={(event) => updateProfile('university', event.target.value)} />
                   )}
-                </div>
-                <div>
-                  <label className="form-label" htmlFor="account-program">Carrera</label>
-                  <input id="account-program" className="form-control" maxLength={150} placeholder="Ej. Psicología" value={profile.academic_program} onChange={(event) => updateProfile('academic_program', event.target.value)} />
-                </div>
-                <div className="account-form-full">
-                  <label className="form-label" htmlFor="account-bio">Acerca de mí <span className="account-optional">(opcional)</span></label>
-                  <textarea id="account-bio" className="form-control" rows={3} maxLength={300} placeholder="Algo breve sobre ti" aria-describedby="account-bio-count" value={profile.bio} onChange={(event) => updateProfile('bio', event.target.value)} />
-                  <div id="account-bio-count" className="account-counter">{profile.bio.length}/300</div>
                 </div>
               </div>
               {isDirty ? (
