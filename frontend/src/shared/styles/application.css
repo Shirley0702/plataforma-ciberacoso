@@ -1381,23 +1381,28 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
   .conveyor-bin { border-width: 5px 1px 1px; border-color: var(--course-color) var(--course-border) var(--course-border); }
 }
 
-/* CS-90 Ayuda urgente en modo oscuro: «Salir rápido» y 9-1-1 con el fondo de las tarjetas y texto coral.
-   El rojo intenso desentonaba con el resto. El modo claro no cambia. */
+/* CS-90 Ayuda urgente en modo oscuro: «Salir rápido» y el 9-1-1 de Inicio con el fondo de las tarjetas y texto coral.
+   El rojo intenso desentonaba con el resto. El modo claro no cambia.
+   CS-105: donde se necesita identificarlo, el 9-1-1 sigue en rojo (Recursos y orientación con señales). */
 @media (prefers-color-scheme: dark) {
   :root { --color-help: #ffb3ab; --color-help-soft: rgba(255, 179, 171, .14); }
-  .quick-exit-button, .home-emergency, .sos-strip .btn {
+  .quick-exit-button, .home-emergency {
     border: 1px solid color-mix(in srgb, var(--color-text-muted) 38%, var(--color-surface)); background: var(--color-surface-subtle); color: var(--color-help); box-shadow: none;
   }
-  .quick-exit-button:hover, .home-emergency:hover, .sos-strip .btn:hover, .sos-strip .btn:focus-visible {
+  .quick-exit-button:hover, .home-emergency:hover {
     border-color: var(--color-help); background: color-mix(in srgb, var(--color-help) 12%, var(--color-surface-subtle)); color: #ffd0ca; box-shadow: none;
   }
-  .quick-exit-button:focus-visible, .home-emergency:focus-visible, .sos-strip .btn:focus-visible { outline: 3px solid var(--color-help); outline-offset: 2px; }
+  .quick-exit-button:focus-visible, .home-emergency:focus-visible { outline: 3px solid var(--color-help); outline-offset: 2px; }
   .quick-exit-icon, .quick-exit-button:hover .quick-exit-icon { background: var(--color-help-soft); color: var(--color-help); }
-  .sos-strip, .review-action-sos { border: 1px solid var(--color-border); background: var(--color-surface); }
-  .sos-strip p { color: var(--color-text-muted); }
-  .sos-icon, .review-action-sos .review-action-icon, .review-tip-sos .review-tip-icon { background: var(--color-help-soft); color: var(--color-help); }
-  .sos-icon::before { border-color: var(--color-help); }
+  .review-action-sos { border: 1px solid var(--color-border); background: var(--color-surface); }
+  .review-action-sos .review-action-icon, .review-tip-sos .review-tip-icon { background: var(--color-help-soft); color: var(--color-help); }
 }
+
+/* CS-105 Orientación con señales de atención media o alta: «Peligro ahora» en el mismo rojo que la franja de Recursos. */
+:is(.review-level-moderate, .review-level-high) .review-action-sos { border-color: transparent; background: #9f1239; color: #fff; }
+:is(.review-level-moderate, .review-level-high) .review-action-sos:hover, :is(.review-level-moderate, .review-level-high) .review-action-sos:focus-visible { border-color: #fda4af; background: #be123c; color: #fff; }
+:is(.review-level-moderate, .review-level-high) .review-action-sos small { color: #ffe4e6; }
+:is(.review-level-moderate, .review-level-high) .review-action-sos .review-action-icon { background: #be123c; color: #fff; }
 
 /* CS-91 Botones: mismo alto, misma píldora y zona de toque suficiente en todas las vistas. */
 .btn, .quick-exit-button, .home-emergency, .review-starters button { min-height: var(--button-height); }
