@@ -150,7 +150,6 @@ export function OrderingPuzzle({ items, prompt, visual, completed, feedback, pri
           <button className="btn btn-primary puzzle-check-button" type="button" disabled={blocked} onClick={check}>
             <PuzzleIcon name="check" size={16} /> Comprobar
           </button>
-          <span className="puzzle-missing">Verde: en su lugar · Ámbar: fuera de lugar</span>
         </div>
       )}
     </PuzzleFrame>

@@ -165,13 +165,11 @@ export function ProductFeedbackPage() {
 
   return (
     <div className="page-wrap feedback-page">
-      <header className="feedback-header">
-        <div>
-          <h1>Evalúa la plataforma</h1>
-          <p className="feedback-privacy"><LockIcon /> Confidencial · 5 preguntas · 1 minuto</p>
-        </div>
+      <header className="page-header">
+        <h1>Evalúa la plataforma</h1>
+        <span className="page-chip"><LockIcon /> Confidencial · 5 preguntas · 1 minuto</span>
         {canEvaluate && !saved && (
-          <div className="feedback-ring" role="img" aria-label={`${answered} de ${total} preguntas respondidas`}>
+          <div className="feedback-ring page-header-end" role="img" aria-label={`${answered} de ${total} preguntas respondidas`}>
             <svg viewBox="0 0 36 36" aria-hidden="true">
               <circle className="feedback-ring-track" cx="18" cy="18" r="15.9155" pathLength="100" />
               <circle
@@ -230,7 +228,7 @@ export function ProductFeedbackPage() {
       {!loading && canEvaluate && !saved && (
         <form className="feedback-layout" onSubmit={handleSubmit} noValidate>
           <div className="feedback-card">
-            {version && <p className="feedback-version">Ya evaluaste la versión {version}. Puedes cambiar tus respuestas.</p>}
+            {version && <p className="feedback-version">Ya la evaluaste. Puedes cambiar tus respuestas.</p>}
 
             {ratingQuestions.map(({ key, label, icon }, index) => {
               const value = form[key]

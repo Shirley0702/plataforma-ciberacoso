@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import type { CourseUnit, LearningItem } from '../types'
+import { courseProgress } from '../utils/courseProgress'
 import { CourseModuleNavigator } from './CourseModuleNavigator'
 import { CourseUnitNavigator } from './CourseUnitNavigator'
 
@@ -22,8 +23,7 @@ export function CourseProgressPanel({
 }: CourseProgressPanelProps) {
   const [mobileExpanded, setMobileExpanded] = useState(false)
   const activeUnit = units[activeUnitIndex]
-  const completedLessons = lessons.filter((lesson) => lesson.completed).length
-  const progressPercentage = lessons.length ? Math.round(completedLessons / lessons.length * 100) : 0
+  const progressPercentage = courseProgress(activeUnit).percentage
   const overviewActive = activeStep < 0
   const ringStyle = { '--course-ring-value': `${progressPercentage}%` } as CSSProperties
 

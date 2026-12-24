@@ -45,9 +45,9 @@ export function HomePage() {
 
   return (
     <div className="page-wrap home-page">
-      <header className="home-top">
+      <header className="page-header">
         <h1>{firstName ? `Hola, ${firstName}` : 'Hola'}</h1>
-        <a className="home-emergency" href="tel:911"><PuzzleIcon name="phone" size={16} /> Peligro: 9-1-1</a>
+        <a className="home-emergency page-header-end" href="tel:911"><PuzzleIcon name="phone" size={16} /> Peligro: 9-1-1</a>
       </header>
       {dashboard.diagnostic
         ? <HomePanel units={units} />

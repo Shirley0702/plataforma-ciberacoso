@@ -173,9 +173,9 @@ export function AccountPage() {
 
   return (
     <div className="page-wrap account-page">
-      <header className="account-header">
+      <header className="page-header">
         <h1>Mi cuenta</h1>
-        <span className="account-privacy"><AccountIcon name="lock" size={14} />Solo tú y la administración ven estos datos</span>
+        <span className="page-chip"><AccountIcon name="lock" size={14} />Solo tú y la administración ven estos datos</span>
       </header>
 
       <div className="account-layout">
@@ -217,13 +217,13 @@ export function AccountPage() {
           )}
           <div className="account-completion">
             <div className="account-completion-row">
-              <span>Perfil completo</span>
+              <span>Avance del perfil</span>
               <strong>{completion.percentage}%</strong>
             </div>
             <div
               className="account-track"
               role="progressbar"
-              aria-label="Perfil completo"
+              aria-label="Avance del perfil"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={completion.percentage}
@@ -312,22 +312,13 @@ export function AccountPage() {
             >
               {passwordStatus.error && <div className="alert alert-danger" role="alert">{passwordStatus.error}</div>}
               {passwordStatus.success && <p className="account-saved" role="status"><AccountIcon name="check" />{passwordStatus.success}</p>}
-              <div className="account-security-fields">
-                <div>
-                  <label className="form-label" htmlFor="current-password">Contraseña actual</label>
-                  <PasswordInput id="current-password" className="form-control" autoComplete="current-password" value={passwords.current_password} onChange={(event) => setPasswords((current) => ({ ...current, current_password: event.target.value }))} required />
-                </div>
-                <div>
-                  <label className="form-label" htmlFor="new-password">Nueva contraseña</label>
-                  <PasswordInput id="new-password" className="form-control" minLength={10} maxLength={128} autoComplete="new-password" aria-describedby="password-rules" value={passwords.new_password} onChange={(event) => setPasswords((current) => ({ ...current, new_password: event.target.value }))} required />
-                </div>
-                <div>
-                  <label className="form-label" htmlFor="confirm-new-password">Repite la nueva contraseña</label>
-                  <PasswordInput id="confirm-new-password" className="form-control" autoComplete="new-password" aria-describedby="password-match" value={passwords.confirm_password} onChange={(event) => setPasswords((current) => ({ ...current, confirm_password: event.target.value }))} required />
-                  <p id="password-match" className={`account-match ${passwordsMatch ? 'is-ok' : ''}`} aria-live="polite">
-                    {passwords.confirm_password ? (passwordsMatch ? '✓ Coinciden' : 'Aún no coinciden') : ''}
-                  </p>
-                </div>
+              <div>
+                <label className="form-label" htmlFor="current-password">Contraseña actual</label>
+                <PasswordInput id="current-password" className="form-control" autoComplete="current-password" value={passwords.current_password} onChange={(event) => setPasswords((current) => ({ ...current, current_password: event.target.value }))} required />
+              </div>
+              <div>
+                <label className="form-label" htmlFor="new-password">Nueva contraseña</label>
+                <PasswordInput id="new-password" className="form-control" minLength={10} maxLength={128} autoComplete="new-password" aria-describedby="password-rules" value={passwords.new_password} onChange={(event) => setPasswords((current) => ({ ...current, new_password: event.target.value }))} required />
               </div>
               <div className="account-rules" id="password-rules">
                 <strong>Tu nueva contraseña</strong>
@@ -340,10 +331,17 @@ export function AccountPage() {
                     </li>
                   ))}
                 </ul>
-                <button className="btn btn-primary" type="submit" disabled={savingPassword}>
-                  {savingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
-                </button>
               </div>
+              <div>
+                <label className="form-label" htmlFor="confirm-new-password">Repite la nueva contraseña</label>
+                <PasswordInput id="confirm-new-password" className="form-control" autoComplete="new-password" aria-describedby="password-match" value={passwords.confirm_password} onChange={(event) => setPasswords((current) => ({ ...current, confirm_password: event.target.value }))} required />
+                <p id="password-match" className={`account-match ${passwordsMatch ? 'is-ok' : ''}`} aria-live="polite">
+                  {passwords.confirm_password ? (passwordsMatch ? '✓ Coinciden' : 'Aún no coinciden') : ''}
+                </p>
+              </div>
+              <button className="btn btn-primary" type="submit" disabled={savingPassword}>
+                {savingPassword ? 'Actualizando…' : 'Actualizar contraseña'}
+              </button>
             </form>
             </div>
           )}

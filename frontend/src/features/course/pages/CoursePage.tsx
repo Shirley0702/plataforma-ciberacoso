@@ -129,9 +129,9 @@ export function CoursePage() {
 
   return (
     <div className={`page-wrap course-page ${getCourseThemeClass(activeUnit?.slug)}`}>
-      <h1 className="visually-hidden">
-        {activeUnit ? activeUnit.title : 'Ruta de aprendizaje personalizada'}
-      </h1>
+      {course.needsDiagnostic
+        ? <header className="page-header"><h1>Curso</h1></header>
+        : <h1 className="visually-hidden">{activeUnit ? activeUnit.title : 'Ruta de aprendizaje personalizada'}</h1>}
 
       {!course.units.length && !course.error && <div className="skeleton-block" role="status" aria-label="Cargando curso" />}
       {course.error && !course.units.length && (course.needsDiagnostic ? (

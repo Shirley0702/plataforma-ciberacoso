@@ -130,7 +130,6 @@ export function InteractionPanel({
         categories={config.categories ?? []}
         items={config.items ?? []}
         classifications={response.classifications ?? {}}
-        prompt={lesson.interaction_prompt}
         visual={visual}
         completed={lesson.completed}
         feedback={feedback}
@@ -147,7 +146,6 @@ export function InteractionPanel({
       <ToolkitPuzzle
         items={config.items ?? []}
         selectedItemIds={response.selected_items ?? []}
-        prompt={lesson.interaction_prompt}
         visual={visual}
         completed={lesson.completed}
         feedback={feedback}

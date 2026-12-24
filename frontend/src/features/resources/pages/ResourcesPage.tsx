@@ -41,7 +41,7 @@ export function ResourcesPage() {
 
   return (
     <div className="page-wrap resources-page">
-      <h1>Recursos</h1>
+      <header className="page-header"><h1>Recursos</h1></header>
 
       <section className="sos-strip" aria-labelledby="emergency-title">
         <span className="sos-icon" aria-hidden="true"><PuzzleIcon name="phone" size={20} /></span>

@@ -1,4 +1,5 @@
 import type { CourseUnit } from '../../course/types'
+import { courseProgress } from '../../course/utils/courseProgress'
 
 export interface HomeCourseCard {
   id: number
@@ -30,16 +31,13 @@ function posterOf(unit: CourseUnit) {
 
 export function summarizeHome(units: CourseUnit[]): HomeSummary {
   const cards = units.map((unit, index) => {
-    const completed = unit.lessons.filter((lesson) => lesson.completed).length
     return {
       id: unit.id,
       title: unit.title,
       slug: unit.slug,
       number: index + 1,
       poster: posterOf(unit),
-      completed,
-      total: unit.lessons.length,
-      percentage: unit.lessons.length ? Math.round(completed / unit.lessons.length * 100) : 0,
+      ...courseProgress(unit),
       unlocked: index === 0 || Boolean(units[index - 1]?.certificate),
       certified: Boolean(unit.certificate),
     }
