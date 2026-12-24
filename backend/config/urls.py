@@ -9,6 +9,7 @@ from apps.users.views import (
     PasswordResetView,
     RegisterView,
     ResendEmailVerificationView,
+    UniversityLookupView,
     VerifyEmailView,
 )
 from config.observability import health_check
@@ -18,6 +19,7 @@ urlpatterns = [
     path("api/health/", health_check, name="health_check"),
     path("admin/", admin.site.urls),
     path("api/auth/register/", RegisterView.as_view(), name="register"),
+    path("api/auth/university/", UniversityLookupView.as_view(), name="university_lookup"),
     path("api/auth/verify-email/", VerifyEmailView.as_view(), name="verify_email"),
     path(
         "api/auth/resend-verification/",

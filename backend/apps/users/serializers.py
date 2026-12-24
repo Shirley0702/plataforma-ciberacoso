@@ -4,7 +4,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from .models import UserProfile
-from .university_email import find_university
+from .university_email import find_university, university_name_for
 from .use_cases import generate_unique_username, issue_verification_code
 from .validators import validate_birth_date, validate_full_name, validate_strong_password
 
@@ -85,6 +85,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             user=user,
             full_name=full_name,
             birth_date=birth_date,
+            university=university_name_for(user.email),
             accepted_terms_at=timezone.now() if accepted_terms else None,
         )
         issue_verification_code(user)
@@ -138,6 +139,7 @@ class UserSerializer(serializers.Serializer):
     birth_date = serializers.SerializerMethodField()
     age = serializers.SerializerMethodField()
     university = serializers.SerializerMethodField()
+    university_from_email = serializers.SerializerMethodField()
     academic_program = serializers.SerializerMethodField()
     bio = serializers.SerializerMethodField()
     avatar_url = serializers.SerializerMethodField()
@@ -160,7 +162,10 @@ class UserSerializer(serializers.Serializer):
         return profile.age if profile else None
 
     def get_university(self, obj):
-        return self._profile_value(obj, "university")
+        return university_name_for(obj.email) or self._profile_value(obj, "university")
+
+    def get_university_from_email(self, obj):
+        return bool(university_name_for(obj.email))
 
     def get_academic_program(self, obj):
         return self._profile_value(obj, "academic_program")
@@ -205,6 +210,10 @@ class ProfileUpdateSerializer(serializers.Serializer):
         profile, _ = UserProfile.objects.get_or_create(user=instance)
         new_avatar = validated_data.pop("avatar", None)
         remove_avatar = validated_data.pop("remove_avatar", False)
+        # La universidad la define el correo; solo se escribe a mano si no se conoce su nombre.
+        email_university = university_name_for(instance.email)
+        if email_university:
+            validated_data["university"] = email_university
         for field, value in validated_data.items():
             setattr(profile, field, value.strip() if isinstance(value, str) else value)
         if (new_avatar or remove_avatar) and profile.avatar:

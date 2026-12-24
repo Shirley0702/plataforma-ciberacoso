@@ -336,6 +336,40 @@ class RoleAccessTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertFalse(User.objects.get(email="estudiante@usm.cl").is_active)
 
+    def test_registration_fills_the_university_from_the_email_domain(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "email": "ana@alumnos.espe.edu.ec",
+                "password": "Universitaria-9842!",
+                "confirm_password": "Universitaria-9842!",
+                "full_name": "Ana Torres",
+                "birth_date": "2000-01-01",
+                "accepted_terms": True,
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(
+            UserProfile.objects.get(user__email="ana@alumnos.espe.edu.ec").university,
+            "Universidad de las Fuerzas Armadas ESPE",
+        )
+
+    def test_university_lookup_recognizes_only_university_domains(self):
+        expected = {
+            "ESPOCH.edu.ec": (True, "Escuela Superior Politécnica de Chimborazo"),
+            "live.uleam.edu.ec": (True, "Universidad Laica Eloy Alfaro de Manabí"),
+            "gmail.com": (False, ""),
+            "edu.ec": (False, ""),
+            "a..b": (False, ""),
+            "": (False, ""),
+        }
+        for domain, (recognized, name) in expected.items():
+            with self.subTest(domain=domain):
+                response = self.client.get(reverse("university_lookup"), {"domain": domain})
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                self.assertEqual(response.data, {"recognized": recognized, "name": name})
+
     def test_registration_generates_different_usernames_for_equal_names(self):
         payload = {
             "password": "Ruta-Segura-9842!",
@@ -488,6 +522,24 @@ class ParticipantAccountTests(APITestCase):
         self.assertEqual(self.user.profile.birth_date, date(2000, 1, 1))
         self.assertEqual(response.data["age"], date.today().year - 2000)
         self.assertEqual(response.data["email"], "participante@espe.edu.ec")
+
+    def test_profile_keeps_the_university_of_the_email(self):
+        response = self.client.patch(
+            reverse("profile"), {"university": "Otra universidad"}, format="json"
+        )
+        self.assertEqual(response.data["university"], "Universidad de las Fuerzas Armadas ESPE")
+        self.assertTrue(response.data["university_from_email"])
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.university, "Universidad de las Fuerzas Armadas ESPE")
+
+    def test_profile_university_is_editable_when_the_email_does_not_define_it(self):
+        self.user.email = "participante@cibersegura.local"
+        self.user.save()
+        response = self.client.patch(
+            reverse("profile"), {"university": "Universidad propia"}, format="json"
+        )
+        self.assertEqual(response.data["university"], "Universidad propia")
+        self.assertFalse(response.data["university_from_email"])
 
     def test_profile_rejects_a_name_with_numbers(self):
         response = self.client.patch(

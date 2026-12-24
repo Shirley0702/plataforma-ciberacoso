@@ -171,6 +171,7 @@ REST_FRAMEWORK = {
         # Por dirección IP: en un aula todas las personas comparten la misma. Cada
         # cuenta ya espera un minuto entre códigos y tiene intentos contados.
         "registration": os.getenv("REGISTRATION_THROTTLE_RATE", "60/hour"),
+        "university_lookup": "300/minute",
         "email_verification": "60/minute",
         "email_verification_resend": "60/hour",
         "password_reset_request": "60/hour",
@@ -179,8 +180,10 @@ REST_FRAMEWORK = {
     },
 }
 
-UNIVERSITY_DOMAINS_DATA_FILE = (
-    BASE_DIR / "apps" / "users" / "data" / "world_universities_and_domains.json"
+# El segundo catálogo completa y corrige al primero.
+UNIVERSITY_DOMAINS_DATA_FILES = (
+    BASE_DIR / "apps" / "users" / "data" / "world_universities_and_domains.json",
+    BASE_DIR / "apps" / "users" / "data" / "ecuador_universities.json",
 )
 ADDITIONAL_UNIVERSITY_EMAIL_DOMAINS = tuple(
     domain.strip().lower()

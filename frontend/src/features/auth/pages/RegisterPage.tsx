@@ -16,9 +16,12 @@ import {
   type RegistrationErrors,
   type RegistrationForm,
 } from '../registrationValidation'
+import { useEmailUniversity } from '../useEmailUniversity'
 import { verificationStorage } from '../verificationStorage'
 
 type Field = keyof RegistrationForm
+
+const UNKNOWN_UNIVERSITY = 'Ese dominio no es de una universidad reconocida. Usa tu correo institucional.'
 
 const initialForm: RegistrationForm = {
   full_name: '',
@@ -50,12 +53,18 @@ export function RegisterPage() {
   const [serverErrors, setServerErrors] = useState<RegistrationErrors>({})
   const [requestError, setRequestError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [checkingEmail, setCheckingEmail] = useState(false)
   const pendingFocus = useRef<Field | null>(null)
   const { user, register } = useAuth()
   const navigate = useNavigate()
+  const { university, lookup } = useEmailUniversity(form.email)
   const errors = useMemo<RegistrationErrors>(
-    () => ({ ...serverErrors, ...validateRegistration(form) }),
-    [form, serverErrors],
+    () => ({
+      ...serverErrors,
+      ...(university?.recognized === false && { email: UNKNOWN_UNIVERSITY }),
+      ...validateRegistration(form),
+    }),
+    [form, serverErrors, university],
   )
 
   // El campo que debe recibir el foco puede pertenecer a un paso que aún no está en pantalla.
@@ -95,7 +104,11 @@ export function RegisterPage() {
       return
     }
     if (step === 1) {
-      goTo(2, 'password')
+      setCheckingEmail(true)
+      const found = await lookup()
+      setCheckingEmail(false)
+      if (found?.recognized === false) document.getElementById(FIELD_IDS.email)?.focus()
+      else goTo(2, 'password')
       return
     }
 
@@ -205,7 +218,18 @@ export function RegisterPage() {
                     value={form.email}
                     onChange={(event) => update('email', event.target.value)}
                   />
-                ), !showError('email') && <div className="form-text" id="email-help">Usa el correo de tu universidad.</div>)}
+                ), (
+                  <div className={showError('email') ? 'visually-hidden' : 'form-text'} id="email-help" role="status">
+                    {showError('email') ? '' : university?.recognized ? (
+                      <span className="register-university">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                          <path d="M3 9.500 12 4l9 5.500zM5.500 10v7M10 10v7M14 10v7M18.500 10v7M3.500 20h17" />
+                        </svg>
+                        <span>{university.name || 'Correo universitario reconocido'}</span>
+                      </span>
+                    ) : 'Tu universidad aparecerá aquí según tu correo.'}
+                  </div>
+                ))}
               </>
             ) : (
               <>
@@ -250,9 +274,9 @@ export function RegisterPage() {
             {step === 2 && (
               <button className="btn btn-outline-primary" disabled={submitting} type="button" onClick={() => goTo(1, 'full_name')}>Atrás</button>
             )}
-            <button className="btn btn-primary login-submit" disabled={submitting} type="submit">
-              {step === 1 ? 'Continuar' : submitting ? 'Enviando código…' : 'Enviar código'}
-              {submitting
+            <button className="btn btn-primary login-submit" disabled={submitting || checkingEmail} type="submit">
+              {step === 1 ? (checkingEmail ? 'Comprobando…' : 'Continuar') : submitting ? 'Enviando código…' : 'Enviar código'}
+              {submitting || checkingEmail
                 ? <span className="login-spinner" aria-hidden="true" />
                 : <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" /></svg>}
             </button>

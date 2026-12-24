@@ -49,7 +49,8 @@ El registro público contrasta el dominio contra un catálogo local de más de
 Esto incluye instituciones que usan `.edu`, `.edu.ec`, `.ac.uk` o dominios
 propios como `.cl` y `.fr`; no se intenta decidir por el texto del sufijo. Los
 dominios nuevos pueden incorporarse mediante
-`ADDITIONAL_UNIVERSITY_EMAIL_DOMAINS`. La cuenta se crea desactivada y solo se
+`ADDITIONAL_UNIVERSITY_EMAIL_DOMAINS`. El nombre de la universidad se llena solo a
+partir de ese dominio. La cuenta se crea desactivada y solo se
 habilita al ingresar el código de seis dígitos enviado al correo; el código
 vence, limita intentos y permite reenvío con espera. Para entrega real configura en `.env`
 `DJANGO_EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`,
