@@ -11,6 +11,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 @dataclass(frozen=True)
 class UniversityIdentity:
+    # Vacío en los dominios agregados por configuración: solo se sabe que son válidos.
     name: str
     country: str
     domain: str
@@ -26,9 +27,12 @@ def _normalize_domain(domain):
 
 @lru_cache(maxsize=1)
 def university_domains():
-    catalog_path = Path(settings.UNIVERSITY_DOMAINS_DATA_FILE)
     try:
-        records = json.loads(catalog_path.read_text(encoding="utf-8"))
+        records = [
+            record
+            for path in settings.UNIVERSITY_DOMAINS_DATA_FILES
+            for record in json.loads(Path(path).read_text(encoding="utf-8"))
+        ]
     except (OSError, json.JSONDecodeError) as error:
         raise ImproperlyConfigured(
             "No se pudo cargar el catálogo local de dominios universitarios."
@@ -40,7 +44,7 @@ def university_domains():
             normalized = _normalize_domain(domain)
             if normalized:
                 domains[normalized] = UniversityIdentity(
-                    name=record.get("name", "Universidad reconocida"),
+                    name=record.get("name", ""),
                     country=record.get("country", ""),
                     domain=normalized,
                 )
@@ -49,7 +53,7 @@ def university_domains():
         normalized = _normalize_domain(domain)
         if normalized:
             domains[normalized] = UniversityIdentity(
-                name="Universidad configurada",
+                name="",
                 country="",
                 domain=normalized,
             )
@@ -70,3 +74,10 @@ def find_university(email_domain):
         if candidate in catalog:
             return catalog[candidate]
     return None
+
+
+def university_name_for(email):
+    """Nombre de la universidad a la que pertenece el correo, o vacío si no se conoce."""
+
+    university = find_university(email.rsplit("@", 1)[-1])
+    return university.name if university else ""

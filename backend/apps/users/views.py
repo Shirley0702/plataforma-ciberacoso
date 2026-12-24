@@ -16,6 +16,7 @@ from .serializers import (
     UserSerializer,
     VerifyEmailSerializer,
 )
+from .university_email import find_university
 from .use_cases import (
     build_dashboard_summary,
     close_all_sessions,
@@ -41,6 +42,23 @@ class RegisterView(APIView):
                 "detail": "Enviamos un código de verificación a tu correo institucional.",
             },
             status=status.HTTP_201_CREATED,
+        )
+
+
+class UniversityLookupView(APIView):
+    """Universidad de un dominio de correo. Recibe solo el dominio, nunca el correo completo."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "university_lookup"
+
+    def get(self, request):
+        university = find_university(request.query_params.get("domain", "")[:253])
+        return Response(
+            {
+                "recognized": university is not None,
+                "name": university.name if university else "",
+            }
         )
 
 

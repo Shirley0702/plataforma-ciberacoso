@@ -278,7 +278,15 @@ export function AccountPage() {
                 </div>
                 <div>
                   <label className="form-label" htmlFor="account-university">Universidad</label>
-                  <input id="account-university" className="form-control" maxLength={150} placeholder="Ej. Universidad Central" value={profile.university} onChange={(event) => updateProfile('university', event.target.value)} />
+                  {user?.university_from_email ? (
+                    <div className="account-locked">
+                      <output id="account-university" className="form-control" aria-describedby="account-university-help">{profile.university}</output>
+                      <AccountIcon name="lock" />
+                      <div id="account-university-help" className="form-text">Según tu correo</div>
+                    </div>
+                  ) : (
+                    <input id="account-university" className="form-control" maxLength={150} placeholder="Ej. Universidad Central" value={profile.university} onChange={(event) => updateProfile('university', event.target.value)} />
+                  )}
                 </div>
                 <div>
                   <label className="form-label" htmlFor="account-program">Carrera</label>

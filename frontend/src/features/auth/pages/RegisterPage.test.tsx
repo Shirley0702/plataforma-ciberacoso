@@ -7,8 +7,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RegisterPage } from './RegisterPage'
 
 const register = vi.hoisted(() => vi.fn())
+const get = vi.hoisted(() => vi.fn())
 
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: null, register }) }))
+
+vi.mock('../../../shared/api/httpClient', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../shared/api/httpClient')>(),
+  api: { get },
+}))
 
 const renderPage = () => render(
   <MemoryRouter initialEntries={['/registro']}>
@@ -28,7 +34,7 @@ async function completeFirstStep(user: ReturnType<typeof userEvent.setup>) {
 }
 
 async function completeSecondStep(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText('Contraseña'), 'Segura2026!')
+  await user.type(await screen.findByLabelText('Contraseña'), 'Segura2026!')
   await user.type(screen.getByLabelText('Confirmar contraseña'), 'Segura2026!')
   await user.click(screen.getByRole('checkbox'))
   await user.click(screen.getByRole('button', { name: 'Enviar código' }))
@@ -37,6 +43,8 @@ async function completeSecondStep(user: ReturnType<typeof userEvent.setup>) {
 describe('RegisterPage', () => {
   beforeEach(() => {
     register.mockReset()
+    get.mockReset()
+    get.mockResolvedValue({ data: { recognized: true, name: 'Universidad de las Fuerzas Armadas ESPE' } })
     sessionStorage.clear()
   })
 
@@ -55,7 +63,7 @@ describe('RegisterPage', () => {
     renderPage()
 
     await completeFirstStep(user)
-    expect(screen.getByLabelText('Contraseña')).toHaveFocus()
+    expect(await screen.findByLabelText('Contraseña')).toHaveFocus()
     expect(placedPieces()).toBe(3)
 
     await user.click(screen.getByRole('button', { name: 'Atrás' }))
@@ -86,5 +94,34 @@ describe('RegisterPage', () => {
     expect(await screen.findByText('Este correo ya está registrado.')).toBeInTheDocument()
     expect(screen.getByLabelText('Correo institucional')).toHaveFocus()
     expect(placedPieces()).toBe(5)
+  })
+
+  it('muestra la universidad del correo y consulta solo el dominio', async () => {
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.type(screen.getByLabelText('Correo institucional'), 'Ana@espe.edu.ec')
+    expect(await screen.findByText('Universidad de las Fuerzas Armadas ESPE')).toBeInTheDocument()
+    expect(get).toHaveBeenLastCalledWith('/auth/university/', expect.objectContaining({ params: { domain: 'espe.edu.ec' } }))
+  })
+
+  it('no avanza si el dominio no es de una universidad', async () => {
+    get.mockResolvedValue({ data: { recognized: false, name: '' } })
+    const user = userEvent.setup()
+    renderPage()
+
+    await completeFirstStep(user)
+    expect(await screen.findByText(/no es de una universidad reconocida/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Correo institucional')).toHaveFocus()
+    expect(screen.queryByLabelText('Contraseña')).not.toBeInTheDocument()
+  })
+
+  it('si no se puede consultar la universidad, deja continuar', async () => {
+    get.mockRejectedValue(new Error('sin conexión'))
+    const user = userEvent.setup()
+    renderPage()
+
+    await completeFirstStep(user)
+    expect(await screen.findByLabelText('Contraseña')).toBeInTheDocument()
   })
 })

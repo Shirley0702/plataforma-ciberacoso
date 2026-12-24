@@ -168,6 +168,7 @@ REST_FRAMEWORK = {
         "token_refresh": "30/minute",
         "certificate_verification": "60/minute",
         "registration": "5/hour",
+        "university_lookup": "60/minute",
         "email_verification": "10/minute",
         "email_verification_resend": "3/hour",
         "password_reset_request": "10/hour",
@@ -176,8 +177,10 @@ REST_FRAMEWORK = {
     },
 }
 
-UNIVERSITY_DOMAINS_DATA_FILE = (
-    BASE_DIR / "apps" / "users" / "data" / "world_universities_and_domains.json"
+# El segundo catálogo completa y corrige al primero.
+UNIVERSITY_DOMAINS_DATA_FILES = (
+    BASE_DIR / "apps" / "users" / "data" / "world_universities_and_domains.json",
+    BASE_DIR / "apps" / "users" / "data" / "ecuador_universities.json",
 )
 ADDITIONAL_UNIVERSITY_EMAIL_DOMAINS = tuple(
     domain.strip().lower()
