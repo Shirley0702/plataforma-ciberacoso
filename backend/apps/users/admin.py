@@ -2,6 +2,7 @@ from django.contrib import admin, messages
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.admin.views.main import ChangeList
 from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import HttpResponseRedirect
@@ -111,8 +112,10 @@ class ParticipantAdmin(PanelModelAdmin, UserAdmin):
     search_fields = ("username", "email", "profile__full_name", "profile__university")
     ordering = ("-date_joined", "-id")
     fieldsets = (("Cuenta", {"fields": ("email", "password", "is_active")}),)
+    # Toda cuenta entra con contraseña: sin la opción de Django para accesos externos.
+    add_form = UserCreationForm
     add_fieldsets = (
-        (None, {"fields": ("username", "email", "usable_password", "password1", "password2")}),
+        (None, {"fields": ("username", "email", "password1", "password2")}),
     )
     inlines = (UserProfileInline,)
 
@@ -255,6 +258,8 @@ class AdministratorAdmin(PanelModelAdmin, UserAdmin):
             {"classes": ("collapse",), "fields": ("groups", "user_permissions")},
         ),
     )
+    # Toda cuenta entra con contraseña: sin la opción de Django para accesos externos.
+    add_form = UserCreationForm
     add_fieldsets = (
         (
             None,
@@ -262,7 +267,6 @@ class AdministratorAdmin(PanelModelAdmin, UserAdmin):
                 "fields": (
                     "username",
                     "email",
-                    "usable_password",
                     "password1",
                     "password2",
                     "is_superuser",
