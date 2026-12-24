@@ -120,6 +120,8 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(page.getByRole('heading', { name: 'Tu recorrido' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Lo que lograrás' })).toBeVisible()
   await expect(page.locator('.learning-activity')).toHaveCount(0)
+  // En el celular la lista se cierra al elegir: se abre otra vez para revisar los cursos.
+  if (await progressDetailButton.isVisible()) await progressDetailButton.click()
   await expect(page.getByRole('button', { name: /Curso \d+.*Disponible/ })).toBeVisible()
   const blockedCourse = page.getByRole('button', { name: /Curso \d+.*Bloqueada/ }).first()
   if (await blockedCourse.isVisible()) await expect(blockedCourse).toBeDisabled()
@@ -142,6 +144,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(page.getByRole('status').filter({ hasText: /Mira hasta el final para seguir|Visto · ya puedes seguir/ })).toBeVisible()
   await expect(page.locator('.course-next-button')).toBeVisible()
   await expect(page.getByText(/resumen accesible/i)).toHaveCount(0)
+  if (await progressDetailButton.isVisible()) await progressDetailButton.click()
   await expect(page.getByRole('navigation', { name: 'Módulos y actividades del curso' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Evaluar la plataforma' })).toHaveCount(0)
   await expectAccessible(page)

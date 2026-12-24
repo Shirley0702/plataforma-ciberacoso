@@ -29,9 +29,12 @@ const revealError = (element: HTMLElement | null) => element?.scrollIntoView?.({
 
 /** Solo desplaza la página cuando el inicio de la actividad no está a la vista. */
 const revealPlayer = () => {
-  const player = document.querySelector('.course-player')
-  const top = player?.getBoundingClientRect().top ?? 0
-  if (top < 0 || top > window.innerHeight / 2) player?.scrollIntoView({ behavior: 'smooth' })
+  // Se mide en el siguiente cuadro, cuando la lista de módulos del celular ya se cerró.
+  window.requestAnimationFrame(() => {
+    const player = document.querySelector('.course-player')
+    const top = player?.getBoundingClientRect().top ?? 0
+    if (top < 0 || top > window.innerHeight / 2) player?.scrollIntoView?.({ behavior: 'smooth' })
+  })
 }
 
 export function CoursePage() {
