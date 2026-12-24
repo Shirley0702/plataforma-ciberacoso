@@ -10,7 +10,7 @@ interface CourseCertificateProps {
   /** Texto con los aciertos, si se conoce el intento con el que se aprobó. */
   score: string | null
   nextCourseNumber: number | null
-  onDownload: () => void
+  onDownload: () => Promise<void>
   onNextCourse: () => void
 }
 
@@ -24,12 +24,22 @@ export function CourseCertificate({
   onNextCourse,
 }: CourseCertificateProps) {
   const [copied, setCopied] = useState(false)
+  const [downloading, setDownloading] = useState(false)
   const firstName = studentName.split(' ')[0]
   const issuedOn = certificate.issued_at
     ? new Date(certificate.issued_at).toLocaleDateString('es-EC', {
       day: '2-digit', month: '2-digit', year: 'numeric',
     })
     : null
+
+  const download = async () => {
+    setDownloading(true)
+    try {
+      await onDownload()
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   const copyCode = async () => {
     try {
@@ -47,8 +57,8 @@ export function CourseCertificate({
         <h2>¡Terminaste el curso{firstName ? `, ${firstName}` : ''}!</h2>
         <p>Tu certificado ya está listo.</p>
         <div className="exam-actions">
-          <button className="btn btn-primary" type="button" onClick={onDownload}>
-            <PuzzleIcon name="download" size={16} /> Descargar PDF
+          <button className="btn btn-primary" type="button" disabled={downloading} onClick={() => void download()}>
+            <PuzzleIcon name="download" size={16} /> {downloading ? 'Descargando…' : 'Descargar PDF'}
           </button>
           {nextCourseNumber ? (
             <button className="btn btn-outline-primary" type="button" onClick={onNextCourse}>

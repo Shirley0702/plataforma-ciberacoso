@@ -73,6 +73,31 @@ describe('panel lateral de progreso', () => {
   })
 })
 
+describe('lista de módulos en el celular', () => {
+  it('se cierra al elegir una actividad o la bienvenida, para que no tape lo elegido', async () => {
+    const user = userEvent.setup()
+    const onSelectStep = vi.fn()
+    render(
+      <CourseProgressPanel
+        units={[unit]}
+        activeUnitIndex={0}
+        lessons={[video, activity]}
+        activeStep={0}
+        onSelectUnit={vi.fn()}
+        onSelectStep={onSelectStep}
+      />,
+    )
+
+    for (const [name, step] of [[/Actividad 1 Reconocer una señal/, 1], [/^Bienvenida al curso/, -1]] as const) {
+      await user.click(screen.getByRole('button', { name: 'Ver módulos' }))
+      expect(screen.getByRole('button', { name: 'Ocultar módulos' })).toHaveAttribute('aria-expanded', 'true')
+      await user.click(screen.getByRole('button', { name }))
+      expect(onSelectStep).toHaveBeenLastCalledWith(step)
+      expect(screen.getByRole('button', { name: 'Ver módulos' })).toHaveAttribute('aria-expanded', 'false')
+    }
+  })
+})
+
 describe('módulos plegables', () => {
   const pending: LearningItem = { ...activity, id: 3, title: 'Elegir el siguiente paso', interaction_type: 'decision', completed: false }
   const locked: LearningItem = { ...activity, id: 4, title: 'Ensayar un límite', interaction_type: 'practice', completed: false }

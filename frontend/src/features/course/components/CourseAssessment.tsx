@@ -99,7 +99,7 @@ export function CourseAssessment({
             ? `${Math.round(latestResult.score_percentage * questionCount / 100)} de ${questionCount}`
             : null}
           nextCourseNumber={nextCourseNumber}
-          onDownload={() => void onDownload(unit)}
+          onDownload={() => onDownload(unit)}
           onNextCourse={onNextCourse}
         />
       ) : !unit.quiz_unlocked ? (

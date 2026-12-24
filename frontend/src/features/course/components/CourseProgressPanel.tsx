@@ -24,6 +24,15 @@ export function CourseProgressPanel({
   const [mobileExpanded, setMobileExpanded] = useState(false)
   const activeUnit = units[activeUnitIndex]
   const progressPercentage = courseProgress(activeUnit).percentage
+  // En el celular la lista tapa la actividad: al elegir, se cierra y deja ver lo elegido.
+  const selectStep = (index: number) => {
+    setMobileExpanded(false)
+    onSelectStep(index)
+  }
+  const selectUnit = (index: number) => {
+    setMobileExpanded(false)
+    onSelectUnit(index)
+  }
   const overviewActive = activeStep < 0
   const ringStyle = { '--course-ring-value': `${progressPercentage}%` } as CSSProperties
 
@@ -48,7 +57,7 @@ export function CourseProgressPanel({
           aria-label="Bienvenida al curso. Recorrido y logros"
           aria-current={overviewActive ? 'step' : undefined}
           title="Bienvenida al curso"
-          onClick={() => onSelectStep(-1)}
+          onClick={() => selectStep(-1)}
         >
           <span aria-hidden="true">i</span>
         </button>
@@ -73,10 +82,10 @@ export function CourseProgressPanel({
                 lessons={lessons}
                 activeStep={activeStep}
                 quizUnlocked={activeUnit.quiz_unlocked}
-                onSelect={onSelectStep}
+                onSelect={selectStep}
               />
             )}
-            onSelect={onSelectUnit}
+            onSelect={selectUnit}
           />
         </section>
       </div>
