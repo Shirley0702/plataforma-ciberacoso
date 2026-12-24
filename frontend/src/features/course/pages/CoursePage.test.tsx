@@ -139,6 +139,29 @@ describe('CoursePage', () => {
     expect(screen.getByRole('button', { name: 'Anterior' })).toBeEnabled()
   })
 
+  it('al repasar un curso aprobado avanza dentro del curso, no salta al siguiente', async () => {
+    const course = mocks.useCourse()
+    const certificate = { verification_code: 'C1', download_url: '/c' }
+    const lessons = [{ ...secondLesson, title: 'Video visto' }, firstLesson]
+    mocks.useCourse.mockReturnValue({
+      ...course,
+      units: [
+        { ...course.units[0], lessons, certificate },
+        { ...course.units[0], id: 2, lessons },
+      ],
+    })
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/curso', state: { unitId: 1 } }]}>
+        <CoursePage />
+      </MemoryRouter>,
+    )
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Anterior' }))
+    expect(screen.getByTestId('current-activity')).toHaveTextContent('Video visto')
+    expect(screen.getByRole('button', { name: 'Siguiente actividad' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: /Ir al curso/ })).not.toBeInTheDocument()
+  })
+
   describe('cuando Inicio pide un curso concreto', () => {
     const openCourse = (unitId: number) => {
       const course = mocks.useCourse()

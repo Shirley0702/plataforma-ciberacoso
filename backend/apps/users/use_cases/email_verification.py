@@ -70,6 +70,16 @@ def issue_verification_code(user):
     )
 
 
+def awaits_verification(user):
+    """Registro sin terminar. Una cuenta ya verificada solo está inactiva si la
+    administración la desactivó, y esa no debe volver a abrirse."""
+    return (
+        not user.is_active
+        and not user.is_staff
+        and EmailVerification.objects.filter(user=user, verified_at__isnull=True).exists()
+    )
+
+
 def verify_email_code(email, code):
     invalid_code = False
     with transaction.atomic():

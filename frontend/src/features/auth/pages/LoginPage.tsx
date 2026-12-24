@@ -1,13 +1,14 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { adminPanelUrl } from '../../../shared/config/runtime'
-import { getErrorMessage } from '../../../shared/api/httpClient'
+import { getErrorCode, getErrorMessage } from '../../../shared/api/httpClient'
 import { usePageTitle } from '../../../shared/hooks/usePageTitle'
 import { useAuth } from '../context/AuthContext'
 import { validateLogin, type LoginForm } from '../loginValidation'
 import { AuthTopbar } from '../components/AuthTopbar'
 import { LoginShield } from '../components/LoginShield'
 import { PasswordInput } from '../components/PasswordInput'
+import { verificationStorage } from '../verificationStorage'
 
 export function LoginPage() {
   usePageTitle('Iniciar sesión')
@@ -19,6 +20,7 @@ export function LoginPage() {
   const [capsLock, setCapsLock] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const { login, sessionExpired } = useAuth()
+  const navigate = useNavigate()
   const identifierRef = useRef<HTMLInputElement>(null)
   const fieldErrors = useMemo(
     () => validateLogin({ identifier, password }),
@@ -38,6 +40,11 @@ export function LoginPage() {
     try {
       await login(identifier.trim().toLowerCase(), password)
     } catch (requestError) {
+      if (getErrorCode(requestError) === 'email_not_verified') {
+        verificationStorage.save(identifier.trim().toLowerCase())
+        navigate('/verificar-correo', { state: { pendingAccount: true } })
+        return
+      }
       setError(getErrorMessage(requestError))
       // El botón se desactivó al enviar: se vuelve al campo que casi siempre hay que corregir.
       document.getElementById('password')?.focus()

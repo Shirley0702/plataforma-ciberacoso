@@ -217,7 +217,7 @@ def build_certificate_pdf(certificate, verification_url):
     pdf.drawString(
         content_x,
         page_height - 205,
-        f"NÚMERO DE EMISIÓN: {certificate.verification_code}",
+        f"CÓDIGO DEL CERTIFICADO: {certificate.verification_code}",
     )
 
     profile = getattr(certificate.user, "profile", None)
@@ -287,7 +287,7 @@ def build_certificate_pdf(certificate, verification_url):
     pdf.setFont("Helvetica", 8)
     pdf.drawString(content_x, info_y + 4, "FECHA DE EMISIÓN")
     pdf.drawString(content_x + 142, info_y + 4, "MODALIDAD")
-    pdf.drawString(content_x + 258, info_y + 4, "ESTADO")
+    pdf.drawString(content_x + 274, info_y + 4, "ESTADO")
     pdf.setFillColor(ink)
     pdf.setFont("Helvetica-Bold", 9.5)
     pdf.drawString(
@@ -297,7 +297,7 @@ def build_certificate_pdf(certificate, verification_url):
     )
     pdf.drawString(content_x + 142, info_y - 12, "Virtual · Autogestionada")
     pdf.setFillColor(primary)
-    pdf.drawString(content_x + 258, info_y - 12, "APROBADO")
+    pdf.drawString(content_x + 274, info_y - 12, "APROBADO")
 
     seal_y = 176
     _draw_seal(pdf, content_x + 38, seal_y, primary)

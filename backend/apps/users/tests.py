@@ -414,6 +414,19 @@ class LoginThrottlingTests(APITestCase):
             self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         response = self._attempt_login("203.0.113.7")
         self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertRegex(
+            response.data["detail"], r"^Demasiados intentos\. Vuelve a probar en un minuto\.$"
+        )
+
+    def test_a_whole_class_can_register_from_the_same_network(self):
+        for number in range(12):
+            response = self.client.post(
+                reverse("register"),
+                {"email": f"persona{number}@example.com"},
+                format="json",
+                HTTP_X_FORWARDED_FOR="203.0.113.7",
+            )
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_spoofed_forwarded_header_does_not_bypass_the_limit(self):
         # nginx añade la IP real al final; el valor enviado por el cliente queda delante.
@@ -660,3 +673,43 @@ class PasswordResetTests(APITestCase):
         weak = self._reset(new_password="corta", confirm_password="corta")
         self.assertIn("new_password", weak.data)
         self.assertEqual(self._reset().status_code, status.HTTP_200_OK)
+
+    def _leave_registration_unfinished(self):
+        self.user.is_active = False
+        self.user.save(update_fields=("is_active",))
+        return EmailVerification.objects.create(
+            user=self.user,
+            code_digest="sin-usar",
+            expires_at=timezone.now() - timedelta(hours=1),
+        )
+
+    def test_unverified_account_is_told_to_enter_its_code_only_with_the_password(self):
+        self._leave_registration_unfinished()
+
+        pending = self._login("Clave-Anterior-9842!")
+        self.assertEqual(pending.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(pending.data["code"], "email_not_verified")
+        self.assertNotIn("access", pending.data)
+
+        wrong = self._login("Clave-Incorrecta-1!")
+        self.assertEqual(wrong.data["detail"], "Correo o contraseña incorrectos.")
+
+    def test_recovering_the_password_finishes_an_unverified_registration(self):
+        self._leave_registration_unfinished()
+        self._request()
+
+        self.assertEqual(self._reset().status_code, status.HTTP_200_OK)
+        self.assertEqual(self._login(self.NEW_PASSWORD).status_code, status.HTTP_200_OK)
+
+    def test_an_account_closed_by_the_administration_stays_closed(self):
+        verification = self._leave_registration_unfinished()
+        verification.verified_at = timezone.now()
+        verification.save(update_fields=("verified_at",))
+        self._request()
+
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(self._reset().status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            self._login("Clave-Anterior-9842!").data["detail"],
+            "Correo o contraseña incorrectos.",
+        )

@@ -152,7 +152,7 @@ export function DiagnosticPage() {
             </div>
           )}
         >
-          Si la repites, tus cursos pueden cambiar.
+          Si la repites, tus cursos pueden cambiar. Si ya tienes un certificado, descárgalo antes.
         </StateNotice>
       )}
       {error && !loading && !question && <LoadErrorNotice message={error} onRetry={load} />}

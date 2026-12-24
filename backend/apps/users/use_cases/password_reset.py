@@ -13,8 +13,8 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from ..models import PasswordReset
-from .email_verification import deliver_email, new_code
+from ..models import EmailVerification, PasswordReset
+from .email_verification import awaits_verification, deliver_email, new_code
 from .sessions import close_all_sessions
 
 
@@ -24,9 +24,11 @@ INVALID_CODE = "El código no es válido o ya venció."
 
 def _participant(email):
     # Las cuentas de administración se recuperan desde su propio panel.
-    return User.objects.filter(
-        email__iexact=email, is_active=True, is_staff=False
-    ).first()
+    user = User.objects.filter(email__iexact=email, is_staff=False).first()
+    # Quien dejó el registro a medias también puede elegir otra contraseña.
+    if user and (user.is_active or awaits_verification(user)):
+        return user
+    return None
 
 
 def request_password_reset(email):
@@ -79,7 +81,13 @@ def reset_password(email, code, new_password):
             reset.used_at = timezone.now()
             reset.save(update_fields=("used_at",))
             user.set_password(new_password)
-            user.save(update_fields=("password",))
+            if not user.is_active:
+                # El código llegó a su correo: vale también como verificación.
+                user.is_active = True
+                EmailVerification.objects.filter(user=user).update(
+                    verified_at=timezone.now()
+                )
+            user.save(update_fields=("password", "is_active"))
             close_all_sessions(user)
             accepted = True
         elif reset is not None:

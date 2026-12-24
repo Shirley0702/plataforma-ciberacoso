@@ -277,7 +277,8 @@ describe('actividades interactivas del curso', () => {
     await user.click(screen.getByRole('button', { name: 'Sé lo que pasó' }))
     await user.click(screen.getByRole('button', { name: 'Enviar' }))
     expect(screen.getByText('«Puedo acompañarte» va en otra parte del mensaje.')).toBeVisible()
-    expect(screen.getByText('«Sé lo que pasó» va en otra parte del mensaje.')).toBeVisible()
+    // Una frase que no sirve en ningún espacio explica su motivo, no manda a buscarle otro.
+    expect(screen.getByText('No puedes conocerlo sin escuchar.')).toBeVisible()
     await user.click(screen.getByRole('button', { name: /^Espacio 1, Observación: vacío/ }))
     await user.click(screen.getByRole('button', { name: 'Noté algo' }))
     await user.click(screen.getByRole('button', { name: 'Puedo acompañarte' }))

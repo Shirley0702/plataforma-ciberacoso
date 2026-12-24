@@ -4,7 +4,7 @@ import type { InteractionOption, InteractionResponse } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleFrame, usePuzzleRun } from './PuzzleFrame'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
-import { shufflePieces } from './puzzleShuffle'
+import { shuffleOptions } from './puzzleShuffle'
 
 interface DialogueBuilderPuzzleProps {
   options: InteractionOption[]
@@ -35,7 +35,7 @@ const TYPING_MS = 900
 export function DialogueBuilderPuzzle(props: DialogueBuilderPuzzleProps) {
   const { options, visual, completed } = props
   const run = usePuzzleRun()
-  const replies = useMemo(() => shufflePieces(options), [options])
+  const replies = useMemo(() => shuffleOptions(options), [options])
   const recommended = options.find((option) => option.recommended)
   const [lines, setLines] = useState<ChatLine[]>([])
   const [tried, setTried] = useState<string[]>([])

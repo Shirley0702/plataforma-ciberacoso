@@ -16,7 +16,7 @@ class CertifiedCourseConflict(APIException):
 
 class PreviousLessonPending(APIException):
     status_code = 409
-    default_detail = "Completa primero la actividad anterior de esta unidad."
+    default_detail = "Completa primero la actividad anterior de este curso."
     default_code = "previous_lesson_pending"
 
 
@@ -160,10 +160,13 @@ def _validate_exploration(lesson, response):
         stored_response["classifications"] = expected_recoveries
     if recommended_ids:
         stored_response["chosen_option"] = chosen_option
-    return (
-        stored_response,
-        "Resolviste la simulación: comparaste consecuencias, recuperaste opciones y elegiste una decisión inicial protectora.",
+    # El chat solo pide elegir una respuesta: no hay caminos que comparar ni recuperar.
+    feedback = (
+        "Comparaste las consecuencias de cada camino, recuperaste opciones y elegiste por dónde empezar."
+        if expected_recoveries
+        else "Elegiste la respuesta que protege sin empeorar la situación."
     )
+    return stored_response, feedback
 
 
 def _validate_matching(lesson, response):
@@ -297,11 +300,11 @@ def _validate_completion(lesson, response):
     }
     if not recommended or chosen_option not in recommended:
         raise ValidationError(
-            {"interaction_response": ["Esa pieza todavía no completa la regla aprendida en el video."]}
+            {"interaction_response": ["Esa pieza todavía no completa la respuesta."]}
         )
     return (
         {"chosen_option": chosen_option},
-        "Completaste la regla con la idea que conserva mayor seguridad y control.",
+        "Completaste la respuesta con la idea que conserva más seguridad y control.",
     )
 
 

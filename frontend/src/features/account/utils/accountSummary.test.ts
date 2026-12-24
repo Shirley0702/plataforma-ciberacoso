@@ -8,9 +8,9 @@ describe('accountSummary', () => {
       birth_date: '2005-03-14',
       university: ' ',
       academic_program: '',
-      bio: 'Hola',
+      bio: '',
     }, false)
-    expect(result.percentage).toBe(50)
+    expect(result.percentage).toBe(40)
     expect(result.missing).toEqual(['universidad', 'carrera', 'foto'])
   })
 

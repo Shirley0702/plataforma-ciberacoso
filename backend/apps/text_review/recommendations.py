@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 
 from apps.courses.models import CourseUnit
@@ -9,15 +10,34 @@ from .ml.preprocessing import normalize_spanish_text
 class ContextPattern:
     key: str
     label: str
+    # Expresiones regulares que deben empezar en el inicio de una palabra.
     terms: tuple[str, ...]
     recommendation: str
 
 
 CONTEXT_PATTERNS = (
     ContextPattern(
+        key="insults",
+        label="Insultos o burlas",
+        terms=("insult", "burl", "humill", "ridiculiz"),
+        recommendation=(
+            "No respondas al insulto: guarda el mensaje con su fecha y decide con apoyo "
+            "si pones un límite, bloqueas o reportas."
+        ),
+    ),
+    ContextPattern(
         key="pressure",
         label="Presión o amenaza",
-        terms=("amenaza", "obliga", "presiona", "chantaje", "si no haces"),
+        terms=(
+            "amenaz",
+            r"obliga(?:n|ba|ban|do|da|ron|r|rme|rnos)?\b",
+            "obligó",
+            r"presion(?:a|an|aba|aron|ado|ada|ar|arme|ándome)\b",
+            "presionó",
+            "chantaj",
+            r"si no (?:haces|hago|acepto|salgo|voy|mando|envío|quiero)\b",
+            r"(?:te|me|lo|la|nos|los|las) (?:voy|va|van) a (?:matar|golpear|pegar)",
+        ),
         recommendation=(
             "Si existe presión o una amenaza, evita negociar a solas y busca apoyo "
             "antes de responder."
@@ -28,11 +48,11 @@ CONTEXT_PATTERNS = (
         label="Privacidad o difusión",
         terms=(
             "foto",
-            "captura",
-            "publicar",
-            "compartir",
-            "difundir",
-            "privada",
+            r"capturas?\b",
+            r"public(?:ar|aron|ó|an|ado|ada)\b",
+            r"compart(?:ir|ieron|ió)\b",
+            "difund",
+            r"privad[oa]s?\b",
             "contraseña",
         ),
         recommendation=(
@@ -44,13 +64,15 @@ CONTEXT_PATTERNS = (
         key="repetition",
         label="Situación repetida",
         terms=(
-            "cada día",
+            r"cada (?:día|semana|noche|clase)\b",
             "todos los días",
+            "todas las (?:semanas|noches|clases)",
             "otra vez",
+            r"(?:varias|muchas) veces\b",
             "continúa",
             "continuan",
-            "repite",
-            "insiste",
+            r"repite[n]?\b",
+            r"insist(?:e|en|ía|ían|ió|ieron)\b",
         ),
         recommendation=(
             "Anota fechas y canales para construir una secuencia clara de lo ocurrido."
@@ -59,7 +81,15 @@ CONTEXT_PATTERNS = (
     ContextPattern(
         key="exclusion",
         label="Exclusión o presión grupal",
-        terms=("excluir", "dejar fuera", "grupo", "aislar", "novatada"),
+        # La palabra «grupo» sola no basta: también aparece en situaciones cotidianas.
+        terms=(
+            "exclu",
+            r"(?:dejar|dejaron|dejan|dejado) fuera\b",
+            r"(?:sacaron|sacan|sacó|echaron|expulsaron) del? ",
+            r"grupo (?:me|lo|la|nos) ",
+            r"a[ií]sla(?:r|n|do|da|ron)\b",
+            "novatada",
+        ),
         recommendation=(
             "Identifica una persona del entorno académico que pueda acompañarte y "
             "ayudar a detener la exclusión sin exponerte."
@@ -70,11 +100,11 @@ CONTEXT_PATTERNS = (
         label="Relación de autoridad",
         terms=(
             "profesor",
-            "tutor",
+            r"tutor(?:a|es|as)?\b",
             "docente",
-            "jefe",
-            "calificación",
-            "nota",
+            r"jef[ea]s?\b",
+            r"calificaci(?:ón|ones)\b",
+            r"notas?\b",
         ),
         recommendation=(
             "Conserva las instrucciones y comunicaciones académicas, y utiliza un "
@@ -107,8 +137,17 @@ def detect_contexts(text: str) -> list[str]:
     return [
         pattern.key
         for pattern in CONTEXT_PATTERNS
-        if any(term in normalized_text for term in pattern.terms)
+        if any(re.search(rf"\b(?:{term})", normalized_text) for term in pattern.terms)
     ]
+
+
+def has_explicit_signals(context_keys: list[str]) -> bool:
+    """Señales que nombran el daño: no pueden presentarse como «sin señales claras»."""
+    keys = set(context_keys)
+    return bool(keys & {"insults", "pressure", "exclusion"}) or {
+        "authority",
+        "repetition",
+    } <= keys
 
 
 def context_labels(context_keys: list[str]) -> list[str]:

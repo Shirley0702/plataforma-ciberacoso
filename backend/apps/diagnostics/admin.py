@@ -6,6 +6,7 @@ from apps.administration.options import (
     ConsultOnlyAdmin,
     ConsultOnlyInline,
     PanelModelAdmin,
+    participant,
 )
 
 from .models import (
@@ -55,7 +56,7 @@ class DiagnosticAnswerInline(ConsultOnlyInline):
 
 @admin.register(DiagnosticAttempt)
 class DiagnosticAttemptAdmin(ConsultOnlyAdmin):
-    list_display = ("user", "suggested_unit", "completed_at")
+    list_display = (participant, "suggested_unit", "completed_at")
     list_filter = ("result__suggested_unit",)
     list_select_related = ("user", "result__suggested_unit")
     search_fields = ("user__username", "user__email", "user__profile__full_name")

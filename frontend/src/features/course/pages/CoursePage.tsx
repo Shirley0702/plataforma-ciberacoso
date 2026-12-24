@@ -77,7 +77,7 @@ export function CoursePage() {
     if (!unit) return
     setDirection(index < activeUnitIndex ? 'back' : 'forward')
     setActiveUnitIndex(index)
-    setActiveStep(0)
+    setActiveStep(firstPendingStep(unit))
     setShowOverview(needsWelcome(unit))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -123,7 +123,7 @@ export function CoursePage() {
 
   const nextTitle = nextLesson
     ? crossesModuleBoundary ? `Ir al módulo ${nextModule?.number}` : 'Siguiente actividad'
-    : 'Ir a la evaluación final'
+    : activeUnit?.certificate ? 'Ver mi certificado' : 'Ir a la evaluación final'
   const lockedReason = activeLesson?.interaction_type === 'video'
     ? 'Mira el video hasta el final para seguir'
     : 'Completa el puzzle para seguir'
@@ -247,15 +247,7 @@ export function CoursePage() {
                 >
                   <PuzzleIcon name="chevron-left" size={16} /> Anterior
                 </button>}
-                {nextUnitAvailable ? (
-                  <button
-                    className="btn btn-primary course-next-button is-ready"
-                    type="button"
-                    onClick={() => selectUnit(activeUnitIndex + 1)}
-                  >
-                    Ir al curso {activeUnitIndex + 2} <PuzzleIcon name="chevron-right" size={16} />
-                  </button>
-                ) : activeStep < lessons.length && (
+                {activeStep < lessons.length && (
                   <button
                     key={canMoveForward ? 'ready' : 'locked'}
                     className={`btn btn-primary course-next-button ${canMoveForward ? 'is-ready' : 'is-locked'}`}

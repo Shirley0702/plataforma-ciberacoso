@@ -5,7 +5,7 @@ import type { InteractionCard, InteractionResponse } from '../../types'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleFrame, usePuzzleRun } from './PuzzleFrame'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
-import { shufflePieces } from './puzzleShuffle'
+import { shuffleOptions } from './puzzleShuffle'
 
 interface VisualCaseLabProps {
   cards: InteractionCard[]
@@ -40,7 +40,7 @@ export function VisualCaseLab(props: VisualCaseLabProps) {
   const card = cards.find((candidate) => !answers[candidate.id])
   const cardIndex = card ? cards.indexOf(card) : cards.length
   const sides = useMemo(
-    () => (card ? shufflePieces(card.options).slice(0, 2) : []),
+    () => (card ? shuffleOptions(card.options).slice(0, 2) : []),
     [card],
   )
   const others = card ? card.options.filter((option) => !sides.includes(option)) : []

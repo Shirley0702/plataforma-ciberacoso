@@ -9,6 +9,7 @@ import { ProductFeedbackPage } from './ProductFeedbackPage'
 
 const apiMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 
+vi.mock('../../auth/context/AuthContext', () => ({ useAuth: () => ({ user: { has_diagnostic: true } }) }))
 vi.mock('../../../shared/api/httpClient', () => ({
   api: apiMock,
   getErrorMessage: () => 'No fue posible completar la solicitud.',
@@ -56,7 +57,7 @@ describe('ProductFeedbackPage', () => {
       '¿Qué tan fácil fue utilizar la plataforma?',
       '¿Qué tan claros fueron los textos y las instrucciones?',
       '¿Qué tan útil fue el contenido para tu aprendizaje?',
-      '¿Qué tan satisfecho estás con tu experiencia general?',
+      '¿Qué tan satisfactoria fue tu experiencia general?',
       '¿Qué tan fácil fue percibir y operar los controles?',
     ]) {
       await user.click(screen.getByLabelText(`${question}: 5 de 5`))
@@ -92,7 +93,7 @@ describe('ProductFeedbackPage', () => {
     expect(screen.getByRole('img', { name: '1 de 5 preguntas respondidas' })).toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/Comentario/), 'escríbeme a ana@mail.com')
-    expect(screen.getByText(/Parece que escribiste correo/)).toBeInTheDocument()
+    expect(screen.getByText(/Parece que escribiste un correo/)).toBeInTheDocument()
   })
 
   it('no muestra el formulario antes de completar el curso', async () => {

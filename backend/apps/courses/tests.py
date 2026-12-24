@@ -36,6 +36,16 @@ class CourseCatalogTests(SimpleTestCase):
         }
         self.assertEqual(len(primary_colors), len(course_slugs))
 
+    def test_picking_the_longest_answer_does_not_pass_a_final_assessment(self):
+        for unit in COURSE_UNITS:
+            longest_is_correct = sum(
+                len(question["options"][question["correct_index"]])
+                == max(len(option) for option in question["options"])
+                for question in unit["quiz"]
+            )
+            with self.subTest(course=unit["slug"]):
+                self.assertLess(longest_is_correct, len(unit["quiz"]) * 0.8)
+
     def test_every_course_contains_two_modules_with_four_activities_each(self):
         expected_types = {
             "video",

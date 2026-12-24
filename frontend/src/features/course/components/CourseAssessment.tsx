@@ -6,6 +6,7 @@ import { CourseCertificate } from './CourseCertificate'
 import { ExamResult } from './ExamResult'
 import { ExamSeal, type SealSegment } from './ExamSeal'
 import { PuzzleIcon } from './PuzzleIcon'
+import { shuffleOptions } from './interactions/puzzleShuffle'
 
 interface CourseAssessmentProps {
   unit: CourseUnit
@@ -40,6 +41,8 @@ export function CourseAssessment({
   const questionCount = questions.length
   const requiredCorrect = Math.ceil(questionCount * 0.8)
   const question = questions[questionIndex]
+  // En el orden guardado la respuesta correcta se repite en el mismo lugar.
+  const options = shuffleOptions(question?.options ?? [])
   const showResult = Boolean(latestResult && !latestResult.passed && !retrying)
 
   const stepRef = useFocusOnChange<HTMLElement>(
@@ -163,7 +166,7 @@ export function CourseAssessment({
                     {question.text}
                   </h2>
                 </legend>
-                {question.options.map((option, optionIndex) => {
+                {options.map((option, optionIndex) => {
                   const selected = answers[question.id] === option.id
                   return (
                     <label className={selected ? 'is-selected' : ''} key={option.id}>

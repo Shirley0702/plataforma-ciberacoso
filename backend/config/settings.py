@@ -163,14 +163,17 @@ REST_FRAMEWORK = {
     # Número de proxies confiables delante de Django (nginx). Permite identificar
     # al cliente por la última IP de X-Forwarded-For sin aceptar valores falsificados.
     "NUM_PROXIES": int(os.getenv("DRF_NUM_PROXIES", "1")),
+    "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
     "DEFAULT_THROTTLE_RATES": {
         "login": os.getenv("LOGIN_THROTTLE_RATE", "10/minute"),
         "token_refresh": "30/minute",
         "certificate_verification": "60/minute",
-        "registration": "5/hour",
-        "email_verification": "10/minute",
-        "email_verification_resend": "3/hour",
-        "password_reset_request": "10/hour",
+        # Por dirección IP: en un aula todas las personas comparten la misma. Cada
+        # cuenta ya espera un minuto entre códigos y tiene intentos contados.
+        "registration": os.getenv("REGISTRATION_THROTTLE_RATE", "60/hour"),
+        "email_verification": "60/minute",
+        "email_verification_resend": "60/hour",
+        "password_reset_request": "60/hour",
         "password_reset": "10/minute",
         "text_review": "30/hour",
     },

@@ -126,7 +126,7 @@ def submit_module_quiz(user, unit, raw_answers):
     ).count()
     if not lesson_count or completed_count != lesson_count:
         raise PermissionDenied(
-            "Completa todos los microcontenidos y la actividad antes del cuestionario."
+            "Completa todos los videos y actividades antes de la evaluación final."
         )
 
     _require_retry_available(user, unit)
