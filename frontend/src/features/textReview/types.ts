@@ -8,7 +8,7 @@ export interface TextReviewResult {
   guidance: string
   contexts_considered: string[]
   recommendations: string[]
-  recommended_unit: CourseSummary | null
+  recommended_unit: (CourseSummary & { id: number }) | null
   created_at: string
   privacy_notice: string
 }

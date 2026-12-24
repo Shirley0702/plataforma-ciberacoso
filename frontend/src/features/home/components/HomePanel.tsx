@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
+import { getCourseMarkClass } from '../../course/config/courseThemes'
 import type { CourseUnit } from '../../course/types'
 import { summarizeHome, type HomeCourseCard } from '../utils/homeSummary'
 
@@ -46,7 +47,7 @@ function CourseStop({ card, current, place }: { card: HomeCourseCard; current: b
     '--stop-delay': `${400 + card.number * 220}ms`,
   } as CSSProperties
   return (
-    <li className={`home-course${current ? ' current' : ''}${card.unlocked ? '' : ' locked'}`} style={style}>
+    <li className={`home-course ${getCourseMarkClass(card.slug)}${current ? ' current' : ''}${card.unlocked ? '' : ' locked'}`} style={style}>
       {card.unlocked
         ? <Link to="/curso" state={{ unitId: card.id }}>{content}</Link>
         : <div>{content}</div>}

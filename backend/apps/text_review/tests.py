@@ -192,3 +192,25 @@ class TextReviewApiTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIsNone(response.data)
+
+    def test_latest_review_drops_the_course_of_a_previous_route(self):
+        TextReview.objects.create(
+            user=self.user,
+            diagnostic_result=DiagnosticResult.objects.get(attempt__user=self.user),
+            recommended_unit=self.unit,
+            classification=TextReview.Classification.NEEDS_ATTENTION,
+            attention_score=0.8,
+            attention_level="high",
+            context_signals=[],
+            model_version="v",
+            character_count=30,
+        )
+        url = "/api/text-reviews/latest/"
+        self.assertEqual(self.client.get(url).data["recommended_unit"]["id"], self.unit.id)
+
+        attempt = DiagnosticAttempt.objects.create(user=self.user)
+        DiagnosticResult.objects.create(
+            attempt=attempt, suggested_unit=self.unit, maximum_score=10
+        )
+
+        self.assertIsNone(self.client.get(url).data["recommended_unit"])

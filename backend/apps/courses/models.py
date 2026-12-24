@@ -90,7 +90,7 @@ class CourseProgress(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.user} - {self.lesson}"
+        return f"{self.user.email or self.user} - {self.lesson}"
 
 
 class ModuleQuizQuestion(models.Model):
@@ -166,7 +166,7 @@ class ModuleQuizAttempt(models.Model):
         ordering = ("-created_at", "-id")
 
     def __str__(self):
-        return f"{self.user} - {self.unit}: {self.score_percentage} %"
+        return f"{self.user.email or self.user} - {self.unit}: {self.score_percentage} %"
 
 
 class Certificate(models.Model):
@@ -198,4 +198,4 @@ class Certificate(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.verification_code} - {self.user}"
+        return f"{self.verification_code} - {self.user.email or self.user}"

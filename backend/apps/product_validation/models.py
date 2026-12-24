@@ -51,7 +51,7 @@ class ParticipantFeedback(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.user} - {self.app_version}"
+        return f"{self.user.email or self.user} - {self.app_version}"
 
 
 class QualityAssessment(models.Model):

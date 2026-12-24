@@ -27,6 +27,13 @@ function firstPendingStep(unit: CourseUnit) {
 
 const revealError = (element: HTMLElement | null) => element?.scrollIntoView?.({ block: 'center' })
 
+/** Solo desplaza la página cuando el inicio de la actividad no está a la vista. */
+const revealPlayer = () => {
+  const player = document.querySelector('.course-player')
+  const top = player?.getBoundingClientRect().top ?? 0
+  if (top < 0 || top > window.innerHeight / 2) player?.scrollIntoView({ behavior: 'smooth' })
+}
+
 export function CoursePage() {
   const course = useCourse()
   const { user } = useAuth()
@@ -86,13 +93,13 @@ export function CoursePage() {
     if (index < 0) {
       setDirection('back')
       setShowOverview(true)
-      document.querySelector('.course-player')?.scrollIntoView({ behavior: 'smooth' })
+      revealPlayer()
       return
     }
     setDirection(showOverview || index >= activeStep ? 'forward' : 'back')
     setActiveStep(index)
     setShowOverview(false)
-    document.querySelector('.course-player')?.scrollIntoView({ behavior: 'smooth' })
+    revealPlayer()
   }
 
   const completeActivity = async (
