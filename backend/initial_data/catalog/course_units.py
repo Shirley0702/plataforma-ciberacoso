@@ -206,7 +206,7 @@ COURSE_UNITS = (
                 "La historia compara dos tutorías y enseña a observar criterios, posibilidad de preguntar, exposición pública, represalias e impacto antes de decidir cómo actuar.",
             ),
             _visual_lab(
-                "Laboratorio: retroalimentación o presión",
+                "Retroalimentación o presión",
                 "Aplica criterios de aprendizaje, participación y seguridad a tres situaciones nuevas.",
                 "Las decisiones no dependen del cargo ni del tono. Examina si existe un criterio verificable, libertad para preguntar y consecuencias por disentir.",
                 "Analiza tres situaciones nuevas. Decide cuál respuesta conserva aprendizaje, participación y opciones frente a una autoridad.",
@@ -351,7 +351,7 @@ COURSE_UNITS = (
                 "Construiste un kit que combina calma, hechos, información sobre el canal y acompañamiento elegido.",
             ),
             _application_puzzle(
-                "Laboratorio: consulta sin perder el control",
+                "Consulta sin perder el control",
                 "Combina tres piezas para preparar una primera consulta.",
                 "Aplica lo aprendido en un caso distinto: conocer el servicio antes de compartir información permite elegir con más claridad.",
                 "Una estudiante quiere conocer el servicio de orientación sin revelar todavía su situación. Construye su primera consulta.",
@@ -373,7 +373,7 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: planifica una consulta con control",
+                "Planifica una consulta con control",
                 "Ordena una ruta aplicable a una situación nueva.",
                 "Conocer las opciones no obliga a denunciar ni a confrontar de inmediato. Cada paso prepara una decisión más informada.",
                 "Alguien siente presión de una autoridad y desea informarse antes de decidir. Ordena una ruta segura:",
@@ -413,7 +413,7 @@ COURSE_UNITS = (
                 "La historia enseña a revisar repetición, poder dentro del grupo, consentimiento e impacto, sin asumir que toda discusión es igual.",
             ),
             _visual_lab(
-                "Laboratorio: conflicto o presión grupal",
+                "Conflicto o presión grupal",
                 "Aplica repetición, poder, consentimiento e impacto a tres situaciones de trabajo en grupo.",
                 "Un desacuerdo puede negociarse. El problema cambia cuando poner un límite provoca exclusión, pérdida de información o una decisión obtenida bajo amenaza.",
                 "Resuelve tres situaciones del trabajo en grupo. Decide cuándo negociar y cuándo proteger participación, evidencia y apoyo.",
@@ -558,7 +558,7 @@ COURSE_UNITS = (
                 "Construiste un kit para detener la difusión, acercarte en privado, preguntar y acompañar sin imponer.",
             ),
             _application_puzzle(
-                "Laboratorio: ofrece apoyo sin investigar",
+                "Ofrece apoyo sin investigar",
                 "Construye un acercamiento breve y respetuoso.",
                 "Acompañar empieza por observar, respetar el silencio y ofrecer una opción concreta.",
                 "Una compañera se aleja después de que el grupo compartió una publicación. Prepara un acercamiento privado.",
@@ -580,7 +580,7 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: acompaña sin investigar",
+                "Acompaña sin investigar",
                 "Ordena una respuesta para una situación distinta.",
                 "En un grupo circula contenido sin permiso. La ayuda comienza cortando la difusión y termina con el apoyo que la persona elija.",
                 "Ordena una ruta de acompañamiento que no quite control:",
@@ -620,7 +620,7 @@ COURSE_UNITS = (
                 "La historia enseña que el consentimiento digital debe ser claro, específico, libre y reversible, y que cada reenvío crea una audiencia nueva.",
             ),
             _visual_lab(
-                "Laboratorio: decide antes de compartir",
+                "Decide antes de compartir",
                 "Aplica consentimiento, audiencia y reversibilidad a tres decisiones digitales.",
                 "Recibir un archivo no concede permiso universal. Cada uso, audiencia y cambio de decisión requiere una respuesta concreta.",
                 "Analiza tres situaciones nuevas y decide qué debe hacerse antes de publicar, ampliar una audiencia o mantener una copia.",
@@ -765,7 +765,7 @@ COURSE_UNITS = (
                 "Construiste un kit con acceso confiable, cierre de sesiones, evidencia privada y soporte oficial.",
             ),
             _application_puzzle(
-                "Laboratorio: redacta un aviso seguro",
+                "Redacta un aviso seguro",
                 "Combina tres piezas para reducir el riesgo de otras personas.",
                 "Aplica la protección digital a un caso nuevo: comunica el hecho, indica una precaución y usa un canal conocido.",
                 "En el chat del curso aparecen solicitudes extrañas enviadas desde tu perfil. Construye un aviso breve.",
@@ -787,7 +787,7 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: responde ante un acceso desconocido",
+                "Responde ante un acceso desconocido",
                 "Ordena una recuperación aplicable a otra cuenta.",
                 "Una alerta muestra un acceso que no reconoces. Evita equipos sospechosos y enlaces recibidos por mensaje.",
                 "Ordena la respuesta desde la primera acción segura:",
@@ -827,7 +827,7 @@ COURSE_UNITS = (
                 "La historia muestra que igualdad no siempre significa dar exactamente lo mismo: también implica accesibilidad, privacidad, turnos y oportunidades reales.",
             ),
             _visual_lab(
-                "Laboratorio: elimina la barrera",
+                "Elimina la barrera",
                 "Elige ajustes que devuelven acceso, autonomía, participación y crédito.",
                 "Dar exactamente lo mismo no siempre permite ejercer el mismo derecho. Resuelve cada barrera sin etiquetar ni revelar información privada.",
                 "Analiza tres situaciones del campus y elige la acción que elimina una barrera sin hablar por otra persona ni revelar su identidad.",
@@ -972,7 +972,7 @@ COURSE_UNITS = (
                 "Construiste un kit que devuelve participación, protege privacidad, consulta y repara.",
             ),
             _application_puzzle(
-                "Laboratorio: devuelve la participación",
+                "Devuelve la participación",
                 "Combina una observación, una reparación y un criterio justo.",
                 "Aplica el aprendizaje en otra reunión: corrige la conducta sin etiquetar, exponer ni reemplazar a nadie.",
                 "Una propuesta queda interrumpida y el grupo cambia de tema. Construye una intervención breve.",
@@ -994,7 +994,7 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: repara una oportunidad de participación",
+                "Repara una oportunidad de participación",
                 "Ordena una intervención para un caso nuevo.",
                 "En un proyecto, una estudiante queda fuera de una decisión. La respuesta comienza con un hecho observable y termina reparando la oportunidad.",
                 "Ordena una intervención que proteja la privacidad:",
@@ -1034,7 +1034,7 @@ COURSE_UNITS = (
                 "La historia propone una rutina de diez segundos: detenerse, revisar, entrar por el canal conocido y reportar sin reenviar el mensaje.",
             ),
             _visual_lab(
-                "Laboratorio: verifica antes de actuar",
+                "Verifica antes de actuar",
                 "Elige comprobaciones independientes frente a remitentes, urgencias y solicitudes sospechosas.",
                 "La apariencia de un mensaje puede copiarse. Una verificación segura usa direcciones y canales conocidos, no los datos proporcionados por la alerta.",
                 "Resuelve tres alertas digitales. Elige una comprobación independiente sin abrir enlaces ni entregar datos al propio mensaje.",
@@ -1179,7 +1179,7 @@ COURSE_UNITS = (
                 "Construiste un kit con claves únicas, segunda barrera, recuperación vigente y revisión mensual.",
             ),
             _application_puzzle(
-                "Laboratorio: responde a una alerta inesperada",
+                "Responde a una alerta inesperada",
                 "Construye una reacción segura en tres decisiones.",
                 "Aplica la rutina preventiva a una alerta nueva: detener, verificar por cuenta propia y revisar el acceso.",
                 "Recibes varias solicitudes de inicio de sesión que no comenzaste. Construye tu respuesta.",
@@ -1201,7 +1201,7 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "safety_plan",
-                "Puzzle: configura una cuenta nueva con protección",
+                "Configura una cuenta nueva con protección",
                 "Ordena una configuración sostenible y reutilizable.",
                 "Preparar una cuenta antes de una alerta reduce decisiones impulsivas y no necesita ocupar todo el día.",
                 "Ordena la construcción de un sistema preventivo:",

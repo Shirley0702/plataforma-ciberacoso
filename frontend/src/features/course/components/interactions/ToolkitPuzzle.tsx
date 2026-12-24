@@ -9,7 +9,6 @@ import { shufflePieces } from './puzzleShuffle'
 interface ToolkitPuzzleProps {
   items: InteractionItem[]
   selectedItemIds: string[]
-  prompt: string
   visual: CoursePuzzleVisual
   completed: boolean
   feedback?: string
@@ -93,7 +92,7 @@ export function ToolkitPuzzle(props: ToolkitPuzzleProps) {
   return (
     <PuzzleFrame
       variant="shelf"
-      guide={{ icon: 'shield', title: 'Llena la mochila solo con lo que sirve', summary: props.prompt.replace(/:$/, '.') }}
+      guide={{ icon: 'shield', title: 'Llena la mochila solo con lo que sirve' }}
       run={run}
       completed={completed}
       saving={props.saving}

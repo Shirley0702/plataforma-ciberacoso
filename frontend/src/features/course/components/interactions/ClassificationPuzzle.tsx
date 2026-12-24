@@ -11,7 +11,6 @@ interface ClassificationPuzzleProps {
   categories: InteractionCategory[]
   items: InteractionItem[]
   classifications: Record<string, string>
-  prompt: string
   visual: CoursePuzzleVisual
   completed: boolean
   feedback?: string
@@ -104,7 +103,7 @@ export function ClassificationPuzzle(props: ClassificationPuzzleProps) {
   return (
     <PuzzleFrame
       variant="conveyor"
-      guide={{ icon: 'group', title: 'Manda cada tarjeta a su contenedor', summary: props.prompt.replace(/:$/, '.') }}
+      guide={{ icon: 'group', title: 'Manda cada tarjeta a su contenedor' }}
       run={run}
       completed={completed}
       saving={props.saving}
@@ -112,7 +111,7 @@ export function ClassificationPuzzle(props: ClassificationPuzzleProps) {
       visual={visual}
       completedLabel="Tablero clasificado"
       progress={{ done: doneCount, total: items.length, label: 'tarjetas' }}
-      extraStat={<div><dt>Racha</dt><dd className="conveyor-streak">{streak}<span className="puzzle-scoreboard-of"> · mejor {best}</span></dd></div>}
+      extraStat={best > 0 && <div><dt>Racha</dt><dd className="conveyor-streak">{streak}<span className="puzzle-scoreboard-of"> · mejor {best}</span></dd></div>}
       onHint={giveHint}
       onRestart={restart}
       onSave={() => void props.onCompletion(true, { classifications: sorted })}

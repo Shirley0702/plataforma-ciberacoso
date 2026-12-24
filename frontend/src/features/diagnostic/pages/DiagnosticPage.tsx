@@ -104,13 +104,13 @@ export function DiagnosticPage() {
 
   return (
     <div className="page-wrap scenario-page">
-      <header className="scenario-header">
+      <header className="page-header">
         <h1>Evaluación</h1>
-        <span className="scenario-privacy">
+        <span className="page-chip">
           <PuzzleIcon name="lock" size={14} />
           Confidencial · orientativa · sin respuestas correctas
         </span>
-        <QuickExitButton className="scenario-exit" />
+        <QuickExitButton className="page-header-end" />
       </header>
 
       {!loading && started && questions.length > 0 && (

@@ -65,7 +65,7 @@ describe('HomePage', () => {
     const courses = within(screen.getByRole('list', { name: 'Tus cursos' }))
     expect(courses.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Curso 1Certificado listo',
-      'Curso 21 de 2',
+      'Curso 21 de 3 pasos',
       'Curso 3Después del curso 2',
     ])
     expect(courses.getAllByRole('link')).toHaveLength(2)

@@ -163,7 +163,6 @@ describe('actividades interactivas del curso', () => {
         ]}
         items={items}
         classifications={{}}
-        prompt="Clasifica:"
         visual={visual}
         completed={false}
         saving={false}
@@ -202,7 +201,6 @@ describe('actividades interactivas del curso', () => {
           { id: 'preguntar', label: 'Preguntar qué apoyo desea', detail: 'Permite elegir.', recommended: true },
         ]}
         selectedItemIds={[]}
-        prompt="Arma el kit:"
         visual={visual}
         completed={false}
         saving={false}
@@ -237,7 +235,6 @@ describe('actividades interactivas del curso', () => {
           { id: 'investigar', label: 'Pedir todos los detalles', detail: 'Convierte el apoyo en investigación.', recommended: false },
         ]}
         selectedItemIds={['detener']}
-        prompt="Arma el kit:"
         visual={visual}
         completed
         saving={false}

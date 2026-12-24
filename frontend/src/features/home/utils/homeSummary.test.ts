@@ -38,7 +38,7 @@ describe('resumen de inicio', () => {
     ])
 
     expect(summary.next).toEqual({ title: 'Lección 3', minutes: 5 })
-    expect(summary.current).toMatchObject({ number: 1, percentage: 50, poster: '/p1.jpg' })
+    expect(summary.current).toMatchObject({ number: 1, percentage: 40, poster: '/p1.jpg' })
     expect(summary.cards[1]).toMatchObject({ unlocked: false, percentage: 0 })
   })
 

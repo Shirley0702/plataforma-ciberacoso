@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { api } from '../../shared/api/httpClient'
 import type { CourseUnit } from '../../features/course/types'
+import { courseProgress } from '../../features/course/utils/courseProgress'
 
 interface CourseSummary {
   title: string
@@ -16,13 +17,12 @@ function summarize(units: CourseUnit[]): CourseSummary | null {
   const currentIndex = units.findIndex((unit) => !unit.certificate)
   const index = currentIndex === -1 ? units.length - 1 : currentIndex
   const unit = units[index]
-  const completed = unit.lessons.filter((lesson) => lesson.completed).length
   return {
     title: unit.title,
     position: index + 1,
     total: units.length,
     finished: currentIndex === -1,
-    percentage: unit.lessons.length ? Math.round(completed / unit.lessons.length * 100) : 0,
+    percentage: courseProgress(unit).percentage,
   }
 }
 

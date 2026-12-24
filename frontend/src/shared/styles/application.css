@@ -159,18 +159,12 @@ small { font-size: var(--type-small); }
 @keyframes home-enter { from { transform: translateY(14px); } to { transform: none; } }
 @keyframes home-fill { from { width: 0; } }
 .home-enter { animation: home-enter .6s cubic-bezier(.2, .7, .2, 1) var(--enter-delay, 0ms) both; }
-.home-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .4rem; }
-.home-top h1 { margin: 0; }
 .home-emergency { display: inline-flex; flex: none; align-items: center; gap: .4rem; padding: .35rem .95rem; border-radius: 999px; background: color-mix(in srgb, #e11d48 11%, var(--color-surface)); color: #be123c; font-size: var(--type-button); font-weight: 700; text-decoration: none; transition: background-color .2s ease; }
 .home-emergency:hover { background: color-mix(in srgb, #e11d48 20%, var(--color-surface)); color: #9f1239; }
 .home-emergency:focus-visible { outline: 3px solid var(--color-panic-label); outline-offset: 2px; }
 
 /* Diagnostic */
-.scenario-page { display: grid; gap: 1.1rem; max-width: 960px; }
-.scenario-header { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; }
-.scenario-header h1 { margin: 0; font-size: var(--type-page-title); }
-.scenario-privacy { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border: 1px solid var(--color-border); border-radius: 99px; color: var(--color-text-muted); font-size: var(--type-small); }
-.scenario-exit { margin-left: auto; }
+.scenario-page { display: grid; gap: 1rem; }
 .scenario-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .7rem; }
 .scenario-group small { display: flex; justify-content: space-between; margin-bottom: .35rem; color: var(--color-text-muted); font-size: var(--type-small); }
 .scenario-group.current small { color: var(--color-text-main); font-weight: 750; }
@@ -362,10 +356,7 @@ small { font-size: var(--type-small); }
 @keyframes course-glow { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--course-color) 28%, transparent), 0 8px 22px color-mix(in srgb, var(--course-color) 40%, transparent); } }
 
 /* CS-60 Mi cuenta */
-.account-page { display: grid; gap: 1.1rem; max-width: 1100px; }
-.account-header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; animation: account-up .5s cubic-bezier(.2,.7,.2,1) both; }
-.account-header h1 { margin: 0; font-size: var(--type-page-title); }
-.account-privacy { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border: 1px solid var(--color-border); border-radius: 99px; color: var(--color-text-muted); font-size: var(--type-small); }
+.account-page { display: grid; gap: 1rem; }
 .account-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 1rem; }
 .account-id-card { display: grid; justify-items: center; gap: .35rem; padding: 1.4rem 1.2rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--color-primary-solid) 32%, transparent), transparent 62%), var(--color-surface); text-align: center; animation: account-up .55s .08s cubic-bezier(.2,.7,.2,1) both; }
 .account-id-card h2 { margin: .3rem 0 0; font-size: var(--type-section-title); overflow-wrap: anywhere; }
@@ -416,7 +407,6 @@ small { font-size: var(--type-small); }
 .account-saved svg { color: #10b981; }
 .account-security { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: start; gap: 1rem 1.2rem; }
 .account-security > .alert, .account-security > .account-saved { grid-column: 1 / -1; margin: 0; }
-.account-security-fields { display: grid; gap: .9rem; }
 .account-match { min-height: 1.2rem; margin: .3rem 0 0; color: var(--color-text-muted); font-size: var(--type-small); }
 .account-match.is-ok { color: var(--color-text-main); font-weight: 700; }
 .account-rules { display: grid; gap: .5rem; padding: .9rem 1rem; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-subtle); }
@@ -426,7 +416,6 @@ small { font-size: var(--type-small); }
 .account-rules li.is-ok { color: var(--color-text-main); }
 .account-rule-check { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--color-border); border-radius: 50%; }
 .account-rules li.is-ok .account-rule-check { border-color: #059669; background: #059669; color: white; animation: account-pop .4s cubic-bezier(.3,1.5,.5,1) both; }
-.account-rules .btn { justify-self: start; margin-top: .4rem; }
 @keyframes account-up { from { transform: translateY(14px); } to { transform: none; } }
 @keyframes account-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.08); } 100% { transform: none; } }
 
@@ -434,11 +423,7 @@ small { font-size: var(--type-small); }
 
 /* Text review */
 /* CS-61 Orientación privada */
-.text-review-page { display: grid; gap: 1rem; max-width: 1120px; }
-.review-header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; animation: account-up .5s cubic-bezier(.2,.7,.2,1) both; }
-.review-header h1 { margin: 0; font-size: var(--type-page-title); }
-.review-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border: 1px solid var(--color-border); border-radius: 99px; color: var(--color-text-muted); font-size: var(--type-small); }
-.review-exit { margin-left: auto; }
+.text-review-page { display: grid; gap: 1rem; }
 .review-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 1rem; }
 .review-card { padding: 1.2rem 1.3rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .review-card h2 { margin: 0; font-size: var(--type-card-title); }
@@ -545,7 +530,6 @@ small { font-size: var(--type-small); }
   .mobile-header .brand { font-size: var(--type-card-title); }
   .mobile-header .brand-mark { width: 36px; height: 36px; }
   .scenario-hint { display: none; }
-  .scenario-exit { margin-left: 0; }
   .course-stage { min-height: 0; }
   .account-layout, .account-security { grid-template-columns: 1fr; }
   .account-form-grid { grid-template-columns: 1fr; }
@@ -613,10 +597,7 @@ small { font-size: var(--type-small); }
 }
 
 /* CS-62 Evalúa la plataforma */
-.feedback-page { display: grid; gap: 1rem; max-width: 1080px; }
-.feedback-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; animation: account-up .5s cubic-bezier(.2,.7,.2,1) both; }
-.feedback-header h1 { margin: .45rem 0 .1rem; font-size: var(--type-page-title); }
-.feedback-header p { margin: 0; color: var(--color-text-muted); }
+.feedback-page { display: grid; gap: 1rem; }
 .feedback-ring { position: relative; display: grid; flex: none; place-items: center; width: 64px; height: 64px; }
 .feedback-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .feedback-ring circle { fill: none; stroke-width: 3.4; }
@@ -642,7 +623,7 @@ small { font-size: var(--type-small); }
 .feedback-face { position: relative; display: grid; justify-items: center; gap: 0; min-width: 44px; cursor: pointer; }
 .feedback-face input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .feedback-face-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text-muted); transition: transform .2s cubic-bezier(.3,1.5,.5,1), background-color .2s ease, border-color .2s ease, color .2s ease; }
-.feedback-face small { color: var(--color-text-muted); font-size: .68rem; font-weight: 700; line-height: 1.3; }
+.feedback-face small { color: var(--color-text-muted); font-size: var(--type-small); font-weight: 700; line-height: 1.3; }
 .feedback-face { --face: #a78bfa; }
 .feedback-face.score-1 { --face: #f87171; }
 .feedback-face.score-2 { --face: #fb923c; }
@@ -1311,7 +1292,6 @@ small { font-size: var(--type-small); }
 /* CS-79 Recursos: ayuda inmediata, cuatro pasos y directorio. */
 .resources-page { display: grid; gap: 1.6rem; }
 .resources-page > * { min-width: 0; }
-.resources-page h1 { margin: 0; }
 .resources-page h2 { margin: 0 0 .75rem; font-size: var(--type-section-title); }
 .sos-strip { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.1rem; border-radius: var(--radius-lg); background: #9f1239; color: #fff; }
 .sos-strip > div { flex: 1; }
@@ -1445,7 +1425,6 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
   .login-forgot, .login-footer a, .login-switch a, .code-options a, .code-options button, .review-tip-sos a { min-height: 44px; }
 }
 .feedback-layout { grid-template-columns: minmax(0, 1fr); }
-.feedback-privacy { display: flex; align-items: center; gap: .35rem; }
 .feedback-hint { margin-left: auto; }
 .review-starters { margin-top: .7rem; }
 
@@ -1460,7 +1439,7 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
 .home-scene-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .home-scene::before { content: ""; position: absolute; inset: 0; z-index: 1; }
 .home-scene-copy { position: absolute; z-index: 3; top: 3.2rem; left: 2.5rem; }
-.home-scene h2 { margin: 0 0 .5rem; color: white; font-size: 2.25rem; line-height: 1.12; }
+.home-scene h2 { margin: 0 0 .5rem; color: white; font-size: 2rem; line-height: 1.12; }
 .home-scene-facts { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0; color: #efe8f6; }
 .home-scene-facts span { display: inline-flex; align-items: center; gap: .35rem; }
 .home-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.3rem; }
@@ -1477,7 +1456,7 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
 .home-route { container-type: inline-size; }
 .home-route::before { background: linear-gradient(180deg, rgba(20, 13, 32, .66), transparent 56%); }
 .home-route .home-scene-copy { top: 2.4rem; max-width: min(560px, 62%); }
-.home-route h2 { font-size: 2rem; text-wrap: balance; }
+.home-route h2 { text-wrap: balance; }
 .home-route .home-actions { margin-top: 1.1rem; }
 .home-route-label { margin: 0 0 .3rem; color: #d9c8ff; font-weight: 700; }
 .home-route-trail { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 var(--trail-end) 0 0); animation: home-trail 1.4s ease .3s both; }
@@ -1495,7 +1474,7 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
 .home-course:not(.locked) .home-course-ring > span { background: rgba(25, 14, 42, .34); }
 .home-course.locked img { filter: saturate(.4) brightness(.8); }
 .home-course-tag { padding: .4rem .8rem; border-radius: 14px; background: #1c112f; line-height: 1.25; }
-.home-course-tag strong { display: block; font-size: .8125rem; text-wrap: balance; }
+.home-course-tag strong { display: block; font-size: var(--type-small); text-wrap: balance; }
 .home-course-tag small { color: #d8caf0; font-size: var(--type-small); }
 .home-course a:hover .home-course-ring { scale: 1.06; }
 .home-course a:hover .home-course-tag { background: #35225a; }
@@ -1561,9 +1540,7 @@ h2[tabindex="-1"], .path-fork, .puzzle-feedback, .review-result { scroll-margin:
 .sidebar-course-continue svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .state-notice p { text-wrap: balance; }
 .state-notice-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
-.home-page { padding-block: 2.4rem 1.6rem; }
 @media (max-width: 1050px) {
-  .home-page { padding-block: 2rem; }
   .mobile-header .brand { min-height: 44px; }
 }
 /* Formularios cortos: centrados en la pantalla y no empujados hacia abajo por la barra superior. */
@@ -1586,4 +1563,42 @@ h2[tabindex="-1"], .path-fork, .puzzle-feedback, .review-result { scroll-margin:
 /* Con zoom del 200 % una barra fija taparía la pregunta que se está leyendo. */
 @media (max-height: 480px) {
   .scenario-controls, .account-save-bar, .puzzle-feedback.is-floating { position: static; }
+}
+
+/* CS-99 Misma cabecera, mismo ancho y mismo punto de partida en todas las páginas. */
+.page-wrap { padding-block: 2.4rem 3rem; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; min-height: 44px; }
+.page-header h1 { margin: 0; font-size: var(--type-page-title); }
+.page-header-end { margin-left: auto; }
+.page-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border: 1px solid var(--color-border); border-radius: 99px; color: var(--color-text-muted); font-size: var(--type-small); }
+/* La escena de Inicio cabe entera en una pantalla de 710 px de alto. */
+.home-page { padding-bottom: 1.6rem; }
+.feedback-ring { width: 44px; height: 44px; font-size: var(--type-small); }
+.sidebar-course-card { margin-top: .4rem; }
+
+/* Los requisitos se leen antes de repetir la contraseña y el botón cierra el formulario. */
+.account-security { gap: .9rem 1.2rem; }
+.account-security > div { grid-column: 1; }
+.account-security > .account-rules { grid-column: 2; grid-row: 1 / span 3; }
+.account-security:has(> .alert, > .account-saved) > .account-rules { grid-row: 2 / span 3; }
+.account-security > .btn { grid-column: 1; justify-self: start; }
+
+/* Las tres acciones a la misma altura aunque el texto de cada camino ocupe distintas líneas. */
+.path-branch { display: flex; flex-direction: column; }
+.path-branch > .btn { align-self: flex-start; margin-top: auto; }
+
+@media (max-width: 1050px) {
+  .page-wrap { padding-block: 2rem 3rem; }
+  .account-security > .account-rules, .account-security:has(> .alert, > .account-saved) > .account-rules { grid-column: 1; grid-row: auto; }
+  .account-security { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  /* La salida rápida siempre arriba a la derecha, al lado del título. */
+  .page-header { flex-wrap: wrap; justify-content: space-between; }
+  .page-header h1 { display: grid; flex: 1 1 0; align-content: center; min-height: 44px; }
+  .page-header-end { order: 1; }
+  .page-chip { order: 2; }
+  .page-header:has(.page-chip)::after { content: ""; order: 3; flex: 1 0 0; }
+  .course-topbar:not(:has(.course-topbar-dots)) { flex-wrap: nowrap; }
+  .course-topbar:not(:has(.course-topbar-dots)) .course-topbar-place { flex-basis: auto; }
 }

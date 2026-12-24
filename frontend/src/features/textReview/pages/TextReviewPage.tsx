@@ -103,10 +103,10 @@ export function TextReviewPage() {
 
   return (
     <div className="page-wrap text-review-page">
-      <header className="review-header">
+      <header className="page-header">
         <h1>Orientación privada</h1>
-        <span className="review-chip"><LockIcon size={14} />El texto no se guarda</span>
-        <QuickExitButton className="review-exit" />
+        <span className="page-chip"><LockIcon size={14} />El texto no se guarda</span>
+        <QuickExitButton className="page-header-end" />
       </header>
 
       {needsDiagnostic ? (

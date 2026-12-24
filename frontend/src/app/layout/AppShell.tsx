@@ -127,13 +127,6 @@ export function AppShell() {
             <span className="visually-hidden">Ir al inicio de CiberSegura</span>
           </NavLink>
         </div>
-        {/* Inicio y Curso ya muestran el curso actual: un solo «Continuar» por pantalla. */}
-        {hasRoute && !pagesWithCurrentCourse.has(location.pathname) && (
-          <SidebarCourseCard
-            refreshKey={location.pathname}
-            onNavigate={() => setMenuOpen(false)}
-          />
-        )}
         <nav aria-label="Navegación principal">
           {linkGroups.map((group) => (
             <div className="nav-group" role="group" aria-labelledby={`nav-group-${group.label}`} key={group.label}>
@@ -155,6 +148,14 @@ export function AppShell() {
             </div>
           ))}
         </nav>
+        {/* Inicio y Curso ya muestran el curso actual: un solo «Continuar» por pantalla.
+            Va después de los enlaces para que no cambien de sitio entre páginas. */}
+        {hasRoute && !pagesWithCurrentCourse.has(location.pathname) && (
+          <SidebarCourseCard
+            refreshKey={location.pathname}
+            onNavigate={() => setMenuOpen(false)}
+          />
+        )}
         <div className="sidebar-footer">
           <NavLink
             className="user-chip"

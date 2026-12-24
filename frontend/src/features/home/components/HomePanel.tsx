@@ -21,7 +21,8 @@ const STOPS: Record<number, [number, number][]> = {
 function courseStatus(card: HomeCourseCard) {
   if (card.certified) return 'Certificado listo'
   if (!card.unlocked) return `Después del curso ${card.number - 1}`
-  return card.completed ? `${card.completed} de ${card.total}` : 'Empieza aquí'
+  if (card.completed === card.total - 1) return 'Falta la evaluación final'
+  return card.completed ? `${card.completed} de ${card.total} pasos` : 'Empieza aquí'
 }
 
 function CourseStop({ card, current, place }: { card: HomeCourseCard; current: boolean; place: [number, number] }) {
