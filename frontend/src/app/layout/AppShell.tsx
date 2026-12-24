@@ -165,9 +165,7 @@ export function AppShell() {
             onClick={() => setMenuOpen(false)}
           >
             <span className="avatar">
-              {user?.avatar_url
-                ? <img src={user.avatar_url} alt="" />
-                : <span aria-hidden="true">{user?.full_name?.charAt(0).toUpperCase() || 'U'}</span>}
+              <span aria-hidden="true">{user?.full_name?.charAt(0).toUpperCase() || 'U'}</span>
             </span>
             <span>
               <strong>{user?.full_name}</strong>

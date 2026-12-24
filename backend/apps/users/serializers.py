@@ -140,9 +140,6 @@ class UserSerializer(serializers.Serializer):
     age = serializers.SerializerMethodField()
     university = serializers.SerializerMethodField()
     university_from_email = serializers.SerializerMethodField()
-    academic_program = serializers.SerializerMethodField()
-    bio = serializers.SerializerMethodField()
-    avatar_url = serializers.SerializerMethodField()
     has_diagnostic = serializers.SerializerMethodField()
 
     def _profile_value(self, obj, field):
@@ -167,16 +164,6 @@ class UserSerializer(serializers.Serializer):
     def get_university_from_email(self, obj):
         return bool(university_name_for(obj.email))
 
-    def get_academic_program(self, obj):
-        return self._profile_value(obj, "academic_program")
-
-    def get_bio(self, obj):
-        return self._profile_value(obj, "bio")
-
-    def get_avatar_url(self, obj):
-        profile = getattr(obj, "profile", None)
-        return profile.avatar.url if profile and profile.avatar else ""
-
     def get_has_diagnostic(self, obj):
         return obj.diagnostic_attempts.filter(result__isnull=False).exists()
 
@@ -193,35 +180,16 @@ class ProfileUpdateSerializer(serializers.Serializer):
         validators=[validate_birth_date],
     )
     university = serializers.CharField(max_length=150, allow_blank=True, required=False)
-    academic_program = serializers.CharField(max_length=150, allow_blank=True, required=False)
-    bio = serializers.CharField(max_length=300, allow_blank=True, required=False)
-    avatar = serializers.ImageField(write_only=True, required=False)
-    remove_avatar = serializers.BooleanField(write_only=True, required=False, default=False)
-
-    def validate_avatar(self, value):
-        if value.size > 3 * 1024 * 1024:
-            raise serializers.ValidationError("La fotografía no puede superar los 3 MB.")
-        if value.content_type not in {"image/jpeg", "image/png", "image/webp"}:
-            raise serializers.ValidationError("Utiliza una imagen JPG, PNG o WEBP.")
-        return value
 
     @transaction.atomic
     def update(self, instance, validated_data):
         profile, _ = UserProfile.objects.get_or_create(user=instance)
-        new_avatar = validated_data.pop("avatar", None)
-        remove_avatar = validated_data.pop("remove_avatar", False)
         # La universidad la define el correo; solo se escribe a mano si no se conoce su nombre.
         email_university = university_name_for(instance.email)
         if email_university:
             validated_data["university"] = email_university
         for field, value in validated_data.items():
             setattr(profile, field, value.strip() if isinstance(value, str) else value)
-        if (new_avatar or remove_avatar) and profile.avatar:
-            profile.avatar.delete(save=False)
-        if new_avatar:
-            profile.avatar = new_avatar
-        elif remove_avatar:
-            profile.avatar = ""
         profile.save()
         return User.objects.select_related("profile").get(pk=instance.pk)
 

@@ -1,7 +1,10 @@
 import os
 import tempfile
 from datetime import date, timedelta
-from io import BytesIO, StringIO
+from importlib import import_module
+from io import StringIO
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib import admin
@@ -9,14 +12,13 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
 from django.core import mail
-from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
-from PIL import Image
 
 from .models import EmailVerification, PasswordReset, UserProfile
 
@@ -504,15 +506,13 @@ class ParticipantAccountTests(APITestCase):
         UserProfile.objects.create(user=self.user, full_name="Persona Participante")
         self.client.force_authenticate(self.user)
 
-    def test_participant_can_update_optional_profile_information(self):
+    def test_participant_can_update_profile_information(self):
         response = self.client.patch(
             reverse("profile"),
             {
                 "full_name": "Shirley Otuna",
                 "university": "Universidad de las Fuerzas Armadas ESPE",
-                "academic_program": "Ingeniería de Software",
                 "birth_date": "2000-01-01",
-                "bio": "Me interesa fortalecer la convivencia digital.",
             },
             format="json",
         )
@@ -559,22 +559,34 @@ class ParticipantAccountTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("birth_date", response.data)
 
-    def test_participant_can_upload_a_profile_photo(self):
-        with tempfile.TemporaryDirectory() as media_root, override_settings(MEDIA_ROOT=media_root):
-            image_bytes = BytesIO()
-            Image.new("RGB", (20, 20), color="teal").save(image_bytes, format="PNG")
-            avatar = SimpleUploadedFile(
-                "avatar.png",
-                image_bytes.getvalue(),
-                content_type="image/png",
-            )
-            response = self.client.patch(
-                reverse("profile"),
-                {"avatar": avatar},
-                format="multipart",
-            )
+    def test_profile_does_not_expose_or_store_identifying_extras(self):
+        response = self.client.patch(
+            reverse("profile"),
+            {
+                "full_name": "Persona Participante",
+                "academic_program": "Psicología",
+                "bio": "Algo sobre mí",
+                "avatar_url": "/media/profiles/avatars/foto.png",
+            },
+            format="json",
+        )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertIn("/media/profiles/avatars/", response.data["avatar_url"])
+        for field in ("academic_program", "bio", "avatar", "avatar_url"):
+            self.assertNotIn(field, response.data)
+            self.assertFalse(hasattr(self.user.profile, field))
+
+    def test_migration_deletes_the_stored_photos_only(self):
+        migration = import_module("apps.users.migrations.0009_remove_identifying_profile_data")
+        with tempfile.TemporaryDirectory() as media_root, override_settings(MEDIA_ROOT=media_root):
+            photo = Path(media_root, "profiles", "avatars", "foto.png")
+            photo.parent.mkdir(parents=True)
+            photo.write_bytes(b"foto")
+            other = Path(media_root, "otro.txt")
+            other.write_text("otro")
+            with self.captureOnCommitCallbacks(execute=True):
+                migration.delete_photos(None, SimpleNamespace(connection=connection))
+            self.assertFalse(photo.exists())
+            self.assertTrue(other.exists())
 
     def test_password_change_requires_the_current_password(self):
         response = self.client.post(

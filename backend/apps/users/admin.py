@@ -96,10 +96,8 @@ class UserProfileInline(admin.StackedInline):
     verbose_name = "datos personales"
     fields = (
         "full_name",
-        ("university", "academic_program"),
+        "university",
         "birth_date",
-        "bio",
-        "avatar",
     )
 
 
@@ -293,13 +291,12 @@ class AdministratorAdmin(PanelModelAdmin, UserAdmin):
 
 @admin.register(UserProfile)
 class UserProfileAdmin(PanelModelAdmin):
-    list_display = ("user", "full_name", "university", "academic_program", "birth_date", "created_at")
+    list_display = ("user", "full_name", "university", "birth_date", "created_at")
     search_fields = (
         "user__username",
         "full_name",
         "user__email",
         "university",
-        "academic_program",
     )
 
 

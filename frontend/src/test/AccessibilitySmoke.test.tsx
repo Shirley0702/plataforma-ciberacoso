@@ -22,8 +22,6 @@ const authMock = vi.hoisted(() => ({
     full_name: 'Usuario Demo',
     birth_date: '2002-01-01',
     age: 24,
-    avatar_url: '',
-    bio: '',
     phone: '',
     city: '',
   },
@@ -62,8 +60,6 @@ describe('auditoría automatizada de accesibilidad', () => {
       full_name: 'Usuario Demo',
       birth_date: '2002-01-01',
       age: 24,
-      avatar_url: '',
-      bio: '',
       phone: '',
       city: '',
     }
