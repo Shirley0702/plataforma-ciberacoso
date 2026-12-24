@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CoursePuzzleVisual } from '../../config/coursePuzzleVisuals'
 import type { ApplicationPuzzleSlot, InteractionResponse } from '../../types'
+import { bringIntoView } from '../../../../shared/utils/bringIntoView'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleFrame, usePuzzleRun } from './PuzzleFrame'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
@@ -51,6 +52,13 @@ export function ApplicationBuilderPuzzle(props: ApplicationBuilderPuzzleProps) {
   const [active, setActive] = useState<string | null>(null)
   const [wrongSlots, setWrongSlots] = useState<string[]>([])
   const [discarded, setDiscarded] = useState<string[]>([])
+
+  const bankRef = useRef<HTMLElement>(null)
+
+  // En el celular el banco quedaba bajo la pantalla al tocar un espacio.
+  useEffect(() => {
+    if (active) bringIntoView(bankRef.current)
+  }, [active])
 
   const solutionFor = (slotId: string) => phrases.find((phrase) => phrase.slotId === slotId && phrase.recommended)
   const shown: Record<string, string> = completed
@@ -172,7 +180,7 @@ export function ApplicationBuilderPuzzle(props: ApplicationBuilderPuzzleProps) {
       </section>
 
       {!completed && !run.solved && (
-        <section className="cloze-bank" aria-label="Banco de frases">
+        <section ref={bankRef} className="cloze-bank" aria-label="Banco de frases">
           <strong>{activeSlot ? `Elige para «${activeSlot.label}»` : 'Toca un espacio del mensaje'}</strong>
           <div>
             {bank.map((phrase) => (

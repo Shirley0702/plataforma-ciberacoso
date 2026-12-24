@@ -54,7 +54,7 @@ test('muestra ilustraciones dentro del primer laboratorio visual', async ({ page
   await expect(nextActivity).toBeVisible()
   // El curso se abre en el paso pendiente: con el video ya visto, va directo al laboratorio.
   const courseVideo = page.locator('.video-frame video')
-  const visualLab = page.getByText('Laboratorio visual', { exact: true }).first()
+  const visualLab = page.getByRole('region', { name: 'Laboratorio visual' })
   await expect(courseVideo.or(visualLab).first()).toBeVisible()
   if (await courseVideo.isVisible()) {
     if (await nextActivity.isDisabled()) await courseVideo.dispatchEvent('ended')
