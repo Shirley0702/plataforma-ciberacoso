@@ -137,35 +137,36 @@ export function PuzzleFrame({
 
   return (
     <div className={`puzzle-game puzzle-game-${variant}`} ref={frame.ref} onFocusCapture={frame.onFocusCapture} tabIndex={-1}>
-      {!finished && <PuzzleGuide icon={guide.icon} title={guide.title} summary={guide.summary} />}
-
       {!finished && (
-        <div className="puzzle-scoreboard">
-          {progress.total > 1 && <div className="puzzle-scoreboard-progress">
-            <strong>{progress.done} de {progress.total} {progress.label}</strong>
-            <span className="puzzle-scoreboard-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
-          </div>}
-          <dl>
-            {showLives && (
-              <div>
-                <dt>Vidas</dt>
-                <dd className="puzzle-hearts">
-                  <span className="visually-hidden">{run.lives} de {MAX_LIVES}</span>
-                  {Array.from({ length: MAX_LIVES }, (_, index) => (
-                    <span className={index < run.lives ? 'is-left' : ''} aria-hidden="true" key={index}>♥</span>
-                  ))}
-                </dd>
-              </div>
+        <div className="puzzle-head">
+          <PuzzleGuide icon={guide.icon} title={guide.title} summary={guide.summary} />
+          <div className="puzzle-scoreboard">
+            {progress.total > 1 && <div className="puzzle-scoreboard-progress">
+              <strong>{progress.done} de {progress.total} {progress.label}</strong>
+              <span className="puzzle-scoreboard-bar" aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
+            </div>}
+            <dl>
+              {showLives && (
+                <div>
+                  <dt>Vidas</dt>
+                  <dd className="puzzle-hearts">
+                    <span className="visually-hidden">{run.lives} de {MAX_LIVES}</span>
+                    {Array.from({ length: MAX_LIVES }, (_, index) => (
+                      <span className={index < run.lives ? 'is-left' : ''} aria-hidden="true" key={index}>♥</span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+              {extraStat}
+            </dl>
+            {/* La pista aparece cuando ya se puede usar: tras el primer error. */}
+            {onHint && !run.hintLocked && (
+              <button className="btn btn-outline-primary puzzle-hint-button" type="button" disabled={hintDisabled} onClick={onHint}>
+                <PuzzleIcon name="target" size={16} />
+                {run.hintsUsed >= MAX_HINTS ? 'Pista usada' : 'Pedir una pista'}
+              </button>
             )}
-            {extraStat}
-          </dl>
-          {/* La pista aparece cuando ya se puede usar: tras el primer error. */}
-          {onHint && !run.hintLocked && (
-            <button className="btn btn-outline-primary puzzle-hint-button" type="button" disabled={hintDisabled} onClick={onHint}>
-              <PuzzleIcon name="target" size={16} />
-              {run.hintsUsed >= MAX_HINTS ? 'Pista usada' : 'Pedir una pista'}
-            </button>
-          )}
+          </div>
         </div>
       )}
 

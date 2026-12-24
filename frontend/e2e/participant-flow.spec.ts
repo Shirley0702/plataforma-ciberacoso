@@ -130,7 +130,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   if (await page.locator('.video-frame').count() === 0) {
     await page.getByRole('button', { name: 'Anterior' }).click()
   }
-  await expect(page.getByText('Video de aprendizaje')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Video de aprendizaje' })).toBeVisible()
   await expect(page.locator('.course-page')).toHaveClass(/course-theme-/)
   const courseVideo = page.locator('.video-frame video')
   await expect(courseVideo).toHaveCount(1)

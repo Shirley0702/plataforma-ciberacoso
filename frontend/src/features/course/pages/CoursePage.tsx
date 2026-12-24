@@ -10,6 +10,7 @@ import { CourseWelcome } from '../components/CourseWelcome'
 import { PuzzleIcon } from '../components/PuzzleIcon'
 import { LearningActivity } from '../components/LearningActivity'
 import { CourseAssessment } from '../components/CourseAssessment'
+import { ACTIVITY_ICONS } from '../config/activityTypes'
 import { useCourse } from '../hooks/useCourse'
 import type { CourseUnit, InteractionResponse, LearningItem } from '../types'
 import { buildCourseModules, getActivityPosition, getModuleForLesson } from '../utils/courseModules'
@@ -62,7 +63,7 @@ export function CoursePage() {
     setActiveStep(0)
   }, [activeStep, activeUnit, lessons.length])
 
-  const stageRef = useFocusOnChange<HTMLDivElement>(
+  const playerRef = useFocusOnChange<HTMLElement>(
     initialized.current && activeUnit ? `${activeUnit.id}-${showOverview ? 'overview' : activeStep}` : undefined,
   )
 
@@ -85,13 +86,13 @@ export function CoursePage() {
     if (index < 0) {
       setDirection('back')
       setShowOverview(true)
-      document.querySelector('.course-stage')?.scrollIntoView({ behavior: 'smooth' })
+      document.querySelector('.course-player')?.scrollIntoView({ behavior: 'smooth' })
       return
     }
     setDirection(showOverview || index >= activeStep ? 'forward' : 'back')
     setActiveStep(index)
     setShowOverview(false)
-    document.querySelector('.course-stage')?.scrollIntoView({ behavior: 'smooth' })
+    document.querySelector('.course-player')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const completeActivity = async (
@@ -147,14 +148,27 @@ export function CoursePage() {
       {activeUnit && (
         <div className="course-workspace">
           <div className="course-main-column">
-            <section className="course-player" aria-label={`Curso ${activeUnitIndex + 1}: ${activeUnit.title}`}>
+            <section ref={playerRef} className="course-player" aria-label={`Curso ${activeUnitIndex + 1}: ${activeUnit.title}`}>
               <div className="course-topbar">
-                <p className="course-topbar-place">
-                  <span>Curso {activeUnitIndex + 1}</span>
-                  {!showOverview && currentModule && <> · <strong>Módulo {currentModule.number}</strong></>}
-                  {' · '}<span>{stepLabel}</span>
-                </p>
-                {!showOverview && currentModule && (
+                {!showOverview && activeLesson && currentModule ? (
+                  <>
+                    <span className="course-topbar-icon" aria-hidden="true">
+                      <PuzzleIcon name={ACTIVITY_ICONS[activeLesson.interaction_type]} size={22} />
+                    </span>
+                    <div className="course-topbar-title">
+                      <h2>{activeLesson.title}</h2>
+                      <p>
+                        Módulo {currentModule.number} · <span>{stepLabel}</span>
+                        <span className="course-topbar-minutes"> · {activeLesson.duration_minutes} min</span>
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <p className="course-topbar-place">
+                    <span>Curso {activeUnitIndex + 1}</span> · <span>{stepLabel}</span>
+                  </p>
+                )}
+                {!showOverview && activeLesson && currentModule && (
                   <ol className="course-topbar-dots" aria-label={`Avance del módulo ${currentModule.number}`}>
                     {currentModule.items.map((item) => (
                       <li
@@ -177,7 +191,6 @@ export function CoursePage() {
               </div>
 
               <div
-                ref={stageRef}
                 className={`course-stage course-stage-${direction}`}
                 key={`${activeUnit.id}-${showOverview ? 'overview' : activeStep}`}
               >
@@ -195,8 +208,6 @@ export function CoursePage() {
                   <LearningActivity
                     lesson={activeLesson}
                     unitSlug={activeUnit.slug}
-                    moduleNumber={activePosition.moduleNumber}
-                    activityNumber={activePosition.activityNumber}
                     saving={course.savingLessonId === activeLesson.id}
                     response={course.interactionResponses[activeLesson.id] ?? {}}
                     feedback={course.interactionFeedback[activeLesson.id]}
