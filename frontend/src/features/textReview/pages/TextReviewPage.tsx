@@ -45,6 +45,7 @@ export function TextReviewPage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const resultRef = useRef<HTMLElement>(null)
   const justReviewed = useRef(false)
+  const [freshResult, setFreshResult] = useState(false)
   const length = text.trim().length
   const ready = length >= MIN_LENGTH
   const personalData = findPersonalData(text)
@@ -89,6 +90,7 @@ export function TextReviewPage() {
     try {
       const response = await api.post<TextReviewResult>('/text-reviews/review/', { text })
       justReviewed.current = true
+      setFreshResult(true)
       setResult(response.data)
       setText('')
     } catch (requestError) {
@@ -100,6 +102,10 @@ export function TextReviewPage() {
 
   const attention = result ? ATTENTION[result.attention_level] ?? ATTENTION.low : null
   const showResult = !loadingLatest && result
+  // Al volver se muestra la última orientación: se dice de cuándo es para no confundirla con una nueva.
+  const previousDate = result?.created_at && !freshResult
+    ? new Date(result.created_at).toLocaleDateString('es-EC', { day: 'numeric', month: 'long' })
+    : null
 
   return (
     <div className="page-wrap text-review-page">
@@ -210,7 +216,9 @@ export function TextReviewPage() {
               <small aria-hidden="true">{attention.label}</small>
             </div>
             <div>
-              <span className="visually-hidden">Tu orientación: </span>
+              {previousDate
+                ? <small className="review-result-date">Tu última orientación · {previousDate}</small>
+                : <span className="visually-hidden">Tu orientación: </span>}
               <h2 id="review-result-title">{result.title}</h2>
               <p>{result.guidance}</p>
             </div>
@@ -238,7 +246,7 @@ export function TextReviewPage() {
             {result.recommended_unit && (
               <Link className="review-action review-action-course" to="/curso">
                 <span className="review-action-icon" aria-hidden="true">▶</span>
-                <span><strong>{result.recommended_unit.title}</strong><small>Tu curso sobre esto</small></span>
+                <span><strong>{result.recommended_unit.title}</strong><small>Tu curso recomendado</small></span>
               </Link>
             )}
             <Link className="review-action" to="/recursos">

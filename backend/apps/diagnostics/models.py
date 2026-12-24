@@ -67,7 +67,7 @@ class DiagnosticAttempt(models.Model):
         verbose_name_plural = "evaluaciones realizadas"
 
     def __str__(self):
-        return f"Evaluación de {self.user}"
+        return f"Evaluación de {self.user.email or self.user}"
 
 
 class DiagnosticAnswer(models.Model):

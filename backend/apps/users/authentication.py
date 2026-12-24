@@ -10,8 +10,22 @@ from rest_framework_simplejwt.serializers import (
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from .use_cases.email_verification import awaits_verification
+
 
 User = get_user_model()
+
+
+class EmailNotVerified(AuthenticationFailed):
+    """La contraseña es correcta, pero falta el código enviado al correo."""
+
+    def __init__(self):
+        super().__init__(
+            {
+                "detail": "Tu cuenta aún no está activa. Escribe el código que enviamos a tu correo.",
+                "code": "email_not_verified",
+            }
+        )
 
 
 class ParticipantTokenSerializer(serializers.Serializer):
@@ -26,7 +40,10 @@ class ParticipantTokenSerializer(serializers.Serializer):
             user = User.objects.filter(email__iexact=identifier).first()
         else:
             user = User.objects.filter(username__iexact=identifier).first()
-        if user is None or not user.is_active or not user.check_password(attrs["password"]):
+        password_matches = user is not None and user.check_password(attrs["password"])
+        if password_matches and awaits_verification(user):
+            raise EmailNotVerified()
+        if not password_matches or not user.is_active:
             raise AuthenticationFailed("Correo o contraseña incorrectos.")
         if user.is_staff:
             raise AuthenticationFailed(

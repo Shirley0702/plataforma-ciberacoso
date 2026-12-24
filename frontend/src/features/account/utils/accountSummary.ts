@@ -11,10 +11,9 @@ const PROFILE_FIELDS: { field: keyof ProfileForm; label: string }[] = [
   { field: 'birth_date', label: 'fecha de nacimiento' },
   { field: 'university', label: 'universidad' },
   { field: 'academic_program', label: 'carrera' },
-  { field: 'bio', label: 'acerca de mí' },
 ]
 
-/** Porcentaje del perfil con datos y lista de lo que falta (la foto cuenta como un campo). */
+/** Porcentaje del perfil con datos y lo que falta. La foto cuenta como un campo; «Acerca de mí» es opcional. */
 export function getProfileCompletion(profile: ProfileForm, hasPhoto: boolean) {
   const missing = PROFILE_FIELDS
     .filter(({ field }) => !profile[field].trim())

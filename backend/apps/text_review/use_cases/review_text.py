@@ -9,6 +9,7 @@ from ..recommendations import (
     build_recommendations,
     context_labels,
     detect_contexts,
+    has_explicit_signals,
 )
 
 
@@ -79,9 +80,14 @@ def review_text(user, text):
 
     prediction = classify_text(text)
     contexts = detect_contexts(text)
+    explicit_signals = has_explicit_signals(contexts)
+    needs_attention = prediction["label"] == "attention" or explicit_signals
+    attention_level = _attention_level(prediction["attention_score"])
+    if explicit_signals and attention_level == "low":
+        attention_level = "moderate"
     classification = (
         TextReview.Classification.NEEDS_ATTENTION
-        if prediction["label"] == "attention"
+        if needs_attention
         else TextReview.Classification.NO_CLEAR_SIGNALS
     )
     review = TextReview.objects.create(
@@ -90,7 +96,7 @@ def review_text(user, text):
         recommended_unit=diagnostic_result.suggested_unit,
         classification=classification,
         attention_score=prediction["attention_score"],
-        attention_level=_attention_level(prediction["attention_score"]),
+        attention_level=attention_level,
         model_version=prediction["version"],
         character_count=len(text),
         context_signals=contexts,

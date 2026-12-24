@@ -297,12 +297,36 @@ class PanelTests(TestCase):
             {
                 "username": "colega",
                 "email": "colega@example.com",
-                "usable_password": "true",
                 "password1": "Clave-Larga-2026!",
                 "password2": "Clave-Larga-2026!",
             },
         )
         self.assertTrue(User.objects.get(username="colega").is_staff)
+
+    def test_new_accounts_only_ask_for_a_password(self):
+        for section in ("participant", "administrator"):
+            url = reverse(f"admin:users_{section}_add")
+            page = self.client.get(url)
+            self.assertNotContains(page, 'name="usable_password"')
+            self.assertNotContains(page, "LDAP")
+            self.assertEqual(self.client.post(url, {"username": "sin-clave"}).status_code, 200)
+        self.assertFalse(User.objects.filter(username="sin-clave").exists())
+        self.client.post(
+            reverse("admin:users_participant_add"),
+            {
+                "username": "nueva",
+                "email": "nueva@example.com",
+                "password1": "Clave-Larga-2026!",
+                "password2": "Clave-Larga-2026!",
+            },
+        )
+        self.assertTrue(User.objects.get(username="nueva").check_password("Clave-Larga-2026!"))
+
+    def test_resource_list_does_not_mark_non_emergencies_as_errors(self):
+        OrientationResource.objects.create(name="Consejería", description="Apoyo", emergency=False)
+        page = self.client.get(reverse("admin:resources_orientationresource_changelist"))
+        self.assertContains(page, '<td class="field-for_emergencies">—</td>', html=True)
+        self.assertNotContains(page, "icon-no")
 
     def _course_form(self, **changes):
         prefix = "lessons-0"
@@ -357,6 +381,15 @@ class PanelTests(TestCase):
             self.client.post(url, {**form, "options-0-is_correct": "on"}).status_code, 302
         )
         self.assertEqual(question.options.count(), 2)
+
+    def test_results_identify_people_by_their_email(self):
+        person = User.objects.create_user("ana.7f3c", email="ana@espe.edu.ec")
+        CourseProgress.objects.create(user=person, lesson=Lesson.objects.first(), completed=True)
+
+        response = self.client.get(reverse("admin:courses_courseprogress_changelist"))
+
+        self.assertContains(response, "ana@espe.edu.ec")
+        self.assertNotContains(response, "ana.7f3c")
 
     def test_search_finds_people_courses_and_activities(self):
         response = self.client.get(reverse("admin:search"), {"q": "uno"})

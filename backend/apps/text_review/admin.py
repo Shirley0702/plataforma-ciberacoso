@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from apps.administration.options import PanelModelAdmin
+from apps.administration.options import PanelModelAdmin, participant
 
 from .models import TextReview
 
@@ -8,7 +8,7 @@ from .models import TextReview
 @admin.register(TextReview)
 class TextReviewAdmin(PanelModelAdmin):
     list_display = (
-        "user",
+        participant,
         "classification",
         "attention_level",
         "recommended_unit",

@@ -91,6 +91,7 @@ export function ClassificationPuzzle(props: ClassificationPuzzleProps) {
   const restart = () => {
     setSorted({})
     setStreak(0)
+    setRuledOut([])
     props.onChange({})
     run.restart()
   }

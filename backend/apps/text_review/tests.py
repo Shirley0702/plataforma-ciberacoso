@@ -11,7 +11,7 @@ from .ml import classify_text, train_and_save_classifier
 from .ml.dataset import load_training_dataset
 from .ml.classifier import split_dataset
 from .models import TextReview
-from .recommendations import build_recommendations, detect_contexts
+from .recommendations import build_recommendations, detect_contexts, has_explicit_signals
 
 
 class PersonalizedRecommendationTests(SimpleTestCase):
@@ -21,6 +21,25 @@ class PersonalizedRecommendationTests(SimpleTestCase):
         )
 
         self.assertEqual(contexts, ["pressure", "privacy", "repetition", "authority"])
+
+    def test_everyday_words_are_not_read_as_a_context(self):
+        for text in (
+            "Vimos el tutorial en el grupo y anotamos las respuestas",
+            "Se nota que un compañero comparte memes en el grupo de clase",
+            "El trabajo es obligatorio y mañana me miden la presión arterial",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(detect_contexts(text), [])
+
+    def test_named_harm_is_never_presented_as_unclear(self):
+        for text in (
+            "Me insultan por mi acento",
+            "Me excluyeron del proyecto",
+            "Pasó varias veces: mi jefa me escribe de noche",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(has_explicit_signals(detect_contexts(text)))
+        self.assertFalse(has_explicit_signals(detect_contexts("Quiero cambiar la foto")))
 
     def test_high_attention_prioritizes_safety_and_context(self):
         recommendations = build_recommendations(

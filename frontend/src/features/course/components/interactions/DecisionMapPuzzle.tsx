@@ -5,7 +5,7 @@ import { bringIntoView } from '../../../../shared/utils/bringIntoView'
 import { PuzzleIcon } from '../PuzzleIcon'
 import { PuzzleFrame, usePuzzleRun } from './PuzzleFrame'
 import { PuzzlePieceImage } from './PuzzlePieceImage'
-import { shufflePieces } from './puzzleShuffle'
+import { shuffleOptions } from './puzzleShuffle'
 
 interface DecisionMapPuzzleProps {
   options: InteractionOption[]
@@ -53,7 +53,7 @@ export function DecisionMapPuzzle(props: DecisionMapPuzzleProps) {
   const stage = completed || run.solved ? 2 : allRepaired ? 1 : 0
   const blocked = completed || props.saving || run.solved || run.outOfLives
   const open = options.find((option) => option.id === openPath)
-  const exits = useMemo(() => (open ? shufflePieces(open.follow_up_options ?? []) : []), [open])
+  const exits = useMemo(() => (open ? shuffleOptions(open.follow_up_options ?? []) : []), [open])
   const repairedCount = completed ? repairable.length : repairable.filter((option) => repairs[option.id]).length
 
   const response = (nextRepairs: Record<string, string>, nextChosen?: string): InteractionResponse => ({
