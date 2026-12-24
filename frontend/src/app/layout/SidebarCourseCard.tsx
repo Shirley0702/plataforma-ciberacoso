@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { api } from '../../shared/api/httpClient'
 import type { CourseUnit } from '../../features/course/types'
+import { getCourseMarkClass } from '../../features/course/config/courseThemes'
 import { courseProgress } from '../../features/course/utils/courseProgress'
 
 interface CourseSummary {
+  slug: string
   title: string
   position: number
   total: number
@@ -18,6 +20,7 @@ function summarize(units: CourseUnit[]): CourseSummary | null {
   const index = currentIndex === -1 ? units.length - 1 : currentIndex
   const unit = units[index]
   return {
+    slug: unit.slug,
     title: unit.title,
     position: index + 1,
     total: units.length,
@@ -52,7 +55,7 @@ export function SidebarCourseCard({ refreshKey, onNavigate }: SidebarCourseCardP
 
   return (
     <NavLink
-      className="sidebar-course-card"
+      className={`sidebar-course-card ${summary.finished ? '' : getCourseMarkClass(summary.slug)}`}
       to="/curso"
       onClick={onNavigate}
     >

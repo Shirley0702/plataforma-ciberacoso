@@ -9,3 +9,8 @@ export const COURSE_THEME_BY_SLUG: Record<string, string> = {
 export function getCourseThemeClass(slug?: string) {
   return slug ? COURSE_THEME_BY_SLUG[slug] ?? '' : ''
 }
+
+/** Color de un curso fuera de su página: `course-theme-*` teñiría toda la pantalla. */
+export function getCourseMarkClass(slug?: string) {
+  return getCourseThemeClass(slug).replace('course-theme-', 'course-mark-')
+}

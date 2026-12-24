@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
 import { StateNotice } from '../../../shared/components/StateNotice'
 import { QuickExitButton } from '../../../shared/components/QuickExitButton'
+import { getCourseMarkClass } from '../../course/config/courseThemes'
 import type { DashboardData } from '../../dashboard/types'
 import type { TextReviewResult } from '../types'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
@@ -244,7 +245,11 @@ export function TextReviewPage() {
 
           <div className="review-actions">
             {result.recommended_unit && (
-              <Link className="review-action review-action-course" to="/curso">
+              <Link
+                className={`review-action review-action-course ${getCourseMarkClass(result.recommended_unit.slug)}`}
+                to="/curso"
+                state={{ unitId: result.recommended_unit.id }}
+              >
                 <span className="review-action-icon" aria-hidden="true">▶</span>
                 <span><strong>{result.recommended_unit.title}</strong><small>Tu curso recomendado</small></span>
               </Link>

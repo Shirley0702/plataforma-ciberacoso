@@ -54,5 +54,5 @@ class TextReview(models.Model):
         ordering = ("-created_at", "-id")
 
     def __str__(self):
-        return f"Revisión {self.pk} - {self.user}"
+        return f"Revisión {self.pk} - {self.user.email or self.user}"
 
