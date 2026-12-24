@@ -64,7 +64,7 @@ export function SidebarCourseCard({ refreshKey, onNavigate }: SidebarCourseCardP
       <span className="sidebar-course-footer">
         <span>{summary.percentage}%</span>
         <span className="sidebar-course-continue">
-          {summary.finished ? 'Repasar' : 'Continuar'}
+          {summary.finished ? 'Repasar' : summary.percentage === 0 ? 'Empezar' : 'Continuar'}
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m10 7 5 5-5 5" /></svg>
         </span>
       </span>

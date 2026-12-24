@@ -971,6 +971,7 @@ small { font-size: var(--type-small); }
 .cloze-chip { padding: .4rem .7rem; border: 2px solid var(--course-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; text-align: left; animation: swipe-in .3s ease both; }
 .cloze-chip:not(:disabled):hover { border-color: var(--course-color); transform: translateY(-1px); }
 .cloze-chip:disabled { opacity: .75; }
+@media (pointer: coarse), (max-width: 767.98px) { .cloze-blank, .cloze-chip { min-height: 44px; } }
 
 /* 8 · Descifra el orden */
 .code-list { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }

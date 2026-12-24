@@ -307,7 +307,7 @@ def build_certificate_pdf(certificate, verification_url):
     pdf.setFillColor(muted)
     pdf.setFont("Helvetica", 8)
     pdf.drawString(content_x + 92, seal_y - 2, "Documento educativo verificable")
-    pdf.drawString(content_x + 92, seal_y - 15, "Validado mediante código único de emisión")
+    pdf.drawString(content_x + 92, seal_y - 15, "Validado mediante el código del certificado")
 
     qr_size = 58
     qr_x = content_x + content_width - qr_size

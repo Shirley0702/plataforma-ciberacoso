@@ -104,7 +104,8 @@ CONTEXT_PATTERNS = (
             "docente",
             r"jef[ea]s?\b",
             r"calificaci(?:ón|ones)\b",
-            r"notas?\b",
+            # «Se nota que…» es el verbo, no la calificación.
+            r"(?<!se )notas?\b",
         ),
         recommendation=(
             "Conserva las instrucciones y comunicaciones académicas, y utiliza un "
