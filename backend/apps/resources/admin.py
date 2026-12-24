@@ -13,7 +13,7 @@ class OrientationResourceAdmin(PanelModelAdmin):
         **PanelModelAdmin.formfield_overrides,
         models.URLField: {"widget": forms.URLInput},
     }
-    list_display = ("name", "country", "phone", "emergency", "active")
+    list_display = ("name", "country", "phone", "for_emergencies", "active")
     list_filter = ("country", "emergency", "active")
     fields = (
         "name",
@@ -25,3 +25,8 @@ class OrientationResourceAdmin(PanelModelAdmin):
     )
     list_editable = ("active",)
     search_fields = ("name", "description")
+
+    @admin.display(description="emergencia", ordering="emergency")
+    def for_emergencies(self, resource):
+        # Que un recurso no sea de emergencia no es un error: sin la marca roja.
+        return "Sí" if resource.emergency else "—"
