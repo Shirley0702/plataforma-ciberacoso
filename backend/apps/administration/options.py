@@ -54,3 +54,9 @@ class ConsultOnlyInline(admin.TabularInline):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.display(description="participante", ordering="user__email")
+def participant(item):
+    """Identifica a la persona por su correo: el usuario interno lleva un código sin significado."""
+    return item.user.email or item.user.username

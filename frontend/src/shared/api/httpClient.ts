@@ -91,6 +91,13 @@ export function getErrorMessage(error: unknown): string {
   return 'No fue posible conectar con el servicio. Inténtalo nuevamente.'
 }
 
+/** Código con el que el servidor distingue un motivo concreto (`{ detail, code }`). */
+export function getErrorCode(error: unknown): string | undefined {
+  if (!axios.isAxiosError(error)) return undefined
+  const code = (error.response?.data as Record<string, unknown> | undefined)?.code
+  return typeof code === 'string' ? code : undefined
+}
+
 /** Errores por campo que devuelve el servidor (`{ campo: ["mensaje"] }`), para mostrarlos junto a cada uno. */
 export function getFieldErrors(error: unknown): Record<string, string> {
   if (!axios.isAxiosError(error) || error.response?.status !== 400) return {}

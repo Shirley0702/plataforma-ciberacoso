@@ -4,7 +4,12 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Count, Q
 
-from apps.administration.options import ConsultOnlyAdmin, PanelModelAdmin, ReadableJSONField
+from apps.administration.options import (
+    ConsultOnlyAdmin,
+    PanelModelAdmin,
+    ReadableJSONField,
+    participant,
+)
 
 from .models import (
     Certificate,
@@ -107,7 +112,7 @@ class CourseUnitAdmin(PanelModelAdmin):
 
 @admin.register(CourseProgress)
 class CourseProgressAdmin(ConsultOnlyAdmin):
-    list_display = ("user", "lesson", "course", "completed", "completed_at")
+    list_display = (participant, "lesson", "course", "completed", "completed_at")
     list_filter = ("completed", "lesson__unit")
     list_select_related = ("user", "lesson__unit")
     search_fields = ("user__username", "user__email", "user__profile__full_name", "lesson__title")
@@ -149,7 +154,7 @@ class StuckQuizFilter(admin.SimpleListFilter):
 
 @admin.register(ModuleQuizAttempt)
 class ModuleQuizAttemptAdmin(ConsultOnlyAdmin):
-    list_display = ("user", "unit", "score_percentage", "passed", "created_at")
+    list_display = (participant, "unit", "score_percentage", "passed", "created_at")
     list_filter = (StuckQuizFilter, "passed", "unit")
     list_select_related = ("user", "unit")
     search_fields = ("user__username", "user__email", "user__profile__full_name")
@@ -157,7 +162,7 @@ class ModuleQuizAttemptAdmin(ConsultOnlyAdmin):
 
 @admin.register(Certificate)
 class CertificateAdmin(ConsultOnlyAdmin):
-    list_display = ("verification_code", "user", "unit", "issued_at")
+    list_display = ("verification_code", participant, "unit", "issued_at")
     list_filter = ("unit",)
     list_select_related = ("user", "unit")
     search_fields = (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '../../../shared/api/httpClient'
 import { usePageTitle } from '../../../shared/hooks/usePageTitle'
 import { AuthTopbar } from '../components/AuthTopbar'
@@ -16,12 +16,14 @@ const CELEBRATION_MS = 1400
 export function VerifyEmailPage() {
   usePageTitle('Verificar correo')
   const email = verificationStorage.get()
+  // Llega desde el acceso: dejó el registro a medias y su código pudo caducar.
+  const pendingAccount = Boolean((useLocation().state as { pendingAccount?: boolean } | null)?.pendingAccount)
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [verified, setVerified] = useState(false)
-  const [resendIn, setResendIn] = useState(RESEND_SECONDS)
+  const [resendIn, setResendIn] = useState(pendingAccount ? 0 : RESEND_SECONDS)
   const inputRef = useRef<HTMLInputElement>(null)
   const { user, verifyEmail, resendVerification } = useAuth()
   const navigate = useNavigate()
@@ -90,7 +92,9 @@ export function VerifyEmailPage() {
 
       <section className="login-panel" aria-labelledby="verification-title">
         <h1 id="verification-title">Revisa tu correo</h1>
-        <p>Enviamos un código a <strong>{email}</strong>. Caduca en 10 minutos.</p>
+        {pendingAccount
+          ? <p>Falta activar tu cuenta. Pide un código nuevo para <strong>{email}</strong>.</p>
+          : <p>Enviamos un código a <strong>{email}</strong>. Caduca en 10 minutos.</p>}
         <RegistrationSteps current={3} />
 
         {error && <div className="alert alert-danger login-alert" role="alert" id="code-error">{error}</div>}

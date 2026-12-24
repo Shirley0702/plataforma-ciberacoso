@@ -382,6 +382,15 @@ class PanelTests(TestCase):
         )
         self.assertEqual(question.options.count(), 2)
 
+    def test_results_identify_people_by_their_email(self):
+        person = User.objects.create_user("ana.7f3c", email="ana@espe.edu.ec")
+        CourseProgress.objects.create(user=person, lesson=Lesson.objects.first(), completed=True)
+
+        response = self.client.get(reverse("admin:courses_courseprogress_changelist"))
+
+        self.assertContains(response, "ana@espe.edu.ec")
+        self.assertNotContains(response, "ana.7f3c")
+
     def test_search_finds_people_courses_and_activities(self):
         response = self.client.get(reverse("admin:search"), {"q": "uno"})
         self.assertContains(response, "Curso uno")

@@ -72,7 +72,7 @@ export function HomePanel({ units }: { units: CourseUnit[] }) {
               <Link className="btn btn-primary" to="/evaluar-plataforma">
                 Evaluar la plataforma <PuzzleIcon name="chevron-right" size={16} />
               </Link>
-              <Link className="btn btn-outline-light" to="/curso">Ver certificados</Link>
+              <Link className="btn btn-outline-light" to="/curso">{cards.length === 1 ? 'Ver certificado' : 'Ver certificados'}</Link>
             </div>
           </>
         ) : (

@@ -106,7 +106,8 @@ export function ApplicationBuilderPuzzle(props: ApplicationBuilderPuzzleProps) {
     const why = wrong.map((slotId) => {
       const phrase = phrases.find((candidate) => candidate.key === filled[slotId])
       if (!phrase) return undefined
-      return phrase.slotId === slotId ? phrase.feedback : `«${phrase.label}» va en otra parte del mensaje.`
+      // Una frase incorrecta no va en ninguna parte: se explica su motivo, esté donde esté.
+      return phrase.recommended ? `«${phrase.label}» va en otra parte del mensaje.` : phrase.feedback
     })
     const kept = Object.fromEntries(Object.entries(filled).filter(([slotId]) => !wrong.includes(slotId)))
     setFilled(kept)

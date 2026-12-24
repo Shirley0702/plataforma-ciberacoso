@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
 import { isForbidden } from '../../../shared/api/errorStatus'
 import { LoadErrorNotice, StateNotice } from '../../../shared/components/StateNotice'
+import { useAuth } from '../../auth/context/AuthContext'
 import { findPersonalData } from '../../textReview/utils/privacyCheck'
 import type { ProductFeedback, ProductFeedbackForm } from '../types'
 
@@ -38,7 +39,7 @@ const ratingQuestions: Array<{ key: RatingKey; label: string; icon: ReactNode }>
   },
   {
     key: 'satisfaction',
-    label: '¿Qué tan satisfecho estás con tu experiencia general?',
+    label: '¿Qué tan satisfactoria fue tu experiencia general?',
     icon: <Icon><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></Icon>,
   },
   {
@@ -77,6 +78,7 @@ const emptyForm: ProductFeedbackForm = {
 }
 
 export function ProductFeedbackPage() {
+  const { user } = useAuth()
   const [form, setForm] = useState<ProductFeedbackForm>(emptyForm)
   const [version, setVersion] = useState('')
   const [loading, setLoading] = useState(true)
@@ -189,7 +191,9 @@ export function ProductFeedbackPage() {
         <StateNotice
           icon="lock"
           title="Primero termina un curso"
-          action={<Link className="btn btn-primary" to="/curso">Ir a mi curso</Link>}
+          action={user?.has_diagnostic === false
+            ? <Link className="btn btn-primary" to="/evaluacion">Empezar la evaluación</Link>
+            : <Link className="btn btn-primary" to="/curso">Ir a mi curso</Link>}
         >
           Al aprobarlo podrás contarnos qué te pareció.
         </StateNotice>
@@ -289,7 +293,7 @@ export function ProductFeedbackPage() {
               <div className="form-text" id="comment-help">Sin nombres, correos ni mensajes privados.</div>
               {personalData.length > 0 && (
                 <p className="feedback-warning" role="status">
-                  Parece que escribiste {personalData.join(', ')}. Bórralo antes de guardar.
+                  Parece que escribiste {personalData.map((kind) => `un ${kind}`).join(' y ')}. Bórralo antes de guardar.
                 </p>
               )}
             </div>
