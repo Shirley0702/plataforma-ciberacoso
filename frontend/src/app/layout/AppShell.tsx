@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/context/AuthContext'
+import { BrandMark } from '../../shared/components/BrandMark'
 import { NavIcon } from './NavIcon'
 import { SidebarCourseCard } from './SidebarCourseCard'
 
@@ -91,7 +92,7 @@ export function AppShell() {
       <a className="skip-link" href="#contenido-principal" tabIndex={menuOpen ? -1 : undefined}>Saltar al contenido</a>
       <header className="mobile-header">
         <NavLink className="brand" to="/inicio" tabIndex={menuOpen ? -1 : undefined}>
-          <span className="brand-mark" aria-hidden="true">CS</span>
+          <BrandMark />
           <span>CiberSegura</span>
           <span className="visually-hidden">Ir al inicio</span>
         </NavLink>
@@ -122,7 +123,7 @@ export function AppShell() {
       >
         <div className="sidebar-heading">
           <NavLink className="brand sidebar-brand" to="/inicio" onClick={() => setMenuOpen(false)}>
-            <span className="brand-mark" aria-hidden="true">CS</span>
+            <BrandMark />
             <span className="brand-label">CiberSegura</span>
             <span className="visually-hidden">Ir al inicio de CiberSegura</span>
           </NavLink>
