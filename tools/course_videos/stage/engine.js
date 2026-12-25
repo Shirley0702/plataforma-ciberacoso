@@ -308,8 +308,10 @@ function palabras(L, t) {
     })
   }
 }
-const velo = () => {
-  c.fillStyle = lg(0, 0, 0, 290, 'rgba(6,8,20,.78)', 'rgba(6,8,20,.55)', 'rgba(6,8,20,0)')
+const velo = (noche = 1) => {
+  const k = lerp(0.62, 1, noche),
+    col = noche > 0.5 ? '6,8,20' : '22,34,92'
+  c.fillStyle = lg(0, 0, 0, 290, `rgba(${col},${0.78 * k})`, `rgba(${col},${0.55 * k})`, `rgba(${col},0)`)
   c.fillRect(0, 0, W, 290)
 }
 // ───── escenarios

@@ -64,7 +64,7 @@ V['autoridad-apoyo'] = [
     const t2 = p('todo'),
       b = p('Basta'),
       d = p('dudas.')
-    L.noche('#161638', '#33275a', '#5a3450', '255,190,120', 0.4)
+    L.suave('#161638', '#33275a', '#5a3450', '255,190,120', 0.4)
     cam(() => {
       const r = rnd(8)
       if (T < b + 0.3)
@@ -232,7 +232,7 @@ V['autoridad-apoyo'] = [
       e = p('enojo'),
       c0 = p('Primero'),
       r = p('respuesta.')
-    L.cuarto()
+    L.cuarto({ dia: 1 })
     cam(() => {
       const f = sua(c0 - 0.2, 0.9)
       luz(1180, 600, 620, `${f < 0.5 ? '255,90,70' : '120,200,255'}`, 0.4)
@@ -343,7 +343,7 @@ V['autoridad-apoyo'] = [
       v = p('varios'),
       m = p('Mientras'),
       c0 = p('control')
-    L.noche('#141840', '#2c2458', '#5a2a48', '255,130,140', 0.3)
+    L.suave('#141840', '#2c2458', '#5a2a48', '255,130,140', 0.3)
     cam(() => {
       const n0 = T < v - 0.2 ? 1 : T < m ? 4 : 12
       per('ana', 330, 510, 1.04, { boca: 't', cej: 0.6, mira: 0.7, pose: 'dice' })
@@ -542,7 +542,7 @@ V['autoridad-apoyo'] = [
     const e = p('Es', 1),
       i2 = p('información.'),
       c1 = p('control.')
-    L.noche('#121838', '#2a2f66', '#4a3a66', '140,190,255', 0.35)
+    L.suave('#121838', '#2a2f66', '#4a3a66', '140,190,255', 0.35)
     cam(() => {
       per('ana', 960, 560, 1.12, { boca: T > e ? 'r' : 's', mira: 0, pose: 'ofrece' })
       const k = sua(e - 0.2, 0.8),
@@ -908,7 +908,7 @@ V['autoridad-apoyo'] = [
       ['Esta semana', p('semana'), 'calend', '#c77a24'],
       ['Si vuelve a ocurrir', p('vuelve'), 'recarga', '#a5344a'],
     ]
-    L.noche('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
+    L.suave('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
     cam(
       () => {
         const u = it.filter((x) => T > x[1]).length

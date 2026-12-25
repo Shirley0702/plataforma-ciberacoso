@@ -133,7 +133,7 @@ V['pares-apoyo'] = [
     })
   },
   () => {
-    L.noche('#16143a', '#33204e', '#5a2c50', '255,130,120', 0.3)
+    L.suave('#16143a', '#33204e', '#5a2c50', '255,130,120', 0.3)
     const c1 = p('culpa,'),
       q = ['¿Por qué no hablaste?', '¿Por qué te quedaste?', '¿Y no hiciste nada?']
     cam(() => {

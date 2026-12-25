@@ -274,7 +274,7 @@ V['pares-presion'] = [
     })
   },
   () => {
-    L.noche('#141a44', '#2a2f66', '#3a2a55', '140,170,255', 0.35)
+    L.suave('#141a44', '#2a2f66', '#3a2a55', '140,170,255', 0.35)
     const b = p('borran') + 0.1,
       d = p('desaparece.') - 0.5
     cam(() => {
@@ -371,7 +371,7 @@ V['pares-presion'] = [
     )
   },
   () => {
-    L.noche('#10122e', '#2a2048', '#50283f', '255,140,120', 0.3)
+    L.suave('#10122e', '#2a2048', '#50283f', '255,140,120', 0.3)
     const j = p('Juntas,'),
       re = p('repetición')
     cam(() => {
@@ -409,7 +409,7 @@ V['pares-presion'] = [
       r = p('reparte'),
       po = p('poder'),
       re = p('responder')
-    L.noche('#141233', '#33205a', '#5a2a5a', '190,130,255', 0.35)
+    L.suave('#141233', '#33205a', '#5a2a5a', '190,130,255', 0.35)
     cam(() => {
       const k = ent(po - 0.3, 0.7)
       con(
@@ -486,7 +486,7 @@ V['pares-presion'] = [
     })
   },
   () => {
-    L.ciudad()
+    L.ciudad(1)
     osc(0.25)
     const o = p('otra'),
       q = p('salir')
@@ -568,7 +568,7 @@ V['pares-presion'] = [
       s = p('sacan'),
       u = p('Una'),
       d = p('depender')
-    L.noche('#141233', '#33205a', '#5a2a4a', '255,120,140', 0.3)
+    L.suave('#141233', '#33205a', '#5a2a4a', '255,120,140', 0.3)
     cam(() => {
       per('mateo', 330, 510, 1.05, { boca: 't', cej: 0.8, mira: 0.7, pose: T > d - 0.6 ? 'para' : 'abajo' })
       const v = sua(d - 0.3, 0.6),
@@ -597,7 +597,7 @@ V['pares-presion'] = [
     const n = p('no.'),
       mi = p('miedo'),
       li = p('libre.') - 0.1
-    L.noche('#1a1a48', '#3a2a5e', '#7a3f50', '255,190,110', 0.4)
+    L.suave('#1a1a48', '#3a2a5e', '#7a3f50', '255,190,110', 0.4)
     cam(() => {
       const k = T > n
       per('mateo', 800, 500, 1.25, {
@@ -1024,7 +1024,7 @@ V['pares-presion'] = [
         ['calend', 'Cambia tu vida', p('vida.'), '#2a7a9c'],
       ],
       b = p('busca')
-    L.noche('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
+    L.suave('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
     cam(() => {
       I.forEach(([i, t2, a, k], j) => {
         const u = sua(p('juntas,') - 0.3, 0.7),

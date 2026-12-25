@@ -108,7 +108,7 @@ V['diversidad-derechos'] = [
     const n = p('Nadie'),
       f = p('fuera.'),
       b = p('barrera')
-    L.noche('#121434', '#2c2050', '#4a2a48', '255,190,120', 0.2)
+    L.suave('#121434', '#2c2050', '#4a2a48', '255,190,120', 0.2)
     cam(() => {
       luz(1370, 620, 620, '255,190,110', 0.7)
       ;[
@@ -204,7 +204,7 @@ V['diversidad-derechos'] = [
   () => {
     const e = p('Es', 1),
       v = p('verdad.')
-    L.noche('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
+    L.suave('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
     cam(
       () => {
         F(caja(300, 300, 1320, 400, 10), '#6a3a2c')
@@ -304,19 +304,19 @@ V['diversidad-derechos'] = [
     L.ciudad()
     cam(() => {
       osc(0.25)
-      F(caja(-300, 260, W + 600, 900, 0), 'rgba(30,26,66,.92)')
+      F(caja(-300, 260, W + 600, 900, 0), 'rgba(96,104,164,.95)')
       for (let i = 0; i < 4; i++) {
         const q = caja(120 + i * 460, 300, 390, 330, 40)
-        F(q, '#0f1638')
+        F(q, lg(0, 300, 0, 630, '#5fa8e8', '#cfe9f6'))
         c.save()
         c.clip(q)
         for (let j = 0; j < 4; j++) {
           const x = (((j * 260 - T * 420) % 1040) + 1040) % 1040
-          F(caja(120 + i * 460 - 200 + x * 0.8, 440 + (j % 2) * 50, 110, 260, 6), '#28356e')
-          F(caja(120 + i * 460 - 170 + x * 0.8, 470 + (j % 2) * 50, 26, 30, 3), '#ffd27a')
+          F(caja(120 + i * 460 - 200 + x * 0.8, 440 + (j % 2) * 50, 110, 260, 6), '#8fa9cf')
+          F(caja(120 + i * 460 - 170 + x * 0.8, 470 + (j % 2) * 50, 26, 30, 3), '#e6f0fa')
         }
         c.restore()
-        R(q, '#5a4a90', 12)
+        R(q, '#4a5290', 12)
       }
       per('lia', 420, 620 + sin(T * 9) * 3, 1, { boca: 's', mira: 0.7, pose: 'pecho' })
       per('teo', 1560, 620 + sin(T * 9 + 1) * 3, 1, { boca: 'r', mira: -0.7, pose: 'tel' })
@@ -355,7 +355,7 @@ V['diversidad-derechos'] = [
     const n = p('no'),
       o = p('obstáculo'),
       a = p('aprender.')
-    L.cielo(0.35)
+    L.cielo(0.35, false)
     cam(() => {
       F(caja(-300, 880, W + 600, 400, 0), lg(0, 880, 0, 1200, '#5a4a80', '#2c2450'))
       const k = sua(o + 0.5, 0.8),
@@ -416,7 +416,7 @@ V['diversidad-derechos'] = [
     const c1 = p('Corrige'),
       r = p('Reconocer'),
       d = p('disculpa')
-    L.noche('#161a44', '#352a5e', '#6a3a56', '255,190,120', 0.4)
+    L.suave('#161a44', '#352a5e', '#6a3a56', '255,190,120', 0.4)
     cam(() => {
       per('sam', 430, 500, 1.1, { boca: T > r ? 'r' : 's', mira: 0.6, pose: T > r ? 'pecho' : 'abajo' })
       const k = sua(c1 + 0.4, 0.8),
@@ -563,7 +563,7 @@ V['diversidad-derechos'] = [
     const c0 = p('comunidad.'),
       u = p('Una', 0),
       n = p('no')
-    L.noche('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
+    L.suave('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
     cam(() => {
       const v = p('persona'),
         k = sua(v - 0.5, 0.8)
@@ -597,7 +597,7 @@ V['diversidad-derechos'] = [
   },
   () => {
     const m = p('mejora.')
-    L.noche('#161a44', '#33305e', '#6a4056', '255,190,120', 0.35)
+    L.suave('#161a44', '#33305e', '#6a4056', '255,190,120', 0.35)
     cam(() => {
       const P = [
         ['sam', 200, '#c77a24'],

@@ -15,22 +15,22 @@ const burbuja = (x, y, s, txt, o = {}) =>
     },
     { x, y, s, r: o.r || 0, a: o.a ?? 1 },
   )
-const ventana = (x, y, w2, h) => {
+const ventana = (x, y, w2, h, dia) => {
   c.save()
   const p = caja(x, y, w2, h, 8)
   c.clip(p)
-  F(p, lg(0, y, 0, y + h, '#0c1440', '#2c3a78', '#6a4d80'))
-  con(() => estrellas(40, 4, y + h * 0.5))
+  F(p, dia ? lg(0, y, 0, y + h, '#5aa0e6', '#a8d4f2', '#e8f2ea') : lg(0, y, 0, y + h, '#0c1440', '#2c3a78', '#6a4d80'))
+  if (!dia) con(() => estrellas(40, 4, y + h * 0.5))
   const r = rnd(12)
   for (let i = 0; i < 14; i++) {
     const bx = x + (i * w2) / 13 - 40,
       bh = 70 + r() * 190
-    F(caja(bx, y + h - bh, 70, bh, 2), i % 2 ? '#0d1330' : '#131b40')
+    F(caja(bx, y + h - bh, 70, bh, 2), dia ? (i % 2 ? '#8fa9cf' : '#a9bfdc') : i % 2 ? '#0d1330' : '#131b40')
     for (let j = 0; j < 8; j++)
       if (r() > 0.45)
         F(
           caja(bx + 12 + (j % 3) * 18, y + h - bh + 16 + ((j / 3) | 0) * 30, 9, 13, 1),
-          r() > 0.4 ? '#ffcf82' : '#5a6399',
+          dia ? '#dbe9f6' : r() > 0.4 ? '#ffcf82' : '#5a6399',
         )
   }
   c.restore()
@@ -341,6 +341,8 @@ const per = (n, x, y, s, o = {}) =>
 let LZ = '255,190,110'
 const hablan = (a, b = 99, q = 's') => (T >= a && T < b ? 'h' : q)
 // ───── lugares
+// 0 de día, 1 de noche: cuánto se oscurecen los bordes y la franja de las palabras
+let OSCURO = 0
 const osc = (a, col = '8,10,30') => {
   if (a > 0) {
     c.fillStyle = `rgba(${col},${a})`
@@ -434,22 +436,6 @@ const rotulo = (x, y, txt, o = {}) => {
   R(caja(x - w2 / 2, y - t * 0.95, w2, t * 1.9, 8), 'rgba(20,14,40,.45)', 4)
   letra(txt, x, y + 1, t, { c: o.k || '#2c2350' })
 }
-// torre del reloj: el símbolo del campus, se repite en ventanas y exteriores
-const torre = (x, y, s) =>
-  con(
-    () => {
-      F(caja(-46, -330, 92, 330, 0), lg(-46, 0, 46, 0, '#dcb48a', '#8f5c66'))
-      F(caja(-56, -340, 112, 16, 2), '#8a3f42')
-      F('M-54,-340L0,-430L54,-340Z', lg(0, -430, 0, -340, '#c4573e', '#83343a'))
-      R('M0,-430v-46', '#3a2550', 6)
-      F('M2,-476h44l-12,14l12,14h-44Z', '#f0b545')
-      F(circ(0, -276, 33), '#fff1cc')
-      R(circ(0, -276, 33), '#5a3148', 7)
-      R('M0,-276V-298M0,-276L15,-268', '#3a2142', 5)
-      for (const b of [-200, -120]) F(`M-17,${b + 52}V${b + 14}A17,17 0 0 1 17,${b + 14}V${b + 52}Z`, '#ffd488')
-    },
-    { x, y, s },
-  )
 const arbol = (x, y, s) =>
   con(
     () => {
@@ -464,31 +450,12 @@ const arbol = (x, y, s) =>
     },
     { x, y, s },
   )
-const edificio = (x, y, w2, h, o = {}) => {
-  F(caja(x, y - h, w2, h, 0), lg(0, y - h, 0, y, o.c1 || '#e2bd94', o.c2 || '#a06a68'))
-  F(caja(x - 10, y - h - 14, w2 + 20, 20, 3), '#a5483e')
-  const n = Math.max(2, Math.round(w2 / 90)),
-    m = Math.max(1, Math.round(h / 105))
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < m; j++) {
-      const X = x + ((i + 0.5) * w2) / n - 19,
-        Y = y - h + 28 + (j * (h - 20)) / m
-      F(`M${X},${Y + 58}V${Y + 19}A19,19 0 0 1 ${X + 38},${Y + 19}V${Y + 58}Z`, (i * 3 + j) % 4 ? '#ffdc94' : '#6b5480')
-    }
-}
-const cieloCampus = (y0, y1, x = -300, w2 = W + 600) =>
-  F(caja(x, y0, w2, y1 - y0, 0), lg(0, y0, 0, y1, '#33408a', [0.45, '#8a5c9a'], [0.8, '#ee9574'], '#ffcf8c'))
 // ventana con vista al campus
-const mirador = (x, y, w2, h, sem = 0) => {
+const mirador = (x, y, w2, h, conPortal) => {
   const p = caja(x, y, w2, h, 8)
   c.save()
   c.clip(p)
-  cieloCampus(y, y + h, x, w2)
-  const s = h / 480
-  edificio(x + (sem % 2 ? w2 * 0.42 : -40), y + h - 40 * s, w2 * 0.62, 170 * s)
-  torre(x + w2 * (sem % 2 ? 0.26 : 0.74), y + h - 34 * s, 0.86 * s)
-  F(circ(x + w2 / 2, y + h + 40 * s, w2 * 0.8, 92 * s), '#3f7d63')
-  arbol(x + w2 * (sem % 2 ? 0.8 : 0.22), y + h - 8 * s, 0.72 * s)
+  vistaCampus(x, y, w2, h, conPortal)
   F(`M${x + w2 * 0.1},${y}h${w2 * 0.16}l${-w2 * 0.2},${h}h${-w2 * 0.16}Z`, 'rgba(255,255,255,.09)')
   c.restore()
   R(p, '#e6d2b2', 16)
@@ -496,13 +463,14 @@ const mirador = (x, y, w2, h, sem = 0) => {
   F(caja(x - 18, y + h + 4, w2 + 36, 18, 4), '#c9a988')
 }
 const muro = (a, b, d, zocalo, y = 900) => {
-  pared(a, b, d)
+  // de día entra luz: las paredes se aclaran
+  pared(...[a, b, d].map((k) => mez(k, '#b4bff0', 0.46)))
   if (zocalo) {
     F(caja(-300, y - 170, W + 600, 170, 0), zocalo)
     F(caja(-300, y - 178, W + 600, 12, 0), mez2(zocalo, 0.22))
   }
   const q = caja(-300, y, W + 600, 500, 0)
-  F(q, lg(0, y, 0, y + 200, '#8d6470', '#40294c'))
+  F(q, lg(0, y, 0, y + 200, '#b48a92', '#7a5c80'))
   for (let i = -9; i <= 9; i++) R(`M${960 + i * 150},${y}L${960 + i * 330},${y + 300}`, 'rgba(255,225,190,.13)', 3)
   for (const k of [34, 96, 200]) R(`M-300,${y + k}H${W + 300}`, 'rgba(255,225,190,.13)', 3)
   mancha(q, 0.5, 2)
@@ -592,8 +560,8 @@ const monitor = (x, y, s, k = '#2f6fa8') =>
 const LUGAR = {
   aula() {
     muro('#4a4c8c', '#6a5490', '#5c4680', '#3c3a72')
-    mirador(-190, 250, 470, 400, 1)
-    mirador(1640, 250, 470, 400, 0)
+    mirador(-190, 250, 470, 400)
+    mirador(1640, 250, 470, 400)
     const q = caja(420, 250, 1080, 440, 10)
     F(q, lg(420, 250, 1500, 690, '#2f7c68', '#1a4a48'))
     mancha(q, 0.7, 2)
@@ -648,11 +616,7 @@ const LUGAR = {
         const X = x + 40
         c.save()
         c.clip(new Path2D(`M${X},760V400A165,165 0 0 1 ${X + 330},400V760Z`))
-        cieloCampus(230, 760, X, 330)
-        edificio(X + 130, 720, 260, 170)
-        torre(X + 92, 735, 0.86)
-        F(circ(X + 165, 790, 290, 90), '#3f7d63')
-        arbol(X + 262, 760, 0.8)
+        vistaCampus(X, 230, 330, 530)
         c.restore()
         R(`M${X},760V400A165,165 0 0 1 ${X + 330},400V760Z`, '#e6d2b2', 16)
         R(`M${X + 165},238V760M${X},470H${X + 330}`, '#e6d2b2', 8)
@@ -675,71 +639,16 @@ const LUGAR = {
     }
   },
   patio() {
-    const q = TODO()
-    F(q, lg(0, 0, 0, 900, '#2b3a86', '#7d5b9e', '#f29a78', '#ffd08e'))
-    mancha(q, 0.35, 3)
-    for (const [x, y, k] of [
-      [420, 250, 1],
-      [1010, 320, 0.8],
-      [1780, 260, 1.1],
-    ])
-      F(circ(x, y, 150 * k, 13 * k), 'rgba(255,214,190,.35)')
-    edificio(1180, 800, 900, 230, { c1: '#c99a90', c2: '#946480' })
-    torre(1580, 830, 1.25)
-    // facultad principal con columnas
-    F(caja(-300, 440, 1420, 440, 0), lg(0, 440, 0, 880, '#f0cfa2', '#b67a70'))
-    F(caja(-300, 424, 1444, 26, 3), '#b04c40')
-    F('M190,424L570,252L950,424Z', lg(0, 252, 0, 424, '#f6dcb0', '#d9a688'))
-    R('M190,424L570,252L950,424Z', '#b04c40', 14)
-    letra('UNIVERSIDAD', 570, 384, 58, { c: '#5b2e50' })
-    F(caja(300, 452, 540, 64, 4), '#d9a688')
-    for (let i = 0; i < 9; i++) {
-      const x = -256 + i * 150
-      if (x > 250 && x < 840) continue
-      F(caja(x + 16, 476, 74, 74, 4), i % 3 == 1 ? '#6b5480' : '#ffdc94')
-      R(`M${x + 53},476v74M${x + 16},513h74`, '#8a5a5c', 5)
-      F(`M${x},880V660A53,53 0 0 1 ${x + 106},660V880Z`, '#5a3a5c')
-      F(`M${x + 10},880V662A43,43 0 0 1 ${x + 96},662V880Z`, lg(0, 610, 0, 880, '#ffdc94', '#cf8560'))
-    }
-    F(caja(330, 540, 480, 340, 0), '#6a4260')
-    F(caja(480, 600, 180, 280, [90, 90, 0, 0]), lg(0, 600, 0, 880, '#ffe6a8', '#e89a62'))
-    for (const x of [318, 438, 660, 780]) {
-      F(caja(x, 540, 44, 340, 2), lg(x, 0, x + 44, 0, '#fbe3bc', '#c08d80'))
-      F(caja(x - 9, 530, 62, 20, 3), '#fbe3bc')
-    }
-    for (let i = 0; i < 3; i++) F(caja(300 - i * 26, 862 + i * 12, 540 + i * 52, 14, 2), mez2('#e3bd98', -i * 0.12))
-    for (const [x, k] of [
-      [70, '#2f8b96'],
-      [1010, '#b8476a'],
-    ]) {
-      F(caja(x, 560, 60, 180, 3), k)
-      F(`M${x},740l30,-24l30,24Z`, '#d9a07c')
-      F(circ(x + 30, 610, 17), '#ffe3a0')
-    }
-    const g = caja(-300, 884, W + 600, 600, 0)
-    F(g, lg(0, 884, 0, 1100, '#5c9a70', '#2c5a58'))
-    mancha(g, 0.6, 2)
-    F('M430,884H710L1080,1400H60Z', lg(0, 884, 0, 1100, '#e0b896', '#8f6474'))
-    for (const [x, s] of [
-      [1300, 1.25],
-      [1850, 1.35],
-      [-60, 1.2],
-    ])
-      arbol(x, 905, s)
-    for (const x of [1450]) {
-      F(caja(x, 830, 220, 16, 4), '#c98852')
-      F(caja(x, 790, 220, 16, 4), '#c98852')
-      R(`M${x + 24},780V900M${x + 196},780V900`, '#3a2550', 10)
-    }
-    for (const x of [1180, 1735]) {
-      R(`M${x},900V640`, '#3a2550', 11)
-      F(circ(x, 624, 24), '#fff0c0')
-    }
+    entrada()
+  },
+  // el mismo patio al caer la tarde, para los momentos tensos
+  patioTarde() {
+    entrada(1)
   },
   oficina() {
     muro('#574a86', '#83587c', '#6a4568', '#5b3a5c')
     estante(1370, 270, 400, 4, 5)
-    mirador(150, 250, 480, 380, 0)
+    mirador(150, 250, 480, 380, true)
     // diplomas y horario de atención
     for (const [x, y] of [
       [790, 300],
@@ -758,8 +667,8 @@ const LUGAR = {
   // sala de estudio: mesas compartidas, pizarra de vidrio y anuncios
   sala() {
     muro('#46508c', '#6f5a92', '#5c4a80', '#2f6c7c')
-    mirador(210, 250, 560, 370, 1)
-    mirador(1150, 250, 560, 370, 0)
+    mirador(210, 250, 560, 370)
+    mirador(1150, 250, 560, 370, true)
     cartelera(850, 330, 220, 270, 3)
     rotulo(960, 288, 'Sala de estudio', { t: 26 })
     for (const [x, k] of [
@@ -787,7 +696,7 @@ const LUGAR = {
     R(caja(180, 320, 500, 250, 8), '#8f97b8', 12)
     R('M220,370H420M220,410H380M220,450H400', '#7f8fd0', 7)
     R('M480,520V390M480,520H640M500,490L545,450L585,470L630,400', '#c33d63', 7)
-    mirador(1130, 250, 560, 380, 1)
+    mirador(1130, 250, 560, 380, true)
     reloj(900, 340, 0.62, 5.2)
     tubos([560, 1360], 196)
     F(caja(-300, 846, W + 600, 24, 4), '#e0b07a')
@@ -801,7 +710,7 @@ const LUGAR = {
   },
   cafe() {
     muro('#5a4a80', '#94607c', '#7a4c68', '#2f7a78')
-    mirador(1180, 250, 620, 390, 0)
+    mirador(1180, 250, 620, 390, true)
     F(caja(110, 268, 700, 220, 10), '#2b2450')
     R(caja(110, 268, 700, 220, 10), '#c98852', 14)
     letra('Cafetería', 460, 316, 40, { c: '#ffd98a' })
@@ -875,26 +784,41 @@ const L = {
     L.lugar('biblio')
     for (const x of [300, 960, 1620]) luz(x, 800, 260, '255,215,140', 0.55 * (o.k ?? 0.85))
   },
+  // con poca luz (k) la escena es tensa y cae la tarde
   patio(o = {}) {
-    L.lugar('patio')
-    for (const x of [1180, 1735]) luz(x, 624, 260, '255,215,140', 0.6 * (o.k ?? 1))
-    luz(570, 740, 380, '255,200,120', 0.35)
+    const dia = cl(o.k ?? 1, 0.65, 0.75)
+    if (dia < 1) {
+      L.lugar('patioTarde')
+      for (const x of [490, 1430]) luz(x, 600, 260, '255,215,140', 0.3)
+    }
+    if (dia > 0) con(() => L.lugar('patio'), { a: dia })
+    OSCURO = 1 - dia
   },
   pasillo(o = {}) {
     L.lugar('pasillo', ...(o.sin ? [o.sin] : []))
     for (const x of [300, 960, 1620]) luz(x, 200, 420, '255,215,150', 0.4 * (o.k ?? 1))
   },
+  // lugar desenfocado y con luz de día, para explicar algo con calma
+  suave(...a) {
+    L.lejos(a[5] || LEJOS[D.E.indexOf(ES) % LEJOS.length])
+    con(() => F(TODO(), lg(0, 0, 0, H, '#3a62b8', '#6f86d0', '#c9a2b4')), { a: 0.62 })
+    luz(960, 760, 900, a[3] || '255,190,120', (a[4] || 0.4) * 0.35)
+  },
+  // peligro, miedo o burla: aquí sí se hace de noche
   noche(a = '#0d1030', b = '#2a1a48', d = '#4a2348', lz = '255,150,110', k = 0.4, n) {
     const q = TODO()
     L.lejos(n || LEJOS[D.E.indexOf(ES) % LEJOS.length])
     con(() => F(q, lg(0, 0, 0, H, a, b, d)), { a: 0.66 })
     mancha(q, 0.4, 2.8)
     luz(960, 760, 900, lz, k * 0.8)
+    OSCURO = 1
   },
   cuarto(o = {}) {
-    fijo('cuarto', -300, -300, W + 600, H + 600, () => {
-      pared('#1c2150', '#33285a', '#2a1f48')
-      ventana(1120, 240, 560, 400)
+    const dia = !!o.dia
+    fijo('cuarto' + dia, -300, -300, W + 600, H + 600, () => {
+      if (dia) pared('#6f8fd0', '#9aa0d8', '#c3a6c4')
+      else pared('#1c2150', '#33285a', '#2a1f48')
+      ventana(1120, 240, 560, 400, dia)
       for (const [a, b, k, h] of [
         [240, 300, '#28808f', 150],
         [380, 270, '#c33d63', 190],
@@ -904,35 +828,36 @@ const L = {
         mancha(q, 0.5)
         R(q, '#141236', 6)
       }
-      F(circ(1560, 330, 42), '#f4ecd0')
+      if (!dia) F(circ(1560, 330, 42), '#f4ecd0')
     })
+    OSCURO = dia ? 0 : 1
+    if (dia) return
     luz(1560, 330, 240, '190,200,255', 0.5)
     if (o.lampara !== 0) luz(330, 700, 560, '255,180,100', 0.5 * (o.k ?? 1))
   },
-  ciudad() {
-    fijo('ciudad', -300, -300, W + 600, H + 600, () => ciudadAerea())
+  ciudad(noche) {
+    fijo('ciudad' + noche, -300, -300, W + 600, H + 600, () => ciudadAerea(noche))
+    OSCURO = noche ? 1 : 0
   },
-  cielo(q) {
+  // conPortal = false deja libre el lado derecho cuando la escena pone allí su propio rótulo
+  cielo(q, conPortal = true) {
     const z = caja(-300, -300, W + 600, H + 600, 0)
-    F(z, lg(0, 0, 0, 860, mez('#1b2358', '#4d74b8', q), mez('#7a4378', '#f0a184', q), mez('#d9705c', '#ffd890', q)))
+    F(z, lg(0, 0, 0, 860, mez('#4a6cc0', '#2f7fd6', q), mez('#a79ad6', '#86c3ee', q), mez('#f7c3a4', '#fff0cf', q)))
     mancha(z, 0.3, 3)
-    con(() => estrellas(70, 3, 420), { a: 1 - q })
     const sy = lerp(760, 470, q)
     luz(960, sy, 900, '255,205,120', 0.75)
     luz(960, sy, 330, '255,240,200', 0.8)
     F(circ(960, sy, 118), '#fff3cf')
-    colina(600, 60, mez('#55407e', '#8a78a8', q), 2)
-    colina(690, 46, mez('#3c3570', '#5c7a8c', q), 5, 1.3)
-    fijo('campus-lejos', -300, 300, W + 600, 600, () => {
-      edificio(-60, 830, 420, 200, { c1: '#c99a90', c2: '#7d5478' })
-      edificio(1330, 830, 640, 180, { c1: '#c99a90', c2: '#7d5478' })
-      torre(1480, 840, 0.92)
-      F('M40,628L150,560L260,628Z', '#b04c40')
-      arbol(420, 850, 0.9)
-      arbol(1300, 850, 0.8)
-      arbol(1800, 850, 1)
+    colina(600, 60, mez('#8d86c4', '#8fb0cc', q), 2)
+    colina(690, 46, mez('#6f86b0', '#74a89c', q), 5, 1.3)
+    fijo('campus-lejos' + conPortal, -300, 300, W + 600, 600, () => {
+      con(facultades, { x: -280, y: 360, s: 0.56 })
+      con(conPortal ? campusEntero : facultades, { x: 1000, y: 340, s: 0.58 })
+      palmera(420, 850, 0.7)
+      palmera(1190, 850, 0.6)
+      palmera(1890, 850, 0.75)
     })
-    const g = colina(850, 16, lg(0, 820, 0, 1080, mez('#24304f', '#4a9a6c', q), mez('#161c38', '#1f5c50', q)), 3, 0.7)
+    const g = colina(850, 16, lg(0, 820, 0, 1080, mez('#4f9a78', '#66b878', q), mez('#2f6a62', '#357c62', q)), 3, 0.7)
     mancha(g, 0.5, 2.2)
     const r = rnd(21)
     for (let i = 0; i < 26; i++) {
@@ -941,17 +866,19 @@ const L = {
     }
   },
 }
-function ciudadAerea() {
+function ciudadAerea(noche) {
   const q = caja(-300, -300, W + 600, H + 600, 0)
-  F(q, '#1b2450')
+  const calle = noche ? '#3a4788' : '#8c9cc4',
+    linea = noche ? '#7583c4' : '#e6ecfa'
+  F(q, noche ? '#1b2450' : '#6f80ae')
   const VX = [110, 620, 1180, 1700],
     HY = [330, 600, 880]
   c.lineCap = 'butt'
-  for (const x of VX) R(`M${x},-300V1400`, '#3a4788', 86)
-  for (const y of HY) R(`M-300,${y}H2300`, '#3a4788', 88)
+  for (const x of VX) R(`M${x},-300V1400`, calle, 86)
+  for (const y of HY) R(`M-300,${y}H2300`, calle, 88)
   c.setLineDash([26, 26])
-  for (const x of VX) R(`M${x},-300V1400`, '#7583c4', 4)
-  for (const y of HY) R(`M-300,${y}H2300`, '#7583c4', 4)
+  for (const x of VX) R(`M${x},-300V1400`, linea, 4)
+  for (const y of HY) R(`M-300,${y}H2300`, linea, 4)
   c.setLineDash([])
   c.lineCap = 'round'
   const r = rnd(8),
@@ -994,7 +921,7 @@ function ciudadAerea() {
           F(caja(X + al * 0.6, Y + al * 0.7, w0 - 10, h0 - 10, 8), 'rgba(6,8,26,.5)')
           F(caja(X, Y, w0 - 10, h0 - 10, 6), lg(X, Y, X + w0, Y + h0, mez2(k, -0.1), mez2(k, -0.5)))
           R(`M${X + 6},${Y + (h0 - 10) / 2}H${X + w0 - 16}`, mez2(k, -0.55), 4)
-          if (r() > 0.35) {
+          if (r() > 0.35 && noche) {
             const lx = X + w0 * (0.2 + r() * 0.5),
               ly = Y + h0 * 0.2
             F(caja(lx, ly, 16, 16, 2), '#ffe0a0')
@@ -1003,7 +930,7 @@ function ciudadAerea() {
         }
     }
   const m = caja(-300, -300, W + 600, H + 600, 0)
-  F(m, 'rgba(12,16,52,.42)')
+  F(m, noche ? 'rgba(12,16,52,.42)' : 'rgba(40,60,130,.16)')
   mancha(m, 0.45, 2.4)
 }
 const mesa = (y = 860, col = '#8a4b35') =>
@@ -1586,7 +1513,7 @@ const risa = (x, y, s, k = '#e39a27', a = 1) =>
 // tres bombillos que se encienden con cada idea del cierre
 const repaso = (n, its, o = {}) => {
   const u = its.map((x) => x[2])
-  L.noche(
+  L.suave(
     o.a || '#141438',
     o.b || '#33244e',
     o.d || '#6a3a48',
@@ -1644,14 +1571,15 @@ function cuadro(t) {
   Z = e.b
   LO = t - e.a
   LZ = '255,190,110'
+  OSCURO = 0
   son('paso', e.a - 0.25)
   V[D.slug][j](t, t - e.a)
-  vin(0.55)
+  vin(lerp(0.2, 0.55, OSCURO))
   const f = Math.max(
     j ? 1 - cl(t, e.a, e.a + 0.16) : 1 - cl(t, 0, 0.4),
     j < n - 1 ? cl(t, e.b - 0.1, e.b) : cl(t, e.b - 0.6, e.b),
   )
-  velo()
+  velo(OSCURO)
   if (!sinTexto) palabras(D.L, t)
   if (f > 0) {
     c.fillStyle = `rgba(5,6,18,${f})`
