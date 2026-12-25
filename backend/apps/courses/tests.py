@@ -974,6 +974,50 @@ class CourseProgressTests(APITestCase):
             },
         )
 
+    def test_certificate_list_keeps_those_from_previous_routes(self):
+        self.unassigned_lesson.interaction_config = {"poster_url": "/portada.jpg"}
+        self.unassigned_lesson.save()
+        other_user = get_user_model().objects.create_user("otra")
+        Certificate.objects.create(
+            user=self.user, unit=self.unassigned_unit, verification_code="ANTERIOR"
+        )
+        Certificate.objects.create(
+            user=self.user, unit=self.assigned_unit, verification_code="ACTUAL"
+        )
+        Certificate.objects.create(
+            user=other_user, unit=self.other_unit, verification_code="AJENO"
+        )
+
+        response = self.client.get("/api/courses/certificates/")
+
+        self.assertEqual(response.status_code, 200)
+        certificates = response.data["certificates"]
+        self.assertEqual(
+            [item["verification_code"] for item in certificates], ["ACTUAL", "ANTERIOR"]
+        )
+        self.assertEqual(certificates[0]["poster_url"], "")
+        self.assertEqual(certificates[1]["poster_url"], "/portada.jpg")
+        self.assertTrue(response.data["has_pending_course"])
+
+        Certificate.objects.create(
+            user=self.user, unit=self.other_unit, verification_code="ULTIMO"
+        )
+        response = self.client.get("/api/courses/certificates/")
+        self.assertFalse(response.data["has_pending_course"])
+
+    def test_certificate_list_is_available_before_the_diagnostic(self):
+        self.client.force_authenticate(get_user_model().objects.create_user("nueva"))
+        response = self.client.get("/api/courses/certificates/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data, {"certificates": [], "has_pending_course": False}
+        )
+
+    def test_certificate_list_requires_a_session(self):
+        self.client.force_authenticate(None)
+        response = self.client.get("/api/courses/certificates/")
+        self.assertEqual(response.status_code, 401)
+
     def test_quiz_is_locked_until_learning_items_are_complete(self):
         response = self.client.post(
             "/api/courses/quiz/submit/",

@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     CertificateDownloadView,
+    CertificateListView,
     CertificateVerifyView,
     CompleteLessonView,
     CourseUnitListView,
@@ -17,6 +18,7 @@ urlpatterns = [
         name="complete-lesson",
     ),
     path("quiz/submit/", SubmitModuleQuizView.as_view(), name="submit-module-quiz"),
+    path("certificates/", CertificateListView.as_view(), name="certificate-list"),
     path(
         "certificates/<str:code>/download/",
         CertificateDownloadView.as_view(),

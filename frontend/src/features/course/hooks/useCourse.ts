@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, getErrorMessage } from '../../../shared/api/httpClient'
+import { downloadCertificateFile } from '../../certificates/utils/downloadCertificateFile'
 import { isForbidden } from '../../../shared/api/errorStatus'
 import type {
   CourseUnit,
@@ -113,13 +114,7 @@ export function useCourse() {
   const downloadCertificate = async (unit: CourseUnit) => {
     if (!unit.certificate) return
     try {
-      const response = await api.get(unit.certificate.download_url, { responseType: 'blob' })
-      const downloadUrl = URL.createObjectURL(response.data)
-      const anchor = document.createElement('a')
-      anchor.href = downloadUrl
-      anchor.download = `certificado-${unit.certificate.verification_code}.pdf`
-      anchor.click()
-      URL.revokeObjectURL(downloadUrl)
+      await downloadCertificateFile(unit.certificate)
     } catch (requestError) {
       setError(getErrorMessage(requestError))
     }

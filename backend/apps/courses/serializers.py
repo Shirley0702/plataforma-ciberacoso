@@ -79,6 +79,21 @@ class CertificateSerializer(serializers.ModelSerializer):
         return f"/courses/certificates/verify/{obj.verification_code}/"
 
 
+class EarnedCertificateSerializer(CertificateSerializer):
+    poster_url = serializers.SerializerMethodField()
+
+    class Meta(CertificateSerializer.Meta):
+        fields = (*CertificateSerializer.Meta.fields, "poster_url")
+
+    def get_poster_url(self, obj):
+        """Portada del primer video del curso; vacía si no tiene."""
+        for lesson in obj.unit.lessons.all():
+            poster_url = (lesson.interaction_config or {}).get("poster_url")
+            if poster_url:
+                return poster_url
+        return ""
+
+
 class CourseUnitSerializer(serializers.ModelSerializer):
     priority = serializers.SerializerMethodField()
     lessons = serializers.SerializerMethodField()
