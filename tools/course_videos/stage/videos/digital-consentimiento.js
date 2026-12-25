@@ -83,7 +83,7 @@ V['digital-consentimiento'] = [
       q = p('¿la'),
       o = p('obliga'),
       t2 = p('todo?')
-    L.noche('#181640', '#3a2250', '#6a3048', '255,140,150', 0.4)
+    L.suave('#181640', '#3a2250', '#6a3048', '255,140,150', 0.4)
     cam(() => {
       const k = sua(q, 0.7)
       corz(lerp(960, 420, k), lerp(560, 600, k), lerp(2.1, 1.3, k) * pp(A + 0.4) * (1 + 0.03 * sin(T * 5)))
@@ -193,7 +193,7 @@ V['digital-consentimiento'] = [
     const g = p('grupo'),
       n = p('no'),
       pu = p('pública.')
-    L.noche('#161a44', '#33305e', '#6a4050', '255,180,120', 0.35)
+    L.suave('#161a44', '#33305e', '#6a4050', '255,180,120', 0.35)
     cam(() => {
       fotoGrupo(960, 470, 0.95 * pp(A + 0.2, 'foto'), sin(T) * 0.02)
       const k = ent(g - 0.4, 0.6),
@@ -229,7 +229,7 @@ V['digital-consentimiento'] = [
       y = p('Y'),
       o = p('opinión.'),
       m = p('Cambiar')
-    L.noche('#161a44', '#33305e', '#6a4050', '255,190,110', 0.4)
+    L.suave('#161a44', '#33305e', '#6a4050', '255,190,110', 0.4)
     cam(() => {
       const v = T < n - 0.2 ? 1 : 0,
         k = sua(o - 0.7, 0.5),
@@ -267,7 +267,7 @@ V['digital-consentimiento'] = [
       ['ojo', 'Claro', p('claro,'), '#c77a24'],
       ['recarga', 'Se puede retirar', p('retirar'), '#1f8a66'],
     ]
-    L.noche('#141a48', '#2c3070', '#5a3a6a', '140,190,255', 0.35)
+    L.suave('#141a48', '#2c3070', '#5a3a6a', '140,190,255', 0.35)
     cam(() => {
       con(
         () => {
@@ -553,7 +553,7 @@ V['digital-consentimiento'] = [
       ch = p('chat'),
       o = p('otro'),
       d = p('desconocida.')
-    L.noche('#121738', '#2a2458', '#5a2a48', '255,130,140', 0.3)
+    L.suave('#121738', '#2a2458', '#5a2a48', '255,130,140', 0.3)
     cam(() => {
       const N = [
         ['globo', 'Chat', 380, A + 0.3, '#1f8a66', 4],
@@ -674,7 +674,7 @@ V['digital-consentimiento'] = [
       l = p('lugar'),
       h = p('hora,'),
       r = p('reconocido.')
-    L.noche('#141a44', '#2c3070', '#4a3a6a', '140,190,255', 0.35)
+    L.suave('#141a44', '#2c3070', '#4a3a6a', '140,190,255', 0.35)
     cam(() => {
       con(
         () => {
@@ -718,7 +718,7 @@ V['digital-consentimiento'] = [
         ['pin', 'Ubicación', p('ubicación'), '#2a7a9c'],
       ],
       cd = p('Cada')
-    L.noche('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
+    L.suave('#141840', '#2c2c62', '#5a3a5e', '255,190,120', 0.35)
     cam(() => {
       it.forEach(([i, t2, a, k], j) => {
         const x = 440 + j * 520
@@ -827,7 +827,7 @@ V['digital-consentimiento'] = [
       g = p('guardar'),
       re = p('reportarlo'),
       a = p('ayuda.')
-    L.noche('#12122e', '#2e1a44', '#5a2a4a', '255,120,130', 0.3)
+    L.suave('#12122e', '#2e1a44', '#5a2a4a', '255,120,130', 0.3)
     cam(() => {
       const k = sua(g - 0.5, 0.7)
       per('killa', lerp(560, 330, k), 500, 1.08, {

@@ -108,7 +108,7 @@
       )
     },
     () => {
-      L.noche('#141a44', '#2a2f66', '#4a2f56', '255,190,120', 0.3)
+      L.suave('#141a44', '#2a2f66', '#4a2f56', '255,190,120', 0.3)
       const co = p('colores'),
         es = p('escudo'),
         r = p('real.'),
@@ -141,7 +141,7 @@
         en = p('engaño:'),
         pe = p('pensar.'),
         d = p('desconfiar.')
-      L.noche('#120f2c', '#34163c', '#6a1f38', '255,80,100', 0.4)
+      L.suave('#120f2c', '#34163c', '#6a1f38', '255,80,100', 0.4)
       cam(() => {
         if (T < en - 0.3) {
           luz(620, 620, 480, '255,90,110', 0.5 + 0.3 * sin(T * 8))
@@ -176,7 +176,7 @@
         e = p('explica,'),
         c0 = p('comprobarlo'),
         m = p('miedo.')
-      L.noche('#141a44', '#2c2c62', '#5a2a48', '255,140,150', 0.3)
+      L.suave('#141a44', '#2c2c62', '#5a2a48', '255,140,150', 0.3)
       cam(() => {
         const g = pp(A + 0.2)
         con(
@@ -256,7 +256,7 @@
       })
     },
     () => {
-      L.noche('#141a44', '#2c3070', '#4a3a6a', '140,190,255', 0.35)
+      L.suave('#141a44', '#2c3070', '#4a3a6a', '140,190,255', 0.35)
       const l = p('letra'),
         c1 = p('cambiada.'),
         v = p('vista,')
@@ -308,7 +308,7 @@
       })
     },
     () => {
-      L.noche('#16143a', '#3a2450', '#5a2a48', '255,140,150', 0.3)
+      L.suave('#16143a', '#3a2450', '#5a2a48', '255,140,150', 0.3)
       const f = p('falso.'),
         m = p('archivo')
       cam(() => {
@@ -402,7 +402,7 @@
         a = p('activar'),
         e = p('esconder'),
         d = p('dañino.')
-      L.noche('#1a1238', '#33205a', '#5a2038', '255,120,100', 0.35)
+      L.suave('#1a1238', '#33205a', '#5a2038', '255,120,100', 0.35)
       cam(() => {
         per('diego', 330, 510, 1.04, { boca: T > e ? 't' : 's', cej: 0.5, mira: 0.7, pose: T > e ? 'para' : 'dice' })
         if (T < e - 0.4) {
@@ -500,7 +500,7 @@
       const m = p('mira'),
         b = p('botón'),
         a = p('apuntar')
-      L.noche('#141a44', '#2c3070', '#4a3a6a', '140,190,255', 0.35)
+      L.suave('#141a44', '#2c3070', '#4a3a6a', '140,190,255', 0.35)
       cam(() => {
         per('diego', 330, 510, 1.05, { boca: 's', mira: 0.7, cej: T > a ? 0.7 : 0, pose: 'apuntaD' })
         con(
@@ -990,7 +990,7 @@
       const m = p('misma.'),
         r = p('robada'),
         pu = p('puertas.')
-      L.noche('#121738', '#262c62', '#4a3560', '120,170,255', 0.35)
+      L.suave('#121738', '#262c62', '#4a3560', '120,170,255', 0.35)
       cam(() => {
         const N = ['Correo', 'Redes', 'Notas', 'Tienda']
         if (T < r - 0.5) {
@@ -1138,7 +1138,7 @@
       const s = p('segundos.'),
         d = p('desarman'),
         e = p('engaños.')
-      L.noche('#121738', '#2a2c62', '#4a2f5a', '140,200,255', 0.35)
+      L.suave('#121738', '#2a2c62', '#4a2f5a', '140,200,255', 0.35)
       cam(() => {
         for (let i = 0; i < 3; i++) {
           const a = p('tres') + i * 0.28

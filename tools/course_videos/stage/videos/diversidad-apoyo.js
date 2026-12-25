@@ -112,7 +112,7 @@ V['diversidad-apoyo'] = [
     const d = p('decisión'),
       v = p('vivió.'),
       m = p('mando.')
-    L.noche('#161638', '#33275a', '#6a3a50', '255,190,120', 0.4)
+    L.suave('#161638', '#33275a', '#6a3a50', '255,190,120', 0.4)
     cam(() => {
       const k = sua(d - 0.2, 1),
         c1 = T > m - 1
@@ -141,7 +141,7 @@ V['diversidad-apoyo'] = [
     const co = p('Contarlos'),
       d = p('defender'),
       x2 = p('expone.')
-    L.noche('#121434', '#2c2050', '#5a2a48', '255,120,130', 0.3)
+    L.suave('#121434', '#2c2050', '#5a2a48', '255,120,130', 0.3)
     cam(() => {
       per('lia', 480, 510, 1.08, { boca: 't', cej: 1, mira: 0.6, pose: T > x2 ? 'cabeza' : 'pecho' })
       const ab = sua(co, 0.7)
@@ -455,7 +455,7 @@ V['diversidad-apoyo'] = [
     const e = p('Es'),
       ab = p('espacio'),
       h = p('hable.')
-    L.noche('#161638', '#33275a', '#5a3450', '255,190,120', 0.35)
+    L.suave('#161638', '#33275a', '#5a3450', '255,190,120', 0.35)
     cam(() => {
       const k = sua(p('es', 1) - 0.2, 0.9)
       foco(1160, k, '255,210,140', 960)
@@ -490,7 +490,7 @@ V['diversidad-apoyo'] = [
     const h = p('hazaña.'),
       a = p('aplausos.'),
       d = p('Después')
-    L.noche('#161a44', '#33305e', '#5a3a5e', '255,200,130', 0.3)
+    L.suave('#161a44', '#33305e', '#5a3a5e', '255,200,130', 0.3)
     cam(() => {
       const k = eio(cl(T, d + 0.1, d + 1.4))
       if (T < a - 1.2) {

@@ -10,7 +10,9 @@ Son animaciones propias dibujadas por código, duran entre 4 y 5 minutos y las n
 - **Texto:** las palabras aparecen arriba al ritmo de la voz. Solo la palabra clave va en el recuadro azul.
 - **Personajes:** Killa, Mateo, Ana, Sam y Diego conservan su aspecto y su ropa en todos los videos.
   Miden unas seis cabezas, con hombros, cintura, codos y manos. Las medidas están en `CUERPO` (`stage/characters.js`).
-- **Fondos:** nocturnos, con textura y luz cálida. El amanecer se reserva para el cierre.
+- **Fondos:** la universidad de día, con textura. `L.suave` desenfoca el lugar para explicar algo con calma.
+  La noche (`L.noche`, `L.cuarto`) queda solo para el peligro, el miedo o lo que de verdad ocurre de noche,
+  y el patio atardece (`L.patio` con `k` bajo) en los momentos tensos.
 - **Sonido:** cada objeto pide su efecto. La música es tensa hasta que el personaje actúa y después se aclara.
 - **Subtítulos:** no van incrustados. Se activan con el botón CC del reproductor.
 
@@ -27,6 +29,7 @@ Son animaciones propias dibujadas por código, duran entre 4 y 5 minutos y las n
 | `stage/engine.js` | Pinceles, luces, textura y cámara |
 | `stage/characters.js` | Personajes: medidas del cuerpo, ropa, manos, caminar y silla de ruedas |
 | `stage/toolkit.js` | Lugares, objetos, iconos, poses y tiempos |
+| `stage/campus.js` | El campus: entrada principal, facultades, estudiantes de fondo y cielo |
 | `stage/videos/` | Las escenas de cada video, una función por frase |
 | `stage/pieces.js` | Las imágenes de las actividades: 145 dibujos de piezas y dos escenas para Inicio, con el mismo estilo |
 | `pieces.cjs` | Guarda esas imágenes en `pieces/`, en WebP |

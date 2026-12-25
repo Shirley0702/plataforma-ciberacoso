@@ -106,7 +106,7 @@
       })
     },
     () => {
-      L.noche('#141a44', '#2c3070', '#4a3a6e', '140,190,255', 0.35)
+      L.suave('#141a44', '#2c3070', '#4a3a6e', '140,190,255', 0.35)
       const d = p('distinta'),
         f = p('filtra,'),
         s = p('salvo.')
@@ -307,7 +307,7 @@
       })
     },
     () => {
-      L.noche('#121738', '#262c62', '#3f3560', '110,170,255', 0.35)
+      L.suave('#121738', '#262c62', '#3f3560', '110,170,255', 0.35)
       const s = p('segundo'),
         r = p('roben'),
         t2 = p('teléfono.'),
@@ -759,7 +759,7 @@
       })
     },
     () => {
-      L.noche('#141a44', '#2a3468', '#3a4a6a', '140,200,255', 0.35)
+      L.suave('#141a44', '#2a3468', '#3a4a6a', '140,200,255', 0.35)
       const co = p('copias'),
         d = p('daña'),
         pe = p('pierde', 1)
@@ -925,7 +925,7 @@
     () => {
       const m = p('minutos'),
         b = p('bastan')
-      L.cuarto()
+      L.cuarto({ dia: 1 })
       cam(() => {
         per('diego', 360, 500, 1.08, { boca: T > b ? 'r' : 's', mira: 0.7, pose: T > b ? 'apuntaD' : 'abajo' })
         if (T < m - 0.4) reloj(1200, 600, 3 * pp(A + 0.3), T * 0.8)
@@ -1005,7 +1005,7 @@
       })
     },
     () => {
-      L.noche('#10183c', '#22346a', '#3a3a66', '110,220,200', 0.35)
+      L.suave('#10183c', '#22346a', '#3a3a66', '110,220,200', 0.35)
       const it = [
           ['llave', 'Clave única', '#2a7a9c'],
           ['tel', 'Segundo paso', '#1f8a66'],
@@ -1066,7 +1066,7 @@
       const b = p('borra'),
         o = p('olvidada'),
         v = p('vigila.')
-      L.noche('#10122e', '#262050', '#4a2a48', '255,170,110', 0.3)
+      L.suave('#10122e', '#262050', '#4a2a48', '255,170,110', 0.3)
       cam(() => {
         if (T < o - 0.6) {
           per('diego', 330, 500, 1.05, { boca: 's', mira: 0.7, pose: 'apuntaD' })

@@ -28,7 +28,7 @@ export function HomeWelcome() {
             <span className="home-stop" style={position(stop.number, index)}>{index + 1}</span>
           </div>
         ))}
-        <span className="home-goal" style={{ left: '84.1%', top: '41.5%' }}><PuzzleIcon name="spark" size={17} /> Tu ruta</span>
+        <span className="home-goal" style={{ left: '84.1%', top: '35.5%' }}><PuzzleIcon name="spark" size={17} /> Tu ruta</span>
       </div>
       <div className="home-scene-copy">
         <h2 id="home-welcome-title">Descubre tu ruta</h2>
