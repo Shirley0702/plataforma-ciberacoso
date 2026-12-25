@@ -15,3 +15,8 @@ export function getPasswordRules(password: string) {
   ]
   return { rules, passed: rules.filter((rule) => rule.ok).length }
 }
+
+/** «2003-05-04» como «04/05/2003», sin pasar por la zona horaria. */
+export function formatBirthDate(value?: string | null) {
+  return value ? value.split('-').reverse().join('/') : ''
+}

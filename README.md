@@ -133,6 +133,7 @@ Los resultados del clasificador de revisión de texto (comparación de algoritmo
 - `GET /api/courses/units/`
 - `POST /api/courses/lessons/{id}/complete/`
 - `POST /api/courses/quiz/submit/`
+- `GET /api/courses/certificates/`
 - `GET /api/courses/certificates/{code}/download/`
 - `GET /api/courses/certificates/verify/{code}/`
 - `GET /api/resources/`

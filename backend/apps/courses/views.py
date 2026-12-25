@@ -11,10 +11,15 @@ from apps.users.permissions import IsLearningParticipant
 
 from .documents.certificate import build_certificate_pdf
 from .models import Certificate, CourseUnit, Lesson
-from .serializers import CertificateSerializer, CourseUnitSerializer
+from .serializers import (
+    CertificateSerializer,
+    CourseUnitSerializer,
+    EarnedCertificateSerializer,
+)
 from .use_cases import (
     PASSING_SCORE_PERCENT,
     build_course_context,
+    get_assigned_units,
     require_assigned_unit,
     require_assigned_units,
     submit_module_quiz,
@@ -102,6 +107,30 @@ def _public_verification_url(request, certificate):
     if not base.startswith(("http://", "https://")):
         base = request.build_absolute_uri("/")
     return f"{base.rstrip('/')}/{path}"
+
+
+class CertificateListView(APIView):
+    """Todos los certificados propios, también los de una ruta anterior."""
+
+    permission_classes = [IsLearningParticipant]
+
+    def get(self, request):
+        certificates = (
+            Certificate.objects.filter(user=request.user)
+            .select_related("unit")
+            .prefetch_related("unit__lessons")
+            .order_by("-issued_at", "-id")
+        )
+        earned_unit_ids = {certificate.unit_id for certificate in certificates}
+        return Response(
+            {
+                "certificates": EarnedCertificateSerializer(certificates, many=True).data,
+                "has_pending_course": any(
+                    unit.id not in earned_unit_ids
+                    for unit in get_assigned_units(request.user)
+                ),
+            }
+        )
 
 
 class CertificateDownloadView(APIView):
