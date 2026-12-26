@@ -71,14 +71,15 @@ small { font-size: var(--type-small); }
 .password-visibility-button { display: grid; place-items: center; min-width: 48px; border: 1px solid var(--color-border); color: var(--color-text-main); background: var(--color-surface-subtle); }
 .password-visibility-button:hover, .password-visibility-button:focus { border-color: var(--color-primary); color: var(--color-link); background: var(--color-primary-soft); }
 .alert { border: 0; border-radius: 12px; font-size: var(--type-body); }
-.brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--color-text-main); font-size: var(--type-card-title); font-weight: 800; text-decoration: none; letter-spacing: -.02em; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--color-text-main); font-size: var(--type-card-title); font-weight: 800; text-decoration: none; letter-spacing: -.02em; }
 .brand:hover { color: var(--color-text-main); }
-.brand-mark { flex: none; width: 42px; height: 42px; }
+.brand-mark { flex: none; width: 26px; height: 26px; }
 
 .skip-link { position: fixed; top: -80px; left: 1rem; z-index: 1100; padding: .8rem 1rem; border-radius: 0 0 10px 10px; background: var(--color-surface); color: var(--color-text-main); font-weight: 700; }
 .skip-link:focus { top: 0; }
 
 .loading-screen { min-height: 50vh; display: grid; place-items: center; align-content: center; gap: 1rem; text-align: center; }
+.loading-screen .brand-mark { width: 36px; height: 36px; }
 .loading-screen p { margin: 0; }
 
 /* Authentication */
@@ -94,7 +95,7 @@ small { font-size: var(--type-small); }
 .app-shell { min-height: 100vh; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 100; display: flex; flex-direction: column; gap: 1.1rem; width: 268px; padding: 1.25rem .9rem .9rem; overflow-y: auto; scrollbar-width: none; background: var(--color-dark-panel); color: var(--color-on-dark); transition: width .25s ease, padding .25s ease, transform .25s ease; }
 .sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.sidebar-brand { color: white; padding: 0 .45rem; }
+.sidebar-brand { color: white; min-height: 42px; padding: 0 .5rem; }
 .sidebar-brand:hover { color: white; }
 .sidebar nav { display: grid; gap: 1rem; }
 .nav-group { display: grid; gap: .15rem; }
@@ -441,7 +442,7 @@ small { font-size: var(--type-small); }
   .course-focus.course-navigation-active .main-content { margin-right: 0; margin-left: 0; }
   .sidebar.sidebar-collapsed { width: 268px; padding: 1.25rem .9rem .9rem; }
   .sidebar-collapsed .sidebar-heading { justify-content: space-between; }
-  .sidebar-collapsed .sidebar-brand { padding: 0 .45rem; }
+  .sidebar-collapsed .sidebar-brand { padding: 0 .5rem; }
   .sidebar-collapsed .brand-label, .sidebar-collapsed .nav-group-label, .sidebar-collapsed .nav-label { display: initial; }
   .sidebar-collapsed .user-chip > span:last-child, .sidebar-collapsed .user-chip { display: flex; }
   .sidebar-collapsed .sidebar-course-card { display: grid; }
@@ -473,7 +474,6 @@ small { font-size: var(--type-small); }
 
 @media (max-width: 520px) {
   .mobile-header .brand { font-size: var(--type-card-title); }
-  .mobile-header .brand-mark { width: 36px; height: 36px; }
   .scenario-hint { display: none; }
   .course-stage { min-height: 0; }
   .course-player-controls { align-items: stretch; flex-direction: column-reverse; }
