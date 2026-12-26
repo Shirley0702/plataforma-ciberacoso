@@ -73,7 +73,7 @@ small { font-size: var(--type-small); }
 .alert { border: 0; border-radius: 12px; font-size: var(--type-body); }
 .brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--color-text-main); font-size: var(--type-card-title); font-weight: 800; text-decoration: none; letter-spacing: -.02em; }
 .brand:hover { color: var(--color-text-main); }
-.brand-mark { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--color-primary-soft); color: var(--color-link); font-size: var(--type-small); font-weight: 900; letter-spacing: -.03em; }
+.brand-mark { flex: none; width: 42px; height: 42px; }
 
 .skip-link { position: fixed; top: -80px; left: 1rem; z-index: 1100; padding: .8rem 1rem; border-radius: 0 0 10px 10px; background: var(--color-surface); color: var(--color-text-main); font-weight: 700; }
 .skip-link:focus { top: 0; }
@@ -132,7 +132,6 @@ small { font-size: var(--type-small); }
 .sidebar-collapsed .sidebar-heading { justify-content: center; }
 .sidebar-collapsed .sidebar-brand { padding: 0; }
 .sidebar-collapsed .brand-label, .sidebar-collapsed .sidebar-course-card, .sidebar-collapsed .nav-group-label, .sidebar-collapsed .nav-label, .sidebar-collapsed .user-chip > span:last-child { display: none; }
-.sidebar-collapsed .brand-mark { width: 42px; }
 .sidebar-collapsed nav { margin-top: 1rem; gap: .15rem; }
 .sidebar-collapsed .nav-item, .sidebar-collapsed .user-chip { justify-content: center; padding-inline: .45rem; }
 .sidebar-collapsed .sidebar-footer { flex-direction: column; }
@@ -145,7 +144,6 @@ small { font-size: var(--type-small); }
 .app-shell:has(.course-theme-digital) { --active-course-color: var(--course-digital-color); --active-course-highlight: var(--course-digital-highlight); }
 .app-shell:has(.course-theme-diversity) { --active-course-color: var(--course-diversity-color); --active-course-highlight: var(--course-diversity-highlight); }
 .app-shell:has(.course-theme-prevention) { --active-course-color: var(--course-prevention-color); --active-course-highlight: var(--course-prevention-highlight); }
-.course-focus .sidebar-brand .brand-mark { background: color-mix(in srgb, var(--active-course-color, var(--color-primary-solid)) 28%, transparent); color: color-mix(in srgb, var(--active-course-color, var(--color-primary)) 35%, white); }
 .course-focus .nav-item { color: color-mix(in srgb, var(--active-course-color, var(--color-primary)) 42%, white); }
 .course-focus .nav-item:hover { background: color-mix(in srgb, var(--active-course-color, var(--color-primary)) 18%, transparent); color: white; }
 .course-focus .nav-item.active { background: color-mix(in srgb, var(--active-course-color, var(--color-primary-solid)) 38%, transparent); color: white; }
@@ -979,7 +977,6 @@ small { font-size: var(--type-small); }
    con dos órbitas de íconos. Las entradas usan solo transform para no alterar el contraste a mitad de animación. */
 .login-page { --orbit: min(820px, 57vw, 101vh); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; overflow: hidden; background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-link) 20%, transparent) 1px, transparent 0) 0 0 / 26px 26px, var(--color-bg); }
 .login-topbar { position: absolute; z-index: 2; inset: 1.75rem 2.5rem auto 4.5rem; }
-.login-topbar .brand-mark { background: linear-gradient(135deg, #8b5cf6, #22d3ee); color: #0e0a16; }
 
 .login-panel { position: relative; z-index: 1; width: min(350px, 34vw); margin: 6.5rem 0 2rem clamp(2.5rem, 7.2vw, 8rem); animation: login-up .8s cubic-bezier(.2,.8,.2,1) both; }
 .login-panel h1 { margin-bottom: 1.4rem; font-size: var(--type-display); line-height: 34px; }
