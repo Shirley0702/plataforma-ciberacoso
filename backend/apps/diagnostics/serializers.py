@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import DiagnosticOption, DiagnosticQuestion, DiagnosticResult
+from .use_cases.preparation import present_preparation
 
 
 class DiagnosticOptionSerializer(serializers.ModelSerializer):
@@ -54,6 +55,7 @@ class DiagnosticResultSerializer(serializers.ModelSerializer):
     suggested_unit = serializers.SerializerMethodField()
     recommended_units = serializers.SerializerMethodField()
     dimension_profile = serializers.SerializerMethodField()
+    preparation = serializers.SerializerMethodField()
     route_type = serializers.CharField(source="profile.route_type", read_only=True)
     validation_status = serializers.CharField(
         source="profile.validation_status", read_only=True
@@ -67,6 +69,7 @@ class DiagnosticResultSerializer(serializers.ModelSerializer):
             "recommended_units",
             "maximum_score",
             "dimension_profile",
+            "preparation",
             "route_type",
             "validation_status",
             "created_at",
@@ -87,6 +90,9 @@ class DiagnosticResultSerializer(serializers.ModelSerializer):
             for unit_id in unit_ids
             if unit_id in units
         ]
+
+    def get_preparation(self, obj):
+        return present_preparation(obj.profile.get("preparation"))
 
     def get_dimension_profile(self, obj):
         dimensions = obj.profile.get("dimensions", [])

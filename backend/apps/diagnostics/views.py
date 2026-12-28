@@ -4,7 +4,7 @@ from rest_framework.views import APIView
 
 from apps.users.permissions import IsLearningParticipant
 
-from .models import DiagnosticQuestion
+from .models import DiagnosticQuestion, DiagnosticResult
 from .serializers import (
     DiagnosticQuestionSerializer,
     DiagnosticResultSerializer,
@@ -39,3 +39,18 @@ class SubmitDiagnosticView(APIView):
             DiagnosticResultSerializer(result).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class LatestDiagnosticResultView(APIView):
+    """Último resultado de la persona, o vacío si todavía no hace la evaluación."""
+
+    permission_classes = [IsLearningParticipant]
+
+    def get(self, request):
+        result = (
+            DiagnosticResult.objects.filter(attempt__user=request.user)
+            .select_related("suggested_unit")
+            .order_by("-created_at")
+            .first()
+        )
+        return Response(DiagnosticResultSerializer(result).data if result else None)

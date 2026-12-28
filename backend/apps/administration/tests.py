@@ -27,6 +27,7 @@ from initial_data import seed_catalog
 
 from .dashboard import build_dashboard, ribbon_shape
 from .menu import MENU
+from .models import SeedRecord
 
 
 User = get_user_model()
@@ -154,6 +155,22 @@ class PanelEditsSurviveRestartTests(TestCase):
             load_catalog()
         self.assertFalse(CourseUnit.objects.get(slug=removed["slug"]).active)
         self.assertEqual(CourseUnit.objects.order_by("order").first().lessons.count(), 9)
+
+    def test_questions_of_the_previous_instrument_are_retired_with_their_answers(self):
+        demo = User.objects.get(username="demo")
+        previous = DiagnosticQuestion.objects.create(text="Editada en el panel", order=1)
+        option = previous.options.create(label="Respuesta original", order=1)
+        attempt = DiagnosticAttempt.objects.create(user=demo)
+        attempt.answers.create(question=previous, option=option)
+        SeedRecord.objects.create(key="evaluacion/1", object_id=previous.pk, state={})
+
+        load_catalog()
+
+        previous.refresh_from_db()
+        self.assertFalse(previous.active)
+        self.assertEqual(attempt.answers.get().option.label, "Respuesta original")
+        self.assertFalse(SeedRecord.objects.filter(key="evaluacion/1").exists())
+        self.assertEqual(DiagnosticQuestion.objects.filter(active=True).count(), 18)
 
     def test_password_changes_only_when_the_environment_changes(self):
         admin = User.objects.get(username="admin")

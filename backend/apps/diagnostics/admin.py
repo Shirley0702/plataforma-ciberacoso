@@ -26,12 +26,12 @@ class DiagnosticOptionInline(admin.TabularInline):
 
 @admin.register(DiagnosticQuestion)
 class DiagnosticQuestionAdmin(PanelModelAdmin):
-    list_display = ("text", "primary_unit", "order", "active")
-    list_filter = ("primary_unit", "active")
+    list_display = ("text", "dimension", "primary_unit", "order", "active")
+    list_filter = ("dimension", "primary_unit", "active")
     list_editable = ("order", "active")
     list_select_related = ("primary_unit",)
     search_fields = ("text",)
-    fields = ("text", "primary_unit", ("order", "active"))
+    fields = ("text", ("dimension", "primary_unit"), ("order", "active"))
     inlines = (DiagnosticOptionInline,)
 
 
