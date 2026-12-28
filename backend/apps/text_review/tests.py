@@ -41,6 +41,23 @@ class PersonalizedRecommendationTests(SimpleTestCase):
                 self.assertTrue(has_explicit_signals(detect_contexts(text)))
         self.assertFalse(has_explicit_signals(detect_contexts("Quiero cambiar la foto")))
 
+    def test_direct_hostility_is_named_and_friendly_messages_are_not(self):
+        for text in (
+            "Todos te odian, vete de la universidad",
+            "Nadie te soporta",
+            "Cállate negra, nadie pidió tu opinión",
+            "Ojalá te mueras",
+        ):
+            with self.subTest(text=text):
+                self.assertIn("hostility", detect_contexts(text))
+        for text in (
+            "Nadie te quiere más que tu mamá",
+            "Todos odian madrugar para esa clase",
+            "Ese trabajo es una maravilla",
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn("hostility", detect_contexts(text))
+
     def test_high_attention_prioritizes_safety_and_context(self):
         recommendations = build_recommendations(
             needs_attention=True,
@@ -63,6 +80,15 @@ class TextReviewModelTests(APITestCase):
             artifact["validation_evaluations"],
         )
         self.assertEqual(artifact["selection_metric"], "validation_f1")
+        self.assertEqual(
+            artifact["threshold"],
+            artifact["validation_thresholds"][artifact["selected_algorithm"]],
+        )
+        self.assertGreaterEqual(
+            artifact["validation_evaluations"][artifact["selected_algorithm"]]["precision"],
+            0.75,
+        )
+        self.assertGreater(artifact["test_metrics"]["f1"], 0.77)
         self.assertEqual(sum(artifact["split_sizes"].values()), artifact["dataset_size"])
         self.assertGreater(artifact["split_sizes"]["train"], artifact["split_sizes"]["test"])
         self.assertEqual(artifact["training_source"]["name"], "CLANDESTINO")

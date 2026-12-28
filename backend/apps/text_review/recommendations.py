@@ -17,6 +17,25 @@ class ContextPattern:
 
 CONTEXT_PATTERNS = (
     ContextPattern(
+        key="hostility",
+        label="Mensaje de odio directo",
+        terms=(
+            r"(?:todos|todas) (?:te|la|lo|los|las|me|nos) odian\b",
+            r"nadie (?:te|la|lo|me) (?:quiere|soporta|aguanta)(?: (?:aquí|en )|[.,;!]|$)",
+            r"(?:das|dan|me das) asco\b",
+            r"mátate\b",
+            r"suicídate\b",
+            r"ojalá (?:te mueras|se muera|no existieras)\b",
+            r"no (?:deberías|mereces) (?:existir|vivir)\b",
+            r"cállate,? (?:negr|indi|gord|cholo|chola|maric|estúpid|idiot|put)",
+            r"(?:eres|son) (?:una? |unos? |unas? )?(?:basura|asco|inútil|estorbo|estúpid|idiot|imbécil)",
+        ),
+        recommendation=(
+            "Un mensaje así no es culpa de quien lo recibe. No lo enfrentes a solas y "
+            "cuéntaselo hoy a alguien de confianza."
+        ),
+    ),
+    ContextPattern(
         key="insults",
         label="Insultos o burlas",
         terms=("insult", "burl", "humill", "ridiculiz"),
@@ -145,7 +164,7 @@ def detect_contexts(text: str) -> list[str]:
 def has_explicit_signals(context_keys: list[str]) -> bool:
     """Señales que nombran el daño: no pueden presentarse como «sin señales claras»."""
     keys = set(context_keys)
-    return bool(keys & {"insults", "pressure", "exclusion"}) or {
+    return bool(keys & {"hostility", "insults", "pressure", "exclusion"}) or {
         "authority",
         "repetition",
     } <= keys
