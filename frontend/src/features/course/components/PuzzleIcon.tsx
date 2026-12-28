@@ -43,6 +43,7 @@ const ICON_PATHS: Record<string, ReactNode> = {
   sessions: <><rect x="3" y="5" width="12" height="10" rx="1" /><path d="M7 19h12a2 2 0 0 0 2-2V9M7 15v4M4 19h6" /></>,
   flag: <><path d="M5 3v18M6 5h12l-2.5 4L18 13H6" /></>,
   target: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" /></>,
+  idea: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2.2h5.4c0-1 .3-1.7.9-2.2A6 6 0 0 0 12 3Z" />,
   arrow: <><path d="M4 12h15M14 7l5 5-5 5" /></>,
   outcome: <><path d="M4 5h7v6H4zM13 13h7v6h-7zM11 8h3a3 3 0 0 1 3 3v2" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,

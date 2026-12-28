@@ -80,7 +80,9 @@ export type PuzzleRun = ReturnType<typeof usePuzzleRun>
 
 interface PuzzleFrameProps {
   variant: string
-  guide: { icon: string, title: string, summary?: string }
+  guide?: { icon: string, title: string, summary?: string }
+  /** El caso con su imagen, en lugar de la guía; sigue a la vista al terminar. */
+  situation?: { image: string, text: string }
   run: PuzzleRun
   completed: boolean
   saving: boolean
@@ -105,6 +107,7 @@ interface PuzzleFrameProps {
 export function PuzzleFrame({
   variant,
   guide,
+  situation,
   run,
   completed,
   saving,
@@ -135,9 +138,41 @@ export function PuzzleFrame({
     bringIntoView(feedbackRef.current)
   }, [completed, floatingNote, progress.done, run.note, run.reasons, run.outOfLives, run.solved])
 
+  const hearts = (
+    <>
+      <span className="visually-hidden">{run.lives} de {MAX_LIVES}</span>
+      {Array.from({ length: MAX_LIVES }, (_, index) => (
+        <span className={index < run.lives ? 'is-left' : ''} aria-hidden="true" key={index}>♥</span>
+      ))}
+    </>
+  )
+  // La pista aparece cuando ya se puede usar: tras el primer error.
+  const hintButton = onHint && !run.hintLocked && (
+    <button className="btn btn-outline-primary puzzle-hint-button" type="button" disabled={hintDisabled} onClick={onHint}>
+      <PuzzleIcon name="target" size={16} />
+      {run.hintsUsed >= MAX_HINTS ? 'Pista usada' : 'Pedir una pista'}
+    </button>
+  )
+
   return (
     <div className={`puzzle-game puzzle-game-${variant}`} ref={frame.ref} onFocusCapture={frame.onFocusCapture} tabIndex={-1}>
-      {!finished && (
+      {situation && (
+        <div className="puzzle-situation">
+          <PuzzlePieceImage src={situation.image} label="" />
+          <div>
+            <span className="puzzle-situation-label"><PuzzleIcon name="observe" size={17} /> Lo que pasó</span>
+            <strong>{situation.text}</strong>
+          </div>
+          {!finished && (
+            <div className="puzzle-situation-end">
+              <span className="puzzle-hearts"><span className="visually-hidden">Vidas: </span>{hearts}</span>
+              {hintButton}
+            </div>
+          )}
+        </div>
+      )}
+
+      {guide && !finished && (
         <div className="puzzle-head">
           <PuzzleGuide icon={guide.icon} title={guide.title} summary={guide.summary} />
           <div className="puzzle-scoreboard">
@@ -150,22 +185,13 @@ export function PuzzleFrame({
                 <div>
                   <dt>Vidas</dt>
                   <dd className="puzzle-hearts">
-                    <span className="visually-hidden">{run.lives} de {MAX_LIVES}</span>
-                    {Array.from({ length: MAX_LIVES }, (_, index) => (
-                      <span className={index < run.lives ? 'is-left' : ''} aria-hidden="true" key={index}>♥</span>
-                    ))}
+                    {hearts}
                   </dd>
                 </div>
               )}
               {extraStat}
             </dl>
-            {/* La pista aparece cuando ya se puede usar: tras el primer error. */}
-            {onHint && !run.hintLocked && (
-              <button className="btn btn-outline-primary puzzle-hint-button" type="button" disabled={hintDisabled} onClick={onHint}>
-                <PuzzleIcon name="target" size={16} />
-                {run.hintsUsed >= MAX_HINTS ? 'Pista usada' : 'Pedir una pista'}
-              </button>
-            )}
+            {hintButton}
           </div>
         </div>
       )}

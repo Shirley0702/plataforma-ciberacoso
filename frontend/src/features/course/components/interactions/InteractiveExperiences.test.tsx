@@ -64,7 +64,7 @@ describe('actividades interactivas del curso', () => {
     expect((await axe(container)).violations).toEqual([])
   })
 
-  it('recorre cada camino, repara su salida y luego marca el mejor inicio', async () => {
+  it('muestra una idea a la vez y luego deja elegir la mejor para empezar', async () => {
     const user = userEvent.setup()
     const onCompletion = vi.fn().mockResolvedValue(undefined)
     const { container } = render(
@@ -83,32 +83,40 @@ describe('actividades interactivas del curso', () => {
         recoveryChoices={{}}
         completed={false}
         saving={false}
-        prompt="¿Qué camino protege mejor?"
+        prompt="El grupo amenaza con excluir a alguien. ¿Qué camino protege mejor?"
         visual={visual}
         onChange={vi.fn()}
         onCompletion={onCompletion}
       />,
     )
-    expect(screen.queryByText('La presión sigue.')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Empezar por aquí/ })).not.toBeInTheDocument()
-    const [firstPath] = screen.getAllByRole('button', { name: /Recorrer/ })
-    await user.click(firstPath)
+    // Al empezar solo se cuenta el caso: la pregunta final aún no se puede contestar.
+    expect(screen.getByText('El grupo amenaza con excluir a alguien.')).toBeVisible()
+    expect(screen.queryByText(/Qué camino protege mejor/)).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Idea 1 de 2' })).toBeVisible()
     expect(screen.getByText('La presión sigue.')).toBeVisible()
+    expect(screen.queryByText('Planear con apoyo')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ver la idea 2' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Aguantar' }))
     expect(screen.getByText('El impacto crece.')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Pedir apoyo' }))
-    await user.click(screen.getByRole('button', { name: /Recorrer/ }))
+    await user.click(screen.getByRole('button', { name: 'Ver la idea 2' }))
+    expect(screen.getByRole('region', { name: 'Idea 2 de 2' })).toHaveFocus()
     await user.click(screen.getByRole('button', { name: 'Definir un plan' }))
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Marca el mejor inicio')
-    const [startCeder, startPlan] = screen.getAllByRole('button', { name: /Empezar por aquí/ })
-    await user.click(startCeder)
+    await user.click(screen.getByRole('button', { name: 'Elegir la mejor' }))
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Elige la mejor')
+    expect((await axe(container)).violations).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Ceder' }))
+    expect(screen.getByText('La presión sigue.')).toBeVisible()
     expect(screen.getByText('1 de 3')).toBeInTheDocument()
-    await user.click(startPlan)
+    await user.click(screen.getByRole('button', { name: 'Planear con apoyo' }))
     expect(onCompletion).toHaveBeenCalledWith(true, {
       selected_items: ['ceder', 'planear'],
       chosen_option: 'planear',
       classifications: { ceder: 'pedir-apoyo', planear: 'plan' },
     })
+    // Solo la mejor queda señalada: las otras no parecen también correctas.
+    expect(screen.getAllByText(/Empieza por aquí/)).toHaveLength(1)
+    expect(screen.getAllByText('Se puede arreglar, pero cuesta más')).toHaveLength(1)
     expect((await axe(container)).violations).toEqual([])
   })
 

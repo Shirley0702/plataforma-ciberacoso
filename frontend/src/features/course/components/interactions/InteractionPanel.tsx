@@ -72,7 +72,6 @@ export function InteractionPanel({
         chosenOptionId={response.chosen_option}
         recoveryChoices={response.classifications ?? {}}
         completed={lesson.completed}
-        feedback={feedback}
         saving={saving}
         prompt={lesson.interaction_prompt}
         visual={visual}
