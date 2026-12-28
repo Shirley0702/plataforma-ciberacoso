@@ -11,9 +11,9 @@ const COURSE_SKILLS: Record<string, CourseSkill[]> = {
     { label: 'Tomar decisiones con acompañamiento', icon: 'compass' },
   ],
   'acoso-horizontal': [
-    { label: 'Reconocer presión grupal repetida', icon: 'group' },
+    { label: 'Reconocer el ciberacoso en grupo', icon: 'group' },
     { label: 'Poner límites con seguridad', icon: 'boundary' },
-    { label: 'Acompañar sin investigar', icon: 'person' },
+    { label: 'Acompañar con empatía', icon: 'person' },
     { label: 'Proteger la privacidad de otras personas', icon: 'shield' },
   ],
   'acoso-tecnologico': [
@@ -25,7 +25,7 @@ const COURSE_SKILLS: Record<string, CourseSkill[]> = {
   'acoso-vulnerabilidad': [
     { label: 'Reconocer barreras de participación', icon: 'observe' },
     { label: 'Evitar suposiciones sobre identidades', icon: 'balance' },
-    { label: 'Intervenir sin quitar protagonismo', icon: 'person' },
+    { label: 'Apoyar con empatía', icon: 'person' },
     { label: 'Reparar acceso, crédito y oportunidades', icon: 'opportunity' },
   ],
   'fundamentos-preventivos': [

@@ -452,6 +452,13 @@ class SeedInitialDataCommand(BaseCommand):
                 "emergency": True,
             },
             {
+                "name": "Ministerio de Salud - Apoyo psicológico",
+                "description": "Atención en salud mental. Al contestar, marca la opción 6.",
+                "url": "https://www.salud.gob.ec/a-traves-de-la-linea-171-msp-ofrece-atencion-en-salud-mental/",
+                "phone": "171",
+                "emergency": False,
+            },
+            {
                 "name": "Fiscalía General del Estado",
                 "description": "Denuncias por violencia de género, en línea o presenciales.",
                 "url": "https://www.fiscalia.gob.ec/denuncia-en-linea-de-violencia-basada-en-genero/",

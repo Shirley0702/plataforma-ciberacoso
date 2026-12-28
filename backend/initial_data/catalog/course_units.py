@@ -196,7 +196,7 @@ COURSE_UNITS = (
     {
         "slug": "acoso-vertical",
         "title": "Límites en Relaciones de Autoridad",
-        "description": "Practica cómo reconocer límites, conservar hechos y pedir acompañamiento ante una relación de autoridad.",
+        "description": "Reconoce el ciberacoso de quien tiene autoridad, conserva los hechos y pide acompañamiento.",
         "duration": 59,
         "learning_items": (
             _video(
@@ -404,7 +404,7 @@ COURSE_UNITS = (
     {
         "slug": "acoso-horizontal",
         "title": "Convivencia y Presión entre Pares",
-        "description": "Practica límites, apoyo entre compañeros y respuestas seguras ante exclusión o presión grupal.",
+        "description": "Reconoce el ciberacoso entre compañeros, pon límites y acompaña con empatía.",
         "duration": 59,
         "learning_items": (
             _video(
@@ -530,7 +530,7 @@ COURSE_UNITS = (
             _classification(
                 "Clasifica apoyo y control",
                 "Distingue las acciones que devuelven control de las que deciden por otra persona.",
-                "Acompañar significa ofrecer opciones y escuchar la respuesta, no investigar ni asumir el siguiente paso.",
+                "Acompañar con empatía significa ofrecer opciones y escuchar la respuesta, no investigar ni asumir el siguiente paso.",
                 "Coloca cada tarjeta en «Devuelve control» o «Quita control»:",
                 (
                     _category("devuelve", "Devuelve control", "Respeta privacidad, silencio y decisiones de la persona."),
@@ -546,7 +546,7 @@ COURSE_UNITS = (
             ),
             _item_activity(
                 "toolkit",
-                "Construye un kit de acompañamiento",
+                "Construye un kit para acompañar con empatía",
                 "Elige herramientas que protegen privacidad y respetan la decisión de la persona.",
                 "La pregunta cambia de «¿cómo resuelvo esto?» a «¿cómo devuelvo control sin multiplicar la exposición?». Acompañar es acercarse sin investigar ni decidir por la otra persona.",
                 "Selecciona únicamente las herramientas que pertenecen al kit de acompañamiento:",
@@ -597,10 +597,10 @@ COURSE_UNITS = (
             ),
         ),
         "quiz": (
-            _quiz("¿Qué cuatro elementos ayudan a reconocer la presión repetida entre pares?", ("Edad, popularidad, notas y horario", "Repetición, poder, consentimiento e impacto", "Número de mensajes, lugar, hora y duración"), 1, module=1),
-            _quiz("¿Cómo conviene empezar a acompañar a alguien afectado por un grupo?", ("Sin reenviar nada y acercándose en privado", "Preguntando a todo el grupo quién empezó", "Denunciando lo ocurrido en el chat del curso"), 0, module=2),
+            _quiz("¿Qué cuatro elementos ayudan a reconocer el ciberacoso entre pares?", ("Edad, popularidad, notas y horario", "Repetición, poder, consentimiento e impacto", "Número de mensajes, lugar, hora y duración"), 1, module=1),
+            _quiz("¿Cómo empiezas a acompañar con empatía a alguien que sufre ciberacoso en un grupo?", ("Sin reenviar nada y acercándose en privado", "Preguntando a todo el grupo quién empezó", "Denunciando lo ocurrido en el chat del curso"), 0, module=2),
             _quiz("¿Qué mantiene el control en la persona acompañada?", ("Resolver el problema sin molestarle con consultas", "Prometerle que nadie más llegará a saberlo", "Preguntar qué apoyo desea y respetar su decisión"), 2, module=2),
-            _quiz("Un desacuerdo ocurrió una vez y ambas personas pudieron explicar su postura. ¿Qué tendría que aparecer para hablar de presión repetida?", ("Repetición, desequilibrio de poder e impacto", "Que la discusión ocurra delante de todo el grupo", "Que una de las dos personas tenga más amistades"), 0, module=1),
+            _quiz("Un desacuerdo ocurrió una vez y ambas personas pudieron explicar su postura. ¿Qué tendría que aparecer para hablar de ciberacoso?", ("Repetición, desequilibrio de poder e impacto", "Que la discusión ocurra delante de todo el grupo", "Que una de las dos personas tenga más amistades"), 0, module=1),
             _quiz("Un grupo amenaza con excluir a un compañero si no comparte una captura privada. ¿Qué señal es más importante?", ("Que la captura se pidió fuera del horario de clases", "Que usan la pertenencia para anular su decisión", "Que el grupo escribió muchos mensajes seguidos"), 1, module=1),
             _quiz("Recibes una captura sobre un compañero. ¿Qué primera acción evita aumentar el daño?", ("No reenviarla y acercarte en privado", "Pedir más capturas para entender el contexto", "Compartirla sin nombres para pedir consejo"), 0, module=1),
             _quiz("Un compañero dice que por ahora solo quiere que alguien lo acompañe. ¿Qué respuesta respeta su control?", ("Reportar sin avisarle, porque así es más rápido", "Escucharlo y revisar las opciones con él", "Animarlo a enfrentar al grupo esa misma tarde"), 1, module=2),
@@ -612,7 +612,7 @@ COURSE_UNITS = (
     {
         "slug": "acoso-tecnologico",
         "title": "Bienestar y Seguridad Digital",
-        "description": "Recupera control sobre contenido, cuentas y evidencia sin aumentar la difusión.",
+        "description": "Frena el ciberacoso en redes: recupera el control de tus fotos, cuentas y pruebas.",
         "duration": 59,
         "learning_items": (
             _video(
@@ -820,7 +820,7 @@ COURSE_UNITS = (
     {
         "slug": "acoso-vulnerabilidad",
         "title": "Respeto a la Diversidad e Identidad",
-        "description": "Practica cómo responder a prejuicios, proteger la privacidad y buscar un trato digno.",
+        "description": "Responde con empatía al ciberacoso por prejuicios y busca un trato digno.",
         "duration": 59,
         "learning_items": (
             _video(
@@ -1014,7 +1014,7 @@ COURSE_UNITS = (
         ),
         "quiz": (
             _quiz("¿Qué relación hay entre igualdad y acceso?", ("La igualdad consiste en dar siempre lo mismo a todos", "Un mismo derecho puede necesitar apoyos distintos", "El acceso depende del esfuerzo de quien lo necesita"), 1, module=1),
-            _quiz("¿Cómo se apoya sin quitar protagonismo?", ("Preguntando en privado qué desea y respetándolo", "Contando su historia para convencer al grupo", "Presentando una queja sin esperar su respuesta"), 0, module=2),
+            _quiz("¿Cómo se apoya con empatía, sin quitar protagonismo?", ("Preguntando en privado qué desea y respetándolo", "Contando su historia para convencer al grupo", "Presentando una queja sin esperar su respuesta"), 0, module=2),
             _quiz("El grupo atribuye a otra persona una idea de Luna. ¿Qué frase devuelve el crédito sin exponerla?", ("Siempre le quitan las ideas por ser como es", "Esa idea la propuso Luna; sigamos desde ahí", "Luna no lo dice porque tiene un diagnóstico"), 1, module=2),
             _quiz("Una actividad ofrece el mismo material, pero una estudiante no puede acceder a su formato. ¿Qué muestra esto?", ("Que dar lo mismo a todos no garantiza participar", "Que la estudiante debe resolverlo por su cuenta", "Que cambiar el formato sería darle una ventaja"), 0, module=1),
             _quiz("Alguien supone capacidades o intereses por la identidad de una persona. ¿Qué criterio ayuda a reconocer el problema?", ("La suposición reemplaza la voz de la persona", "Solo importa si había intención de ofender", "Solo cuenta si el comentario fue por escrito"), 0, module=1),
@@ -1028,7 +1028,7 @@ COURSE_UNITS = (
     {
         "slug": "fundamentos-preventivos",
         "title": "Autocuidado y Prevención Digital",
-        "description": "Reconoce intentos de engaño y protege tus cuentas y tu privacidad antes de una situación difícil.",
+        "description": "Protege tus cuentas y tu privacidad para prevenir engaños y ciberacoso.",
         "duration": 59,
         "learning_items": (
             _video(

@@ -31,7 +31,7 @@ export function HomeWelcome() {
         <span className="home-goal" style={{ left: '84.1%', top: '35.5%' }}><PuzzleIcon name="spark" size={17} /> Tu ruta</span>
       </div>
       <div className="home-scene-copy">
-        <h2 id="home-welcome-title">Descubre tu ruta</h2>
+        <h2 id="home-welcome-title">Descubre tu ruta frente al ciberacoso</h2>
         <p className="home-scene-facts">
           <span>18 situaciones en 4 partes</span>
           <span><PuzzleIcon name="lock" size={15} /> Privada</span>
