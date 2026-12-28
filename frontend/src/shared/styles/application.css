@@ -742,19 +742,11 @@ small { font-size: var(--type-small); }
 .course-focus .logout-button:hover { background: color-mix(in srgb, var(--active-course-color, var(--color-primary)) 18%, transparent); }
 
 /* CS-68: puzzles más claros (pasos, piezas que faltan) y pistas limitadas */
-.puzzle-stages { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
-.puzzle-stages li { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem .3rem .3rem; border: 1px solid var(--course-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text-muted); font-size: var(--course-type-meta); font-weight: 700; }
-.puzzle-stages li > span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--course-soft-strong); color: var(--color-text-main); font-size: var(--course-type-label); }
-.puzzle-stages li.is-current { border-color: var(--course-color); background: var(--course-soft); color: var(--color-text-main); animation: puzzle-stage-in .35s ease both; }
-.puzzle-stages li.is-current > span { background: var(--course-color); color: var(--course-on-color); }
-.puzzle-stages li.is-done > span { background: var(--course-color); color: var(--course-on-color); }
 .puzzle-check-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .puzzle-check-row .puzzle-check-button { justify-self: auto; }
 .puzzle-missing { color: var(--color-text-muted); font-size: var(--course-type-meta); font-weight: 700; }
 .puzzle-scoreboard-of { color: var(--color-text-muted); font-size: var(--course-type-label); font-weight: 700; }
 .puzzle-hint-button:disabled { opacity: 1; border-color: var(--course-border); color: var(--color-text-muted); }
-@keyframes puzzle-stage-in { from { transform: translateY(4px); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .puzzle-stages li.is-current { animation: none; } }
 
 /* CS-69: cada tipo de puzzle con su propia mecánica (carta, mapa, memorama, chat, cinta, estante, frase y código). */
 .course-page { --puzzle-ok: #15803d; --puzzle-warn: #b45309; --puzzle-ok-soft: color-mix(in srgb, #16a34a 14%, var(--color-surface)); --puzzle-warn-soft: color-mix(in srgb, #f59e0b 18%, var(--color-surface)); }
@@ -793,29 +785,6 @@ small { font-size: var(--type-small); }
 .swipe-summary strong { color: var(--color-text-main); }
 @keyframes swipe-in { from { transform: translateY(14px) scale(.96); } to { transform: none; } }
 
-/* 2 · Mapa de caminos */
-.path-map { display: grid; justify-items: center; gap: .6rem; }
-.path-map-start { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--course-color); border-radius: 50%; background: var(--course-soft); color: var(--course-accent-text); }
-.path-map-branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .7rem; width: 100%; }
-.path-branch { position: relative; display: grid; align-content: start; gap: .45rem; padding: .65rem; border: 2px dashed var(--course-border); border-radius: 14px; background: var(--color-surface); transition: border-color .2s ease, background-color .2s ease; }
-.path-branch-line { position: absolute; top: -.7rem; left: 50%; width: 3px; height: .7rem; background: var(--course-border); }
-.path-branch strong { color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; }
-.path-branch .puzzle-piece-image { border: 1px solid var(--course-border); }
-.path-branch.is-open { border-style: solid; border-color: var(--course-color); background: var(--course-soft); }
-.path-branch.is-open .path-branch-line, .path-branch.is-repaired .path-branch-line { background: var(--course-color); }
-.path-branch.is-repaired { border-style: solid; border-color: var(--puzzle-ok); }
-.path-branch.is-chosen { box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-color) 35%, transparent); }
-.path-branch.is-crossed { opacity: .6; }
-.path-branch-outcome { margin: 0; padding: .4rem .55rem; border-left: 3px solid var(--course-highlight); border-radius: 6px; background: var(--color-surface-subtle); color: var(--color-text-muted); font-size: var(--course-type-body); line-height: 1.4; animation: swipe-in .3s ease both; }
-.path-branch-exit { display: flex; gap: .35rem; align-items: start; margin: 0; padding: .4rem .55rem; border-radius: 8px; background: var(--puzzle-ok-soft); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.4; }
-.path-branch-exit svg { flex: none; margin-top: .15rem; color: var(--puzzle-ok); }
-.path-branch-button { justify-self: start; }
-.path-fork { display: grid; gap: .55rem; width: 100%; padding: .7rem; border: 2px solid var(--course-color); border-radius: 14px; background: var(--course-soft); animation: swipe-in .3s ease both; }
-.path-fork > strong { display: flex; align-items: center; gap: .4rem; color: var(--color-text-main); font-size: var(--course-type-body); }
-.path-fork > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5rem; }
-.path-exit { padding: .55rem .7rem; border: 2px solid var(--course-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.4; text-align: left; }
-.path-exit:not(:disabled):hover { border-color: var(--course-color); transform: translateY(-1px); }
-.path-exit:disabled.is-rejected { border-color: var(--color-panic); color: var(--color-text-muted); text-decoration: line-through; opacity: 1; }
 
 /* 3 · Memorama */
 .memory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; perspective: 900px; }
@@ -1462,9 +1431,9 @@ body:has(.course-page[class*="course-theme-"]) { background: color-mix(in srgb, 
 /* Las entradas deslizadas ensanchaban la página en el celular; «clip» no rompe lo que usa position: sticky. */
 .main-content { overflow-x: clip; }
 .course-player { overflow: clip; }
-h2[tabindex="-1"]:focus, .puzzle-game:focus, .puzzle-learned:focus, .path-fork:focus { outline: none; }
-h2[tabindex="-1"]:focus-visible, .path-fork:focus-visible, .puzzle-learned:focus-visible { outline: 3px solid var(--course-accent-text, var(--color-link)); outline-offset: 4px; border-radius: 8px; }
-h2[tabindex="-1"], .path-fork, .puzzle-feedback, .review-result { scroll-margin: 6rem 0 1rem; }
+h2[tabindex="-1"]:focus, .puzzle-game:focus, .puzzle-learned:focus, .decision-idea:focus, .decision-choice:focus { outline: none; }
+h2[tabindex="-1"]:focus-visible, .decision-idea:focus-visible, .decision-choice:focus-visible, .puzzle-learned:focus-visible { outline: 3px solid var(--course-accent-text, var(--color-link)); outline-offset: 4px; border-radius: 8px; }
+h2[tabindex="-1"], .decision-idea, .decision-choice, .puzzle-feedback, .review-result { scroll-margin: 6rem 0 1rem; }
 .scenario-card h2[tabindex="-1"] { scroll-margin-top: 13rem; }
 
 .puzzle-feedback { display: grid; gap: .75rem; }
@@ -1472,15 +1441,10 @@ h2[tabindex="-1"], .path-fork, .puzzle-feedback, .review-result { scroll-margin:
 .puzzle-feedback.is-floating { position: sticky; bottom: 1rem; z-index: 3; }
 .puzzle-feedback.is-floating .puzzle-live-note { box-shadow: var(--shadow-soft); }
 
-.path-map-branches { grid-template-columns: repeat(var(--paths, 3), minmax(0, 1fr)); }
-.path-fork { grid-column: 1 / -1; order: 1; }
-.path-fork > strong svg { flex: none; }
 .memory-card:not(.is-up) .memory-card-face { visibility: hidden; transition: visibility 0s .45s; }
 @media (pointer: coarse), (max-width: 767.98px) { .code-move { width: 44px; height: 44px; } }
 .code-row.is-off .code-row-label small { color: var(--color-text-main); }
 @container course-activity (max-width: 560px) {
-  .path-map-branches { grid-template-columns: 1fr; }
-  .path-fork { order: 0; }
   .memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1521,9 +1485,6 @@ h2[tabindex="-1"], .path-fork, .puzzle-feedback, .review-result { scroll-margin:
 .sidebar-course-card { margin-top: .4rem; }
 
 
-/* Las tres acciones a la misma altura aunque el texto de cada camino ocupe distintas líneas. */
-.path-branch { display: flex; flex-direction: column; }
-.path-branch > .btn { align-self: flex-start; margin-top: auto; }
 
 @media (max-width: 1050px) {
   .page-wrap { padding-block: 2rem 3rem; }
@@ -1672,3 +1633,69 @@ h2[tabindex="-1"], .path-fork, .puzzle-feedback, .review-result { scroll-margin:
 @media (max-width: 480px) { .result-dimensions li { grid-template-columns: 34px minmax(0, 1fr) 52px; } .result-steps { display: none; } }
 @media (prefers-color-scheme: dark) { .result-page { --level-high: #5eead4; --level-medium: #c4b5fd; --level-initial: #f9a8d4; } }
 @media (prefers-reduced-motion: reduce) { .result-page * { animation: none; } }
+
+/* CS-116 · Elige el primer paso: el caso con su imagen, una idea a la vez y la mejor al final. */
+.puzzle-situation { display: grid; grid-template-columns: 172px minmax(0, 1fr) auto; align-items: center; gap: .9rem; padding: .65rem; border-radius: 16px; background: var(--course-soft); }
+.puzzle-situation .puzzle-piece-image, .decision-idea .puzzle-piece-image { border: 1px solid var(--course-border); }
+.puzzle-situation-label, .decision-flow-label { display: flex; align-items: center; gap: .4rem; color: var(--course-accent-text); font-size: var(--course-type-meta); font-weight: 700; }
+.puzzle-situation strong { display: block; margin-top: .2rem; color: var(--color-text-main); font-size: var(--course-type-body); font-weight: 600; line-height: 1.4; }
+.puzzle-situation-end { display: grid; justify-items: end; align-self: start; gap: .5rem; padding: .2rem .3rem; }
+.puzzle-situation-end .puzzle-hearts > span[aria-hidden] { font-size: 1.15rem; }
+.decision-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; min-height: 40px; }
+.puzzle-stages { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 0; padding: 0; list-style: none; }
+.puzzle-stages li { display: inline-flex; align-items: center; gap: .5rem; color: var(--color-text-muted); font-size: var(--course-type-body); font-weight: 700; }
+.puzzle-stages li > span { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--course-soft-strong); color: var(--color-text-main); font-size: var(--course-type-label); }
+.puzzle-stages li.is-current { color: var(--color-text-main); }
+.puzzle-stages li.is-current > span, .puzzle-stages li.is-done > span { background: var(--course-color); color: var(--course-on-color); }
+.decision-ideas { display: flex; gap: .4rem; }
+.decision-ideas > span { position: relative; width: 64px; border-radius: 9px; opacity: .45; filter: grayscale(.7); }
+.decision-ideas > span.is-current { opacity: 1; filter: none; outline: 2px solid var(--course-color); outline-offset: 1px; }
+.decision-ideas > span.is-done { opacity: 1; filter: none; }
+.decision-ideas svg { position: absolute; inset: 0; display: none; margin: auto; color: #fff; }
+.decision-ideas .is-done .puzzle-piece-image { filter: brightness(.45); }
+.decision-ideas .is-done svg { display: block; }
+.decision-idea { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 1.25rem; padding: .9rem; border: 1px solid var(--course-border); border-radius: 18px; background: var(--color-surface); animation: decision-idea-in .45s ease both; }
+.decision-flow { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; color: var(--color-text-main); font-size: var(--course-type-body); }
+.decision-flow > li { position: relative; display: grid; align-content: start; gap: .15rem; min-height: 32px; padding-left: 44px; }
+.decision-flow > li:not(:last-child)::before { content: ""; position: absolute; top: 34px; bottom: -.7rem; left: 15px; border-left: 2px dashed var(--course-border); }
+.decision-flow-icon { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--course-soft-strong); color: var(--course-accent-text); }
+.is-question > .decision-flow-icon { background: var(--course-color); color: var(--course-on-color); }
+.decision-flow p { margin: 0; line-height: 1.45; }
+.decision-question { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-height: 32px; }
+.decision-tip { padding: .1rem .65rem; border-radius: 99px; background: var(--course-soft-strong); color: var(--course-accent-text); font-size: var(--course-type-meta); animation: decision-tip 1.3s ease-in-out 5; }
+.decision-answers { display: grid; gap: .5rem; margin-top: .4rem; }
+.decision-answers button { display: flex; align-items: center; gap: .65rem; min-height: 44px; padding: .5rem .75rem; border: 2px solid var(--course-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; text-align: left; transition: border-color .2s ease, background-color .2s ease; }
+.decision-answers button:not(:disabled):hover { border-color: var(--course-color); background: var(--course-soft); }
+.decision-answer-mark { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border: 2px solid var(--course-accent-text); border-radius: 50%; font-weight: 800; line-height: 1; }
+.decision-answers button:disabled:not(.is-rejected, .is-right) { color: var(--color-text-muted); }
+.decision-answers .is-rejected { border-color: var(--color-panic); color: var(--color-text-muted); }
+.decision-answers .is-rejected .decision-answer-mark { border: 0; color: var(--color-panic-label); }
+.decision-answers .is-right { border-color: var(--puzzle-ok); background: var(--puzzle-ok-soft); }
+.decision-answers .is-right .decision-answer-mark { border: 0; color: var(--puzzle-ok); }
+.decision-why { display: grid; justify-items: start; gap: .65rem; scroll-margin: 6rem 0 1rem; }
+.decision-why p { margin-top: .4rem; padding: .5rem .75rem; border-radius: 10px; background: var(--color-surface-subtle); animation: decision-up .4s ease both; }
+.decision-choice { display: grid; gap: .7rem; animation: decision-idea-in .45s ease both; }
+.decision-choice-title { color: var(--color-text-main); font-size: var(--course-type-section-title); line-height: 1.35; }
+.decision-choice ul { display: grid; grid-template-columns: repeat(var(--ideas, 3), minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.decision-card { display: flex; flex-direction: column; gap: .55rem; width: 100%; height: 100%; padding: .6rem; border: 2px solid var(--course-border); border-radius: 16px; background: var(--color-surface); color: var(--color-text-main); font-size: var(--course-type-body); line-height: 1.35; text-align: left; transition: border-color .2s ease, transform .2s ease; }
+.decision-card strong { font-weight: 600; }
+button.decision-card:not(:disabled):hover { border-color: var(--course-color); transform: translateY(-3px); }
+.decision-card.is-crossed { border-color: var(--color-panic); color: var(--color-text-muted); }
+.decision-card.is-crossed strong { text-decoration: line-through; }
+.decision-card.is-best { border-color: var(--puzzle-ok); background: var(--puzzle-ok-soft); animation: decision-up .4s ease both; }
+.decision-card.is-other .puzzle-piece-image, .decision-card.is-crossed .puzzle-piece-image { filter: grayscale(.75); opacity: .7; }
+.decision-card-tag { align-self: flex-start; margin-top: auto; padding: .25rem .7rem; border-radius: 99px; background: var(--course-soft-strong); font-size: var(--course-type-meta); font-weight: 700; }
+.is-best .decision-card-tag { background: var(--puzzle-ok); color: var(--color-surface); }
+@keyframes decision-idea-in { from { transform: translateX(26px); } }
+@keyframes decision-up { from { transform: translateY(10px); } }
+@keyframes decision-tip { 50% { transform: translateY(4px); } }
+@container course-activity (max-width: 560px) {
+  .puzzle-situation { grid-template-columns: 96px minmax(0, 1fr); }
+  .puzzle-situation-end { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; justify-self: stretch; padding: 0; }
+  .decision-ideas { width: 100%; }
+  .decision-ideas > span { flex: 1; width: auto; }
+  .decision-idea { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: .65rem; }
+  .decision-idea > .puzzle-piece-image { aspect-ratio: 21 / 9; }
+  .decision-choice ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .puzzle-game-decision * { animation: none; transition: none; } }

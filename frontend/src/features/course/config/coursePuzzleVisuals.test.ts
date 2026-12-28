@@ -32,7 +32,7 @@ describe('recursos visuales de los puzzles', () => {
 
   it('solo usa imágenes que existen', () => {
     const missing = visuals
-      .flatMap((visual) => [...visual.pieces, visual.closing])
+      .flatMap((visual) => [...visual.pieces, visual.closing, ...(visual.situation ? [visual.situation] : [])])
       .filter((source) => !existsSync(resolve('public', `.${source}`)))
 
     expect(missing).toEqual([])
