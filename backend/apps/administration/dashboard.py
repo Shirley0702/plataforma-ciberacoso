@@ -16,6 +16,8 @@ RATINGS = (
     ("Utilidad", "educational_usefulness"),
     ("Satisfacción", "satisfaction"),
     ("Accesibilidad", "accessibility"),
+    ("Resultados", "results_understanding"),
+    ("Recomendaciones", "recommendation_relevance"),
 )
 LOW_RATING = 2
 

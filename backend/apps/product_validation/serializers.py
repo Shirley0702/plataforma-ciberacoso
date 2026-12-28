@@ -15,12 +15,18 @@ class ParticipantFeedbackSerializer(serializers.ModelSerializer):
             "educational_usefulness",
             "satisfaction",
             "accessibility",
+            "results_understanding",
+            "recommendation_relevance",
             "open_comment",
             "informed_consent",
             "submitted_at",
             "updated_at",
         )
         read_only_fields = ("id", "app_version", "submitted_at", "updated_at")
+        extra_kwargs = {
+            field: {"required": True, "allow_null": False}
+            for field in ("results_understanding", "recommendation_relevance")
+        }
 
     def validate_informed_consent(self, value):
         if not value:

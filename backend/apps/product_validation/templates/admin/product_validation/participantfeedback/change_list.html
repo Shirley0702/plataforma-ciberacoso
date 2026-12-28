@@ -1,9 +1,9 @@
 {% extends "admin/change_list.html" %}
 
 {% block before_list %}
-  <dl class="panel-card averages" aria-label="Promedios de todas las opiniones, de 1 a 5">
+  <dl class="panel-card averages" aria-label="Resumen de todas las opiniones, de 1 a 5">
     {% for metric in validation_metrics %}
-      <div><dt>{{ metric.name }}</dt><dd>{{ metric.average|floatformat:1|default:"Sin datos" }}</dd></div>
+      <div><dt>{{ metric.name }}</dt><dd>{{ metric.average|floatformat:1|default:"Sin datos" }}{% if metric.average %}<small>Mediana {{ metric.median|floatformat }}{% if metric.deviation is not None %} · DE {{ metric.deviation|floatformat:2 }}{% endif %}</small>{% endif %}</dd></div>
     {% endfor %}
   </dl>
 {% endblock %}

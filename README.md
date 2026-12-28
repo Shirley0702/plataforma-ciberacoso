@@ -20,7 +20,8 @@ Flujo educativo obligatorio: **Registro/Login → Verificación del correo → E
 - Certificado individual al obtener al menos 80 %, descargable en PDF y verificable mediante código público.
 - Reglas del curso aplicadas también en el servidor: actividades en orden y máximo de tres intentos fallidos del cuestionario cada 30 minutos.
 - Interfaz responsiva, navegación por teclado, etiquetas accesibles y mensajes claros.
-- Encuesta versionada de usabilidad, claridad, utilidad, satisfacción y accesibilidad.
+- Encuesta versionada de usabilidad, claridad, utilidad, satisfacción, accesibilidad, comprensión de resultados y pertinencia de las recomendaciones.
+- Descarga en CSV de evaluaciones, cuestionarios, revisiones de texto y opiniones desde la administración, con un código en lugar del nombre o el correo.
 - Salud de aplicación y base de datos, registros JSON sin contenido sensible y respaldos verificables.
 - Integración continua, recorrido E2E en escritorio/móvil y publicación de imágenes en GHCR.
 
