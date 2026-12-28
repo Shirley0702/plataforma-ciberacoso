@@ -12,7 +12,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
 from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import FeatureUnion, Pipeline
 
@@ -21,9 +21,20 @@ from .dataset import load_dataset_provenance, load_training_dataset
 from .preprocessing import normalize_spanish_text
 
 
-MODEL_VERSION = "spanish-text-review-v3"
+MODEL_VERSION = "spanish-text-review-v4"
 RANDOM_STATE = 20261029
 POSITIVE_LABEL = "attention"
+# El umbral se elige con el conjunto de validación: el mejor F1 sin bajar de esta
+# precisión, para no alarmar por mensajes amables.
+CANDIDATE_THRESHOLDS = (0.40, 0.45, 0.50, 0.55, 0.60)
+MINIMUM_PRECISION = 0.75
+# Valores que prueba `tune_text_review_model`. Los elegidos quedan escritos en
+# `_candidate_models` para que el entrenamiento normal no repita la búsqueda.
+SEARCH_GRIDS = {
+    "logistic_regression": {"classifier__C": [1, 3, 10, 30]},
+    "complement_naive_bayes": {"classifier__alpha": [0.1, 0.3, 0.6, 1.0]},
+    "sgd_logistic": {"classifier__alpha": [3e-5, 1e-4, 3e-4, 1e-3]},
+}
 
 
 @dataclass(frozen=True)
@@ -77,15 +88,17 @@ def _candidate_models():
     return {
         "logistic_regression": _pipeline(
             LogisticRegression(
+                C=10,
                 class_weight="balanced",
                 max_iter=2500,
                 random_state=RANDOM_STATE,
             )
         ),
-        "complement_naive_bayes": _pipeline(ComplementNB(alpha=0.6)),
+        "complement_naive_bayes": _pipeline(ComplementNB(alpha=0.1)),
         "sgd_logistic": _pipeline(
             SGDClassifier(
                 loss="log_loss",
+                alpha=3e-4,
                 class_weight="balanced",
                 max_iter=2500,
                 random_state=RANDOM_STATE,
@@ -142,6 +155,51 @@ def split_dataset(dataset) -> DatasetSplit:
     )
 
 
+def search_hyperparameters():
+    """Validación cruzada solo sobre el entrenamiento: validación y prueba no intervienen."""
+    split = split_dataset(load_training_dataset())
+    expected = [int(label == POSITIVE_LABEL) for label in split.train_labels]
+    folds = StratifiedKFold(5, shuffle=True, random_state=RANDOM_STATE)
+    results = {}
+    for name, candidate in _candidate_models().items():
+        search = GridSearchCV(candidate, SEARCH_GRIDS[name], scoring="f1", cv=folds)
+        search.fit(split.train_texts, expected)
+        results[name] = {
+            "parameters": search.best_params_,
+            "cross_validation_f1": float(search.best_score_),
+        }
+    return results
+
+
+def _attention_scores(model, texts):
+    return model.predict_proba(texts)[:, list(model.classes_).index(POSITIVE_LABEL)]
+
+
+def _explicit_signals(texts):
+    from ..recommendations import detect_contexts, has_explicit_signals
+
+    return [has_explicit_signals(detect_contexts(text)) for text in texts]
+
+
+def _decide(scores, explicit_signals, threshold):
+    """La misma decisión que recibe el participante: el modelo más las señales explícitas."""
+    return [
+        POSITIVE_LABEL if score >= threshold or explicit else "neutral"
+        for score, explicit in zip(scores, explicit_signals, strict=True)
+    ]
+
+
+def _choose_threshold(expected, scores, explicit_signals):
+    evaluations = [
+        (threshold, _metrics(expected, _decide(scores, explicit_signals, threshold)))
+        for threshold in CANDIDATE_THRESHOLDS
+    ]
+    precise = [item for item in evaluations if item[1]["precision"] >= MINIMUM_PRECISION]
+    if not precise:
+        return max(evaluations, key=lambda item: item[1]["precision"])
+    return max(precise, key=lambda item: (item[1]["f1"], item[1]["recall"]))
+
+
 def train_and_save_classifier(model_path=None, write_report=False):
     """Entrena el modelo; solo el comando de entrenamiento actualiza el informe EDA versionado."""
     target_path = model_path or settings.TEXT_REVIEW_MODEL_PATH
@@ -151,12 +209,15 @@ def train_and_save_classifier(model_path=None, write_report=False):
     split = split_dataset(dataset)
 
     validation_evaluations = {}
+    thresholds = {}
+    validation_signals = _explicit_signals(split.validation_texts)
     candidates = _candidate_models()
     for name, candidate in candidates.items():
         candidate.fit(split.train_texts, split.train_labels)
-        validation_evaluations[name] = _metrics(
+        thresholds[name], validation_evaluations[name] = _choose_threshold(
             split.validation_labels,
-            candidate.predict(split.validation_texts),
+            _attention_scores(candidate, split.validation_texts),
+            validation_signals,
         )
 
     selected_name = max(
@@ -171,17 +232,26 @@ def train_and_save_classifier(model_path=None, write_report=False):
     development_texts = split.train_texts + split.validation_texts
     development_labels = split.train_labels + split.validation_labels
     selected_model.fit(development_texts, development_labels)
+    threshold = thresholds[selected_name]
+    test_scores = _attention_scores(selected_model, split.test_texts)
     test_metrics = _metrics(
         split.test_labels,
-        selected_model.predict(split.test_texts),
+        _decide(test_scores, _explicit_signals(split.test_texts), threshold),
+    )
+    model_only_test_metrics = _metrics(
+        split.test_labels,
+        _decide(test_scores, [False] * len(test_scores), threshold),
     )
     artifact = {
         "model": selected_model,
         "version": MODEL_VERSION,
         "selected_algorithm": selected_name,
         "selection_metric": "validation_f1",
+        "threshold": threshold,
+        "validation_thresholds": thresholds,
         "validation_evaluations": validation_evaluations,
         "test_metrics": test_metrics,
+        "model_only_test_metrics": model_only_test_metrics,
         "split_sizes": {
             "train": len(split.train_texts),
             "validation": len(split.validation_texts),
@@ -228,7 +298,7 @@ def classify_text(text: str):
     probability_by_label = dict(zip(model.classes_, probabilities, strict=True))
     attention_score = float(probability_by_label.get(POSITIVE_LABEL, 0.0))
     return {
-        "label": POSITIVE_LABEL if attention_score >= 0.55 else "neutral",
+        "label": POSITIVE_LABEL if attention_score >= artifact["threshold"] else "neutral",
         "attention_score": attention_score,
         "version": artifact["version"],
         "algorithm": artifact["selected_algorithm"],

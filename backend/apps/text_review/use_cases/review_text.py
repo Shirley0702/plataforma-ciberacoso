@@ -19,12 +19,15 @@ class DiagnosticRequired(APIException):
     default_code = "diagnostic_required"
 
 
-def _attention_level(score):
-    if score >= 0.75:
-        return "high"
-    if score >= 0.55:
-        return "moderate"
-    return "low"
+# Con los textos de validación, desde aquí solo 1 de 83 mensajes neutros se
+# presentaría como de atención alta.
+HIGH_ATTENTION_SCORE = 0.90
+
+
+def _attention_level(score, needs_attention, contexts):
+    if not needs_attention:
+        return "low"
+    return "high" if score >= HIGH_ATTENTION_SCORE or "hostility" in contexts else "moderate"
 
 
 def present_review(review):
@@ -82,9 +85,9 @@ def review_text(user, text):
     contexts = detect_contexts(text)
     explicit_signals = has_explicit_signals(contexts)
     needs_attention = prediction["label"] == "attention" or explicit_signals
-    attention_level = _attention_level(prediction["attention_score"])
-    if explicit_signals and attention_level == "low":
-        attention_level = "moderate"
+    attention_level = _attention_level(
+        prediction["attention_score"], needs_attention, contexts
+    )
     classification = (
         TextReview.Classification.NEEDS_ATTENTION
         if needs_attention
