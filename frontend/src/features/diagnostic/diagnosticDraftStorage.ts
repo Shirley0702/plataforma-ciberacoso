@@ -3,7 +3,7 @@ interface DiagnosticDraft {
   currentIndex: number
 }
 
-const STORAGE_KEY = 'cibersegura_diagnostic_draft'
+const STORAGE_KEY = 'cibersegura_diagnostic_draft_v2'
 const EMPTY_DRAFT: DiagnosticDraft = { answers: {}, currentIndex: 0 }
 
 

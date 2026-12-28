@@ -49,7 +49,7 @@ describe('DiagnosticPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Ya tienes tu ruta' })).toBeVisible()
     expect(screen.queryByRole('radio')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Ver mi ruta' })).toHaveAttribute('href', '/inicio')
+    expect(screen.getByRole('link', { name: 'Ver mi resultado' })).toHaveAttribute('href', '/evaluacion/resultado')
 
     await user.click(screen.getByRole('button', { name: 'Repetir evaluación' }))
     expect(screen.getByRole('heading', { name: 'Situación 1' })).toHaveFocus()

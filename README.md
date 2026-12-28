@@ -12,8 +12,9 @@ Flujo educativo obligatorio: **Registro/Login → Verificación del correo → E
 - Django 5.2 LTS + Django REST Framework + JWT.
 - PostgreSQL en Docker y SQLite como opción local de inicio rápido.
 - Datos iniciales, usuario de demostración, pruebas backend y documentación del alcance.
-- Banco de 16 escenarios: cuatro por cada dimensión educativa, con una escala ordinal uniforme no expuesta al frontend.
-- Perfil multidimensional que asigna como máximo los dos cursos con mayor puntaje, desempata por la gravedad de las respuestas y utiliza una ruta preventiva general cuando todas las respuestas son neutrales.
+- Evaluación de 18 escenarios: tres por cada dimensión (señales de alerta, convivencia digital, privacidad, búsqueda de ayuda, exposición en redes y conducta hacia otras personas), con una escala ordinal uniforme no expuesta al frontend.
+- Vista de resultado con el nivel de orientación preventiva (inicial, medio o alto), el detalle por dimensión y las recomendaciones de lo que conviene reforzar primero.
+- Perfil multidimensional que asigna como máximo los dos cursos con mayor puntaje relativo, desempata por la gravedad de las respuestas y utiliza una ruta preventiva general cuando todas las respuestas son neutrales.
 - Curso secuencial que presenta una unidad y una experiencia a la vez, retrae el menú lateral en escritorio y registra el progreso en todas las unidades recomendadas.
 - Ruta dinámica con siete experiencias por unidad: dos videos educativos ecuatorianos separados por actividades, exploración guiada, decisión con consecuencias, lista de señales observables, práctica de respuesta y plan personal seguro; cada unidad tiene un cuestionario propio.
 - Certificado individual al obtener al menos 80 %, descargable en PDF y verificable mediante código público.
@@ -130,6 +131,7 @@ Los resultados del clasificador de revisión de texto (comparación de algoritmo
 - `GET /api/users/dashboard/`
 - `GET /api/diagnostics/questions/`
 - `POST /api/diagnostics/submit/`
+- `GET /api/diagnostics/result/`
 - `GET /api/courses/units/`
 - `POST /api/courses/lessons/{id}/complete/`
 - `POST /api/courses/quiz/submit/`

@@ -33,7 +33,7 @@ export function HomeWelcome() {
       <div className="home-scene-copy">
         <h2 id="home-welcome-title">Descubre tu ruta</h2>
         <p className="home-scene-facts">
-          <span>16 situaciones en 4 partes</span>
+          <span>18 situaciones en 4 partes</span>
           <span><PuzzleIcon name="lock" size={15} /> Privada</span>
         </p>
         <div className="home-actions">

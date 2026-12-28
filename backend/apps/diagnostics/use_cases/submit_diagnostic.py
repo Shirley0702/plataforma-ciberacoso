@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from django.db import transaction
 from django.utils import timezone
@@ -7,11 +7,11 @@ from rest_framework.exceptions import APIException
 from apps.courses.models import CourseUnit
 
 from ..models import DiagnosticAnswer, DiagnosticAttempt, DiagnosticResult
+from .preparation import MAXIMUM_WEIGHT, build_preparation
 
 PREVENTIVE_ROUTE_SLUG = "fundamentos-preventivos"
-SCORING_VERSION = "multidimensional-profile-v3"
+SCORING_VERSION = "multidimensional-profile-v4"
 VALIDATION_STATUS = "pending_field_validation"
-MAXIMUM_DIMENSION_SCORE = 12
 MAXIMUM_ROUTE_UNITS = 2
 
 
@@ -49,8 +49,14 @@ def _severity_by_unit(options):
     return {unit_id: sorted(values, reverse=True) for unit_id, values in weights.items()}
 
 
-def _prioritized_units(options, units, scores):
-    """Elige los cursos con mayor puntaje, hasta el máximo de la ruta.
+def _maximum_scores(options):
+    """Puntaje más alto posible de cada curso: no todos tienen el mismo número de preguntas."""
+    questions = Counter(option.question.primary_unit_id for option in options)
+    return {unit_id: total * MAXIMUM_WEIGHT for unit_id, total in questions.items()}
+
+
+def _prioritized_units(options, units, scores, maximums):
+    """Elige los cursos con mayor puntaje relativo, hasta el máximo de la ruta.
 
     Si dos cursos empatan, va primero el que tiene la respuesta más grave: una
     amenaza (3) pesa más que varios hechos aislados (1) que suman lo mismo. Solo
@@ -60,7 +66,7 @@ def _prioritized_units(options, units, scores):
     ranked = sorted(
         (unit for unit in units if scores[unit.id] > 0),
         key=lambda unit: (
-            -scores[unit.id],
+            -scores[unit.id] / maximums[unit.id],
             [-weight for weight in severity[unit.id]],
             unit.order,
             unit.id,
@@ -76,13 +82,14 @@ def _preventive_unit():
     return unit
 
 
-def _build_profile(units, scores, recommended_units, route_type):
+def _build_profile(units, scores, maximums, recommended_units, route_type):
+    shares = {unit.id: scores[unit.id] / maximums[unit.id] for unit in units}
     score_bands = sorted(
-        {scores[unit.id] for unit in recommended_units if unit.id in scores},
+        {shares[unit.id] for unit in recommended_units if unit.id in scores},
         reverse=True,
     )
     priorities = {
-        unit.id: score_bands.index(scores[unit.id]) + 1
+        unit.id: score_bands.index(shares[unit.id]) + 1
         for unit in recommended_units
         if unit.id in scores
     }
@@ -97,8 +104,8 @@ def _build_profile(units, scores, recommended_units, route_type):
             {
                 "unit_id": unit.id,
                 "score": scores[unit.id],
-                "maximum": MAXIMUM_DIMENSION_SCORE,
-                "percentage": round(scores[unit.id] / MAXIMUM_DIMENSION_SCORE * 100),
+                "maximum": maximums[unit.id],
+                "percentage": round(shares[unit.id] * 100),
                 "priority": priorities.get(unit.id),
             }
             for unit in units
@@ -124,7 +131,8 @@ def create_diagnostic_result(user, options):
     if not units:
         raise CourseCatalogUnavailable()
     scores = _calculate_scores(options, units)
-    recommended_units = _prioritized_units(options, units, scores)
+    maximums = _maximum_scores(options)
+    recommended_units = _prioritized_units(options, units, scores, maximums)
     route_type = "prioritized"
     if not recommended_units:
         recommended_units = [_preventive_unit()]
@@ -132,7 +140,8 @@ def create_diagnostic_result(user, options):
 
     attempt.completed_at = timezone.now()
     attempt.save(update_fields=("completed_at",))
-    profile = _build_profile(units, scores, recommended_units, route_type)
+    profile = _build_profile(units, scores, maximums, recommended_units, route_type)
+    profile["preparation"] = build_preparation(options)
     return DiagnosticResult.objects.create(
         attempt=attempt,
         suggested_unit=recommended_units[0],

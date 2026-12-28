@@ -26,6 +26,7 @@ const linkGroups = [
 const pageTitles: Record<string, string> = {
   '/inicio': 'Inicio',
   '/evaluacion': 'Evaluación',
+  '/evaluacion/resultado': 'Tu resultado',
   '/orientacion-privada': 'Orientación privada',
   '/curso': 'Curso',
   '/recursos': 'Recursos',

@@ -21,14 +21,14 @@ async function ensurePersonalizedRoute(page: Page) {
   if (!await evaluationLink.isVisible()) return
 
   await page.goto('/evaluacion')
-  await expect(page.getByText('Escenario 1 de 16')).toBeVisible()
-  for (let scenario = 1; scenario <= 16; scenario += 1) {
+  await expect(page.getByText('Escenario 1 de 18')).toBeVisible()
+  for (let scenario = 1; scenario <= 18; scenario += 1) {
     await page.getByRole('radio').first().check()
     await page.getByRole('button', {
-      name: scenario === 16 ? 'Ver mi ruta' : 'Siguiente',
+      name: scenario === 18 ? 'Ver mi resultado' : 'Siguiente',
     }).click()
   }
-  await expect(page).toHaveURL(/\/inicio$/)
+  await expect(page).toHaveURL(/\/evaluacion\/resultado$/)
   await page.goto('/curso')
   await expect(courseEntryButton(page).or(nextActivityButton(page)).first()).toBeVisible()
 }

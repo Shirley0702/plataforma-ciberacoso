@@ -2,8 +2,26 @@ from django.conf import settings
 from django.db import models
 
 
+class DiagnosticDimension(models.TextChoices):
+    """Lo que mide el instrumento de orientación preventiva."""
+
+    WARNING_SIGNS = "warning_signs", "Señales de alerta"
+    ONLINE_COEXISTENCE = "online_coexistence", "Convivencia digital"
+    PRIVACY = "privacy", "Privacidad"
+    HELP_SEEKING = "help_seeking", "Búsqueda de ayuda"
+    EXPOSURE = "exposure", "Exposición en redes"
+    OWN_CONDUCT = "own_conduct", "Conducta hacia otras personas"
+
+
 class DiagnosticQuestion(models.Model):
     text = models.TextField(verbose_name="situación")
+    dimension = models.CharField(
+        max_length=30,
+        choices=DiagnosticDimension.choices,
+        blank=True,
+        default="",
+        verbose_name="dimensión",
+    )
     primary_unit = models.ForeignKey(
         "courses.CourseUnit",
         on_delete=models.SET_NULL,

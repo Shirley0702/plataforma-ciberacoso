@@ -98,7 +98,7 @@ _read_quiz_question = _question_reader(
     ("text", "order", "active"), ("order", "label", "is_correct")
 )
 _read_diagnostic_question = _question_reader(
-    ("text", "primary_unit_id", "order", "active"),
+    ("text", "dimension", "primary_unit_id", "order", "active"),
     ("order", "label", "destination_unit_id", "weight"),
 )
 
@@ -400,14 +400,15 @@ class SeedInitialDataCommand(BaseCommand):
             ]
             fields = {
                 "text": scenario["text"],
+                "dimension": scenario["dimension"],
                 "primary_unit_id": unit_id,
                 "order": order,
                 "active": True,
             }
             question, _ = self._synchronize(
-                f"evaluacion/{order}",
+                f"escenario/{order}",
                 DiagnosticQuestion.objects.all(),
-                {"order": order},
+                {"order": order, "dimension": scenario["dimension"]},
                 _read_diagnostic_question,
                 {**fields, "options": options},
                 _question_writer(DiagnosticQuestion, DiagnosticOption, fields, options),
@@ -418,12 +419,26 @@ class SeedInitialDataCommand(BaseCommand):
             DiagnosticQuestion.objects.exclude(id__in=kept_question_ids).update(
                 active=False
             )
+        self._retire_previous_questions()
         self._retire_missing(
-            "evaluacion/",
+            "escenario/",
             DiagnosticQuestion.objects.all(),
             _read_diagnostic_question,
             _deactivate,
         )
+
+    def _retire_previous_questions(self):
+        """Retira las preguntas del instrumento anterior, que medía otras dimensiones.
+
+        Se desactivan sin borrarse: las evaluaciones ya respondidas conservan sus
+        preguntas y respuestas originales.
+        """
+        previous = [key for key in self.records if key.startswith("evaluacion/")]
+        DiagnosticQuestion.objects.filter(
+            pk__in=[self.records[key].object_id for key in previous]
+        ).update(active=False)
+        for key in previous:
+            self.records.pop(key).delete()
 
     # --- Recursos de apoyo ---
 

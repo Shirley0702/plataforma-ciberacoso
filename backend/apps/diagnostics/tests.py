@@ -7,7 +7,13 @@ from rest_framework.test import APITestCase
 from apps.courses.models import CourseUnit
 from initial_data.catalog.diagnostic_scenarios import DIAGNOSTIC_SCENARIOS
 
-from .models import DiagnosticOption, DiagnosticQuestion, DiagnosticResult
+from .models import (
+    DiagnosticDimension,
+    DiagnosticOption,
+    DiagnosticQuestion,
+    DiagnosticResult,
+)
+from .use_cases.preparation import RECOMMENDATIONS
 
 
 class DiagnosticTests(APITestCase):
@@ -107,7 +113,7 @@ class DiagnosticTests(APITestCase):
         self.assertEqual(priorities[self.units[1].id], 2)
         self.assertIsNone(priorities[self.units[2].id])
         result = DiagnosticResult.objects.latest("id")
-        self.assertEqual(result.scoring_version, "multidimensional-profile-v3")
+        self.assertEqual(result.scoring_version, "multidimensional-profile-v4")
         self.assertEqual(
             result.profile["recommended_unit_ids"],
             [self.units[0].id, self.units[1].id],
@@ -217,18 +223,104 @@ class DiagnosticTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertNotIn("primary_unit", response.data[0])
+        self.assertNotIn("dimension", response.data[0])
         self.assertNotIn("weight", response.data[0]["options"][0])
         self.assertNotIn("destination_unit", response.data[0]["options"][0])
+
+
+class PreparationTests(APITestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user("ana", password="TestSegura2026!")
+        self.client.force_authenticate(self.user)
+        self.unit = CourseUnit.objects.create(
+            title="Prevención", slug="fundamentos-preventivos", description="", order=1
+        )
+
+    def submit(self, weights):
+        """Responde una pregunta por cada par (dimensión, valor)."""
+        answers = []
+        for order, (dimension, weight) in enumerate(weights):
+            question = DiagnosticQuestion.objects.create(
+                text="Escenario", dimension=dimension, primary_unit=self.unit, order=order
+            )
+            option = DiagnosticOption.objects.create(
+                question=question, label="Respuesta", weight=weight
+            )
+            answers.append({"question_id": question.id, "option_id": option.id})
+        return self.client.post(
+            "/api/diagnostics/submit/", {"answers": answers}, format="json"
+        ).data["preparation"]
+
+    def test_levels_and_recommendations_start_with_the_weakest_dimension(self):
+        preparation = self.submit(
+            [
+                ("warning_signs", 0),
+                ("privacy", 3),
+                ("help_seeking", 1),
+                ("exposure", 2),
+                ("own_conduct", 3),
+            ]
+        )
+
+        self.assertEqual(
+            {item["key"]: item["level"] for item in preparation["dimensions"]},
+            {
+                "warning_signs": "high",
+                "privacy": "initial",
+                "help_seeking": "medium",
+                "exposure": "initial",
+                "own_conduct": "initial",
+            },
+        )
+        self.assertEqual((preparation["percentage"], preparation["level"]), (40, "initial"))
+        self.assertEqual(
+            [item["key"] for item in preparation["recommendations"]],
+            ["privacy", "own_conduct", "exposure"],
+        )
+
+    def test_a_high_level_has_nothing_to_reinforce(self):
+        preparation = self.submit([(key, 0) for key in DiagnosticDimension.values])
+
+        self.assertEqual(preparation["level_label"], "Alto")
+        self.assertEqual(preparation["recommendations"], [])
+
+    def test_latest_result_belongs_to_the_participant(self):
+        self.assertIsNone(self.client.get("/api/diagnostics/result/").data)
+        self.submit([("privacy", 2)])
+        self.assertEqual(
+            self.client.get("/api/diagnostics/result/").data["preparation"]["level"],
+            "initial",
+        )
+
+        other = get_user_model().objects.create_user("otra", password="TestSegura2026!")
+        self.client.force_authenticate(other)
+        self.assertIsNone(self.client.get("/api/diagnostics/result/").data)
+
+    def test_results_of_the_previous_instrument_have_no_level(self):
+        self.submit([("privacy", 2)])
+        result = DiagnosticResult.objects.get()
+        del result.profile["preparation"]
+        result.save()
+
+        self.assertIsNone(self.client.get("/api/diagnostics/result/").data["preparation"])
+
+    def test_every_dimension_has_a_recommendation_for_each_level(self):
+        self.assertEqual(set(RECOMMENDATIONS), set(DiagnosticDimension))
+        for recommendation in RECOMMENDATIONS.values():
+            self.assertTrue(recommendation["medium"] and recommendation["initial"])
 
 
 class DiagnosticCatalogTests(APITestCase):
     def test_catalog_balances_dimensions_and_ordinal_values(self):
         scenarios_per_dimension = Counter(
-            scenario["unit_slug"] for scenario in DIAGNOSTIC_SCENARIOS
+            scenario["dimension"] for scenario in DIAGNOSTIC_SCENARIOS
         )
 
-        self.assertEqual(len(DIAGNOSTIC_SCENARIOS), 16)
-        self.assertEqual(set(scenarios_per_dimension.values()), {4})
+        self.assertEqual(set(scenarios_per_dimension), set(DiagnosticDimension.values))
+        self.assertEqual(set(scenarios_per_dimension.values()), {3})
+        courses = Counter(scenario["unit_slug"] for scenario in DIAGNOSTIC_SCENARIOS)
+        self.assertEqual(len(courses), 5)
+        self.assertGreaterEqual(min(courses.values()), 3)
         for scenario in DIAGNOSTIC_SCENARIOS:
             self.assertEqual(len(scenario["options"]), 4)
             self.assertEqual(

@@ -75,7 +75,7 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   await expect(page).toHaveURL(/\/evaluacion$/)
   // El usuario demo se comparte entre navegadores: desde la segunda vuelta ya tiene ruta y se
   // le avisa antes de repetir.
-  const firstScenario = page.getByText('Escenario 1 de 16')
+  const firstScenario = page.getByText('Escenario 1 de 18')
   const repeatButton = page.getByRole('button', { name: 'Repetir evaluación' })
   await expect(firstScenario.or(repeatButton)).toBeVisible()
   if (await repeatButton.isVisible()) {
@@ -89,14 +89,22 @@ test('protege el sistema y completa el recorrido diagnóstico personalizado', as
   )
   await expectAccessible(page)
 
-  for (let scenario = 1; scenario <= 16; scenario += 1) {
+  for (let scenario = 1; scenario <= 18; scenario += 1) {
     await page.getByRole('radio').first().check()
-    const buttonName = scenario === 16
-      ? 'Ver mi ruta'
+    const buttonName = scenario === 18
+      ? 'Ver mi resultado'
       : 'Siguiente'
     await page.getByRole('button', { name: buttonName }).click()
   }
 
+  await expect(page).toHaveURL(/\/evaluacion\/resultado$/)
+  await expect(page.getByRole('heading', { name: /^Nivel (alto|medio|inicial)$/ })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Nivel en cada tema' }).getByRole('listitem')).toHaveCount(6)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()?.width ?? 0,
+  )
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Ver mi ruta' }).click()
   await expect(page).toHaveURL(/\/inicio$/)
   await expect(page.getByRole('list', { name: 'Tus cursos' })).toBeVisible()
   await expectAccessible(page)

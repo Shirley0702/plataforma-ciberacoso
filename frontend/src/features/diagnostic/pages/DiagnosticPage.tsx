@@ -8,8 +8,9 @@ import type { DiagnosticQuestion } from '../types'
 import { diagnosticDraftStorage } from '../diagnosticDraftStorage'
 import { useAuth } from '../../auth/context/AuthContext'
 import { PuzzleIcon } from '../../course/components/PuzzleIcon'
+import { PART_COUNT } from '../config'
+import { splitInParts } from '../utils/splitInParts'
 
-const GROUP_SIZE = 4
 
 export function DiagnosticPage() {
   const navigate = useNavigate()
@@ -50,19 +51,14 @@ export function DiagnosticPage() {
   const questionRef = useFocusOnChange<HTMLElement>(started ? question?.id : 'aviso')
   const answered = questions.filter((item) => Boolean(answers[item.id])).length
   const isLast = currentIndex === questions.length - 1
-  const groups = Array.from({ length: Math.ceil(questions.length / GROUP_SIZE) }, (_, group) => (
-    questions.slice(group * GROUP_SIZE, (group + 1) * GROUP_SIZE).map((item, offset) => ({
-      item,
-      index: group * GROUP_SIZE + offset,
-    }))
-  ))
-  const currentGroup = Math.floor(currentIndex / GROUP_SIZE)
+  const groups = splitInParts(questions, PART_COUNT)
+  const currentGroup = groups.findIndex((group) => group.some(({ index }) => index === currentIndex))
   const hasAnswer = Boolean(question && answers[question.id])
 
   const submit = async () => {
     setError('')
     if (answered !== questions.length) {
-      setError('Responde todos los escenarios antes de generar tu ruta.')
+      setError('Responde todos los escenarios antes de ver tu resultado.')
       return
     }
     setSubmitting(true)
@@ -76,7 +72,7 @@ export function DiagnosticPage() {
       diagnosticDraftStorage.clear()
       // Muestra «Curso» en el menú. Si falla, la ruta ya está guardada y se sigue igual.
       await refreshUser().catch(() => undefined)
-      navigate('/inicio', { replace: true })
+      navigate('/evaluacion/resultado', { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError))
     } finally {
@@ -86,7 +82,7 @@ export function DiagnosticPage() {
 
   const continueFlow = () => {
     if (!question || !answers[question.id]) {
-      setError('Selecciona la opción que más se aproxima a tu experiencia.')
+      setError('Elige la opción más parecida a lo que harías.')
       return
     }
     setError('')
@@ -108,7 +104,7 @@ export function DiagnosticPage() {
         <h1>Evaluación</h1>
         <span className="page-chip">
           <PuzzleIcon name="lock" size={14} />
-          Confidencial · orientativa · sin respuestas correctas
+          Confidencial · responde lo que harías de verdad
         </span>
         <QuickExitButton className="page-header-end" />
       </header>
@@ -147,7 +143,7 @@ export function DiagnosticPage() {
           title="Ya tienes tu ruta"
           action={(
             <div className="state-notice-actions">
-              <Link className="btn btn-primary" to="/inicio">Ver mi ruta</Link>
+              <Link className="btn btn-primary" to="/evaluacion/resultado">Ver mi resultado</Link>
               <button className="btn btn-outline-primary" type="button" onClick={() => setStarted(true)}>Repetir evaluación</button>
             </div>
           )}
@@ -219,7 +215,7 @@ export function DiagnosticPage() {
             aria-describedby="scenario-hint"
             onClick={continueFlow}
           >
-            {submitting ? 'Preparando tu ruta…' : isLast ? 'Ver mi ruta' : 'Siguiente'}
+            {submitting ? 'Preparando tu resultado…' : isLast ? 'Ver mi resultado' : 'Siguiente'}
             {!submitting && <PuzzleIcon name="chevron-right" size={16} />}
           </button>
         </div>

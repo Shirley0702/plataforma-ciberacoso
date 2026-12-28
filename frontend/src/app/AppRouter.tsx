@@ -9,6 +9,7 @@ import { RecoverPasswordPage } from '../features/auth/pages/RecoverPasswordPage'
 import { VerifyCertificatePage } from '../features/certificates/pages/VerifyCertificatePage'
 import { CoursePage } from '../features/course/pages/CoursePage'
 import { DiagnosticPage } from '../features/diagnostic/pages/DiagnosticPage'
+import { ResultPage } from '../features/diagnostic/pages/ResultPage'
 import { ResourcesPage } from '../features/resources/pages/ResourcesPage'
 import { AccountPage } from '../features/account/pages/AccountPage'
 import { HomePage } from '../features/home/pages/HomePage'
@@ -37,6 +38,7 @@ export function AppRouter() {
               {/* El panel ahora es el propio Inicio: se conserva la dirección para enlaces guardados. */}
               <Route path="/panel" element={<Navigate to="/inicio" replace />} />
               <Route path="/evaluacion" element={<DiagnosticPage />} />
+              <Route path="/evaluacion/resultado" element={<ResultPage />} />
               <Route path="/orientacion-privada" element={<TextReviewPage />} />
               <Route path="/curso" element={<CoursePage />} />
               <Route path="/recursos" element={<ResourcesPage />} />
