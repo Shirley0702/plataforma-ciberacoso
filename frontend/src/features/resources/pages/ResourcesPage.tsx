@@ -13,7 +13,9 @@ const STEPS = [
 
 function iconFor(resource: OrientationResource) {
   if (resource.emergency) return 'phone'
-  return resource.name.toLowerCase().includes('fiscal') ? 'balance' : 'university'
+  const name = resource.name.toLowerCase()
+  if (name.includes('fiscal')) return 'balance'
+  return name.includes('psicol') ? 'support' : 'university'
 }
 
 /** «1800-DELITO (335486)» muestra el nombre corto y marca los números. */

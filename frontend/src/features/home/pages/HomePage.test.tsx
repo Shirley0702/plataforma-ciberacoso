@@ -76,7 +76,7 @@ describe('HomePage', () => {
     const { container } = renderHome(null)
 
     expect(await screen.findByRole('link', { name: 'Empezar la evaluación' })).toHaveAttribute('href', '/evaluacion')
-    expect(screen.getByRole('heading', { name: 'Descubre tu ruta' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Descubre tu ruta frente al ciberacoso' })).toBeVisible()
     expect(container).not.toHaveTextContent(/curso/i)
     expect(container.querySelector('a[href="/curso"]')).toBeNull()
     expect(mocks.get).toHaveBeenCalledTimes(1)

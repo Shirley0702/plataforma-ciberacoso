@@ -85,7 +85,7 @@ class PanelEditsSurviveRestartTests(TestCase):
         self.assertEqual(question.text, "Pregunta del panel")
         self.assertEqual(option.label, "Respuesta del panel")
         self.assertEqual(resource.phone, "911")
-        self.assertEqual(OrientationResource.objects.count(), 3)
+        self.assertEqual(OrientationResource.objects.count(), 4)
         self.assertTrue(Certificate.objects.filter(verification_code="SE-CONSERVA").exists())
         self.assertTrue(ModuleQuizAttempt.objects.filter(user=demo, unit=other).exists())
 
