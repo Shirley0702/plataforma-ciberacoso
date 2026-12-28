@@ -80,7 +80,9 @@ export function isConnectionError(error: unknown): boolean {
 
 export function getErrorMessage(error: unknown): string {
   if (!axios.isAxiosError(error)) return 'Ocurrió un error inesperado. Inténtalo de nuevo.'
-  const data = error.response?.data as Record<string, unknown> | undefined
+  // Un fallo interno responde con una página HTML (texto), que no trae un motivo para mostrar.
+  const body: unknown = error.response?.data
+  const data = body && typeof body === 'object' ? body as Record<string, unknown> : undefined
   if (typeof data?.detail === 'string') return data.detail
   if (data) {
     const first = Object.values(data)[0]
