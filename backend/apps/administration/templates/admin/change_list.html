@@ -15,6 +15,9 @@
   {% block search %}{% search_form cl %}{% endblock %}
   {% block filters %}{% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}{% endblock %}
   {% if cl.has_active_filters %}<a class="clear-filters" href="{{ cl.clear_all_filters_qs }}">Quitar filtros</a>{% endif %}
+  {% if cl.model_admin.exportable and cl.result_count %}
+  <a class="button-secondary export-button" href="descargar/{{ cl.get_query_string }}">Descargar</a>
+  {% endif %}
   {% if has_add_permission %}
   {% url cl.opts|admin_urlname:"add" as add_url %}
   <a class="button-primary add-button" href="{% add_preserved_filters add_url is_popup to_field %}">Añadir {{ cl.opts.verbose_name }}</a>

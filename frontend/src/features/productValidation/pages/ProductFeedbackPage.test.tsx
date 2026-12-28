@@ -23,6 +23,8 @@ const savedFeedback = {
   educational_usefulness: 5,
   satisfaction: 5,
   accessibility: 5,
+  results_understanding: 5,
+  recommendation_relevance: 5,
   open_comment: '',
   informed_consent: true,
   submitted_at: '2026-10-29T12:00:00Z',
@@ -44,11 +46,11 @@ describe('ProductFeedbackPage', () => {
     expect(accessibility.violations).toEqual([])
 
     await user.click(screen.getByRole('button', { name: 'Guardar evaluación' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Responde las cinco preguntas')
+    expect(screen.getByRole('alert')).toHaveTextContent('Responde las siete preguntas')
     expect(apiMock.post).not.toHaveBeenCalled()
   })
 
-  it('guarda las cinco métricas y el consentimiento', async () => {
+  it('guarda las siete métricas y el consentimiento', async () => {
     const user = userEvent.setup()
     render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
     await screen.findByRole('button', { name: 'Guardar evaluación' })
@@ -59,6 +61,8 @@ describe('ProductFeedbackPage', () => {
       '¿Qué tan útil fue el contenido para tu aprendizaje?',
       '¿Qué tan satisfactoria fue tu experiencia general?',
       '¿Qué tan fácil fue percibir y operar los controles?',
+      '¿Qué tan fácil fue entender tus resultados?',
+      '¿Qué tan adecuadas fueron las recomendaciones para ti?',
     ]) {
       await user.click(screen.getByLabelText(`${question}: 5 de 5`))
     }
@@ -73,6 +77,8 @@ describe('ProductFeedbackPage', () => {
         educational_usefulness: 5,
         satisfaction: 5,
         accessibility: 5,
+        results_understanding: 5,
+        recommendation_relevance: 5,
         informed_consent: true,
       }),
     ))
@@ -88,9 +94,9 @@ describe('ProductFeedbackPage', () => {
     render(<MemoryRouter><ProductFeedbackPage /></MemoryRouter>)
     await screen.findByRole('button', { name: 'Guardar evaluación' })
 
-    expect(screen.getByRole('img', { name: '0 de 5 preguntas respondidas' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '0 de 7 preguntas respondidas' })).toBeInTheDocument()
     await user.click(screen.getByLabelText('¿Qué tan fácil fue utilizar la plataforma?: 4 de 5'))
-    expect(screen.getByRole('img', { name: '1 de 5 preguntas respondidas' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '1 de 7 preguntas respondidas' })).toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/Comentario/), 'escríbeme a ana@mail.com')
     expect(screen.getByText(/Parece que escribiste un correo/)).toBeInTheDocument()

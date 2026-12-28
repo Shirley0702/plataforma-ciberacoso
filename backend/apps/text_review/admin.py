@@ -1,12 +1,13 @@
 from django.contrib import admin
 
-from apps.administration.options import PanelModelAdmin, participant
+from apps.administration.options import ExportableAdmin, participant, participant_code
 
 from .models import TextReview
 
 
 @admin.register(TextReview)
-class TextReviewAdmin(PanelModelAdmin):
+class TextReviewAdmin(ExportableAdmin):
+    export_name = "orientacion-privada"
     list_display = (
         participant,
         "classification",
@@ -29,6 +30,30 @@ class TextReviewAdmin(PanelModelAdmin):
         "character_count",
         "created_at",
     )
+
+    def export_table(self, queryset):
+        headers = [
+            "Participante",
+            "Fecha",
+            "Clasificación",
+            "Nivel de atención",
+            "Puntaje",
+            "Caracteres",
+            "Versión del modelo",
+        ]
+        rows = (
+            [
+                participant_code(item.user_id),
+                item.created_at,
+                item.get_classification_display(),
+                item.get_attention_level_display(),
+                item.attention_score,
+                item.character_count,
+                item.model_version,
+            ]
+            for item in queryset
+        )
+        return headers, rows
 
     def has_add_permission(self, request):
         return False

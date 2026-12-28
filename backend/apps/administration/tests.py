@@ -1,3 +1,4 @@
+import csv
 import copy
 import os
 from io import StringIO
@@ -20,12 +21,14 @@ from apps.courses.models import (
     ModuleQuizQuestion,
 )
 from apps.diagnostics.models import DiagnosticAttempt, DiagnosticQuestion, DiagnosticResult
+from apps.diagnostics.use_cases import build_preparation
 from apps.product_validation.models import ParticipantFeedback
 from apps.resources.models import OrientationResource
+from apps.text_review.models import TextReview
 from apps.users.models import EmailVerification, UserProfile
 from initial_data import seed_catalog
 
-from .dashboard import build_dashboard, ribbon_shape
+from .dashboard import RATINGS, build_dashboard, ribbon_shape
 from .menu import MENU
 from .models import SeedRecord
 
@@ -489,3 +492,97 @@ class PanelPagesTests(TestCase):
     def test_unknown_page_uses_the_panel_design(self):
         response = self.client.get("/admin/no-existe/")
         self.assertContains(response, "Esta página no existe", status_code=404)
+
+
+class ExportTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser("jefa", "jefa@example.com", "x")
+        cls.user = User.objects.create_user("ana", "ana@example.com", "x")
+        cls.unit = CourseUnit.objects.create(title="Curso uno", slug="curso-uno", order=1)
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def download(self, name, query=""):
+        response = self.client.get(reverse(f"admin:{name}_export") + query)
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode("utf-8-sig")
+        self.assertNotIn("ana@example.com", content)
+        return list(csv.reader(StringIO(content), delimiter=";"))
+
+    def add_feedback(self, version, score, **values):
+        return ParticipantFeedback.objects.create(
+            user=self.user,
+            app_version=version,
+            informed_consent=True,
+            **{field: score for _, field in RATINGS},
+            **values,
+        )
+
+    def test_feedback_respects_the_filters_and_hides_formulas(self):
+        self.add_feedback("1.0", 5, open_comment="=HYPERLINK(1)")
+        self.add_feedback("2.0", 1)
+
+        rows = self.download("product_validation_participantfeedback", "?app_version=1.0")
+
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1][:9], [f"P-{self.user.pk:05d}", "1.0", *["5"] * 7])
+        self.assertEqual(rows[1][9], "'=HYPERLINK(1)")
+
+    def test_feedback_list_shows_mean_median_and_deviation(self):
+        for version, score in (("1", 2), ("2", 5), ("3", 5)):
+            self.add_feedback(version, score)
+
+        response = self.client.get(
+            reverse("admin:product_validation_participantfeedback_changelist")
+        )
+
+        self.assertContains(response, "Mediana 5 · DE 1,73")
+        self.assertContains(response, 'href="descargar/?"')
+
+    def test_evaluations_include_dimensions_and_each_answer(self):
+        question = DiagnosticQuestion.objects.create(text="Uno", dimension="privacy", order=3)
+        option = question.options.create(label="Respuesta", weight=2)
+        attempt = DiagnosticAttempt.objects.create(user=self.user, completed_at=timezone.now())
+        attempt.answers.create(question=question, option=option)
+        DiagnosticResult.objects.create(
+            attempt=attempt,
+            suggested_unit=self.unit,
+            profile={"preparation": build_preparation([option])},
+        )
+
+        headers, row = self.download("diagnostics_diagnosticattempt")
+        data = dict(zip(headers, row))
+
+        self.assertEqual((data["Nivel"], data["Preparación (%)"]), ("Inicial", "33"))
+        self.assertEqual(data["Privacidad (%)"], "33")
+        self.assertEqual(data["Exposición en redes (%)"], "")
+        self.assertEqual(data["P3 Privacidad (0-3)"], "2")
+
+    def test_quizzes_and_text_reviews_can_be_downloaded(self):
+        ModuleQuizAttempt.objects.create(
+            user=self.user, unit=self.unit, score_percentage=90, passed=True
+        )
+        TextReview.objects.create(
+            user=self.user,
+            classification="needs_attention",
+            attention_score=0.8125,
+            attention_level="high",
+            model_version="v",
+            character_count=40,
+        )
+
+        self.assertEqual(self.download("courses_modulequizattempt")[1][1:4], ["Curso uno", "90", "Sí"])
+        self.assertEqual(
+            self.download("text_review_textreview")[1][2:5],
+            ["Requiere atención", "Alta", "0,8125"],
+        )
+
+    def test_only_staff_with_permission_can_download(self):
+        url = reverse("admin:product_validation_participantfeedback_export")
+        limited = User.objects.create_user("limitada", password="x", is_staff=True)
+        self.client.force_login(limited)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(url).status_code, 302)

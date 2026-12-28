@@ -34,6 +34,17 @@ class ParticipantFeedback(models.Model):
         validators=RATING_VALIDATORS,
         verbose_name="accesibilidad",
     )
+    # Vacías en las opiniones guardadas antes de que existieran estas dos preguntas.
+    results_understanding = models.PositiveSmallIntegerField(
+        validators=RATING_VALIDATORS,
+        null=True,
+        verbose_name="comprensión de resultados",
+    )
+    recommendation_relevance = models.PositiveSmallIntegerField(
+        validators=RATING_VALIDATORS,
+        null=True,
+        verbose_name="pertinencia de recomendaciones",
+    )
     open_comment = models.TextField(blank=True, max_length=1000, verbose_name="comentario")
     informed_consent = models.BooleanField(default=False, verbose_name="consentimiento informado")
     submitted_at = models.DateTimeField(auto_now_add=True, verbose_name="enviada")

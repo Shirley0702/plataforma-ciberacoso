@@ -5,17 +5,21 @@ from django.db import models
 from apps.administration.options import (
     ConsultOnlyAdmin,
     ConsultOnlyInline,
+    ExportableAdmin,
     PanelModelAdmin,
     participant,
+    participant_code,
 )
 
 from .models import (
     DiagnosticAnswer,
     DiagnosticAttempt,
+    DiagnosticDimension,
     DiagnosticOption,
     DiagnosticQuestion,
     DiagnosticResult,
 )
+from .use_cases.preparation import LEVEL_LABELS
 
 
 class DiagnosticOptionInline(admin.TabularInline):
@@ -55,7 +59,8 @@ class DiagnosticAnswerInline(ConsultOnlyInline):
 
 
 @admin.register(DiagnosticAttempt)
-class DiagnosticAttemptAdmin(ConsultOnlyAdmin):
+class DiagnosticAttemptAdmin(ConsultOnlyAdmin, ExportableAdmin):
+    export_name = "evaluaciones"
     list_display = (participant, "suggested_unit", "completed_at")
     list_filter = ("result__suggested_unit",)
     list_select_related = ("user", "result__suggested_unit")
@@ -67,6 +72,48 @@ class DiagnosticAttemptAdmin(ConsultOnlyAdmin):
     def suggested_unit(self, attempt):
         result = getattr(attempt, "result", None)
         return result.suggested_unit if result else None
+
+    def export_table(self, queryset):
+        """Una fila por evaluación: nivel, dimensiones y valor (0-3) de cada respuesta."""
+        questions = list(
+            DiagnosticQuestion.objects.exclude(dimension="")
+            .filter(diagnosticanswer__attempt__in=queryset)
+            .distinct()
+        )
+        headers = [
+            "Participante",
+            "Fecha",
+            "Curso sugerido",
+            "Nivel",
+            "Preparación (%)",
+            *(f"{label} (%)" for label in DiagnosticDimension.labels),
+            *(
+                f"P{question.order} {question.get_dimension_display()} (0-3)"
+                for question in questions
+            ),
+        ]
+        attempts = queryset.select_related("result__suggested_unit").prefetch_related(
+            "answers__option"
+        )
+        return headers, [self._export_row(attempt, questions) for attempt in attempts]
+
+    @staticmethod
+    def _export_row(attempt, questions):
+        result = getattr(attempt, "result", None)
+        preparation = (result.profile.get("preparation") if result else None) or {}
+        percentages = {
+            item["key"]: item["percentage"] for item in preparation.get("dimensions", [])
+        }
+        weights = {answer.question_id: answer.option.weight for answer in attempt.answers.all()}
+        return [
+            participant_code(attempt.user_id),
+            attempt.completed_at,
+            result.suggested_unit if result else None,
+            LEVEL_LABELS.get(preparation.get("level")),
+            preparation.get("percentage"),
+            *(percentages.get(key) for key in DiagnosticDimension.values),
+            *(weights.get(question.pk) for question in questions),
+        ]
 
 
 @admin.register(DiagnosticAnswer)

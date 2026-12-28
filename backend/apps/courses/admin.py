@@ -6,9 +6,11 @@ from django.db.models import Count, Q
 
 from apps.administration.options import (
     ConsultOnlyAdmin,
+    ExportableAdmin,
     PanelModelAdmin,
     ReadableJSONField,
     participant,
+    participant_code,
 )
 
 from .models import (
@@ -153,11 +155,26 @@ class StuckQuizFilter(admin.SimpleListFilter):
 
 
 @admin.register(ModuleQuizAttempt)
-class ModuleQuizAttemptAdmin(ConsultOnlyAdmin):
+class ModuleQuizAttemptAdmin(ConsultOnlyAdmin, ExportableAdmin):
+    export_name = "cuestionarios"
     list_display = (participant, "unit", "score_percentage", "passed", "created_at")
     list_filter = (StuckQuizFilter, "passed", "unit")
     list_select_related = ("user", "unit")
     search_fields = ("user__username", "user__email", "user__profile__full_name")
+
+    def export_table(self, queryset):
+        headers = ["Participante", "Curso", "Nota (%)", "Aprobado", "Fecha"]
+        rows = (
+            [
+                participant_code(item.user_id),
+                item.unit.title,
+                item.score_percentage,
+                "Sí" if item.passed else "No",
+                item.created_at,
+            ]
+            for item in queryset.select_related("unit")
+        )
+        return headers, rows
 
 
 @admin.register(Certificate)

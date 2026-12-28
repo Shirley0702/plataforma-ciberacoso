@@ -47,6 +47,16 @@ const ratingQuestions: Array<{ key: RatingKey; label: string; icon: ReactNode }>
     label: '¿Qué tan fácil fue percibir y operar los controles?',
     icon: <Icon><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="2.5" /></Icon>,
   },
+  {
+    key: 'results_understanding',
+    label: '¿Qué tan fácil fue entender tus resultados?',
+    icon: <Icon><path d="M5 20V11M12 20V5M19 20v-6" /></Icon>,
+  },
+  {
+    key: 'recommendation_relevance',
+    label: '¿Qué tan adecuadas fueron las recomendaciones para ti?',
+    icon: <Icon><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" /><path d="M12 12h.01" /></Icon>,
+  },
 ]
 
 const SCORE_WORDS = ['', 'Muy bajo', 'Bajo', 'Regular', 'Alto', 'Muy alto']
@@ -73,6 +83,8 @@ const emptyForm: ProductFeedbackForm = {
   educational_usefulness: 0,
   satisfaction: 0,
   accessibility: 0,
+  results_understanding: 0,
+  recommendation_relevance: 0,
   open_comment: '',
   informed_consent: false,
 }
@@ -105,6 +117,8 @@ export function ProductFeedbackPage() {
           educational_usefulness: data.educational_usefulness,
           satisfaction: data.satisfaction,
           accessibility: data.accessibility,
+          results_understanding: data.results_understanding ?? 0,
+          recommendation_relevance: data.recommendation_relevance ?? 0,
           open_comment: data.open_comment,
           informed_consent: data.informed_consent,
         })
@@ -140,7 +154,7 @@ export function ProductFeedbackPage() {
     const missing = ratingQuestions.find(({ key }) => form[key] < 1)
     if (missing || !form.informed_consent) {
       setShowMissing(true)
-      setError('Responde las cinco preguntas y confirma el consentimiento antes de guardar.')
+      setError('Responde las siete preguntas y confirma el consentimiento antes de guardar.')
       const target = missing ? `input[name="${missing.key}"]` : '#feedback-consent'
       document.querySelector<HTMLInputElement>(target)?.focus()
       return
@@ -169,7 +183,7 @@ export function ProductFeedbackPage() {
     <div className="page-wrap feedback-page">
       <header className="page-header">
         <h1>Evalúa la plataforma</h1>
-        <span className="page-chip"><LockIcon /> Confidencial · 5 preguntas · 1 minuto</span>
+        <span className="page-chip"><LockIcon /> Confidencial · 7 preguntas · 1 minuto</span>
         {canEvaluate && !saved && (
           <div className="feedback-ring page-header-end" role="img" aria-label={`${answered} de ${total} preguntas respondidas`}>
             <svg viewBox="0 0 36 36" aria-hidden="true">

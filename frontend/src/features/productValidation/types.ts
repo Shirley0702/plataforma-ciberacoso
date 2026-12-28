@@ -6,6 +6,8 @@ export interface ProductFeedback {
   educational_usefulness: number
   satisfaction: number
   accessibility: number
+  results_understanding: number | null
+  recommendation_relevance: number | null
   open_comment: string
   informed_consent: boolean
   submitted_at: string
@@ -18,6 +20,8 @@ export interface ProductFeedbackForm {
   educational_usefulness: number
   satisfaction: number
   accessibility: number
+  results_understanding: number
+  recommendation_relevance: number
   open_comment: string
   informed_consent: boolean
 }

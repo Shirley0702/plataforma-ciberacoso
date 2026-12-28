@@ -33,6 +33,8 @@ class ParticipantFeedbackApiTests(APITestCase):
             "educational_usefulness": 5,
             "satisfaction": 4,
             "accessibility": 4,
+            "results_understanding": 5,
+            "recommendation_relevance": 4,
             "open_comment": "La ruta fue clara y pude completarla con teclado.",
             "informed_consent": True,
         }
@@ -83,6 +85,14 @@ class ParticipantFeedbackApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("ease_of_use", response.data)
         self.assertIn("informed_consent", response.data)
+
+    def test_requires_the_questions_about_results_and_recommendations(self):
+        self.client.force_authenticate(self.user)
+        for field in ("results_understanding", "recommendation_relevance"):
+            incomplete = {key: value for key, value in self.payload.items() if key != field}
+            response = self.client.post(self.endpoint, incomplete, format="json")
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+            self.assertIn(field, response.data)
 
     def test_administrator_cannot_submit_participant_feedback(self):
         admin = get_user_model().objects.create_superuser(
